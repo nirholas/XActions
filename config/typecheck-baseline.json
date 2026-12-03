@@ -1,6 +1,6 @@
 {
   "$comment": "Per-file tsc error counts that scripts/typecheck.mjs tolerates. Counts may only go down. Regenerate with `npm run typecheck -- --update`.",
-  "total": 3791,
+  "total": 3789,
   "files": {
     "api/middleware/x402.js": 12,
     "api/realtime/socketHandler.js": 9,
@@ -202,7 +202,7 @@
     "src/mcp/server.js": 69,
     "src/mcp/x402-client.js": 13,
     "src/mcp/x402-mcp.js": 10,
-    "src/media/download.js": 19,
+    "src/media/download.js": 18,
     "src/media/index.js": 1,
     "src/media/sources.js": 27,
     "src/media/template.js": 13,
@@ -253,7 +253,7 @@
     "src/scrapers/twitter/http/explore.js": 38,
     "src/scrapers/twitter/http/guest.js": 2,
     "src/scrapers/twitter/http/index.js": 3,
-    "src/scrapers/twitter/http/media.js": 35,
+    "src/scrapers/twitter/http/media.js": 34,
     "src/scrapers/twitter/http/notifications.js": 26,
     "src/scrapers/twitter/http/paging.js": 11,
     "src/scrapers/twitter/http/parse/tweet.js": 27,

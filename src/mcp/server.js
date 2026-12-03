@@ -5421,7 +5421,7 @@ async function main(argv = process.argv.slice(2)) {
   const cli = parseCliArgs(argv);
 
   // `xactions-mcp --list-groups | head` closes the pipe early; that is not an error worth a stack trace.
-  process.stdout.on('error', (err) => {
+  process.stdout.on('error', (/** @type {NodeJS.ErrnoException} */ err) => {
     if (err.code === 'EPIPE') process.exit(0);
     throw err;
   });
