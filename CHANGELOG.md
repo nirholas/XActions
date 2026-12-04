@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The posting tools can attach media.** `x_post_tweet`, `x_post_thread`, `x_reply`, `x_quote_tweet` and `x_schedule_post` take `mediaPath` (one path or up to four) and `altText`. Before, the browser composer had no step that attached a file, so `mediaPath` was dropped and the post went out as plain text. With `mediaPath` set the files are uploaded over HTTP and posted with the media ids, from the saved session. `x_post_thread` entries can be `{text, mediaPath, altText}`. `x_reply` and `x_quote_tweet` accept a `tweetId` instead of a URL. Everything checkable is checked before the first upload, a thread that fails partway reports which posts are live, and `mediaPath` is refused in remote mode. HTTP requests now carry the `Origin` and `Referer` x.com sends, which `upload.x.com` answers 403 without. `x_quote_tweet` moved from the server into the local tools beside the other composer tools.
+
 ### Changed
 
 - **`scrapeArticle` refuses what it cannot read instead of returning a partial result.** Breaking for library callers of the 5.0.0 reader: a preview-only answer throws `AuthError` where it returned `text: null`, a client without a session throws `AuthError` before any request, Article links (`x.com/i/article/<id>`, `x.com/<user>/article/<id>`) throw because they carry the Article's own id rather than the id of the post that published it, and ids must be strings, since a number cannot hold a 19-digit id exactly. An empty body is a valid result. The read no longer asks X for voice-over data. `xactions article` and `x_get_article` take the status URL of the post that carries the Article, and the `articleList` job now returns that URL as `postUrl` next to the Article link. Follow-up to the review of [#168](https://github.com/nirholas/XActions/pull/168). By [@mayconfrr](https://github.com/mayconfrr) in [#201](https://github.com/nirholas/XActions/pull/201).

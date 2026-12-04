@@ -58,7 +58,7 @@ import {
 import * as drafts from './drafts.js';
 import * as actionCaps from './action-caps.js';
 import { gotoAndRender } from '../utils/navigation.js';
-import { typeIntoComposer, clickPostButton, confirmPosted } from './composer.js';
+import { MEDIA_PATH_SCHEMA, ALT_TEXT_SCHEMA, remoteMediaRefusal } from './mediaLane.js';
 import { freeChat, freeAsk, llmEnabled } from '../ai/freeLLM.js';
 import { buildLaneChain } from '../ask/lanes.js';
 
@@ -319,6 +319,8 @@ const TOOLS = [
           type: 'string',
           description: 'Tweet content (max 280 characters)',
         },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
       required: ['text'],
     },
@@ -421,15 +423,29 @@ const TOOLS = [
   // ====== Posting & Content ======
   {
     name: 'x_post_thread',
-    description: 'Publish a multi-tweet thread from an ordered list of texts. Each entry becomes a reply to the previous one.',
+    description: 'Publish a multi-tweet thread from an ordered list of posts. Each entry becomes a reply to the previous one. An entry is a text, or {text, mediaPath, altText} to attach media to that post.',
     inputSchema: {
       type: 'object',
       properties: {
         tweets: {
           type: 'array',
-          items: { type: 'string' },
-          description: 'Array of tweet texts for the thread (2+ tweets)',
+          items: {
+            anyOf: [
+              { type: 'string' },
+              {
+                type: 'object',
+                properties: {
+                  text: { type: 'string', description: 'Text of this post' },
+                  mediaPath: MEDIA_PATH_SCHEMA,
+                  altText: ALT_TEXT_SCHEMA,
+                },
+                required: ['text'],
+              },
+            ],
+          },
+          description: 'Array of tweet texts, or {text, mediaPath, altText} objects, for the thread (2+ tweets)',
         },
+        altText: { type: 'string', description: 'Alt text for every file in the thread that has no altText of its own' },
       },
       required: ['tweets'],
     },
@@ -453,12 +469,14 @@ const TOOLS = [
   },
   {
     name: 'x_schedule_post',
-    description: 'Schedule a tweet for future posting (requires Premium).',
+    description: 'Schedule a tweet for future posting (requires Premium), optionally with media.',
     inputSchema: {
       type: 'object',
       properties: {
         text: { type: 'string', description: 'Tweet text' },
         scheduledAt: { type: 'string', description: 'ISO 8601 datetime for posting' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
       required: ['text', 'scheduledAt'],
     },
@@ -477,14 +495,17 @@ const TOOLS = [
   // ====== Engagement ======
   {
     name: 'x_reply',
-    description: 'Reply to a tweet by its URL with the given text. The reply is posted from the authenticated account.',
+    description: 'Reply to a tweet, named by its URL or its id, with the given text and optional media. The reply is posted from the authenticated account.',
     inputSchema: {
       type: 'object',
       properties: {
-        url: { type: 'string', description: 'URL of the tweet to reply to' },
+        url: { type: 'string', description: 'URL of the tweet to reply to (give this or tweetId)' },
+        tweetId: { type: 'string', description: 'Id of the tweet to reply to, when there is no URL' },
         text: { type: 'string', description: 'Reply text' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
-      required: ['url', 'text'],
+      required: ['text'],
     },
   },
   {
@@ -2176,14 +2197,17 @@ const TOOLS = [
   // ====== Engagement Automation (from xeepy) ======
   {
     name: 'x_quote_tweet',
-    description: 'Quote tweet — retweet with your own comment/text added.',
+    description: 'Quote tweet: retweet with your own comment/text added, optionally with media.',
     inputSchema: {
       type: 'object',
       properties: {
-        tweetUrl: { type: 'string', description: 'URL of the tweet to quote' },
+        tweetUrl: { type: 'string', description: 'URL of the tweet to quote (give this or tweetId)' },
+        tweetId: { type: 'string', description: 'Id of the tweet to quote, when there is no URL' },
         text: { type: 'string', description: 'Your comment text to add' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
-      required: ['tweetUrl', 'text'],
+      required: ['text'],
     },
   },
   {
@@ -2860,6 +2884,13 @@ async function executeTool(name, args, options = {}) {
 }
 
 async function dispatchTool(name, args, options = {}) {
+  // A mediaPath names a file on this machine, which the remote server cannot
+  // read: refuse before the call leaves, rather than post the text alone.
+  if (MODE === 'remote') {
+    const refusal = remoteMediaRefusal(name, args);
+    if (refusal) throw new Error(refusal);
+  }
+
   // Add session cookie to args if provided globally
   if (SESSION_COOKIE && !args.cookie && name === 'x_login') {
     args.cookie = SESSION_COOKIE;
@@ -3529,38 +3560,6 @@ async function executeXeepyTool(name, args) {
     }
 
     // ── Engagement Automation ──
-    case 'x_quote_tweet': {
-      const page = await localTools.getPage();
-      await gotoAndRender(page, args.tweetUrl, '[data-testid="retweet"]');
-      // Click retweet button, select quote.
-      // Each step is checked: a quote that never reached the composer is a
-      // failure, not a success.
-      const retweetButton = await page.$('[data-testid="retweet"]');
-      if (!retweetButton) {
-        return { success: false, message: 'The repost button was not on the post', quotedUrl: args.tweetUrl };
-      }
-      await retweetButton.click();
-      await new Promise(r => setTimeout(r, 1000));
-      const quoteOption = await page.$('text/Quote');
-      if (!quoteOption) {
-        return { success: false, message: 'The Quote option was not in the repost menu', quotedUrl: args.tweetUrl };
-      }
-      await quoteOption.click();
-      await new Promise(r => setTimeout(r, 1500));
-      // The quote opens the same contenteditable composer as a new post, so it
-      // takes the same click-then-keyboard input and the same confirmation.
-      if (!(await typeIntoComposer(page, 0, args.text))) {
-        return { success: false, message: 'The quote text did not reach the composer, so nothing was posted', quotedUrl: args.tweetUrl };
-      }
-      await new Promise(r => setTimeout(r, 500));
-      if (!(await clickPostButton(page))) {
-        return { success: false, message: 'The post button never became enabled, so nothing was posted', quotedUrl: args.tweetUrl };
-      }
-      const confirmation = await confirmPosted(page, { typed: args.text });
-      if (!confirmation.ok) return { success: false, message: confirmation.reason, quotedUrl: args.tweetUrl };
-      return { success: true, quotedUrl: args.tweetUrl, text: args.text, confirmedBy: confirmation.via };
-    }
-
     case 'x_auto_comment': {
       const searchResults = await localTools.x_search_tweets?.({ query: args.query, limit: args.limit || 5 });
       const commented = [];

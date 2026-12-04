@@ -348,6 +348,10 @@ export class TwitterHttpClient {
     if (authenticated && this.isAuthenticated()) {
       headers['x-csrf-token'] = this.getCsrfToken();
       headers['x-twitter-auth-type'] = 'OAuth2Session';
+      // x.com sends these on every call, and upload.x.com answers a media
+      // upload without them with a bare 403.
+      headers.origin = 'https://x.com';
+      headers.referer = 'https://x.com/';
       // Rebuild cookie string
       headers.cookie = Object.entries(this._cookies)
         .map(([k, v]) => `${k}=${v}`)

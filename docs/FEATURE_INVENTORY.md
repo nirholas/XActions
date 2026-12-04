@@ -380,13 +380,13 @@ the approval gate holds and the daily caps charge.
 | 35 | `x_follow` | write | yes | `username` | Follow an X/Twitter account by username. Requires a saved session (`xactions login` / `xactions connect`, or XACTIONS_SESSION_COOKIE). Returns success only once the profile shows Following. |
 | 36 | `x_like` | write | yes | `url` | Like a tweet by its URL from the authenticated account. Idempotent: liking an already-liked tweet is a no-op. |
 | 37 | `x_mute_user` | write | yes | `username` | Mute an account by username so its posts stop appearing in the authenticated user's timeline and notifications. |
-| 38 | `x_post_thread` | write | yes | `tweets` | Publish a multi-tweet thread from an ordered list of texts. Each entry becomes a reply to the previous one. |
-| 39 | `x_post_tweet` | write | yes | `text` | Publish a new tweet from the authenticated account. Returns the posted tweet URL when X reports success. |
+| 38 | `x_post_thread` | write | yes | `tweets`, `altText` | Publish a multi-tweet thread from an ordered list of posts. Each entry becomes a reply to the previous one. An entry is a text, or {text, mediaPath, altText} to attach media to that post. |
+| 39 | `x_post_tweet` | write | yes | `text`, `mediaPath`, `altText` | Publish a new tweet from the authenticated account. Returns the posted tweet URL when X reports success. |
 | 40 | `x_publish_article` | write | yes | `title`, `body` | Publish a long-form article (requires Premium+). |
-| 41 | `x_quote_tweet` | write | yes | `tweetUrl`, `text` | Quote tweet — retweet with your own comment/text added. |
-| 42 | `x_reply` | write | yes | `url`, `text` | Reply to a tweet by its URL with the given text. The reply is posted from the authenticated account. |
+| 41 | `x_quote_tweet` | write | yes | `tweetUrl`, `tweetId`, `text`, `mediaPath`, `altText` | Quote tweet: retweet with your own comment/text added, optionally with media. |
+| 42 | `x_reply` | write | yes | `url`, `tweetId`, `text`, `mediaPath`, `altText` | Reply to a tweet, named by its URL or its id, with the given text and optional media. The reply is posted from the authenticated account. |
 | 43 | `x_retweet` | write | yes | `url` | Retweet (repost) a tweet by its URL from the authenticated account, without adding a quote comment. |
-| 44 | `x_schedule_post` | write | yes | `text`, `scheduledAt` | Schedule a tweet for future posting (requires Premium). |
+| 44 | `x_schedule_post` | write | yes | `text`, `scheduledAt`, `mediaPath`, `altText` | Schedule a tweet for future posting (requires Premium), optionally with media. |
 | 45 | `x_toggle_protected` | write | yes | `enabled` | Toggle protected (private) account mode. |
 | 46 | `x_unfollow` | write | yes | `username` | Unfollow an X/Twitter account by username. Requires a saved session (`xactions login` / `xactions connect`, or XACTIONS_SESSION_COOKIE). Returns success only once the profile no longer shows Following. |
 | 47 | `x_unfollow_non_followers` | write | yes | `username` | Bulk unfollow accounts that don't follow you back. |

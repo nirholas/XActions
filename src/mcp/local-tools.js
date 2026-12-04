@@ -46,6 +46,14 @@ import {
 } from './composer.js';
 import { clearBookmarksOneByOne } from './clearBookmarks.js';
 import { isLiveRun } from './tool-groups.js';
+import {
+  hasMedia,
+  mediaPaths,
+  sessionClient,
+  uploadAll,
+  postedTweet,
+  targetTweetId,
+} from './mediaLane.js';
 
 // ============================================================================
 // Singleton Browser Management
@@ -740,7 +748,112 @@ async function postAndConfirm(pg, typed, { testids } = {}) {
   return { ok: true, confirmation };
 }
 
-export async function x_post_tweet({ text }) {
+// ----------------------------------------------------------------------------
+// The HTTP lane for posts that attach media (see mediaLane.js)
+// ----------------------------------------------------------------------------
+
+/** A tool result for an error thrown while checking or sending a post over HTTP. */
+function lanefailure(error) {
+  return { success: false, message: error?.message || String(error) };
+}
+
+/**
+ * Upload the files and post once over HTTP.
+ *
+ * @param {object} args
+ * @param {string} args.text
+ * @param {string|string[]} args.mediaPath
+ * @param {string} [args.altText]
+ * @param {string} [args.replyTo] Post to reply to
+ * @param {string} [args.quoteTweetId] Post to quote
+ */
+async function postWithMedia({ text, mediaPath, altText, replyTo, quoteTweetId }) {
+  try {
+    if (typeof text !== 'string' || !text.trim()) return { success: false, message: 'text is required' };
+    const paths = mediaPaths(mediaPath);
+    const client = await sessionClient();
+    const mediaIds = await uploadAll(client, paths, altText);
+    const { postTweet } = await import('../scrapers/twitter/http/actions.js');
+    const { id, url } = postedTweet(await postTweet(client, text, { mediaIds, replyTo, quoteTweetId }));
+    return {
+      success: true,
+      message: replyTo ? 'Reply posted' : quoteTweetId ? 'Quote posted' : 'Tweet posted',
+      tweetId: id,
+      url,
+      mediaIds,
+      ...(replyTo ? { inReplyTo: replyTo } : {}),
+      ...(quoteTweetId ? { quoteOf: quoteTweetId } : {}),
+    };
+  } catch (error) {
+    return lanefailure(error);
+  }
+}
+
+/**
+ * The posts of a thread as `{ text, paths, altText }`, every one checked.
+ *
+ * @throws {Error} Naming the post, for an empty text or a bad `mediaPath`.
+ */
+function threadItems(tweets, defaultAltText) {
+  return tweets.map((tweet, index) => {
+    const item = typeof tweet === 'string' ? { text: tweet } : (tweet || {});
+    const label = `Post ${index + 1} of the thread`;
+    if (typeof item.text !== 'string' || !item.text.trim()) throw new Error(`${label} has no text`);
+    let paths = null;
+    if (hasMedia(item.mediaPath)) {
+      try {
+        paths = mediaPaths(item.mediaPath);
+      } catch (error) {
+        throw new Error(`${label}: ${error.message}`, { cause: error });
+      }
+    }
+    return { text: item.text, paths, altText: item.altText ?? defaultAltText };
+  });
+}
+
+/** Post a thread over HTTP, each post a reply to the one before with its own media. */
+async function postThreadWithMedia(items) {
+  try {
+    const client = await sessionClient();
+    const posts = [];
+    for (const item of items) {
+      posts.push({ text: item.text, mediaIds: item.paths ? await uploadAll(client, item.paths, item.altText) : [] });
+    }
+    const { postThread } = await import('../scrapers/twitter/http/actions.js');
+    const tweetIds = [];
+    try {
+      const created = await postThread(client, posts);
+      for (const result of created) tweetIds.push(postedTweet(result));
+    } catch (error) {
+      if (!Array.isArray(error.partialResults)) throw error;
+      const live = error.partialResults.map(postedTweet);
+      const failedAt = error.failedIndex ?? live.length;
+      return {
+        success: false,
+        message: `Post ${failedAt + 1} of ${posts.length} failed: ${error.message}. ${live.length} earlier post${live.length === 1 ? ' is' : 's are'} live and not rolled back.`,
+        tweetIds: live.map((t) => t.id).filter(Boolean),
+        url: live[0]?.url ?? null,
+        postedCount: live.length,
+        totalCount: posts.length,
+        stoppedAt: failedAt,
+      };
+    }
+    return {
+      success: true,
+      message: `Thread posted (${posts.length} tweets)`,
+      tweetIds: tweetIds.map((t) => t.id).filter(Boolean),
+      url: tweetIds[0]?.url ?? null,
+    };
+  } catch (error) {
+    return lanefailure(error);
+  }
+}
+
+/**
+ * @param {{ text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_post_tweet({ text, mediaPath, altText }) {
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText });
   const { page: pg } = await ensureBrowser();
   if (!(await openComposer(pg))) return { success: false, message: COMPOSE_FAIL.open };
   await randomDelay();
@@ -1020,35 +1133,47 @@ export async function x_update_profile({ name, bio, location, website }) {
 // 17–20. Posting & Content
 // ============================================================================
 
-export async function x_post_thread({ tweets }) {
-  if (!tweets || tweets.length < 2) {
+/**
+ * @param {{ tweets: Array<string|{ text: string, mediaPath?: string|string[], altText?: string }>, altText?: string }} args
+ */
+export async function x_post_thread({ tweets, altText }) {
+  if (!Array.isArray(tweets) || tweets.length < 2) {
     return { success: false, message: 'Thread requires at least 2 tweets' };
   }
+
+  let items;
+  try {
+    items = threadItems(tweets, altText);
+  } catch (error) {
+    return lanefailure(error);
+  }
+  if (items.some((item) => item.paths)) return postThreadWithMedia(items);
+  const texts = items.map((item) => item.text);
 
   const { page: pg } = await ensureBrowser();
   if (!(await openComposer(pg))) return { success: false, message: COMPOSE_FAIL.open };
   await randomDelay();
 
-  if (!(await typeIntoComposer(pg, 0, tweets[0], { delay: 40 }))) {
+  if (!(await typeIntoComposer(pg, 0, texts[0], { delay: 40 }))) {
     return { success: false, message: COMPOSE_FAIL.typed };
   }
   await sleep(500);
 
-  for (let i = 1; i < tweets.length; i++) {
+  for (let i = 1; i < texts.length; i++) {
     // "Add another post" opens the next editor. A thread missing a post must
     // not go out, so a box that never takes its text stops the whole thread.
     await clickIfPresent(pg, '[role="dialog"] [data-testid="addButton"], [data-testid="addButton"]');
     await sleep(500);
-    if (!(await typeIntoComposer(pg, i, tweets[i], { delay: 40 }))) {
+    if (!(await typeIntoComposer(pg, i, texts[i], { delay: 40 }))) {
       return { success: false, message: `Post ${i + 1} of the thread did not reach the composer, so nothing was posted.` };
     }
     await sleep(300);
   }
 
-  const posted = await postAndConfirm(pg, tweets[0]);
+  const posted = await postAndConfirm(pg, texts[0]);
   if (!posted.ok) return { success: false, message: posted.message };
   await randomDelay();
-  return { success: true, message: `Thread posted (${tweets.length} tweets)`, confirmedBy: posted.confirmation.via };
+  return { success: true, message: `Thread posted (${texts.length} tweets)`, confirmedBy: posted.confirmation.via };
 }
 
 export async function x_create_poll({ question, options, durationMinutes = 1440 }) {
@@ -1115,7 +1240,10 @@ export async function x_create_poll({ question, options, durationMinutes = 1440 
   };
 }
 
-export async function x_schedule_post({ text, scheduledAt }) {
+/**
+ * @param {{ text: string, scheduledAt: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_schedule_post({ text, scheduledAt, mediaPath, altText }) {
   // The dialog takes a local date and time, so the date is parsed and
   // checked before anything is opened.
   const when = new Date(scheduledAt);
@@ -1124,6 +1252,26 @@ export async function x_schedule_post({ text, scheduledAt }) {
   }
   if (when.getTime() <= Date.now()) {
     return { success: false, message: 'scheduledAt is in the past; pick a future date/time' };
+  }
+
+  if (hasMedia(mediaPath)) {
+    try {
+      if (typeof text !== 'string' || !text.trim()) return { success: false, message: 'text is required' };
+      const paths = mediaPaths(mediaPath);
+      const client = await sessionClient();
+      const mediaIds = await uploadAll(client, paths, altText);
+      const { schedulePost } = await import('../scrapers/twitter/http/actions.js');
+      const { scheduledTweetId } = await schedulePost(client, text, when, { mediaIds });
+      return {
+        success: true,
+        message: `Tweet scheduled for ${when.toString()}`,
+        scheduledTweetId,
+        scheduledAt: when.toISOString(),
+        mediaIds,
+      };
+    } catch (error) {
+      return lanefailure(error);
+    }
   }
 
   const { page: pg } = await ensureBrowser();
@@ -1196,9 +1344,18 @@ export async function x_delete_tweet({ url }) {
 // 21–25. Engagement
 // ============================================================================
 
-export async function x_reply({ url, text }) {
+/**
+ * @param {{ url?: string, tweetId?: string, text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_reply({ url, tweetId, text, mediaPath, altText }) {
+  const target = targetTweetId(url, tweetId);
+  if (!target) {
+    return { success: false, message: 'x_reply needs the post to reply to: pass a status url (https://x.com/<user>/status/<id>) or a tweetId' };
+  }
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText, replyTo: target });
+
   const { page: pg } = await ensureBrowser();
-  await gotoAndRender(pg, url, '[data-testid="tweetTextarea_0"]');
+  await gotoAndRender(pg, targetTweetId(url) ? url : `https://x.com/i/status/${target}`, '[data-testid="tweetTextarea_0"]');
   await randomDelay();
 
   // The inline reply box is the same contenteditable editor as the compose
@@ -1213,6 +1370,50 @@ export async function x_reply({ url, text }) {
   if (!posted.ok) return { success: false, message: `Could not reply to tweet: ${posted.message}` };
   await randomDelay();
   return { success: true, message: 'Reply posted', confirmedBy: posted.confirmation.via };
+}
+
+/**
+ * Quote a post: the repost menu's Quote option in the browser, or one HTTP
+ * post with the attachment URL when the quote carries media.
+ *
+ * @param {{ tweetUrl?: string, tweetId?: string, text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_quote_tweet({ tweetUrl, tweetId, text, mediaPath, altText }) {
+  const target = targetTweetId(tweetUrl, tweetId);
+  if (!target) {
+    return { success: false, message: 'x_quote_tweet needs the post to quote: pass tweetUrl (https://x.com/<user>/status/<id>) or a tweetId' };
+  }
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText, quoteTweetId: target });
+
+  const quotedUrl = targetTweetId(tweetUrl) ? tweetUrl : `https://x.com/i/status/${target}`;
+  const { page: pg } = await ensureBrowser();
+  await gotoAndRender(pg, quotedUrl, '[data-testid="retweet"]');
+  // Each step is checked: a quote that never reached the composer is a
+  // failure, not a success.
+  const retweetButton = await pg.$('[data-testid="retweet"]');
+  if (!retweetButton) {
+    return { success: false, message: 'The repost button was not on the post', quotedUrl };
+  }
+  await retweetButton.click();
+  await sleep(1000);
+  const quoteOption = await pg.$('text/Quote');
+  if (!quoteOption) {
+    return { success: false, message: 'The Quote option was not in the repost menu', quotedUrl };
+  }
+  await quoteOption.click();
+  await sleep(1500);
+  // The quote opens the same contenteditable composer as a new post, so it
+  // takes the same click-then-keyboard input and the same confirmation.
+  if (!(await typeIntoComposer(pg, 0, text))) {
+    return { success: false, message: 'The quote text did not reach the composer, so nothing was posted', quotedUrl };
+  }
+  await sleep(500);
+  if (!(await clickPostButton(pg))) {
+    return { success: false, message: 'The post button never became enabled, so nothing was posted', quotedUrl };
+  }
+  const confirmation = await confirmPosted(pg, { typed: text });
+  if (!confirmation.ok) return { success: false, message: confirmation.reason, quotedUrl };
+  return { success: true, quotedUrl, text, confirmedBy: confirmation.via };
 }
 
 export async function x_bookmark({ url }) {
@@ -2047,6 +2248,7 @@ export const toolMap = {
   x_delete_tweet,
   // Engagement
   x_reply,
+  x_quote_tweet,
   x_bookmark,
   x_get_bookmarks,
   x_clear_bookmarks,

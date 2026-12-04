@@ -513,6 +513,10 @@ gate cannot be used to spend past a cap.
 | `x_bookmark` | Bookmark a tweet |
 | `x_send_dm` | Send a direct message |
 
+#### Posting with media
+
+`x_post_tweet`, `x_post_thread`, `x_reply`, `x_quote_tweet` and `x_schedule_post` take `mediaPath` (one file path, or up to four; image, GIF or video) and `altText` (applied to each file). With `mediaPath` set, the files are uploaded over HTTP and the post goes out with the media ids, which needs a saved session with a CSRF token (`xactions login`, `xactions connect`, or `XACTIONS_SESSION_COOKIE` plus `XACTIONS_CSRF_TOKEN`). Text-only calls keep using the browser. In `x_post_thread` an entry can be `{ "text": "...", "mediaPath": "...", "altText": "..." }`; each post replies to the one before. `x_reply` and `x_quote_tweet` take a `tweetId` when you have no URL. Files, session and thread items are all checked before the first upload, and a thread that fails partway reports which posts are live. `mediaPath` is refused in remote mode (`XACTIONS_MODE=remote`), because the remote server cannot read files on your machine.
+
 ### AI Tools (free models, no key needed)
 
 | Tool | Description |
