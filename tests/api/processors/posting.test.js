@@ -182,7 +182,7 @@ describe('postTweet', () => {
     const { result, caps } = await runJob('postTweet', { text: 'yes', replyTo: 'https://x.com/a/status/42', quoteTweetId: '43' }, { x });
     const vars = x.named('CreateTweet')[0].variables;
     expect(vars.reply.in_reply_to_tweet_id).toBe('42');
-    expect(vars.attachment_url).toBe('https://x.com/i/web/status/43');
+    expect(vars.attachment_url).toBe('https://x.com/i/status/43');
     expect(result.replyTo).toBe('42');
     expect(caps.charges[0][1]).toBe('reply');
   });
@@ -500,6 +500,9 @@ describe('articleList and articleAnalytics', () => {
     const { result } = await runJob('articleList', {}, { x });
     expect(result).toMatchObject({ account: 'me', count: 2 });
     expect(result.articles[0]).toMatchObject({ articleId: 'a1', tweetId: '11', title: 'First', url: 'https://x.com/i/article/a1' });
+    // The Article link carries the article's id, which the reader cannot use.
+    // postUrl is the reference `xactions article` and x_get_article take.
+    expect(result.articles[0].postUrl).toBe('https://x.com/me/status/11');
     expect(x.named('UserArticlesTweets')[0].variables.userId).toBe('100');
   });
 
