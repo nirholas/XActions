@@ -2315,12 +2315,20 @@ xactions mcp-config [options]
 | `-c, --client <client>` | claude, cursor, windsurf, vscode | `claude` |
 | `--docker` | Run the server from the Docker image with `docker run -i --rm` and the `xactions:/data` volume, instead of `npx` | `false` |
 | `--image <ref>` | With `--docker`: the image to run | `ghcr.io/nirholas/xactions-cli:latest` |
+| `-p, --preset <name>` | Start the server for a job: research, monitor, community-manager, growth, data, read-only, full ([sizes](mcp-setup.md#presets-start-for-a-job)) | asks on a terminal; none when piped |
+
+On an interactive terminal with no `--preset`, the command asks which preset to
+use and shows each one's tool count and schema size. Piped or in a script it
+asks nothing and prints the config with no preset, as before.
 
 **Example:**
 
 ```bash
 # Generate config for Claude Desktop
 xactions mcp-config -c claude
+
+# Start the server for research only (read and analytics tools)
+xactions mcp-config -c claude --preset research --write
 
 # Write directly to Claude config file
 xactions mcp-config -c claude --write
@@ -2854,6 +2862,12 @@ If this looks like a bug in XActions, run `xactions doctor --report` and paste t
 Usage errors (an unknown command, a missing argument) do not get the line.
 
 ## Doctor: query IDs and account pool
+
+`xactions doctor --json` prints the same checks as JSON (sections, each check's
+status, detail and fix, and a summary), with the same exit code. Cookie values
+are never included. `--offline` skips the checks that call x.com (the guest
+reads, whether the saved session still signs in, and `--refresh-ids`), so it is
+instant; the MCP server's `xactions://status` resource is this report.
 
 `xactions doctor` has two extra lines beyond the environment and session checks:
 

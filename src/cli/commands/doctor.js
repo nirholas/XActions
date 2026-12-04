@@ -44,9 +44,10 @@ import {
 } from '../doctor/checks.js';
 import { issueUrl, readSessionSecrets, renderReport, reportTitle } from '../doctor/report.js';
 
-const CONFIG_DIR = xactionsHome();
-const COOKIE_FILE = path.join(CONFIG_DIR, 'cookies.json');
-const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
+// Resolved per call, not at import: the MCP server imports this module and a
+// test or host may point XACTIONS_HOME somewhere else after that.
+const cookieFile = () => path.join(xactionsHome(), 'cookies.json');
+const configFile = () => path.join(xactionsHome(), 'config.json');
 
 /** A stable, public, high-traffic account to probe the guest tier with. */
 const PROBE_ACCOUNT = 'nasa';
@@ -145,6 +146,8 @@ async function checkTimeline() {
  * @returns {Promise<CheckResult & {cookies?: Record<string, string>, cookieString?: string}>}
  */
 export async function checkSessionStored(env = process.env) {
+  const COOKIE_FILE = cookieFile();
+  const CONFIG_FILE = configFile();
   if (env.XACTIONS_SESSION_COOKIE) {
     if (!env.XACTIONS_CSRF_TOKEN) {
       return {
@@ -222,6 +225,8 @@ export async function checkSessionStored(env = process.env) {
  * @returns {Promise<CheckResult>}
  */
 async function checkSessionLive(stored) {
+  const COOKIE_FILE = cookieFile();
+  const CONFIG_FILE = configFile();
   if (stored.status === 'warn') {
     return { status: 'warn', detail: 'Skipped, no session saved' };
   }

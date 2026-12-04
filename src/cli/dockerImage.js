@@ -31,12 +31,13 @@ export const DOCKER_VOLUME = 'xactions:/data';
  * the volume by `xactions login`.
  *
  * @param {string} [image]
+ * @param {{preset?: string | null}} [options]  `preset` starts the server for one job
  * @returns {{command: string, args: string[], env: Record<string, string>}}
  */
-export function dockerMcpEntry(image = DOCKER_IMAGE) {
+export function dockerMcpEntry(image = DOCKER_IMAGE, { preset } = {}) {
   return {
     command: 'docker',
-    args: ['run', '-i', '--rm', '-v', DOCKER_VOLUME, '-e', 'XACTIONS_SESSION_COOKIE', image, 'mcp'],
+    args: ['run', '-i', '--rm', '-v', DOCKER_VOLUME, '-e', 'XACTIONS_SESSION_COOKIE', image, 'mcp', ...(preset ? ['--preset', preset] : [])],
     env: {
       XACTIONS_SESSION_COOKIE: 'your_auth_token_here',
     },
