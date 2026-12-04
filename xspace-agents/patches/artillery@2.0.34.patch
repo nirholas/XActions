@@ -1,0 +1,52 @@
+diff --git a/dist/lib/cmds/run.js b/dist/lib/cmds/run.js
+index cfd733b0d62965b6874d8b2824746b0ee8be041e..6be0b9ae75e91cdd0787a868a0788f8e2fc5dd90 100644
+--- a/dist/lib/cmds/run.js
++++ b/dist/lib/cmds/run.js
+@@ -9,7 +9,7 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
+ import { createRequire } from 'node:module';
+ import { promisify as p } from 'node:util';
+ import { Args, Command, Flags } from '@oclif/core';
+-import _csv from 'csv-parse';
++import { parse as _csv } from 'csv-parse';
+ import createDebug from 'debug';
+ import { CommonRunFlags } from "../cli/common-flags.js";
+ const debug = createDebug('commands:run');
+diff --git a/dist/lib/util/prepare-test-execution-plan.js b/dist/lib/util/prepare-test-execution-plan.js
+index 52236a66d6ecef4b25b1337252435e1f6be03658..9649c0d98ba31b6a98de571b17395eefb267c745 100644
+--- a/dist/lib/util/prepare-test-execution-plan.js
++++ b/dist/lib/util/prepare-test-execution-plan.js
+@@ -2,7 +2,7 @@ import fs from 'node:fs';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { promisify as p } from 'node:util';
+-import csv from 'csv-parse';
++import { parse as csv } from 'csv-parse';
+ import createDebug from 'debug';
+ const debug = createDebug('artillery');
+ // Used for: loading user-provided .js scripts and esbuild-generated
+diff --git a/lib/cmds/run.ts b/lib/cmds/run.ts
+index 1d7eb6fa98c66aaad4fcba8dde2b4bc5d7162e8e..bf1a23bca61c6a2eb9510f700e3f080391632a4c 100644
+--- a/lib/cmds/run.ts
++++ b/lib/cmds/run.ts
+@@ -1,7 +1,7 @@
+ import { createRequire } from 'node:module';
+ import { promisify as p } from 'node:util';
+ import { Args, Command, Flags } from '@oclif/core';
+-import _csv from 'csv-parse';
++import { parse as _csv } from 'csv-parse';
+ import createDebug from 'debug';
+ import { CommonRunFlags } from '../cli/common-flags.ts';
+ 
+diff --git a/lib/util/prepare-test-execution-plan.ts b/lib/util/prepare-test-execution-plan.ts
+index f8ea361d5a55c8f6ef46a2f19c6f283de35adc09..706c1b504cd00de6e80aafaef29ecdf3aa55a107 100644
+--- a/lib/util/prepare-test-execution-plan.ts
++++ b/lib/util/prepare-test-execution-plan.ts
+@@ -2,7 +2,7 @@ import fs from 'node:fs';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { promisify as p } from 'node:util';
+-import csv from 'csv-parse';
++import { parse as csv } from 'csv-parse';
+ import createDebug from 'debug';
+ 
+ const debug = createDebug('artillery');
