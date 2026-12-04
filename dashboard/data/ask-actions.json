@@ -1,4 +1,4 @@
-{"version":1,"digest":"ca5e9c8714be029f","counts":{"cli":167,"mcp":165,"script":171},"actions":[
+{"version":1,"digest":"97541a0adfd546dc","counts":{"cli":167,"mcp":165,"script":171},"actions":[
 {"kind":"cli","id":"account-add","title":"xactions account add <org> <handle>","command":"xactions account add <org> <handle>","description":"Connect an account the organization runs; the session is checked against the handle","alias":null,"path":"src/cli/commands/org.js"},
 {"kind":"cli","id":"account-list","title":"xactions account list <org>","command":"xactions account list <org>","description":"List connected accounts","alias":null,"path":"src/cli/commands/org.js"},
 {"kind":"cli","id":"account-remove","title":"xactions account remove <org> <handle>","command":"xactions account remove <org> <handle>","description":"Disconnect an account and delete its saved session","alias":null,"path":"src/cli/commands/org.js"},
@@ -296,7 +296,7 @@
 {"kind":"mcp","id":"x_rss_add","title":"x_rss_add","description":"Subscribe to an RSS or Atom feed URL so new entries can be turned into tweet drafts by x_rss_check.","required":["name","url"],"path":"src/mcp/server.js"},
 {"kind":"mcp","id":"x_rss_check","title":"x_rss_check","description":"Poll the subscribed RSS feeds for entries published since the last check and stage them as tweet drafts.","required":["text"],"path":"src/mcp/server.js"},
 {"kind":"mcp","id":"x_rss_drafts","title":"x_rss_drafts","description":"List the tweet drafts generated from RSS feed entries, ready for review, editing, or posting.","required":["text"],"path":"src/mcp/server.js"},
-{"kind":"mcp","id":"x_schedule_add","title":"x_schedule_add","description":"Add a cron job to the local scheduler — a shell/xactions command run on a cron expression (persisted in ~/.xactions/scheduler.json). Returns the registered job name.","required":["name","cron"],"path":"src/mcp/server.js"},
+{"kind":"mcp","id":"x_schedule_add","title":"x_schedule_add","description":"Add a cron job to the local scheduler: an xactions CLI command (not a shell command) run on a cron expression, persisted in ~/.xactions/scheduler.json. Returns the registered job name and command.","required":["name","cron"],"path":"src/mcp/server.js"},
 {"kind":"mcp","id":"x_schedule_list","title":"x_schedule_list","description":"List every job registered in the local scheduler with its name, cron expression, command, enabled flag, and last-run status.","required":["name"],"path":"src/mcp/server.js"},
 {"kind":"mcp","id":"x_schedule_post","title":"x_schedule_post","description":"Schedule a tweet for future posting (requires Premium).","required":["text","scheduledAt"],"path":"src/mcp/server.js"},
 {"kind":"mcp","id":"x_schedule_remove","title":"x_schedule_remove","description":"Remove a job from the local scheduler by its name so it never runs again.","required":["name"],"path":"src/mcp/server.js"},

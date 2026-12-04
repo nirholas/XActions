@@ -24,33 +24,37 @@ Available via: **CLI**, **MCP tools**, **API**, and **Node.js library**.
 ### CLI
 
 ```bash
-# Add a daily snapshot job at 9 AM
-unfollowx schedule add daily-snapshot "0 9 * * *" -c snapshot
+# Save the follower list every day at 9 AM
+xactions schedule add daily-followers "0 9 * * *" -c "followers nichxbt --limit 100 --output followers.json"
 
-# Add an hourly engagement check
-unfollowx schedule add engagement-check "0 * * * *" -c engagement
+# Search a topic every hour
+xactions schedule add hourly-search "0 * * * *" -c 'search "agent skills" --limit 20 --output latest.json'
 
 # List all jobs
-unfollowx schedule list
+xactions schedule list
 
 # Run a job immediately
-unfollowx schedule run daily-snapshot
+xactions schedule run daily-followers
 
 # Remove a job
-unfollowx schedule remove daily-snapshot
+xactions schedule remove daily-followers
 ```
+
+`-c` is required and takes an xactions command line, with or without the
+leading `xactions`. Quoted arguments stay whole. A job never runs through a
+shell, so pipes and redirects are not available.
 
 ### MCP (AI Agents)
 
 ```
 Tool: x_schedule_add
-Args: { "name": "daily-snapshot", "cron": "0 9 * * *", "command": "snapshot" }
+Args: { "name": "daily-followers", "cron": "0 9 * * *", "command": "followers nichxbt --limit 100 --output followers.json" }
 
 Tool: x_schedule_list
 Args: {}
 
 Tool: x_schedule_remove
-Args: { "name": "daily-snapshot" }
+Args: { "name": "daily-followers" }
 ```
 
 ### Node.js
@@ -63,10 +67,10 @@ await scheduler.load();
 
 // Add a job
 scheduler.addJob({
-  name: 'daily-snapshot',
+  name: 'daily-followers',
   cron: '0 9 * * *',       // Every day at 9 AM
-  command: 'snapshot',
-  args: ['nichxbt'],
+  command: 'followers nichxbt --limit 100',
+  args: ['--output', 'followers.json'],   // appended to the command
   enabled: true,
   maxRetries: 2,
   timeout: 300000           // 5 minute timeout
@@ -81,14 +85,14 @@ scheduler.on('job:complete', ({ name, result, duration }) => {
 });
 
 scheduler.on('job:error', ({ name, error }) => {
-  console.error(`${name} failed: ${error.message}`);
+  console.error(`${name} failed: ${error}`);
 });
 
 // Run a job immediately
-await scheduler.runJobNow('daily-snapshot');
+await scheduler.runJobNow('daily-followers');
 
 // View history
-const history = await scheduler.getJobHistory('daily-snapshot', 10);
+const history = await scheduler.getJobHistory('daily-followers', 10);
 
 // Stop
 scheduler.stop();
@@ -102,13 +106,13 @@ GET /api/schedule
 
 # Add a job
 POST /api/schedule
-{ "name": "daily-snapshot", "cron": "0 9 * * *", "action": "snapshot" }
+{ "name": "daily-followers", "cron": "0 9 * * *", "command": "followers nichxbt --limit 100 --output followers.json" }
 
-# Run immediately
-POST /api/schedule/daily-snapshot/run
+# Run immediately: 200 when the command exits 0, 500 with the run record when it fails
+POST /api/schedule/daily-followers/run
 
 # Remove a job
-DELETE /api/schedule/daily-snapshot
+DELETE /api/schedule/daily-followers
 ```
 
 ---
@@ -118,8 +122,7 @@ DELETE /api/schedule/daily-snapshot
 ```
 src/scheduler/
 ├── scheduler.js       → Cron engine (node-cron) + job persistence
-├── webhookTrigger.js  → Express webhook routes
-└── index.js           → Re-exports
+└── webhookTrigger.js  → Express webhook routes
 
 api/routes/schedule.js → REST API endpoints
 dashboard/calendar.html → Visual calendar UI
@@ -128,7 +131,7 @@ dashboard/calendar.html → Visual calendar UI
 ### Data Storage
 
 - **Jobs:** `~/.xactions/scheduler.json`
-- **History:** `~/.xactions/scheduler-history/{jobName}.jsonl`
+- **History:** `~/.xactions/scheduler-history/{jobName}_{timestamp}.log`
 
 ---
 
@@ -222,7 +225,7 @@ name to anyone who asked, and was removed.
 
 | Method | Description |
 |---|---|
-| `load()` | Load saved jobs from disk |
+| `load()` | Reconcile the jobs in memory with `scheduler.json`: adds, updates and drops to match the file |
 | `addJob(config)` | Add a new cron job |
 | `removeJob(name)` | Remove a job |
 | `enableJob(name)` | Enable a disabled job |

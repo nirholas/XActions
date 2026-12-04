@@ -135,9 +135,11 @@ export async function postTweet(client, text, options = {}) {
     };
   }
 
-  // Quote tweet
+  // Quote tweet. CreateTweet refuses the /i/web/status/ form with
+  // "attachment_url parameter is invalid" (error 44); /i/status/ is the form
+  // it accepts, and the one src/client/api/tweets.js already sends.
   if (quoteTweetId) {
-    variables.attachment_url = `https://x.com/i/web/status/${quoteTweetId}`;
+    variables.attachment_url = `https://x.com/i/status/${quoteTweetId}`;
   }
 
   const json = await client.graphql(queryId, operationName, variables, {
@@ -156,6 +158,10 @@ export async function postTweet(client, text, options = {}) {
  * @param {object} [options]
  * @param {boolean} [options.premium=false]
  * @returns {Promise<object[]>} array of created tweet objects
+ * @throws {Error} When a post fails, or comes back without an id while more
+ *   posts remain. The error carries `partialResults` (what was created before
+ *   it, in order) and `failedIndex` (the post that stopped the thread);
+ *   `missingId` is true in the second case.
  */
 export async function postThread(client, tweets, options = {}) {
   requireAuth(client);
@@ -179,7 +185,16 @@ export async function postThread(client, tweets, options = {}) {
       tweetOptions.replyTo = previousTweetId;
     }
 
-    const result = await postTweet(client, text, tweetOptions);
+    let result;
+    try {
+      result = await postTweet(client, text, tweetOptions);
+    } catch (error) {
+      // The posts before this one are live. Say which, so the caller can
+      // resume from `failedIndex` instead of posting them a second time.
+      error.partialResults = results;
+      error.failedIndex = i;
+      throw error;
+    }
     results.push(result);
 
     // Extract tweet ID for the next reply in the chain
@@ -188,6 +203,19 @@ export async function postThread(client, tweets, options = {}) {
       result?.legacy?.id_str ??
       result?.tweet?.rest_id ??
       null;
+
+    // Without an id the next post has nothing to reply to, and would go out
+    // as an unrelated root post. Stop rather than scatter the rest of the
+    // thread across the timeline.
+    if (!previousTweetId && i < tweets.length - 1) {
+      const error = new TwitterApiError(
+        `Post ${i + 1} of ${tweets.length} was sent but X returned no id for it, so the thread stopped there`,
+      );
+      error.partialResults = results;
+      error.failedIndex = i;
+      error.missingId = true;
+      throw error;
+    }
 
     // Rate-limit safety: delay between posts (skip after the last one)
     if (i < tweets.length - 1) {

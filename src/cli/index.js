@@ -3257,13 +3257,22 @@ program
 
 const schedCmd = program.command('schedule').description('Cron-based task scheduler');
 
-schedCmd.command('add <name> <cron>').description('Add scheduled job').option('-c, --command <cmd>', 'Command to run').action(async (name, cron, options) => {
+schedCmd.command('add <name> <cron>').description('Add scheduled job').option('-c, --command <cmd>', 'xactions command to run, for example "followers nichxbt --limit 100" (required; not a shell command)').action(async (name, cron, options) => {
   try {
+    // A job runs the xactions CLI, never a shell. There is no useful default:
+    // the old one (echo "Job: <name>") was not an xactions command, so every
+    // job added without -c failed the first time cron fired it.
+    const command = (options.command || '').trim();
+    if (!command) {
+      console.error(chalk.red('❌ --command is required: the xactions command to run on schedule, for example -c "followers nichxbt --limit 100"'));
+      process.exitCode = 1;
+      return;
+    }
     const { getScheduler } = await import('../scheduler/scheduler.js');
     const scheduler = getScheduler();
     await scheduler.load();
-    scheduler.addJob({ name, cron, command: options.command || 'echo "Job: ' + name + '"' });
-    console.log(chalk.green(`✅ Job "${name}" scheduled: ${cron}`));
+    scheduler.addJob({ name, cron, command });
+    console.log(chalk.green(`✅ Job "${name}" scheduled: ${cron} → ${command}`));
   } catch (error) { console.error(chalk.red(`❌ ${error.message}`)); process.exitCode = 1; }
 });
 

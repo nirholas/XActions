@@ -1784,13 +1784,14 @@ const TOOLS = [
   // ── 09-F: Scheduler ──
   {
     name: 'x_schedule_add',
-    description: 'Add a cron job to the local scheduler — a shell/xactions command run on a cron expression (persisted in ~/.xactions/scheduler.json). Returns the registered job name.',
+    description: 'Add a cron job to the local scheduler: an xactions CLI command (not a shell command) run on a cron expression, persisted in ~/.xactions/scheduler.json. Returns the registered job name and command.',
     inputSchema: {
       type: 'object',
       properties: {
         name: { type: 'string', description: 'Job name' },
         cron: { type: 'string', description: 'Cron expression (e.g. "0 9 * * *" for 9am daily)' },
-        action: { type: 'string', description: 'Action/command to run' },
+        command: { type: 'string', description: 'The xactions command line to run, without the leading "xactions", e.g. "followers nichxbt --limit 100 --output daily.json"' },
+        action: { type: 'string', description: 'Older name for command; used when command is not given' },
       },
       required: ['name', 'cron'],
     },
@@ -4343,8 +4344,14 @@ async function executeCompetitiveTool(name, args) {
       const { getScheduler } = await import('../scheduler/scheduler.js');
       const scheduler = getScheduler();
       await scheduler.load();
-      scheduler.addJob({ name: args.name, cron: args.cron, command: args.action || args.name });
-      return { status: 'scheduled', name: args.name, cron: args.cron };
+      // `command` is the name the scheduler, the CLI and the REST route use;
+      // `action` is this tool's older name for the same thing.
+      const command = String(args.command ?? args.action ?? '').trim();
+      if (!command) {
+        throw new Error('x_schedule_add needs `command`: the xactions command to run on schedule, for example "followers nichxbt --limit 100". It is not a shell command.');
+      }
+      scheduler.addJob({ name: args.name, cron: args.cron, command });
+      return { status: 'scheduled', name: args.name, cron: args.cron, command };
     }
     case 'x_schedule_list': {
       const { getScheduler } = await import('../scheduler/scheduler.js');
@@ -4356,7 +4363,11 @@ async function executeCompetitiveTool(name, args) {
       const { getScheduler } = await import('../scheduler/scheduler.js');
       const scheduler = getScheduler();
       await scheduler.load();
-      return scheduler.removeJob(args.name);
+      // removeJob reports a missing job as { error } rather than throwing.
+      // Returned as it is, the tool call would read as a success.
+      const removed = scheduler.removeJob(args.name);
+      if (removed?.error) throw new Error(removed.error);
+      return removed;
     }
 
     // ── 09-H: Evergreen ──

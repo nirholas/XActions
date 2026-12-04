@@ -2011,12 +2011,13 @@ xactions schedule add <name> <cron> [options]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `-c, --command <cmd>` | Command to execute | **required** |
+| `-c, --command <cmd>` | The xactions command to run, with or without the leading `xactions`. Not a shell command: no pipes or redirects | **required** |
 
 **Example:**
 
 ```bash
 xactions schedule add morning-scrape "0 9 * * *" -c "xactions followers nichxbt -l 100 -o daily.json"
+xactions schedule add hourly-search "0 * * * *" -c 'search "agent skills" --limit 20 --output latest.json'
 ```
 
 ### xactions schedule list
@@ -2039,7 +2040,7 @@ xactions schedule remove <name>
 
 ### xactions schedule run
 
-Run a job immediately (ignoring cron schedule).
+Run a job immediately (ignoring cron schedule). Exits 1 when the job does not exist or its command fails.
 
 ```bash
 xactions schedule run <name>
