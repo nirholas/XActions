@@ -749,7 +749,7 @@ describe('automation', () => {
 
     const quoted = await h.run('quoteTweetAuto', { keywords: 'news', commentTemplate: 'Worth reading, @{username}', limit: 1 }, { key: 'session' });
     expect(quoted.succeeded).toBe(1);
-    expect(h.world.writes[0].variables).toMatchObject({ tweet_text: 'Worth reading, @alice', attachment_url: 'https://x.com/i/web/status/8101' });
+    expect(h.world.writes[0].variables).toMatchObject({ tweet_text: 'Worth reading, @alice', attachment_url: 'https://x.com/i/status/8101' });
   });
 
   it('plugReplies plugs only the account\'s own posts above minLikes', async () => {
