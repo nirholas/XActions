@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -172,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -211,7 +216,8 @@ Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbs
   <a href="https://www.npmjs.com/package/xactions"><img src="https://img.shields.io/npm/v/xactions.svg?style=flat-square&color=cb3837&label=npm" alt="npm version"></a>&nbsp;
   <a href="https://www.npmjs.com/package/xactions"><img src="https://img.shields.io/npm/dm/xactions.svg?style=flat-square&color=cb3837&label=downloads" alt="npm downloads"></a>&nbsp;
   <a href="https://github.com/nirholas/XActions/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-green?style=flat-square" alt="Apache 2.0 License"></a>&nbsp;
-  <a href="https://github.com/nirholas/xactions"><img src="https://img.shields.io/github/stars/nirholas/xactions?style=flat-square&color=f5c542&label=stars" alt="Stars"></a>
+  <a href="https://github.com/nirholas/xactions"><img src="https://img.shields.io/github/stars/nirholas/xactions?style=flat-square&color=f5c542&label=stars" alt="Stars"></a>&nbsp;
+  <a href="https://xactions.app/status"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnirholas%2FXActions%2Fstatus%2Fbadge.json&style=flat-square" alt="Verified against x.com: date of the last nightly check"></a>
 </p><p>
   <a href="/docs/guides/mcp-setup"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="165 MCP Tools"></a>&nbsp;
   <a href="https://smithery.ai/server/xactions"><img src="https://smithery.ai/badge/xactions" alt="Smithery"></a>&nbsp;
@@ -362,7 +368,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </tr>
 <tr>
 <td><strong>CLI</strong></td>
-<td align="center">✅ 60 commands</td>
+<td align="center">✅ 61 commands</td>
 <td align="center">❌</td>
 <td align="center">✅</td>
 <td align="center">❌</td>
@@ -627,7 +633,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </thead>
 <tbody><tr>
 <td><strong>The official X API, if you have keys</strong></td>
-<td>An optional keyed lane beside the no-key one: every operation in X&#39;s published API v2 OpenAPI document (274 of them) by operation id, from <code>xactions xapi call &lt;op&gt;</code>, from <code>import { clientFromStore } from &#39;xactions/xapi&#39;</code>, and from five <code>x_api_*</code> MCP tools. Parameters are checked against the spec before sending, 429s are waited out from the reset header, pagination and streams are handled, and <code>xactions xapi auth login</code> runs OAuth 2.0 with PKCE. Nothing in the no-key lane needs it. <a href="/docs/guides/readme">Docs</a>.</td>
+<td>An optional keyed lane beside the no-key one: every operation in X&#39;s published API v2 OpenAPI document (274 of them) by operation id, from <code>xactions xapi call &lt;op&gt;</code>, from <code>import { clientFromStore } from &#39;xactions/xapi&#39;</code>, and from five <code>x_api_*</code> MCP tools. Parameters are checked against the spec before sending, 429s are waited out from the reset header, pagination and streams are handled, and <code>xactions xapi auth login</code> runs OAuth 2.0 with PKCE. Nothing in the no-key lane needs it. <a href="/docs/x-api/readme">Docs</a>.</td>
 </tr>
 <tr>
 <td><strong>Delete every reply you sent one account</strong></td>
@@ -639,7 +645,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </tr>
 <tr>
 <td><strong>A CLI you can find your way around</strong></td>
-<td>All 60 commands are now grouped by task instead of listed alphabetically. <code>xactions quickstart</code> gives a guided first run that adapts to what you already have set up.</td>
+<td>All 61 commands are now grouped by task instead of listed alphabetically. <code>xactions quickstart</code> gives a guided first run that adapts to what you already have set up.</td>
 </tr>
 <tr>
 <td><strong>Tab completion</strong></td>
@@ -786,7 +792,18 @@ Chromium download. Every HTTP read and the MCP server work without them;
 </tr>
 <tr>
 <td><strong>Browser</strong></td>
-<td><p>No install needed. Copy-paste scripts into your browser console on x.com</p>
+<td><p>No install needed. Copy-paste scripts into your browser console on x.com,
+or <a href="/docs/guides/browser-scripts#install-as-a-userscript">install them as userscripts</a>
+in Tampermonkey or Violentmonkey to run them from a menu, keep their settings,
+and get updates.</p>
+</td>
+</tr>
+<tr>
+<td><strong>Contribute</strong></td>
+<td><p><a target="_blank" rel="noopener noreferrer" href="https://codespaces.new/nirholas/XActions?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces"></a></p>
+<p>A ready workspace with dependencies installed, tests runnable and <code>xactions</code> on
+the path. Also opens locally as a dev container: see
+<a href="/docs/project/contributing#develop-in-a-container">Develop in a container</a>.</p>
 </td>
 </tr>
 </table><hr>
@@ -851,32 +868,42 @@ Chromium download. Every HTTP read and the MCP server work without them;
 </details><hr>
 <p><a id="self-hosting"></a></p>
 <h2 id="-docker">🐳 Docker</h2>
-<p>Run XActions anywhere with one command. The image carries the CLI, the MCP
-server and the API backend; the CLI is not on the image&#39;s <code>PATH</code>, so call it
-through <code>node</code>:</p>
-<pre><code class="language-bash"># Quick start
-docker build -t xactions .
-docker run --rm xactions node src/cli/index.js profile nasa
-
-# Run the MCP server over stdio for a local client (-i keeps stdin open)
-docker run -i --rm -e XACTIONS_SESSION_COOKIE=your_cookie xactions node src/mcp/server.js
-
-# Run the MCP server over HTTP on port 8787 (it binds 127.0.0.1 unless told otherwise)
-docker run --rm -p 8787:8787 -e XACTIONS_SESSION_COOKIE=your_cookie -e XACTIONS_MCP_TOKEN=your_token \
-  xactions node src/mcp/server.js --http --host 0.0.0.0
+<p>No Node on the machine? The CLI and the MCP server ship as an image:</p>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli profile nasa
 </code></pre>
-<p><code>XACTIONS_SESSION_COOKIE</code> is read by the MCP server. The CLI reads its session
-from <code>XACTIONS_HOME</code> instead (see <code>xactions login</code>), so a public read such as
-<code>profile</code> needs nothing and a logged-in read needs that directory.</p>
-<p>With no command, the container starts the self-hosted API backend
-(<code>api/server.js</code>) on port 3001, which exits unless <code>DATABASE_URL</code> and
-<code>JWT_SECRET</code> are set. Docker Compose provides the database and runs the API with
-PostgreSQL, Redis and the job worker; set <code>JWT_SECRET</code> and <code>SESSION_SECRET</code> in <code>.env</code> first
-(start from <code>.env.example</code>), because Compose refuses to start without them:</p>
+<p>Add <code>-v xactions:/data</code> to keep the session, the query-ID cache, checkpoints and
+the action ledger between runs:</p>
+<pre><code class="language-bash"># Log in once, from an exported cookies file; the session lands in the volume
+docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - &lt; cookies.txt
+
+# Every later run reads it
+docker run --rm -v xactions:/data ghcr.io/nirholas/xactions-cli followers nasa --limit 200 --compact
+
+# Or pass the auth_token per run instead
+docker run --rm -e XACTIONS_SESSION_COOKIE ghcr.io/nirholas/xactions-cli search &quot;mcp server&quot; --compact
+</code></pre>
+<p>The MCP server is the same image. Print a client config that runs it with
+<code>docker run -i --rm</code> and the volume, or serve Streamable HTTP on a port:</p>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker
+docker run --rm -p 3000:3000 -e XACTIONS_MCP_TOKEN=change-me -v xactions:/data ghcr.io/nirholas/xactions-cli mcp --http
+</code></pre>
+<p>The default tag has no browser: HTTP reads, the guest tier and MCP.
+<code>ghcr.io/nirholas/xactions-cli:browser</code> adds Chromium for the commands that drive
+one (<code>bulk</code>, <code>persona run</code>, the MCP write tools). Neither carries the API
+server&#39;s database stack. Details, volumes and building it yourself:
+<a href="/docs/guides/docker">docs/docker.md</a>.</p>
+<p>The API server and dashboard are a separate image, <code>ghcr.io/nirholas/xactions</code>,
+built from the root <a href="https://github.com/nirholas/XActions/blob/main/Dockerfile">Dockerfile</a>. It also carries the CLI and the
+MCP server, but the CLI is not on its <code>PATH</code>, so call it through <code>node</code>
+(<code>docker run --rm xactions node src/cli/index.js profile nasa</code>). With no
+command, the container starts the self-hosted API backend (<code>api/server.js</code>) on
+port 3001, which exits unless <code>DATABASE_URL</code> and <code>JWT_SECRET</code> are set. Docker
+Compose provides the database and runs the API with PostgreSQL, Redis and the
+job worker; set <code>JWT_SECRET</code> and <code>SESSION_SECRET</code> in <code>.env</code> first (start from
+<code>.env.example</code>), because Compose refuses to start without them:</p>
 <pre><code class="language-bash">docker compose up
 </code></pre>
-<p>See <a href="https://github.com/nirholas/XActions/blob/main/Dockerfile">Dockerfile</a> for details, and
-<a href="/docs/guides/deployment">docs/deployment.md</a> for Railway, Fly.io, Render and
+<p>See <a href="/docs/guides/deployment">docs/deployment.md</a> for Railway, Fly.io, Render and
 Cloudflare.</p>
 <hr>
 <h2 id="-claude-tutorials">📝 Claude Tutorials</h2>
@@ -1120,7 +1147,7 @@ xactions tweets NASA --limit 50 --json | jq -r &#39;.[].text&#39;
 <pre><code class="language-bash">xactions connect
 xactions search &quot;your topic&quot; --limit 50
 </code></pre>
-<p>All 60 commands, grouped by task, and tab completion: <a href="#-cli-reference">CLI Reference</a>.</p>
+<p>All 61 commands, grouped by task, and tab completion: <a href="#-cli-reference">CLI Reference</a>.</p>
 <h3 id="example-1-unfollow-non-followers-30-seconds">Example 1: Unfollow Non-Followers (30 seconds)</h3>
 <p><strong>Browser Console</strong>: <em>No install required!</em></p>
 <pre><code class="language-javascript">// Go to: x.com/YOUR_USERNAME/following
@@ -1710,7 +1737,92 @@ xactions followers YOUR_USERNAME --output snapshot2.json
 <pre><code class="language-bash">npx xactions mcp-config --client claude
 npx xactions mcp-config --client cursor
 npx xactions mcp-config --client windsurf
+npx xactions mcp-config --preset research   # write a preset into the config (asks which one on a terminal)
 </code></pre>
+<h3 id="start-for-a-job-presets">Start for a job: presets</h3>
+<p>The full tool list costs a client a lot of context before it reads a single
+tweet. A preset starts the server for one job and loads only what that job
+needs:</p>
+<pre><code class="language-bash">npx xactions-mcp --preset research          # or XACTIONS_MCP_PRESET=research
+npx xactions-mcp --list-presets             # every preset with its size
+</code></pre>
+<!-- mcp-presets:start (generated by scripts/sync-mcp-presets.mjs) -->
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>For</th>
+<th>Selects</th>
+<th>Tools listed</th>
+<th>Schema</th>
+<th>Approval default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>research</code></td>
+<td>Reading accounts, posts, threads and search results, and analysing them. Nothing is posted.</td>
+<td><code>read</code>, <code>analytics</code></td>
+<td>56</td>
+<td>25 KB (34%)</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>Watching accounts, keywords and followers over time, with alerts and reports.</td>
+<td><code>read</code>, <code>monitoring</code>, <code>analytics</code></td>
+<td>70</td>
+<td>32 KB (42%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>community-manager</code></td>
+<td>Running an account day to day: replies, posts, DMs and lists, every write held for approval.</td>
+<td><code>read</code>, <code>write</code>, <code>dm</code>, <code>lists</code>, <code>drafts</code>, <code>x_detect_unfollowers</code>, <code>x_analyze_sentiment</code></td>
+<td>58</td>
+<td>22 KB (30%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>growth</code></td>
+<td>Growing an account: posting, engagement automation and personas, with timing data.</td>
+<td><code>read</code>, <code>write</code>, <code>automation</code>, <code>persona</code>, <code>drafts</code>, <code>x_best_time_to_post</code>, <code>x_growth_rate</code></td>
+<td>69</td>
+<td>32 KB (43%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>Exporting, converting and analysing account data and follower graphs.</td>
+<td><code>read</code>, <code>data</code>, <code>graph</code></td>
+<td>49</td>
+<td>20 KB (27%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>read-only</code></td>
+<td>Every tool without a side effect on the account, across all groups.</td>
+<td>everything minus <code>writes</code></td>
+<td>129</td>
+<td>56 KB (75%)</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Every tool. The largest context cost; writes are held for approval by default.</td>
+<td>everything</td>
+<td>164</td>
+<td>74 KB (99%)</td>
+<td>on</td>
+</tr>
+</tbody></table>
+<!-- mcp-presets:end --><p><code>--tools</code> adds to a preset and <code>--exclude</code> removes from it, last. A preset that
+includes a write tool holds writes for approval unless you pass
+<code>--no-require-approval</code> or set <code>XACTIONS_MCP_REQUIRE_APPROVAL</code> yourself. With
+no preset and no filter, the server serves every tool, as it always has.</p>
+<p>The server also serves the skills as MCP prompts (a slash command per skill in
+Claude Code), and the skill files and <code>xactions doctor</code> status as resources, so
+every MCP client gets them, not only the ones that install skill files. See
+<a href="/docs/guides/mcp-setup#prompts-and-resources">docs/mcp-setup.md</a>.</p>
 <p><a id="available-mcp-tools-152"></a></p>
 <h3 id="available-mcp-tools-165">Available MCP Tools (165)</h3>
 <table>
@@ -1835,7 +1947,7 @@ curl -X POST http://localhost:3000/mcp \
 Cloudflare.</p>
 <h3 id="install-into-claude-desktop-with-no-config-file">Install into Claude Desktop with no config file</h3>
 <p>The <code>.mcpb</code> bundle carries the server and its dependencies and prompts for the
-session cookie and the tool groups at install time. Download it from the
+session cookie, a preset and the tool groups at install time. Download it from the
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/xactions/releases">latest release</a> and drag it
 onto Claude Desktop &gt; Settings &gt; Extensions.</p>
 <h3 id="example-prompts">Example Prompts</h3>
@@ -1919,7 +2031,7 @@ const summary = await leaveSpace();
 <p>📖 <strong>Full guide</strong>: <a href="/docs/guides/spaces-agent">docs/spaces-agent.md</a>: configuration, environment variables, events, multi-agent setup, and examples.</p>
 <hr>
 <h2 id="-cli-reference">💻 CLI Reference</h2>
-<p>60 commands, grouped by task, with 106 subcommands under them. Run <code>xactions</code>
+<p>61 commands, grouped by task, with 106 subcommands under them. Run <code>xactions</code>
 with no arguments for the grouped screen, <code>xactions help &lt;command&gt;</code> for one
 command, and <code>xactions completion bash|zsh|fish</code> for tab completion generated
 from the live command tree.</p>
@@ -2192,8 +2304,8 @@ examples/       Runnable programs, from a profile lookup to the MCP draft gate
 prompts/        Prompt library for coding agents
 
 tests/          Vitest suite
-scripts/        The 95 browser console scripts, plus build, docs and
-                maintenance tooling. twitter/ holds standalone console variants
+scripts/        Build, docs and maintenance tooling. The console scripts that used
+                to live here and in twitter/ are generated copies of browser/ files
 config/         Agent, niche and persona configuration
 prisma/         Database schema and migrations
 deploy/         Cloudflare and GCP deployment assets
@@ -2294,7 +2406,7 @@ bug report earns a place there as surely as a merged PR.</p>
 <li><a href="/docs/guides/automation">Automation Guide</a></li>
 <li><a href="/docs/guides/monitoring">Monitoring Guide</a></li>
 <li><a href="/docs/guides/examples">Examples</a> has copy-paste snippets.</li>
-<li><a href="/docs/guides/readme">The official X API</a> covers the optional keyed lane: every API v2 endpoint, authentication, rate limits, streaming and webhooks.</li>
+<li><a href="/docs/x-api/readme">The official X API</a> covers the optional keyed lane: every API v2 endpoint, authentication, rate limits, streaming and webhooks.</li>
 </ul>
 <h3 id="example-docs-full-code">Example Docs (Full Code)</h3>
 <table>
@@ -2384,7 +2496,7 @@ bug report earns a place there as surely as a merged PR.</p>
     </article>
 
     <div class="page-meta">
-      <span>29 min read</span>
+      <span>32 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/README.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%3A%20the%20complete%20X%2FTwitter%20automation%20toolkit" target="_blank" rel="noopener">Report a problem</a>
     </div>

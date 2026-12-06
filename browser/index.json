@@ -198,7 +198,8 @@
       "path": "browser/adCampaignManager.js",
       "page": "x.com/*",
       "pages": [
-        "x.com/*"
+        "x.com/*",
+        "ads.x.com/*"
       ],
       "writes": true,
       "supportsDryRun": false,
@@ -12873,7 +12874,8 @@
       "path": "browser/xProManager.js",
       "page": "x.com/*",
       "pages": [
-        "x.com/*"
+        "x.com/*",
+        "pro.x.com/*"
       ],
       "writes": true,
       "supportsDryRun": false,

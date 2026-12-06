@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>XActions MCP Server — XActions Docs</title>
-<meta name="description" content="The definitive free Twitter/X MCP server. 160 tools for AI agents.">
+<meta name="description" content="The definitive free Twitter/X MCP server. 165 tools for AI agents.">
 <meta name="keywords" content="xactions, twitter automation, x automation, free, open source, mcp, server, agent skills">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="XActions MCP Server — XActions">
-<meta property="og:description" content="The definitive free Twitter/X MCP server. 160 tools for AI agents.">
+<meta property="og:description" content="The definitive free Twitter/X MCP server. 165 tools for AI agents.">
 <meta property="og:url" content="https://xactions.app/docs/skills/xactions-mcp-server">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
 <meta name="twitter:title" content="XActions MCP Server — XActions">
-<meta name="twitter:description" content="The definitive free Twitter/X MCP server. 160 tools for AI agents.">
+<meta name="twitter:description" content="The definitive free Twitter/X MCP server. 165 tools for AI agents.">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/skills/xactions-mcp-server">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "XActions MCP Server — XActions Docs",
-  "description": "The definitive free Twitter/X MCP server. 160 tools for AI agents.",
+  "description": "The definitive free Twitter/X MCP server. 165 tools for AI agents.",
   "url": "https://xactions.app/docs/skills/xactions-mcp-server",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -216,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -239,7 +244,7 @@
 
     <article class="prose">
 <h1 id="xactions-mcp-server">XActions MCP Server</h1>
-<p>The definitive free Twitter/X MCP server. 160 tools for AI agents.</p>
+<p>The definitive free Twitter/X MCP server. 165 tools for AI agents.</p>
 <h2 id="quick-start">Quick Start</h2>
 <pre><code class="language-json">{
   &quot;mcpServers&quot;: {
@@ -268,7 +273,7 @@
 xactions mcp-config --client vscode --write
 </code></pre>
 <h3 id="3-restart-your-client">3. Restart your client</h3>
-<h2 id="available-tools-68">Available Tools (68+)</h2>
+<h2 id="available-tools-165">Available Tools (165)</h2>
 <h3 id="scraping">Scraping</h3>
 <p><code>x_get_profile</code>, <code>x_get_followers</code>, <code>x_get_following</code>, <code>x_get_non_followers</code>, <code>x_get_tweets</code>, <code>x_search_tweets</code>, <code>x_get_thread</code>, <code>x_download_video</code></p>
 <h3 id="actions">Actions</h3>
@@ -283,7 +288,7 @@ xactions mcp-config --client vscode --write
 <p><code>x_get_trends</code>, <code>x_get_explore</code></p>
 <h3 id="messaging">Messaging</h3>
 <p><code>x_send_dm</code>, <code>x_get_conversations</code>, <code>x_export_dms</code></p>
-<h3 id="ai-requires-openrouter_api_key">AI (requires OPENROUTER_API_KEY)</h3>
+<h3 id="ai-free-models-no-key-needed">AI (free models, no key needed)</h3>
 <p><code>x_analyze_voice</code>, <code>x_generate_tweet</code>, <code>x_rewrite_tweet</code>, <code>x_summarize_thread</code></p>
 <h3 id="advanced">Advanced</h3>
 <ul>
@@ -292,6 +297,9 @@ xactions mcp-config --client vscode --write
 <li><strong>Social Graph:</strong> <code>x_graph_build/analyze/recommendations/list</code></li>
 <li><strong>Portability:</strong> <code>x_export_account/migrate_account/diff_exports</code></li>
 </ul>
+<h3 id="official-x-api-v2-xapi-group">Official X API v2 (<code>xapi</code> group)</h3>
+<p><code>x_api_list_operations</code>, <code>x_api_describe</code>, <code>x_api_get</code>, <code>x_api_stream_sample</code>, <code>x_api_write</code></p>
+<p>These call the official X API v2 with your own developer app keys instead of a browser session. Listing and describing operations needs no keys; <code>x_api_get</code> and <code>x_api_stream_sample</code> need <code>X_BEARER_TOKEN</code> (or user credentials); <code>x_api_write</code> needs user context and is held as a draft under approval mode. Expose only this lane with <code>--tools xapi</code>. See <code>docs/x-api/README.md</code>.</p>
 <h2 id="example-prompts">Example Prompts</h2>
 <pre><code>&quot;Scrape @nichxbt&#39;s profile and last 50 tweets. What topics do they post about most?&quot;
 
@@ -318,9 +326,19 @@ xactions mcp-config --client vscode --write
 <td>X auth_token for authentication</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code></td>
+<td><code>X_BEARER_TOKEN</code></td>
+<td>For <code>xapi</code> reads</td>
+<td>App-only token from your X developer app</td>
+</tr>
+<tr>
+<td><code>X_API_KEY</code>, <code>X_API_SECRET</code>, <code>X_ACCESS_TOKEN</code>, <code>X_ACCESS_TOKEN_SECRET</code></td>
+<td>For <code>x_api_write</code></td>
+<td>OAuth 1.0a user context (or an OAuth 2.0 token from <code>xactions xapi auth login</code>)</td>
+</tr>
+<tr>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
 <td>No</td>
-<td>Enables AI tools (voice analysis, tweet generation)</td>
+<td>Optional free-tier keys that add capacity to the AI tools (which use free models only). Image analysis needs <code>OPENROUTER_API_KEY</code> or <code>NVIDIA_API_KEY</code></td>
 </tr>
 </tbody></table>
 <h2 id="full-documentation">Full Documentation</h2>

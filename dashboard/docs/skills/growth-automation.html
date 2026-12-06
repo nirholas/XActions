@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Growth Automation — XActions Docs</title>
-<meta name="description" content="Browser console scripts for X/Twitter. Always paste src/automation/core.js first -- it provides shared config, selectors, utilities, and rate limiting.">
+<meta name="description" content="Browser console scripts for X/Twitter. Each runs on its own. Paste browser/core.js first to share its config, selectors, utilities and rate limiting across sc">
 <meta name="keywords" content="xactions, twitter automation, x automation, free, open source, growth, automation, agent skills">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="Growth Automation — XActions">
-<meta property="og:description" content="Browser console scripts for X/Twitter. Always paste src/automation/core.js first -- it provides shared config, selectors, utilities, and rate limiting.">
+<meta property="og:description" content="Browser console scripts for X/Twitter. Each runs on its own. Paste browser/core.js first to share its config, selectors, utilities and rate limiting across sc">
 <meta property="og:url" content="https://xactions.app/docs/skills/growth-automation">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
 <meta name="twitter:title" content="Growth Automation — XActions">
-<meta name="twitter:description" content="Browser console scripts for X/Twitter. Always paste src/automation/core.js first -- it provides shared config, selectors, utilities, and rate limiting.">
+<meta name="twitter:description" content="Browser console scripts for X/Twitter. Each runs on its own. Paste browser/core.js first to share its config, selectors, utilities and rate limiting across sc">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/skills/growth-automation">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Growth Automation — XActions Docs",
-  "description": "Browser console scripts for X/Twitter. Always paste src/automation/core.js first -- it provides shared config, selectors, utilities, and rate limiting.",
+  "description": "Browser console scripts for X/Twitter. Each runs on its own. Paste browser/core.js first to share its config, selectors, utilities and rate limiting across sc",
   "url": "https://xactions.app/docs/skills/growth-automation",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -216,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -239,7 +244,7 @@
 
     <article class="prose">
 <h1 id="growth-automation">Growth Automation</h1>
-<p>Browser console scripts for X/Twitter. <strong>Always paste <code>src/automation/core.js</code> first</strong> -- it provides shared config, selectors, utilities, and rate limiting.</p>
+<p>Browser console scripts for X/Twitter. Each runs on its own. Paste <code>browser/core.js</code> first to share its config, selectors, utilities and rate limiting across scripts; each script uses it when present and falls back to built-in helpers when not.</p>
 <h2 id="script-selection">Script Selection</h2>
 <table>
 <thead>
@@ -250,31 +255,31 @@
 </thead>
 <tbody><tr>
 <td>Auto-like timeline tweets</td>
-<td><code>src/automation/autoLiker.js</code></td>
+<td><code>browser/autoLiker.js</code></td>
 </tr>
 <tr>
 <td>Auto-comment on target&#39;s posts</td>
-<td><code>src/automation/autoCommenter.js</code></td>
+<td><code>browser/autoCommenter.js</code></td>
 </tr>
 <tr>
 <td>Follow users by keyword search</td>
-<td><code>src/automation/keywordFollow.js</code></td>
+<td><code>browser/keywordFollow.js</code></td>
 </tr>
 <tr>
 <td>Follow users who engaged with posts</td>
-<td><code>src/automation/followEngagers.js</code></td>
+<td><code>browser/followEngagers.js</code></td>
 </tr>
 <tr>
 <td>Follow target account&#39;s audience</td>
-<td><code>src/automation/followTargetUsers.js</code></td>
+<td><code>browser/followTargetUsers.js</code></td>
 </tr>
 <tr>
 <td>All-in-one growth suite</td>
-<td><code>src/automation/growthSuite.js</code></td>
+<td><code>browser/growthSuite.js</code></td>
 </tr>
 <tr>
 <td>Train algorithm for your niche</td>
-<td><code>src/automation/algorithmTrainer.js</code></td>
+<td><code>browser/algorithmTrainer.js</code></td>
 </tr>
 <tr>
 <td>Boost engagement systematically</td>
@@ -316,27 +321,27 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>src/automation/quotaSupervisor.js</code></td>
+<td><code>browser/quotaSupervisor.js</code></td>
 <td>Rate limiting with hourly/daily quotas</td>
 </tr>
 <tr>
-<td><code>src/automation/sessionLogger.js</code></td>
+<td><code>browser/sessionLogger.js</code></td>
 <td>Action logging, reports, JSON/CSV export</td>
 </tr>
 <tr>
-<td><code>src/automation/multiAccount.js</code></td>
+<td><code>browser/multiAccount.js</code></td>
 <td>Multi-account rotation and tracking</td>
 </tr>
 <tr>
-<td><code>src/automation/customerService.js</code></td>
+<td><code>browser/customerService.js</code></td>
 <td>Auto-respond to mentions/DMs</td>
 </tr>
 <tr>
-<td><code>src/automation/protectActiveUsers.js</code></td>
+<td><code>browser/protectActiveUsers.js</code></td>
 <td>Protect engaged followers from unfollow</td>
 </tr>
 <tr>
-<td><code>src/automation/smartUnfollow.js</code></td>
+<td><code>browser/smartUnfollow.js</code></td>
 <td>Time-based unfollow with whitelist</td>
 </tr>
 <tr>
@@ -345,7 +350,7 @@
 </tr>
 </tbody></table>
 <h2 id="dom-selectors">DOM Selectors</h2>
-<p>Defined in <code>src/automation/core.js</code>:</p>
+<p>Defined in <code>browser/core.js</code>:</p>
 <table>
 <thead>
 <tr>
@@ -385,23 +390,23 @@
 <h2 id="strategy-guide">Strategy Guide</h2>
 <h3 id="new-account-growth-0-1000-followers">New account growth (0-1000 followers)</h3>
 <ol>
-<li>Set up <code>src/automation/algorithmTrainer.js</code> with your niche keywords</li>
-<li>Run <code>src/automation/keywordFollow.js</code> targeting niche keywords daily</li>
-<li>Use <code>src/automation/autoLiker.js</code> to engage with niche content</li>
+<li>Set up <code>browser/algorithmTrainer.js</code> with your niche keywords</li>
+<li>Run <code>browser/keywordFollow.js</code> targeting niche keywords daily</li>
+<li>Use <code>browser/autoLiker.js</code> to engage with niche content</li>
 <li>Enable <code>browser/welcomeNewFollowers.js</code> to greet new followers</li>
-<li>After 7 days, run <code>src/automation/smartUnfollow.js</code> to remove non-reciprocals</li>
+<li>After 7 days, run <code>browser/smartUnfollow.js</code> to remove non-reciprocals</li>
 </ol>
 <h3 id="accelerating-an-established-account">Accelerating an established account</h3>
 <ol>
-<li>Use <code>src/automation/followEngagers.js</code> on competitor&#39;s viral tweets</li>
+<li>Use <code>browser/followEngagers.js</code> on competitor&#39;s viral tweets</li>
 <li>Run <code>browser/engagementBooster.js</code> targeting accounts in your space</li>
 <li>Set up <code>browser/autoPlugReplies.js</code> on your viral tweets</li>
-<li>Use <code>src/automation/followTargetUsers.js</code> on competitor audiences with ratio filter</li>
+<li>Use <code>browser/followTargetUsers.js</code> on competitor audiences with ratio filter</li>
 </ol>
 <h2 id="notes">Notes</h2>
 <ul>
-<li>Always paste <code>src/automation/core.js</code> first for automation scripts</li>
-<li>Browser scripts in <code>browser/</code> are standalone -- no core.js needed</li>
+<li>The growth scripts above run standalone; <code>browser/core.js</code> is optional for them</li>
+<li><code>browser/index.json</code> marks the few scripts that do need core.js (<code>needsCore: true</code>): actions, algorithmTrainer, controlPanel, customerService, quotaSupervisor and sessionLogger</li>
 <li>All growth scripts include pause/resume/abort controls</li>
 <li>Growth automation works best combined with quality content</li>
 </ul>

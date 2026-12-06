@@ -60,28 +60,6 @@
     return false;
   };
 
-  // ── Navigate to a user's profile ───────────────────────────
-  const goToProfile = async (username) => {
-    const url = `https://x.com/${username}`;
-    console.log(`\n🔗 Navigating to ${url}...`);
-    window.location.href = url;
-
-    // Wait for the profile timeline to load
-    let attempts = 0;
-    while (attempts < 30) {
-      await sleep(1000);
-      const tweets = document.querySelectorAll(SEL.tweet);
-      // Check we're on the right page and tweets loaded
-      if (tweets.length > 0 && window.location.pathname.toLowerCase().includes(username.toLowerCase())) {
-        console.log(`   ✅ Profile loaded — ${tweets.length} tweets visible`);
-        return true;
-      }
-      attempts++;
-    }
-    console.log(`   ⚠️ Profile may not have loaded fully. Proceeding anyway...`);
-    return true;
-  };
-
   // ── Like timeline for one account ──────────────────────────
   const likeTimeline = async (username, maxLikes) => {
     console.log(`\n${'═'.repeat(50)}`);

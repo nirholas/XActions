@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The official X API in XActions — XActions Docs</title>
+<meta name="description" content="The official X API in XActions — XActions documentation">
+<meta name="keywords" content="xactions, twitter automation, x automation, free, open source, readme, official, official x api">
+<meta name="author" content="nich (@nichxbt)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="The official X API in XActions — XActions">
+<meta property="og:description" content="The official X API in XActions — XActions documentation">
+<meta property="og:url" content="https://xactions.app/docs/x-api/readme">
+<meta property="og:image" content="https://xactions.app/og-docs.png">
+<meta property="og:site_name" content="XActions">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@nichxbt">
+<meta name="twitter:title" content="The official X API in XActions — XActions">
+<meta name="twitter:description" content="The official X API in XActions — XActions documentation">
+<meta name="twitter:image" content="https://xactions.app/og-docs.png">
+
+<link rel="canonical" href="https://xactions.app/docs/x-api/readme">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="/docs/assets/docs.css">
+
+<script>
+/* Applied before first paint so a dark-theme reader never sees a white flash. */
+(function(){try{var t=localStorage.getItem('xactions-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "The official X API in XActions — XActions Docs",
+  "description": "The official X API in XActions — XActions documentation",
+  "url": "https://xactions.app/docs/x-api/readme",
+  "image": "https://xactions.app/og-docs.png",
+  "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+  "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+  "isAccessibleForFree": true,
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "mainEntityOfPage": "https://xactions.app/docs/x-api/readme",
+  "articleSection": "Official X API",
+  "keywords": "xactions, twitter automation, x automation, free, open source, readme, official, official x api"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+    { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://xactions.app/docs" },
+    { "@type": "ListItem", "position": 3, "name": "Official X API", "item": "https://xactions.app/docs" },
+    { "@type": "ListItem", "position": 4, "name": "The official X API in XActions", "item": "https://xactions.app/docs/x-api/readme" }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" data-menu-toggle aria-expanded="false" aria-label="Open navigation">☰</button>
+  <a class="topbar__brand" href="/">⚡ XActions</a>
+  <div class="topbar__spacer"></div>
+  <button class="search-trigger" data-search-trigger aria-label="Search documentation">
+    <span aria-hidden="true">🔍</span><span class="search-trigger__label">Search docs</span><kbd>⌘K</kbd>
+  </button>
+  <nav class="topbar__nav" aria-label="Main">
+    <a class="topbar__link" href="/docs" aria-current="page">Docs</a>
+    <a class="topbar__link" href="/tutorials">Tutorials</a>
+    <a class="topbar__link" href="/examples">Examples</a>
+    <a class="topbar__link" href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="icon-btn" data-theme-toggle aria-label="Switch theme">☾</button>
+</header>
+
+<div class="scrim" data-scrim></div>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Documentation sections">
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Guides &amp; Reference</div>
+      <a class="sidebar__link" href="/docs/guides/a2a-api-reference">A2A API Reference — XActions</a>
+      <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
+      <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
+      <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Tutorials</div>
+      <a class="sidebar__link" href="/docs/learn/your-first-scrape">Tutorial 01 — Your first scrape</a>
+      <a class="sidebar__link" href="/docs/learn/mcp-with-claude">Tutorial 02 — Claude that can use X</a>
+      <a class="sidebar__link" href="/docs/learn/clean-up-your-following">Tutorial 03 — Clean up your following list</a>
+      <a class="sidebar__link" href="/docs/learn/build-a-brand-monitor">Tutorial 04 — Build a brand monitor</a>
+      <a class="sidebar__link" href="/docs/learn/competitive-intelligence">05: Read any account like an analyst</a>
+      <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
+      <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
+      <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme" aria-current="page">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Developer Guides</div>
+      <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
+      <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
+      <a class="sidebar__link" href="/docs/guides/developer/browser-script-patterns">Browser Script Patterns</a>
+      <a class="sidebar__link" href="/docs/guides/developer/selectors">X/Twitter DOM Selectors Reference</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Architecture</div>
+      <a class="sidebar__link" href="/docs/architecture/http-scraper">HTTP-Based Scraper — Architecture &amp; Implementation Plan</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Browser Automation</div>
+      <a class="sidebar__link" href="/docs/automation/advanced-techniques">Advanced Automation Techniques</a>
+      <a class="sidebar__link" href="/docs/automation/getting-started-browser">Getting Started with Browser Automation</a>
+      <a class="sidebar__link" href="/docs/automation/actions-reference">XActions Actions Library Reference (`actions.js`)</a>
+      <a class="sidebar__link" href="/docs/automation/scripts-reference">XActions Automation Scripts — Complete Reference</a>
+      <a class="sidebar__link" href="/docs/automation/core-reference">XActions Core Module Reference (`core.js`)</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Research &amp; Architecture</div>
+      <a class="sidebar__link" href="/docs/research/llm-powered-thought-leader">24/7 LLM-Powered Thought Leadership Agent — Architecture &amp; Implementation Guide</a>
+      <a class="sidebar__link" href="/docs/research/algorithm-cultivation">Algorithmic Feed Cultivation: A Technical Research Paper on Automated Thought Leadership via Platform Signal Training</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Case Studies</div>
+      <a class="sidebar__link" href="/docs/case-studies/robust-dom-extraction">Robust DOM Extraction: A Case Study in Browser Automation Resilience</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Agent Skills</div>
+      <a class="sidebar__link" href="/docs/skills/account-backup">Account Backup &amp; Data Export</a>
+      <a class="sidebar__link" href="/docs/skills/account-tools">Account Tools (Miscellaneous)</a>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation">Algorithm Cultivation &amp; Thought Leadership</a>
+      <a class="sidebar__link" href="/docs/skills/analytics-insights">Analytics &amp; Insights</a>
+      <a class="sidebar__link" href="/docs/skills/articles-longform">Articles &amp; Longform</a>
+      <a class="sidebar__link" href="/docs">+ 45 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Skill References</div>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation-algorithm-internals">Algorithm Internals &amp; Architecture</a>
+      <a class="sidebar__link" href="/docs/skills/analytics-insights-script-configs">Analytics Script Configs</a>
+      <a class="sidebar__link" href="/docs/skills/blocking-muting-management-script-details">Blocking &amp; Muting Script Details</a>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation-browser-scripts">Browser Scripts Reference</a>
+      <a class="sidebar__link" href="/docs/skills/content-posting-script-configs">Content Posting Script Configs</a>
+      <a class="sidebar__link" href="/docs">+ 4 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Claude Prompt Library</div>
+      <a class="sidebar__link" href="/docs/prompts/mcp-setup-and-first-commands">Tutorial: Setting Up XActions MCP Server with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/unfollow-non-followers-cleanup">Tutorial: Unfollow Non-Followers &amp; Follower Cleanup with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/growth-automation-suite">Tutorial: Growth Automation Suite — Grow Your X Account on Autopilot</a>
+      <a class="sidebar__link" href="/docs/prompts/scraping-research-analysis">Tutorial: Tweet Scraping, Profile Analysis &amp; Research with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/content-posting-threads-scheduling">Tutorial: Content Posting, Threads, Polls &amp; Scheduling with Claude</a>
+      <a class="sidebar__link" href="/docs">+ 19 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Project Info</div>
+      <a class="sidebar__link" href="/docs/project/contributing">Contributing to XActions</a>
+      <a class="sidebar__link" href="/docs/project/changelog">Changelog</a>
+      <a class="sidebar__link" href="/docs/project/roadmap">Roadmap</a>
+      <a class="sidebar__link" href="/docs/project/security">Security Policy</a>
+      <a class="sidebar__link" href="/docs/project/code_of_conduct">Contributor Covenant Code of Conduct</a>
+      <a class="sidebar__link" href="/docs/project/readme">XActions: the complete X/Twitter automation toolkit</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
+      <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
+      <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-template">xactions-plugin-example</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Launch &amp; Releases</div>
+      <a class="sidebar__link" href="/docs/launch/v310-launch-content">XActions v3.1.0 — Launch Content</a>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="https://xactions.app">Home</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Docs</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Official X API</a> <span aria-hidden="true">›</span> <span>The official X API in XActions</span>
+    </nav>
+
+    <span class="eyebrow">🔌 Official X API</span>
+
+    <article class="prose">
+<h1 id="the-official-x-api-in-xactions">The official X API in XActions</h1>
+<p>XActions has two ways to reach X:</p>
+<ul>
+<li><strong>The no-key lane</strong> (everything else in this repo): browser automation and the logged-in web session. It needs no developer account and costs no API credits.</li>
+<li><strong>The keyed lane</strong> (this folder, <code>src/xapi/</code>): the official X API v2 with your own developer credentials. It is billed per use by X, and it is the supported, stable interface.</li>
+</ul>
+<p>They share nothing but the command name, so you can use either one, or both side by side.</p>
+<p>The keyed lane covers every operation in X&#39;s published OpenAPI document: 274 operations in 23 areas, as of spec version 2.175. Each one is reachable by its operation id from JavaScript, from the <code>xactions xapi</code> command and from the MCP server. Nothing is hand-written per endpoint. The catalog is generated from the spec, so a new endpoint arrives with the next <code>npm run sync:xapi</code>.</p>
+<blockquote>
+<p>XActions is an independent open-source project. It is not affiliated with, endorsed by or sponsored by X Corp. &quot;X&quot; is used here only to name the API this code talks to. The official documentation at <a target="_blank" rel="noopener noreferrer" href="https://docs.x.com">https://docs.x.com</a> is authoritative.</p>
+</blockquote>
+<h2 id="what-is-here">What is here</h2>
+<ul>
+<li><a href="/docs/x-api/endpoints">endpoints.md</a>: every operation, grouped by area. Each entry gives its route, accepted credentials and scopes, required parameters, the published rate limit and a link to the official reference page. Generated, do not edit.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/authentication.md">guides/authentication.md</a>: bearer tokens, OAuth 2.0 with PKCE, OAuth 1.0a and the scope list.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/pricing-and-access.md">guides/pricing-and-access.md</a>: getting keys, pay-per-use billing and credits (a dated snapshot).</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/rate-limits.md">guides/rate-limits.md</a>: windows, headers and recovering from 429.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/fields-and-expansions.md">guides/fields-and-expansions.md</a>: asking for more than the default fields.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/pagination.md">guides/pagination.md</a>: <code>next_token</code>, <code>pagination_token</code> and time windows.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/search-query-syntax.md">guides/search-query-syntax.md</a>: building search queries and stream rules.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/streaming.md">guides/streaming.md</a>: filtered and sampled streams, reconnects, backfill.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/webhooks-and-activity.md">guides/webhooks-and-activity.md</a>: Account Activity, the X Activity API, CRC and signatures.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/errors.md">guides/errors.md</a>: status codes and problem types.</li>
+<li><a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/official-tools.md">guides/official-tools.md</a>: X&#39;s own SDKs, CLI, MCP servers and machine-readable docs.</li>
+</ul>
+<h2 id="credentials">Credentials</h2>
+<p>Get keys at <a target="_blank" rel="noopener noreferrer" href="https://console.x.com">https://console.x.com</a> (see <a href="https://github.com/nirholas/XActions/blob/main/docs/x-api/guides/pricing-and-access.md">guides/pricing-and-access.md</a>). The client picks the best credential that the operation accepts, in this order: OAuth 2.0 user token, then OAuth 1.0a user token, then the app bearer token. <code>--auth</code> (CLI) or <code>auth</code> (SDK, MCP) forces one.</p>
+<p>Environment variables. The <code>TWITTER_*</code> spellings of each also work.</p>
+<ul>
+<li><code>X_BEARER_TOKEN</code>: app-only bearer token, for public reads.</li>
+<li><code>X_API_KEY</code> and <code>X_API_SECRET</code>: the app&#39;s key pair. With nothing else set, the client mints a bearer token from them.</li>
+<li><code>X_ACCESS_TOKEN</code> and <code>X_ACCESS_TOKEN_SECRET</code>: OAuth 1.0a user token, together with the key pair.</li>
+<li><code>X_CLIENT_ID</code> (and <code>X_CLIENT_SECRET</code> for confidential apps): OAuth 2.0 client, used by <code>xactions xapi auth login</code> and to refresh tokens.</li>
+<li><code>X_OAUTH2_ACCESS_TOKEN</code> and <code>X_OAUTH2_REFRESH_TOKEN</code>: an OAuth 2.0 user token you already hold. These win over the stored login.</li>
+<li><code>X_API_BASE_URL</code>: override <code>https://api.x.com</code>, for a proxy or a test server.</li>
+</ul>
+<p><code>xactions xapi auth login</code> runs the OAuth 2.0 PKCE flow in your browser, using a loopback callback (<code>http://127.0.0.1:3219/callback</code> by default; register it on the app first). It stores the token in <code>$XACTIONS_HOME/xapi-oauth2.json</code>, which is owner-only (mode 0600). The client secret is never written there. Refreshed tokens are written back automatically, because X rotates the refresh token on every refresh. <code>xactions xapi auth status</code> shows what is configured without printing any secret.</p>
+<h2 id="command-line">Command line</h2>
+<pre><code class="language-bash">xactions xapi tags                               # areas and operation counts
+xactions xapi list followers                     # find operations by words
+xactions xapi list --tag Posts --writes          # filter by area and kind
+xactions xapi describe searchPostsRecent         # params, auth, scopes, rate limit, docs link
+
+# Reads. Params are key=value; repeat a key, or use commas, for a list.
+xactions xapi call getUsersByUsername username=XDevelopers user.fields=created_at,public_metrics
+xactions xapi call searchPostsRecent query=&#39;&quot;open source&quot; -is:retweet&#39; max_results=100 --all --limit 500 --json
+
+# Writes need --yes. --dry-run prints the request and sends nothing.
+xactions xapi call createPosts --body &#39;{&quot;text&quot;:&quot;hello from the API&quot;}&#39; --dry-run
+xactions xapi call createPosts --body @post.json --yes
+
+# Streams print one JSON message per line until --limit or Ctrl-C.
+xactions xapi stream streamPostsSample --limit 50 &gt; sample.ndjson
+
+# Chunked media upload; prints the media id to attach to a post.
+xactions xapi upload ./clip.mp4 --category tweet_video
+</code></pre>
+<p>An operation can be named by its id or by its route: <code>&quot;GET /2/users/{id}/followers&quot;</code> and <code>&quot;GET /2/users/:id/followers&quot;</code> both work. A typo gets the nearest matches suggested. Exit codes: 0 on success, 1 when the request fails or a write lacks <code>--yes</code>, 2 for an unknown operation or invalid parameters.</p>
+<h2 id="javascript">JavaScript</h2>
+<pre><code class="language-js">import { XApiClient, clientFromStore } from &#39;xactions/xapi&#39;;
+
+const x = await clientFromStore();               // env vars plus the stored login
+const me = await x.call(&#39;getUsersMe&#39;, { &#39;user.fields&#39;: &#39;public_metrics&#39; });
+
+// Every page, merged, with includes deduplicated.
+const followers = await x.collect(&#39;getUsersFollowers&#39;, { id: me.data.id, max_results: 1000 }, { limit: 5000 });
+
+// Or page by page.
+for await (const page of x.paginate(&#39;searchPostsRecent&#39;, { query: &#39;from:XDevelopers&#39; }, { maxPages: 3 })) {
+  console.log(page.data?.length, page.rateLimit.remaining);
+}
+
+// Streams reconnect with the backoff X&#39;s docs ask for.
+for await (const message of x.stream(&#39;streamPostsSample&#39;, {})) {
+  console.log(message.data.text);
+}
+
+await x.call(&#39;createPosts&#39;, {}, { body: { text: &#39;hello&#39; } });
+const { mediaId } = await x.uploadMedia(buffer, { mediaType: &#39;image/png&#39;, mediaCategory: &#39;tweet_image&#39; });
+
+// Or construct one explicitly.
+const app = new XApiClient({ bearerToken: process.env.X_BEARER_TOKEN });
+</code></pre>
+<p>What the client does for you:</p>
+<ul>
+<li>Parameters are checked against the spec before any request: required, unknown (with a suggestion), type, range, pattern and closed enums. <code>tweet.fields</code> and <code>post.fields</code> are accepted interchangeably, because the spec and the docs name them differently. Field and expansion names outside the published list are sent anyway, with a warning in <code>result.warnings</code>, since the published lists lag behind the live API.</li>
+<li>A 429 is waited out when the reset is within <code>maxRateLimitWaitMs</code> (default 15 minutes), otherwise it throws <code>rate_limited</code>. A 429 for a usage cap throws <code>usage_capped</code> at once, because waiting does not lift it. 5xx and network errors are retried with exponential backoff.</li>
+<li>An expiring OAuth 2.0 token is refreshed before the call, and once more on a 401. <code>onTokenRefresh</code> receives the new token.</li>
+<li>Every result carries <code>data</code>, <code>includes</code>, <code>meta</code>, <code>errors</code> (partial errors on a 200), <code>rateLimit</code> (from the response headers) and the credential used.</li>
+<li>Every failure is an <code>XApiError</code> with a stable <code>code</code>: <code>unknown_operation</code>, <code>invalid_params</code>, <code>auth_required</code>, <code>rate_limited</code>, <code>usage_capped</code>, <code>http_error</code>, <code>network_error</code> or <code>stream_error</code>. It also carries X&#39;s <code>type</code>, <code>title</code> and <code>detail</code> when X sent them.</li>
+</ul>
+<p>Also exported:</p>
+<ul>
+<li><code>oauth1Header</code>, plus the OAuth 2.0 helpers <code>createPkcePair</code>, <code>buildAuthorizeUrl</code>, <code>exchangeCode</code>, <code>refreshAccessToken</code> and <code>revokeToken</code>.</li>
+<li>Webhook helpers: <code>crcResponse</code>, <code>verifySignature</code> and <code>createWebhookHandler</code>.</li>
+<li><code>rateLimitsFor(method, path)</code>, giving the published limits for a route.</li>
+<li>The raw catalog: <code>OPERATIONS</code>, <code>OAUTH2</code> and <code>SOURCE</code>.</li>
+</ul>
+<h2 id="mcp">MCP</h2>
+<p>The MCP server exposes the keyed lane as five tools in the <code>xapi</code> group. Turn it on or off with <code>XACTIONS_MCP_TOOLS</code> and <code>XACTIONS_MCP_EXCLUDE</code>.</p>
+<ul>
+<li><code>x_api_list_operations</code>: search the catalog. Needs no keys.</li>
+<li><code>x_api_describe</code>: everything about one operation. Needs no keys.</li>
+<li><code>x_api_get</code>: call a read operation, optionally following every page. Refuses writes and streams.</li>
+<li><code>x_api_stream_sample</code>: hold a stream open for a bounded number of messages or seconds.</li>
+<li><code>x_api_write</code>: call an operation that changes state. <code>dryRun: true</code> returns the request without sending it.</li>
+</ul>
+<p><code>x_api_write</code> is a write tool. <code>XACTIONS_MCP_REQUIRE_APPROVAL=1</code> holds it as a draft for a human to approve. It is also charged against the daily action caps by what the operation does: posting, replying, liking, reposting, following, unfollowing, DMs, blocking, muting and deleting all count against the same budget as the browser tools.</p>
+<h2 id="keeping-the-catalog-current">Keeping the catalog current</h2>
+<pre><code class="language-bash">npm run sync:xapi          # fetch the spec and docs index, regenerate everything
+npm run sync:xapi:check    # exit 1 if the published spec or rate limits have drifted
+</code></pre>
+<p><code>scripts/sync-x-api.mjs</code> reads three public sources:</p>
+<ul>
+<li>the OpenAPI document at <a target="_blank" rel="noopener noreferrer" href="https://api.x.com/2/openapi.json">https://api.x.com/2/openapi.json</a></li>
+<li>the docs index at <a target="_blank" rel="noopener noreferrer" href="https://docs.x.com/llms-full.txt">https://docs.x.com/llms-full.txt</a>, which maps each operation to its reference page</li>
+<li>the rate limits page</li>
+</ul>
+<p>It writes <code>src/xapi/catalog.generated.js</code>, <code>src/xapi/rate-limits.generated.js</code> and <a href="/docs/x-api/endpoints">endpoints.md</a>. Only interface facts are kept: ids, methods, paths, parameter names, types, enums, scopes, limits and links. Descriptions and other prose from X&#39;s documents are deliberately left out, and each entry links to the official page instead. <code>--spec</code>, <code>--docs</code> and <code>--docs-index</code> read local copies instead of fetching.</p>
+<hr>
+<p>The official docs at docs.x.com are authoritative. XActions is not affiliated with X Corp.</p>
+
+    </article>
+
+    <div class="page-meta">
+      <span>5 min read</span>
+      <a href="https://github.com/nirholas/XActions/edit/main/docs/x-api/README.md" target="_blank" rel="noopener">Edit this page</a>
+      <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20The%20official%20X%20API%20in%20XActions" target="_blank" rel="noopener">Report a problem</a>
+    </div>
+
+    <nav class="page-nav" aria-label="Previous and next">
+      <span></span>
+      <a class="page-nav__link page-nav__link--next" href="/docs/x-api/endpoints"><span class="page-nav__dir">Next →</span><span class="page-nav__title">X API v2 endpoint reference</span></a>
+    </nav>
+
+    <div class="callout">
+      <h3>⚡ Free and open source</h3>
+      <p>No API keys, no monthly fees, no signup. Star the repo if it saved you a subscription.</p>
+      <a class="btn" href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </main>
+
+  <aside class="toc" data-toc aria-label="On this page">
+    <div class="toc__heading">On this page</div>
+  </aside>
+</div>
+
+<dialog class="search-dialog" data-search-dialog aria-label="Search documentation">
+  <input class="search-dialog__input" data-search-input type="search" placeholder="Search the documentation…" aria-label="Search query" autocomplete="off" spellcheck="false">
+  <div class="search-dialog__results" data-search-results role="listbox" aria-label="Search results"></div>
+  <div class="search-dialog__footer">
+    <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> open</span>
+    <span><kbd>esc</kbd> close</span>
+  </div>
+</dialog>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h4>XActions</h4>
+      <p>Free, open-source X/Twitter automation.</p>
+      <p>Built by <a href="https://x.com/nichxbt" target="_blank" rel="noopener">@nichxbt</a></p>
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <a href="/docs/learn/your-first-scrape">Your first scrape</a>
+      <a href="/docs/learn/mcp-with-claude">MCP with Claude</a>
+      <a href="/examples">Examples</a>
+      <a href="/docs/guides/troubleshooting">Troubleshooting</a>
+    </div>
+    <div>
+      <h4>Reference</h4>
+      <a href="/docs/guides/cli-reference">CLI</a>
+      <a href="/docs/guides/api-reference">API</a>
+      <a href="/docs/guides/mcp-setup">MCP server</a>
+      <a href="/docs/guides/browser-scripts">Browser scripts</a>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">GitHub</a>
+      <a href="/docs/project/contributing">Contributing</a>
+      <a href="/docs/project/changelog">Changelog</a>
+      <a href="/docs/project/security">Security</a>
+    </div>
+  </div>
+  <div class="site-footer__bottom">
+    <p>© 2024–2026 XActions. Apache-2.0 licensed. No API fees.</p>
+  </div>
+</footer>
+
+<script src="/docs/assets/docs.js" defer></script>
+</body>
+</html>

@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -374,7 +380,7 @@ await scraper.saveCookies(&#39;./cookies.json&#39;);   // persist a refreshed se
   }
 }
 </code></pre>
-<p>Without them the server still starts and still serves all 160 tools. The
+<p>Without them the server still starts and still serves all 165 tools. The
 guest-tier ones (profiles, public timelines) work and the rest report that they
 need a session.</p>
 <h3 id="mcp-server-flags-and-env">MCP server flags and env</h3>
@@ -608,12 +614,20 @@ scripts.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>LLM-backed sentiment mode and AI tweet generation.</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, <code>OPENROUTER_API_KEYS</code>, <code>CEREBRAS_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>MISTRAL_API_KEY</code></td>
+<td>More capacity for the AI features. XActions uses free LLMs only; each of these is a provider&#39;s free tier and adds a lane. None is required: three keyless lanes answer without any. Images need <code>OPENROUTER_API_KEY</code> or <code>NVIDIA_API_KEY</code>. See <a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>.</td>
+</tr>
+<tr>
+<td><code>XACTIONS_LLM</code></td>
+<td><code>off</code> turns every LLM call off; features fall back to rule-based output.</td>
 </tr>
 <tr>
 <td><code>TWITTER_CLIENT_ID</code> / <code>TWITTER_CLIENT_SECRET</code></td>
-<td>OAuth 2.0 login in the dashboard.</td>
+<td>OAuth 2.0 login in the dashboard. The official X API lane also falls back to these when <code>X_CLIENT_ID</code> / <code>X_CLIENT_SECRET</code> are unset.</td>
+</tr>
+<tr>
+<td><code>X_BEARER_TOKEN</code>, <code>X_API_KEY</code> / <code>X_API_SECRET</code>, <code>X_ACCESS_TOKEN</code> / <code>X_ACCESS_TOKEN_SECRET</code>, <code>X_CLIENT_ID</code> / <code>X_CLIENT_SECRET</code>, <code>X_OAUTH2_ACCESS_TOKEN</code> / <code>X_OAUTH2_REFRESH_TOKEN</code>, <code>X_API_BASE_URL</code></td>
+<td>The optional official X API lane (<code>xactions xapi</code>, <code>xactions/xapi</code>, the <code>x_api_*</code> MCP tools), with your own developer credentials. Each also reads its <code>TWITTER_*</code> spelling. See <a href="/docs/x-api/readme#credentials">x-api/README.md</a>.</td>
 </tr>
 <tr>
 <td><code>STRIPE_*</code></td>
@@ -690,7 +704,7 @@ paste.</strong> See <a href="/docs/guides/browser-scripts#start-in-dry-run">brow
     </article>
 
     <div class="page-meta">
-      <span>6 min read</span>
+      <span>7 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/configuration.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Configuration" target="_blank" rel="noopener">Report a problem</a>
     </div>

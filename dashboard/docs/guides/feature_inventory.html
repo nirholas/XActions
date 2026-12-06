@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -293,6 +299,7 @@ here is a build failure rather than a surprise for a reader.</p>
 <li><a href="#11-transport-and-sessions">Transport and sessions (<code>src/scrapers/twitter/http/</code>)</a></li>
 <li><a href="#12-delivery-streams-notifications-webhooks">Delivery: streams, notifications, webhooks</a></li>
 <li><a href="#13-portability-the-x-archive-export-migrate">Portability: the X archive, export, migrate</a></li>
+<li><a href="#14-the-official-x-api">The official X API (<code>src/xapi/</code>)</a></li>
 </ol>
 <hr>
 <h2 id="1-architecture-overview">1. Architecture Overview</h2>
@@ -1238,7 +1245,7 @@ Streamable HTTP on <code>/mcp</code> for remote and hosted clients; set
 advertised list by group. A filtered tool is neither advertised nor callable,
 so the schema cost drops with it. Groups: <code>read</code>, <code>write</code>, <code>dm</code>, <code>lists</code>,
 <code>spaces</code>, <code>analytics</code>, <code>ai</code>, <code>grok</code>, <code>automation</code>, <code>monitoring</code>, <code>workflows</code>,
-<code>persona</code>, <code>graph</code>, <code>data</code>, <code>x402</code>, <code>drafts</code>, <code>auth</code>.</p>
+<code>persona</code>, <code>orgs</code>, <code>graph</code>, <code>data</code>, <code>x402</code>, <code>drafts</code>, <code>auth</code>, <code>xapi</code>.</p>
 <p><strong>Approval gate.</strong> <code>XACTIONS_MCP_REQUIRE_APPROVAL=1</code> turns every write tool
 into a draft. Release or bin drafts with the <code>x_list_drafts</code>,
 <code>x_approve_draft</code>, <code>x_discard_draft</code> and <code>x_draft_status</code> tools, or from the
@@ -1250,7 +1257,7 @@ call that would exceed it is refused before anything reaches X.</p>
 <p><strong>Bundle.</strong> <code>node scripts/build-mcpb.mjs</code> produces the <code>.mcpb</code> a user drags
 onto Claude Desktop &gt; Settings &gt; Extensions; it prompts for the session cookie
 and tool groups at install time.</p>
-<h3 id="62-complete-mcp-tool-list-160-tools">6.2 Complete MCP Tool List (160 tools)</h3>
+<h3 id="62-complete-mcp-tool-list-165-tools">6.2 Complete MCP Tool List (165 tools)</h3>
 <p>Grouped by tool group, alphabetical within each group. &quot;Write&quot; marks the tools
 the approval gate holds and the daily caps charge.</p>
 <table>
@@ -1270,7 +1277,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>drafts</td>
 <td></td>
 <td><code>id</code></td>
-<td>Approve a pending draft and execute the stored tool call exactly as it was submitted. Returns the tool result and marks the draft executed; a draft that already ran is refused so nothing is posted twice.</td>
+<td>Approve a pending draft and execute the stored tool call exactly as it was submitted. Only offered when approval mode is off (drafts left from an earlier session); with approval mode on, a person approves with <code>xactions drafts approve &lt;id&gt;</code>. A draft that already ran is refused so nothing is posted twice.</td>
 </tr>
 <tr>
 <td>2</td>
@@ -1398,7 +1405,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>grok</td>
 <td></td>
 <td>none</td>
-<td>Analyze an image using Grok&#39;s multimodal vision capabilities. Extract text, describe content, identify objects, or answer questions about images in tweets.</td>
+<td>Analyze an image with a free vision model (OpenRouter free tier or NVIDIA; needs OPENROUTER_API_KEY or NVIDIA_API_KEY). Extract text, describe content, identify objects, or answer questions about images in tweets.</td>
 </tr>
 <tr>
 <td>18</td>
@@ -1462,7 +1469,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>persona</td>
 <td>yes</td>
 <td><code>personaId</code></td>
-<td>Start the 24/7 Algorithm Builder for a persona. Launches headless Puppeteer with LLM-powered engagement (search, like, comment, follow, post). Requires auth token and OPENROUTER_API_KEY for AI comments.</td>
+<td>Start the 24/7 Algorithm Builder for a persona. Launches headless Puppeteer with LLM-powered engagement (search, like, comment, follow, post). Requires an auth token; AI comments use free models.</td>
 </tr>
 <tr>
 <td>26</td>
@@ -1542,7 +1549,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>write</td>
 <td>yes</td>
 <td><code>username</code></td>
-<td>Follow an X/Twitter account by username. Requires an authenticated session (XACTIONS_SESSION_COOKIE).</td>
+<td>Follow an X/Twitter account by username. Requires a saved session (<code>xactions login</code> / <code>xactions connect</code>, or XACTIONS_SESSION_COOKIE). Returns success only once the profile shows Following.</td>
 </tr>
 <tr>
 <td>36</td>
@@ -1565,15 +1572,15 @@ the approval gate holds and the daily caps charge.</p>
 <td><code>x_post_thread</code></td>
 <td>write</td>
 <td>yes</td>
-<td><code>tweets</code></td>
-<td>Publish a multi-tweet thread from an ordered list of texts. Each entry becomes a reply to the previous one.</td>
+<td><code>tweets</code>, <code>altText</code></td>
+<td>Publish a multi-tweet thread from an ordered list of posts. Each entry becomes a reply to the previous one. An entry is a text, or {text, mediaPath, altText} to attach media to that post.</td>
 </tr>
 <tr>
 <td>39</td>
 <td><code>x_post_tweet</code></td>
 <td>write</td>
 <td>yes</td>
-<td><code>text</code></td>
+<td><code>text</code>, <code>mediaPath</code>, <code>altText</code></td>
 <td>Publish a new tweet from the authenticated account. Returns the posted tweet URL when X reports success.</td>
 </tr>
 <tr>
@@ -1589,16 +1596,16 @@ the approval gate holds and the daily caps charge.</p>
 <td><code>x_quote_tweet</code></td>
 <td>write</td>
 <td>yes</td>
-<td><code>tweetUrl</code>, <code>text</code></td>
-<td>Quote tweet: retweet with your own comment/text added.</td>
+<td><code>tweetUrl</code>, <code>tweetId</code>, <code>text</code>, <code>mediaPath</code>, <code>altText</code></td>
+<td>Quote tweet: retweet with your own comment/text added, optionally with media.</td>
 </tr>
 <tr>
 <td>42</td>
 <td><code>x_reply</code></td>
 <td>write</td>
 <td>yes</td>
-<td><code>url</code>, <code>text</code></td>
-<td>Reply to a tweet by its URL with the given text. The reply is posted from the authenticated account.</td>
+<td><code>url</code>, <code>tweetId</code>, <code>text</code>, <code>mediaPath</code>, <code>altText</code></td>
+<td>Reply to a tweet, named by its URL or its id, with the given text and optional media. The reply is posted from the authenticated account.</td>
 </tr>
 <tr>
 <td>43</td>
@@ -1613,8 +1620,8 @@ the approval gate holds and the daily caps charge.</p>
 <td><code>x_schedule_post</code></td>
 <td>write</td>
 <td>yes</td>
-<td><code>text</code>, <code>scheduledAt</code></td>
-<td>Schedule a tweet for future posting (requires Premium).</td>
+<td><code>text</code>, <code>scheduledAt</code>, <code>mediaPath</code>, <code>altText</code></td>
+<td>Schedule a tweet for future posting (requires Premium), optionally with media.</td>
 </tr>
 <tr>
 <td>45</td>
@@ -1630,7 +1637,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>write</td>
 <td>yes</td>
 <td><code>username</code></td>
-<td>Unfollow an X/Twitter account by username. Requires an authenticated session (XACTIONS_SESSION_COOKIE).</td>
+<td>Unfollow an X/Twitter account by username. Requires a saved session (<code>xactions login</code> / <code>xactions connect</code>, or XACTIONS_SESSION_COOKIE). Returns success only once the profile no longer shows Following.</td>
 </tr>
 <tr>
 <td>47</td>
@@ -1694,7 +1701,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>automation</td>
 <td>yes</td>
 <td><code>usernames</code>, <code>action</code></td>
-<td>Execute bulk follow/unfollow/block/mute from a list of usernames.</td>
+<td>Execute bulk follow/unfollow/mute/DM from a list of usernames. Charged against the daily action caps for the whole list before it runs.</td>
 </tr>
 <tr>
 <td>55</td>
@@ -1718,7 +1725,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>automation</td>
 <td>yes</td>
 <td><code>criteria</code></td>
-<td>Smart unfollow based on criteria: inactive accounts, spam/bot accounts, accounts that never engage with you, or accounts outside your niche.</td>
+<td>Unfollow accounts you follow that match a criteria read from your following list. Supported today: no_bio (accounts with an empty bio). For accounts that do not follow back, use x_unfollow_non_followers.</td>
 </tr>
 <tr>
 <td>58</td>
@@ -1726,7 +1733,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>automation</td>
 <td>yes</td>
 <td><code>confirm</code></td>
-<td>Mass unfollow everyone you follow. Nuclear option: unfollows ALL accounts. Use with caution.</td>
+<td>Mass unfollow everyone you follow. Nuclear option — unfollows ALL accounts. Use with caution.</td>
 </tr>
 <tr>
 <td>59</td>
@@ -1878,7 +1885,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>workflows</td>
 <td>yes</td>
 <td><code>name</code>, <code>cron</code></td>
-<td>Queue a tweet to be posted later at the given ISO timestamp by the local scheduler. Returns the scheduled job id.</td>
+<td>Add a cron job to the local scheduler — a shell/xactions command run on a cron expression (persisted in ~/.xactions/scheduler.json). Returns the registered job name.</td>
 </tr>
 <tr>
 <td>78</td>
@@ -1886,7 +1893,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>workflows</td>
 <td></td>
 <td>none</td>
-<td>List every tweet queued in the local scheduler with its id, text, scheduled time, and status.</td>
+<td>List every job registered in the local scheduler with its name, cron expression, command, enabled flag, and last-run status.</td>
 </tr>
 <tr>
 <td>79</td>
@@ -1894,7 +1901,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>workflows</td>
 <td></td>
 <td><code>name</code></td>
-<td>Cancel a queued tweet in the local scheduler by its job id so it is never posted.</td>
+<td>Remove a job from the local scheduler by its name so it never runs again.</td>
 </tr>
 <tr>
 <td>80</td>
@@ -1934,7 +1941,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>ai</td>
 <td></td>
 <td><code>username</code></td>
-<td>Analyze a user&#39;s writing style/voice from their tweets. Returns tone, vocabulary patterns, emoji usage, avg length, and a voice profile. Requires OPENROUTER_API_KEY for full analysis.</td>
+<td>Analyze a user&#39;s writing style/voice from their tweets. Returns tone, vocabulary patterns, emoji usage, avg length, and a voice profile.</td>
 </tr>
 <tr>
 <td>85</td>
@@ -1942,7 +1949,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>ai</td>
 <td></td>
 <td><code>username</code>, <code>topic</code></td>
-<td>Generate a tweet in the style of a user. First analyzes their voice, then generates content matching their tone. Requires OPENROUTER_API_KEY.</td>
+<td>Generate a tweet in the style of a user. First analyzes their voice, then generates content matching their tone. Uses free models; no key needed.</td>
 </tr>
 <tr>
 <td>86</td>
@@ -1974,7 +1981,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>ai</td>
 <td></td>
 <td><code>username</code>, <code>text</code></td>
-<td>Rewrite/improve an existing tweet to be more engaging, shorter, add a hook, etc. Uses a voice profile for style matching. Requires OPENROUTER_API_KEY.</td>
+<td>Rewrite/improve an existing tweet to be more engaging, shorter, add a hook, etc. Uses a voice profile for style matching. Uses free models; no key needed.</td>
 </tr>
 <tr>
 <td>90</td>
@@ -1990,7 +1997,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>ai</td>
 <td></td>
 <td><code>url</code></td>
-<td>AI-powered summarization of a Twitter/X thread. Unrolls the thread and generates a concise summary. Requires OPENROUTER_API_KEY.</td>
+<td>AI-powered summarization of a Twitter/X thread. Unrolls the thread and generates a concise summary. Uses free models; no key needed.</td>
 </tr>
 <tr>
 <td>92</td>
@@ -2098,6 +2105,14 @@ the approval gate holds and the daily caps charge.</p>
 </tr>
 <tr>
 <td>105</td>
+<td><code>x_account_brief</code></td>
+<td>analytics</td>
+<td></td>
+<td><code>usernames</code></td>
+<td>Research a list of public X accounts before posting about or tagging them, with no login. For each account: its own account statistics worded as things you could say (followers, best post versus typical post, views), the figures it has posted about itself (money, percentages, multiples, counts like &quot;1.2M transactions&quot;) quoted in context with a link to the source post, its posts about a topic, its recent posts, and who it tags, reposts and links to. Across the list: a ready-to-paste tag line, and accounts that several listed accounts mention but that are not on the list yet. Returns Markdown by default, suited to drafting posts from; pass format &quot;json&quot; for the structured data. Cached for six hours, so calling again with one more account only fetches the new one.</td>
+</tr>
+<tr>
+<td>106</td>
 <td><code>x_account_report</code></td>
 <td>analytics</td>
 <td></td>
@@ -2105,7 +2120,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Full account report for one or more public X accounts, computed from public data with no login: engagement rate, median interactions per post, posting cadence, content mix (original vs reply vs repost, media and link share), best hour and weekday by median engagement, top posts, top hashtags, and plain-language observations. Pass an array of usernames to get a side-by-side comparison as well. Use this instead of fetching a profile and a timeline separately when the question is about how an account is performing.</td>
 </tr>
 <tr>
-<td>106</td>
+<td>107</td>
 <td><code>x_analyze_sentiment</code></td>
 <td>analytics</td>
 <td></td>
@@ -2113,7 +2128,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Analyze the sentiment of text. Returns a score (-1 to 1), label (positive/neutral/negative), confidence, and key sentiment-bearing words. Uses a built-in rule-based analyzer by default (zero dependencies), or optionally an LLM via OpenRouter for nuanced analysis.</td>
 </tr>
 <tr>
-<td>107</td>
+<td>108</td>
 <td><code>x_audience_insights</code></td>
 <td>analytics</td>
 <td></td>
@@ -2121,7 +2136,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get detailed audience demographics and interests for an account. Analyzes followers to determine top locations, active hours, interests, and audience quality.</td>
 </tr>
 <tr>
-<td>108</td>
+<td>109</td>
 <td><code>x_audience_overlap</code></td>
 <td>analytics</td>
 <td></td>
@@ -2129,7 +2144,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Analyze follower overlap between two Twitter accounts.</td>
 </tr>
 <tr>
-<td>109</td>
+<td>110</td>
 <td><code>x_best_time_to_post</code></td>
 <td>analytics</td>
 <td></td>
@@ -2137,7 +2152,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Analyze a user&#39;s tweet history to determine the best times and days to post for maximum engagement.</td>
 </tr>
 <tr>
-<td>110</td>
+<td>111</td>
 <td><code>x_check_premium</code></td>
 <td>analytics</td>
 <td></td>
@@ -2145,7 +2160,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Check premium subscription status and available features.</td>
 </tr>
 <tr>
-<td>111</td>
+<td>112</td>
 <td><code>x_compare_accounts</code></td>
 <td>analytics</td>
 <td></td>
@@ -2153,7 +2168,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Compare multiple accounts on a metric over time.</td>
 </tr>
 <tr>
-<td>112</td>
+<td>113</td>
 <td><code>x_competitor_analysis</code></td>
 <td>analytics</td>
 <td></td>
@@ -2161,7 +2176,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Compare metrics across competitor accounts.</td>
 </tr>
 <tr>
-<td>113</td>
+<td>114</td>
 <td><code>x_creator_analytics</code></td>
 <td>analytics</td>
 <td></td>
@@ -2169,7 +2184,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get creator dashboard analytics including revenue and subscribers.</td>
 </tr>
 <tr>
-<td>114</td>
+<td>115</td>
 <td><code>x_crypto_analyze</code></td>
 <td>analytics</td>
 <td></td>
@@ -2177,7 +2192,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Analyze crypto/token sentiment on X. Scrapes tweets about a coin/token and returns sentiment score, volume, key influencer opinions, and price correlation.</td>
 </tr>
 <tr>
-<td>115</td>
+<td>116</td>
 <td><code>x_detect_bots</code></td>
 <td>analytics</td>
 <td></td>
@@ -2185,7 +2200,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Detect bot/spam accounts using heuristic and AI analysis. Checks posting patterns, bio, followers ratio, account age, and tweet content.</td>
 </tr>
 <tr>
-<td>116</td>
+<td>117</td>
 <td><code>x_detect_unfollowers</code></td>
 <td>analytics</td>
 <td></td>
@@ -2193,7 +2208,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get current followers for comparison. Run periodically to detect unfollowers.</td>
 </tr>
 <tr>
-<td>117</td>
+<td>118</td>
 <td><code>x_engagement_report</code></td>
 <td>analytics</td>
 <td></td>
@@ -2201,7 +2216,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Generate a comprehensive engagement analytics report. Includes engagement rate, best performing content, optimal posting times, and growth trends.</td>
 </tr>
 <tr>
-<td>118</td>
+<td>119</td>
 <td><code>x_evergreen_analyze</code></td>
 <td>analytics</td>
 <td></td>
@@ -2209,7 +2224,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Find top-performing evergreen tweets that can be recycled.</td>
 </tr>
 <tr>
-<td>119</td>
+<td>120</td>
 <td><code>x_find_influencers</code></td>
 <td>analytics</td>
 <td></td>
@@ -2217,7 +2232,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Find influencers in a specific niche or topic. Returns accounts ranked by engagement rate, niche relevance, and audience quality.</td>
 </tr>
 <tr>
-<td>120</td>
+<td>121</td>
 <td><code>x_get_analytics</code></td>
 <td>analytics</td>
 <td></td>
@@ -2225,7 +2240,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Fetch the authenticated account&#39;s analytics dashboard: impressions, engagements, profile visits, and follower change for the period.</td>
 </tr>
 <tr>
-<td>121</td>
+<td>122</td>
 <td><code>x_get_post_analytics</code></td>
 <td>analytics</td>
 <td></td>
@@ -2233,7 +2248,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get detailed analytics for a specific post.</td>
 </tr>
 <tr>
-<td>122</td>
+<td>123</td>
 <td><code>x_growth_rate</code></td>
 <td>analytics</td>
 <td></td>
@@ -2241,7 +2256,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Calculate follower growth rate for an account over N days.</td>
 </tr>
 <tr>
-<td>123</td>
+<td>124</td>
 <td><code>x_history_get</code></td>
 <td>analytics</td>
 <td></td>
@@ -2249,7 +2264,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get account history / time-series snapshots for a username. Returns followers, following, tweet count over time.</td>
 </tr>
 <tr>
-<td>124</td>
+<td>125</td>
 <td><code>x_history_snapshot</code></td>
 <td>analytics</td>
 <td></td>
@@ -2257,7 +2272,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Take a snapshot of account metrics right now and save to history.</td>
 </tr>
 <tr>
-<td>125</td>
+<td>126</td>
 <td><code>x_reputation_report</code></td>
 <td>analytics</td>
 <td></td>
@@ -2265,7 +2280,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Generate a reputation report for a monitored username. Shows sentiment distribution, top positive/negative mentions, timeline data, keyword frequency, and alerts. Requires an active monitor for the target.</td>
 </tr>
 <tr>
-<td>126</td>
+<td>127</td>
 <td><code>x_smart_target</code></td>
 <td>analytics</td>
 <td></td>
@@ -2273,7 +2288,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Find ideal accounts to engage with for growth. Uses AI to analyze your niche and find users most likely to follow back or engage.</td>
 </tr>
 <tr>
-<td>127</td>
+<td>128</td>
 <td><code>x_action_budget</code></td>
 <td>read</td>
 <td></td>
@@ -2281,7 +2296,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Report the remaining daily action budget for the active account: for each action class (post, reply, like, repost, follow, unfollow, dm, block, mute, delete) the cap, how many actions were used in the rolling 24 hour window, how many remain, and when the next slot frees. Caps persist across restarts and are set by XACTIONS_ACTION_CAPS or ~/.xactions/action-caps.json.</td>
 </tr>
 <tr>
-<td>128</td>
+<td>129</td>
 <td><code>x_ask</code></td>
 <td>read</td>
 <td></td>
@@ -2289,7 +2304,15 @@ the approval gate holds and the daily caps charge.</p>
 <td>Ask how to do something with XActions and get an answer grounded in the toolkit&#39;s own documentation, skills, browser scripts and repository, with sources and the exact runnable action (browser script, CLI command or MCP tool). Use this before guessing at a workflow, inventing a script name, or telling a user something is unsupported: it is the toolkit describing itself. Needs no API key.</td>
 </tr>
 <tr>
-<td>129</td>
+<td>130</td>
+<td><code>x_download_media</code></td>
+<td>read</td>
+<td></td>
+<td><code>target</code></td>
+<td>Download every photo, video and GIF from a profile, a single tweet, a search or a community to local files. Handles the media tab, avatars and banners at original resolution, filename templates, and an archive file so re-runs only fetch what is new. Use this to build or sync a local media archive; use x_get_media to only list media without saving it.</td>
+</tr>
+<tr>
+<td>131</td>
 <td><code>x_download_video</code></td>
 <td>read</td>
 <td></td>
@@ -2297,7 +2320,15 @@ the approval gate holds and the daily caps charge.</p>
 <td>Download the video attached to a tweet and return the local file path plus the resolved media URL and metadata.</td>
 </tr>
 <tr>
-<td>130</td>
+<td>132</td>
+<td><code>x_get_article</code></td>
+<td>read</td>
+<td></td>
+<td><code>url</code></td>
+<td>Read the full text of an X long-form Article with no browser: title, the whole body as plain text, preview and summary text, cover image, author and engagement counts. Takes the status URL of the post that carries the Article, or its numeric id; Article links (x.com/i/article/<id>, x.com/<user>/article/<id>) are refused because they carry the id of the Article itself, not of the post. Requires a saved session (<code>xactions login</code> / <code>xactions connect</code>, or XACTIONS_SESSION_COOKIE).</td>
+</tr>
+<tr>
+<td>133</td>
 <td><code>x_get_blocked</code></td>
 <td>read</td>
 <td></td>
@@ -2305,7 +2336,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>List the accounts the authenticated user has blocked, with usernames and display names.</td>
 </tr>
 <tr>
-<td>131</td>
+<td>134</td>
 <td><code>x_get_bookmarks</code></td>
 <td>read</td>
 <td></td>
@@ -2313,7 +2344,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>List the authenticated account&#39;s saved bookmarks, newest first, up to the requested limit.</td>
 </tr>
 <tr>
-<td>132</td>
+<td>135</td>
 <td><code>x_get_explore</code></td>
 <td>read</td>
 <td></td>
@@ -2321,7 +2352,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape the Explore feed for trending content.</td>
 </tr>
 <tr>
-<td>133</td>
+<td>136</td>
 <td><code>x_get_followers</code></td>
 <td>read</td>
 <td></td>
@@ -2329,7 +2360,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape followers for an account. Supports Twitter, Bluesky, Mastodon, and Threads.</td>
 </tr>
 <tr>
-<td>134</td>
+<td>137</td>
 <td><code>x_get_following</code></td>
 <td>read</td>
 <td></td>
@@ -2337,15 +2368,23 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape accounts that a user is following. Supports Twitter, Bluesky, Mastodon, and Threads.</td>
 </tr>
 <tr>
-<td>135</td>
+<td>138</td>
 <td><code>x_get_hashtag</code></td>
 <td>read</td>
 <td></td>
 <td><code>hashtag</code></td>
-<td>Scrape tweets containing a specific hashtag. More focused than general search: returns trending metrics and top contributors.</td>
+<td>Scrape tweets containing a specific hashtag. More focused than general search — returns trending metrics and top contributors.</td>
 </tr>
 <tr>
-<td>136</td>
+<td>139</td>
+<td><code>x_get_home_timeline</code></td>
+<td>read</td>
+<td></td>
+<td>none</td>
+<td>Read posts from your home timeline on X/Twitter. Supports For You or Following.</td>
+</tr>
+<tr>
+<td>140</td>
 <td><code>x_get_likers</code></td>
 <td>read</td>
 <td></td>
@@ -2353,7 +2392,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get the list of users who liked a specific tweet. Useful for finding engaged audiences.</td>
 </tr>
 <tr>
-<td>137</td>
+<td>141</td>
 <td><code>x_get_likes</code></td>
 <td>read</td>
 <td></td>
@@ -2361,7 +2400,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape tweets that a user has liked. Shows what content a user engages with.</td>
 </tr>
 <tr>
-<td>138</td>
+<td>142</td>
 <td><code>x_get_media</code></td>
 <td>read</td>
 <td></td>
@@ -2369,7 +2408,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape all media (images, videos, GIFs) from a user profile. Returns direct download URLs.</td>
 </tr>
 <tr>
-<td>139</td>
+<td>143</td>
 <td><code>x_get_mentions</code></td>
 <td>read</td>
 <td></td>
@@ -2377,7 +2416,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape tweets that mention a specific user. Includes replies, quote tweets, and direct mentions.</td>
 </tr>
 <tr>
-<td>140</td>
+<td>144</td>
 <td><code>x_get_non_followers</code></td>
 <td>read</td>
 <td></td>
@@ -2385,7 +2424,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get accounts you follow that do not follow you back.</td>
 </tr>
 <tr>
-<td>141</td>
+<td>145</td>
 <td><code>x_get_notifications</code></td>
 <td>read</td>
 <td></td>
@@ -2393,7 +2432,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape your recent notifications with type classification.</td>
 </tr>
 <tr>
-<td>142</td>
+<td>146</td>
 <td><code>x_get_profile</code></td>
 <td>read</td>
 <td></td>
@@ -2401,7 +2440,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get profile information for a user including bio, follower count, etc. Supports Twitter, Bluesky, Threads, and Mastodon.</td>
 </tr>
 <tr>
-<td>143</td>
+<td>147</td>
 <td><code>x_get_quote_tweets</code></td>
 <td>read</td>
 <td></td>
@@ -2409,7 +2448,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get all quote tweets of a specific tweet. Shows how people are commenting on/sharing a tweet.</td>
 </tr>
 <tr>
-<td>144</td>
+<td>148</td>
 <td><code>x_get_recommendations</code></td>
 <td>read</td>
 <td></td>
@@ -2417,7 +2456,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get &quot;Who to follow&quot; recommendations based on a user or topic. Useful for discovering accounts in a niche.</td>
 </tr>
 <tr>
-<td>145</td>
+<td>149</td>
 <td><code>x_get_replies</code></td>
 <td>read</td>
 <td></td>
@@ -2425,7 +2464,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape replies to a specific tweet. Returns reply text, author, timestamp, likes, and nested reply chains.</td>
 </tr>
 <tr>
-<td>146</td>
+<td>150</td>
 <td><code>x_get_retweeters</code></td>
 <td>read</td>
 <td></td>
@@ -2433,7 +2472,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get the list of users who retweeted a specific tweet.</td>
 </tr>
 <tr>
-<td>147</td>
+<td>151</td>
 <td><code>x_get_settings</code></td>
 <td>read</td>
 <td></td>
@@ -2441,7 +2480,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get a snapshot of your account settings and privacy configuration.</td>
 </tr>
 <tr>
-<td>148</td>
+<td>152</td>
 <td><code>x_get_thread</code></td>
 <td>read</td>
 <td></td>
@@ -2449,7 +2488,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Unroll and scrape an entire Twitter/X thread given the URL of the first tweet.</td>
 </tr>
 <tr>
-<td>149</td>
+<td>153</td>
 <td><code>x_get_trends</code></td>
 <td>read</td>
 <td></td>
@@ -2457,7 +2496,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Get current trending topics on X/Twitter.</td>
 </tr>
 <tr>
-<td>150</td>
+<td>154</td>
 <td><code>x_get_tweets</code></td>
 <td>read</td>
 <td></td>
@@ -2465,7 +2504,7 @@ the approval gate holds and the daily caps charge.</p>
 <td>Scrape recent tweets/posts from a user profile. Supports Twitter, Bluesky, Mastodon, and Threads.</td>
 </tr>
 <tr>
-<td>151</td>
+<td>155</td>
 <td><code>x_list_platforms</code></td>
 <td>read</td>
 <td></td>
@@ -2473,12 +2512,84 @@ the approval gate holds and the daily caps charge.</p>
 <td>List all supported social media platforms (Twitter, Bluesky, Mastodon, Threads) and their capabilities.</td>
 </tr>
 <tr>
-<td>152</td>
+<td>156</td>
 <td><code>x_search_tweets</code></td>
 <td>read</td>
 <td></td>
 <td><code>query</code></td>
 <td>Search for tweets/posts matching a query. Supports Twitter, Bluesky, Mastodon, and Threads.</td>
+</tr>
+<tr>
+<td>157</td>
+<td><code>x_org_calendar</code></td>
+<td>orgs</td>
+<td></td>
+<td><code>org</code></td>
+<td>Drafted and approved posts of one organization grouped by day, with overdue posts first and unscheduled ones apart. Use it to find gaps before drafting.</td>
+</tr>
+<tr>
+<td>158</td>
+<td><code>x_org_draft</code></td>
+<td>orgs</td>
+<td></td>
+<td><code>org</code>, <code>account</code>, <code>text</code></td>
+<td>Draft a post into an organization&#39;s queue. Nothing is published: an editor approves it with <code>xactions org approve</code> and it ships on <code>xactions org publish</code>. Give the primary account and its text; put the same news on other accounts either as a variant written for that audience or as a repost of the primary. Variants that are too alike are refused, because X forbids duplicate posts across accounts you run; affiliate accounts get their disclosure tag added and cannot repost.</td>
+</tr>
+<tr>
+<td>159</td>
+<td><code>x_org_list</code></td>
+<td>orgs</td>
+<td></td>
+<td>none</td>
+<td>List the organizations set up with <code>xactions org</code>: families of X accounts a team runs in the open (a newsroom&#39;s main and regional handles, a company&#39;s main, dev and status accounts). Returns each org id, name, and how many accounts and members it has.</td>
+</tr>
+<tr>
+<td>160</td>
+<td><code>x_org_queue</code></td>
+<td>orgs</td>
+<td></td>
+<td><code>org</code></td>
+<td>The post queue of one organization, newest first: each post with its primary account, the variants and reposts on other accounts, its status (draft, approved, rejected, published, partial, failed), its schedule, and per-account publish results. Also returns the connected accounts with their labels and kinds.</td>
+</tr>
+<tr>
+<td>161</td>
+<td><code>x_api_describe</code></td>
+<td>xapi</td>
+<td></td>
+<td><code>operation</code></td>
+<td>Everything needed to call one official X API v2 operation: parameters with types, allowed values and ranges, the request body properties, which credentials and OAuth 2.0 scopes it accepts, its published rate limits, and the official reference page. Needs no keys.</td>
+</tr>
+<tr>
+<td>162</td>
+<td><code>x_api_get</code></td>
+<td>xapi</td>
+<td></td>
+<td><code>operation</code></td>
+<td>Call a read (GET) operation of the official X API v2 with the configured developer credentials (X_BEARER_TOKEN, OAuth 1.0a keys, or an OAuth 2.0 user token from <code>xactions xapi auth login</code>). Parameters are validated against the catalog before any request. Set all: true to follow pagination. Returns data, includes, meta, errors and the rate-limit state.</td>
+</tr>
+<tr>
+<td>163</td>
+<td><code>x_api_list_operations</code></td>
+<td>xapi</td>
+<td></td>
+<td>none</td>
+<td>Search the catalog of every official X API v2 operation (generated from X&#39;s published OpenAPI document). Returns operation ids, routes, accepted credentials and the official reference link. Use it to find the id to pass to x_api_describe, x_api_get or x_api_write. Needs no keys.</td>
+</tr>
+<tr>
+<td>164</td>
+<td><code>x_api_stream_sample</code></td>
+<td>xapi</td>
+<td></td>
+<td><code>operation</code></td>
+<td>Open a streaming operation of the official X API v2 (filtered stream, sample stream, firehose, activity stream) and return the first messages, then close it. Bounded by a message count and a time limit. Needs app or user credentials the operation accepts.</td>
+</tr>
+<tr>
+<td>165</td>
+<td><code>x_api_write</code></td>
+<td>xapi</td>
+<td>yes</td>
+<td><code>operation</code></td>
+<td>Call an operation of the official X API v2 that changes state (POST, PUT, PATCH, DELETE): create or delete posts, like, repost, follow, block, mute, send DMs, manage lists, bookmarks, webhooks and more. Uses the configured user credentials. Held as a draft when approval is required, and charged against the daily action caps by what the operation does. Pass dryRun: true to see the exact request first.</td>
 </tr>
 </tbody></table>
 <hr>
@@ -2487,8 +2598,8 @@ the approval gate holds and the daily caps charge.</p>
 <p><strong>How to use:</strong> <code>npx xactions &lt;command&gt;</code>, or <code>npm run cli -- &lt;command&gt;</code> from a clone.
 <strong>Auth:</strong> stored under <code>~/.xactions</code> (override with <code>XACTIONS_HOME</code>).</p>
 </blockquote>
-<p>59 commands, grouped by task exactly as <code>xactions</code> with no arguments prints
-them, plus 106 subcommands. Two more are registered but ungrouped: <code>completion</code>,
+<p>61 commands, grouped by task exactly as <code>xactions</code> with no arguments prints
+them, plus 108 subcommands. Two more are registered but ungrouped: <code>completion</code>,
 which prints a shell completion script generated from the live command tree,
 and <code>ask</code>.</p>
 <h3 id="global-output-flags">Global output flags</h3>
@@ -2536,7 +2647,7 @@ and <code>ask</code>.</p>
 </tr>
 <tr>
 <td><code>xactions login --cookies-file &lt;path&gt;</code></td>
-<td>Import a Netscape <code>cookies.txt</code>, a Cookie-Editor or EditThisCookie JSON export, a Playwright or Puppeteer <code>storageState</code>, or a raw <code>auth_token=...; ct0=...</code> string</td>
+<td>Import a Netscape <code>cookies.txt</code>, a Cookie-Editor or EditThisCookie JSON export, a Playwright or Puppeteer <code>storageState</code>, or a raw <code>auth_token=...; ct0=...</code> string. <code>-</code> reads stdin</td>
 </tr>
 <tr>
 <td><code>xactions doctor</code></td>
@@ -2589,24 +2700,30 @@ bookmarks and DMs need a session.</p>
 </tr>
 <tr>
 <td>6</td>
+<td><code>mcp</code></td>
+<td>Run the MCP server over stdio, or Streamable HTTP with --http (same as xactions-mcp; see xactions mcp --help)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>7</td>
 <td><code>mcp-config</code></td>
 <td>Generate MCP server config for Claude Desktop, Cursor, Windsurf, etc.</td>
 <td>none</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td><code>skills</code></td>
 <td>List, install and remove the bundled agent skills (Claude Code, Cursor, Codex, Windsurf)</td>
 <td><code>list</code>, <code>show</code>, <code>install</code>, <code>uninstall</code></td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td><code>drafts</code></td>
 <td>Review, approve or discard MCP write calls held by approval mode</td>
 <td><code>list</code>, <code>show</code>, <code>approve</code>, <code>discard</code>, <code>clear</code></td>
 </tr>
 <tr>
-<td>9</td>
+<td>10</td>
 <td><code>info</code></td>
 <td>Show XActions information</td>
 <td>none</td>
@@ -2623,49 +2740,61 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>10</td>
+<td>11</td>
 <td><code>profile</code></td>
 <td>Get profile information for a user</td>
 <td>none</td>
 </tr>
 <tr>
-<td>11</td>
+<td>12</td>
 <td><code>tweets</code></td>
 <td>Scrape tweets from a user</td>
 <td>none</td>
 </tr>
 <tr>
-<td>12</td>
+<td>13</td>
 <td><code>thread</code></td>
 <td>Scrape a full tweet thread</td>
 <td>none</td>
 </tr>
 <tr>
-<td>13</td>
+<td>14</td>
+<td><code>article</code></td>
+<td>Read the full text of an X long-form Article</td>
+<td>none</td>
+</tr>
+<tr>
+<td>15</td>
 <td><code>media</code></td>
 <td>Scrape media from a user</td>
 <td>none</td>
 </tr>
 <tr>
-<td>14</td>
+<td>16</td>
 <td><code>analyze</code></td>
 <td>Account report: engagement rate, cadence, content mix, best posting hour. No login needed.</td>
 <td>none</td>
 </tr>
 <tr>
-<td>15</td>
+<td>17</td>
+<td><code>brief</code></td>
+<td>Research accounts before you tag them: recent posts, numbers they publish, stats, who they tag</td>
+<td>none</td>
+</tr>
+<tr>
+<td>18</td>
 <td><code>report</code></td>
 <td>Generate a reputation report for a monitored username</td>
 <td>none</td>
 </tr>
 <tr>
-<td>16</td>
+<td>19</td>
 <td><code>history</code></td>
 <td>View account history over time</td>
 <td>none</td>
 </tr>
 <tr>
-<td>17</td>
+<td>20</td>
 <td><code>snapshot</code></td>
 <td>Start auto-snapshotting an account</td>
 <td>none</td>
@@ -2682,37 +2811,37 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>18</td>
+<td>21</td>
 <td><code>followers</code></td>
 <td>Scrape followers for a user</td>
 <td>none</td>
 </tr>
 <tr>
-<td>19</td>
+<td>22</td>
 <td><code>following</code></td>
 <td>Scrape accounts a user is following</td>
 <td>none</td>
 </tr>
 <tr>
-<td>20</td>
+<td>23</td>
 <td><code>non-followers</code></td>
 <td>Find accounts that don&#39;t follow back</td>
 <td>none</td>
 </tr>
 <tr>
-<td>21</td>
+<td>24</td>
 <td><code>audience</code></td>
 <td>Analyze follower overlap between two accounts</td>
 <td>none</td>
 </tr>
 <tr>
-<td>22</td>
+<td>25</td>
 <td><code>crm</code></td>
-<td>Follower CRM: tags, scores, segments</td>
+<td>Follower CRM — tags, scores, segments</td>
 <td><code>sync</code>, <code>tag</code>, <code>search</code>, <code>score</code>, <code>segment</code></td>
 </tr>
 <tr>
-<td>23</td>
+<td>26</td>
 <td><code>graph</code></td>
 <td>Build and analyze social network graphs</td>
 <td><code>build</code>, <code>analyze</code>, <code>recommend</code>, <code>export</code>, <code>list</code>, <code>delete</code></td>
@@ -2729,55 +2858,55 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>24</td>
+<td>27</td>
 <td><code>search</code></td>
 <td>Search for tweets</td>
 <td>none</td>
 </tr>
 <tr>
-<td>25</td>
+<td>28</td>
 <td><code>hashtag</code></td>
 <td>Scrape tweets for a hashtag</td>
 <td>none</td>
 </tr>
 <tr>
-<td>26</td>
+<td>29</td>
 <td><code>scrape</code></td>
 <td>Multi-platform scrape: profile, followers, following, tweets, search, hashtag, trending</td>
 <td>none</td>
 </tr>
 <tr>
-<td>27</td>
+<td>30</td>
 <td><code>platforms</code></td>
 <td>List supported social media platforms</td>
 <td>none</td>
 </tr>
 <tr>
-<td>28</td>
+<td>31</td>
 <td><code>monitor</code></td>
 <td>Start monitoring sentiment for a username or keyword</td>
 <td>none</td>
 </tr>
 <tr>
-<td>29</td>
+<td>32</td>
 <td><code>sentiment</code></td>
 <td>Analyze sentiment of text or tweet content</td>
 <td>none</td>
 </tr>
 <tr>
-<td>30</td>
+<td>33</td>
 <td><code>reputation</code></td>
 <td>AI risk-score an account&#39;s posts (professional, hostile, legal, spam) and print a reputation report</td>
 <td>none</td>
 </tr>
 <tr>
-<td>31</td>
+<td>34</td>
 <td><code>rss</code></td>
 <td>RSS feed monitoring &amp; auto-posting</td>
 <td><code>add</code>, <code>list</code>, <code>check</code>, <code>drafts</code></td>
 </tr>
 <tr>
-<td>32</td>
+<td>35</td>
 <td><code>stream</code></td>
 <td>Real-time event streaming for X/Twitter accounts</td>
 <td><code>start</code>, <code>stop</code>, <code>list</code>, <code>history</code>, <code>pause</code>, <code>resume</code>, <code>status</code>, <code>stop-all</code></td>
@@ -2794,61 +2923,61 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>33</td>
+<td>36</td>
 <td><code>engage</code></td>
 <td>Like, repost, and reply across a profile, a search, or a list, with template or AI-written comments</td>
 <td>none</td>
 </tr>
 <tr>
-<td>34</td>
+<td>37</td>
 <td><code>ai</code></td>
-<td>AI Tweet Writer: analyze voice, generate &amp; rewrite tweets</td>
+<td>AI Tweet Writer — analyze voice, generate &amp; rewrite tweets</td>
 <td><code>analyze</code>, <code>generate</code>, <code>rewrite</code>, <code>calendar</code></td>
 </tr>
 <tr>
-<td>35</td>
+<td>38</td>
 <td><code>optimize</code></td>
 <td>AI-optimize a tweet for engagement</td>
 <td>none</td>
 </tr>
 <tr>
-<td>36</td>
+<td>39</td>
 <td><code>hashtags</code></td>
 <td>Suggest hashtags for tweet text</td>
 <td>none</td>
 </tr>
 <tr>
-<td>37</td>
+<td>40</td>
 <td><code>predict</code></td>
 <td>Predict tweet performance</td>
 <td>none</td>
 </tr>
 <tr>
-<td>38</td>
+<td>41</td>
 <td><code>variations</code></td>
 <td>Generate tweet variations</td>
 <td>none</td>
 </tr>
 <tr>
-<td>39</td>
+<td>42</td>
 <td><code>evergreen</code></td>
 <td>Find and recycle top-performing evergreen tweets</td>
 <td>none</td>
 </tr>
 <tr>
-<td>40</td>
+<td>43</td>
 <td><code>persona</code></td>
 <td>Manage personas for algorithm building &amp; automated growth</td>
 <td><code>create</code>, <code>list</code>, <code>run</code>, <code>status</code>, <code>delete</code>, <code>edit</code></td>
 </tr>
 <tr>
-<td>41</td>
+<td>44</td>
 <td><code>schedule</code></td>
 <td>Cron-based task scheduler</td>
 <td><code>add</code>, <code>list</code>, <code>remove</code>, <code>run</code></td>
 </tr>
 <tr>
-<td>42</td>
+<td>45</td>
 <td><code>bulk</code></td>
 <td>Bulk follow/unfollow/block/mute/scrape from CSV/JSON/TXT</td>
 <td>none</td>
@@ -2865,37 +2994,43 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>43</td>
+<td>46</td>
 <td><code>workflow</code></td>
 <td>Manage and run automation workflows</td>
 <td><code>create</code>, <code>run</code>, <code>list</code>, <code>delete</code>, <code>actions</code>, <code>runs</code></td>
 </tr>
 <tr>
-<td>44</td>
+<td>47</td>
 <td><code>agent</code></td>
 <td>24/7 LLM-powered thought leadership agent</td>
 <td><code>start</code>, <code>test</code>, <code>login</code>, <code>setup</code>, <code>status</code>, <code>report</code></td>
 </tr>
 <tr>
-<td>45</td>
+<td>48</td>
 <td><code>notify</code></td>
-<td>Notification hub: Email, Slack, Discord, Telegram</td>
+<td>Notification hub — Email, Slack, Discord, Telegram</td>
 <td><code>test</code>, <code>send</code>, <code>configure</code></td>
 </tr>
 <tr>
-<td>46</td>
+<td>49</td>
 <td><code>plugin</code></td>
 <td>Manage XActions plugins</td>
 <td><code>install</code>, <code>remove</code>, <code>list</code>, <code>enable</code>, <code>disable</code>, <code>discover</code></td>
 </tr>
 <tr>
-<td>47</td>
+<td>50</td>
+<td><code>org</code></td>
+<td>Run a team&#39;s family of X accounts: roles, approvals, audit log</td>
+<td><code>create</code>, <code>list</code>, <code>show</code>, <code>settings</code>, <code>member</code>, <code>account</code>, <code>draft</code>, <code>edit</code>, <code>posts</code>, <code>post</code>, <code>approve</code>, <code>reject</code>, <code>publish</code>, <code>calendar</code>, <code>stats</code>, <code>log</code></td>
+</tr>
+<tr>
+<td>51</td>
 <td><code>team</code></td>
 <td>Team &amp; multi-user management</td>
 <td><code>create</code>, <code>invite</code>, <code>members</code>, <code>activity</code></td>
 </tr>
 <tr>
-<td>48</td>
+<td>52</td>
 <td><code>dataset</code></td>
 <td>Manage scraping datasets (Apify-style)</td>
 <td><code>list</code>, <code>export</code>, <code>delete</code></td>
@@ -2912,43 +3047,43 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>49</td>
+<td>53</td>
 <td><code>export</code></td>
 <td>Export a Twitter account (profile, tweets, followers, following, bookmarks)</td>
 <td>none</td>
 </tr>
 <tr>
-<td>50</td>
+<td>54</td>
 <td><code>export-data</code></td>
 <td>Export data in external tool format</td>
 <td>none</td>
 </tr>
 <tr>
-<td>51</td>
+<td>55</td>
 <td><code>archive</code></td>
 <td>Read the X data export zip: summary, export to files, migrate elsewhere</td>
 <td><code>summary</code>, <code>export</code>, <code>migrate</code></td>
 </tr>
 <tr>
-<td>52</td>
+<td>56</td>
 <td><code>import</code></td>
 <td>Import data from Apify, Phantombuster, or CSV</td>
 <td>none</td>
 </tr>
 <tr>
-<td>53</td>
+<td>57</td>
 <td><code>convert</code></td>
 <td>Convert between Apify/Phantombuster/CSV formats</td>
 <td>none</td>
 </tr>
 <tr>
-<td>54</td>
+<td>58</td>
 <td><code>migrate</code></td>
 <td>Migrate Twitter data to Bluesky or Mastodon</td>
 <td>none</td>
 </tr>
 <tr>
-<td>55</td>
+<td>59</td>
 <td><code>diff</code></td>
 <td>Compare two account exports and show changes</td>
 <td>none</td>
@@ -2965,198 +3100,34 @@ bookmarks and DMs need a session.</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>56</td>
+<td>60</td>
 <td><code>client</code></td>
 <td>HTTP-only Twitter client (fast, no browser needed)</td>
 <td><code>login</code>, <code>profile</code>, <code>tweet</code>, <code>search</code>, <code>post</code>, <code>followers</code>, <code>trends</code>, <code>whoami</code></td>
+</tr>
+<tr>
+<td>61</td>
+<td><code>xapi</code></td>
+<td>Official X API v2: every endpoint, by operation id (needs your own developer keys)</td>
+<td><code>tags</code>, <code>list</code>, <code>describe</code>, <code>call</code>, <code>stream</code>, <code>upload</code>, <code>auth</code></td>
 </tr>
 </tbody></table>
 <hr>
 <h2 id="8-devtools-console-scripts">8. DevTools Console Scripts</h2>
 <blockquote>
-<p><code>scripts/</code> holds 95 browser console scripts you paste into DevTools on x.com,
-and <code>scripts/twitter/</code> holds 110 standalone <code>.js</code> variants of the same ideas.
+<p><code>browser/</code> holds 208 browser console scripts you paste into DevTools on x.com,
+one file per tool, listed in <code>browser/index.json</code>. The old paths in <code>scripts/</code>,
+<code>scripts/twitter/</code> and <code>src/automation/</code> are generated copies of them.
 The full catalogue with a description and the page each one runs on is
 generated from the script headers themselves into
 <a href="/docs/guides/browser-scripts">browser-scripts.md</a> by <code>npm run docs:scripts</code>. A
-hand-kept list of a hundred files is a list that is wrong within a month, so
-this section covers only what is unique to <code>scripts/twitter/</code>.</p>
+hand-kept list of a hundred files is a list that is wrong within a month.</p>
+<p>The tools that used to exist only in <code>scripts/twitter/</code> (blacklist, whitelist,
+filter manager, rate limiter, the like, comment and interact-by scripts, the
+scraper toolbox and the rest) each have a <code>browser/</code> file now. To find where
+an old file name went, search <code>browser/index.json</code> for it: every script lists
+the old paths it replaces under <code>aliases</code>.</p>
 </blockquote>
-<h3 id="81-scripts-unique-to-scriptstwitter-not-in-browser">8.1 Scripts UNIQUE to <code>scripts/twitter/</code> (not in <code>browser/</code>)</h3>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>File</th>
-<th>What It Does</th>
-<th>Page Required</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td><code>blacklist.js</code> (293 lines)</td>
-<td>Manage a blacklist: users to never follow/like/RT</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>whitelist.js</code> (270 lines)</td>
-<td>Manage a whitelist: protected users to never unfollow/block</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>filter-manager.js</code> (394 lines)</td>
-<td>Configure filters (follower count, age, language, bio keywords, verified, default pic, tweet count)</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>rate-limiter.js</code> (388 lines)</td>
-<td>Rate limiting utility: tracks actions per hour/day, enforces quotas, cooldowns</td>
-<td>Any (paste first)</td>
-</tr>
-<tr>
-<td>5</td>
-<td><code>block-by-keywords.js</code> (203 lines)</td>
-<td>Block users with specific keywords in their bio</td>
-<td>Followers/following page</td>
-</tr>
-<tr>
-<td>6</td>
-<td><code>block-by-ratio.js</code> (235 lines)</td>
-<td>Block accounts by follower/following ratio (spam detection)</td>
-<td><code>x.com/USERNAME/followers</code></td>
-</tr>
-<tr>
-<td>7</td>
-<td><code>comment-by-hashtag.js</code> (289 lines)</td>
-<td>Search hashtags and auto-comment with custom messages</td>
-<td><code>x.com</code> (logged in)</td>
-</tr>
-<tr>
-<td>8</td>
-<td><code>comment-by-location.js</code> (348 lines)</td>
-<td>Search by location and auto-comment on matching tweets</td>
-<td><code>x.com</code> (logged in)</td>
-</tr>
-<tr>
-<td>9</td>
-<td><code>interact-by-hashtag.js</code> (315 lines)</td>
-<td>Like + RT + follow users posting with specific hashtags</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>10</td>
-<td><code>interact-by-place.js</code> (267 lines)</td>
-<td>Like + follow users from specific locations (great for local business)</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>11</td>
-<td><code>interact-by-users.js</code> (321 lines)</td>
-<td>Full interaction suite for target users: like, reply, RT, follow</td>
-<td>Any x.com page</td>
-</tr>
-<tr>
-<td>12</td>
-<td><code>interact-with-likers.js</code> (258 lines)</td>
-<td>Follow users who liked specific tweets (competitor audience building)</td>
-<td>Tweet likes page</td>
-</tr>
-<tr>
-<td>13</td>
-<td><code>like-by-feed.js</code> (277 lines)</td>
-<td>Auto-like tweets from home timeline</td>
-<td><code>x.com/home</code></td>
-</tr>
-<tr>
-<td>14</td>
-<td><code>like-by-hashtag.js</code> (265 lines)</td>
-<td>Auto-like tweets containing specific hashtags</td>
-<td>Search page</td>
-</tr>
-<tr>
-<td>15</td>
-<td><code>like-by-location.js</code> (296 lines)</td>
-<td>Auto-like tweets from specific geographic locations (uses <code>near:</code> operator)</td>
-<td><code>x.com</code></td>
-</tr>
-<tr>
-<td>16</td>
-<td><code>like-by-user.js</code> (328 lines)</td>
-<td>Auto-like all tweets from a specific user&#39;s profile</td>
-<td><code>x.com/USERNAME</code></td>
-</tr>
-<tr>
-<td>17</td>
-<td><code>like-user-replies.js</code> (357 lines)</td>
-<td>Auto-like replies/comments on a specific tweet</td>
-<td>Tweet page (<code>x.com/user/status/xxx</code>)</td>
-</tr>
-<tr>
-<td>18</td>
-<td><code>find-fake-followers.js</code> (359 lines)</td>
-<td>Advanced fake/bot follower detection with scoring system</td>
-<td><code>x.com/USERNAME/followers</code></td>
-</tr>
-<tr>
-<td>19</td>
-<td><code>followers-growth-tracker.js</code> (278 lines)</td>
-<td>Track follower growth over time with historical data in localStorage</td>
-<td>Any profile page</td>
-</tr>
-<tr>
-<td>20</td>
-<td><code>profile-stats.js</code> (308 lines)</td>
-<td>Comprehensive profile statistics dashboard</td>
-<td>Any profile page</td>
-</tr>
-<tr>
-<td>21</td>
-<td><code>unlike-old.js</code> (246 lines)</td>
-<td>Unlike tweets older than N days</td>
-<td><code>x.com/USERNAME/likes</code></td>
-</tr>
-<tr>
-<td>22</td>
-<td><code>leave-community.js</code> (123 lines)</td>
-<td>Leave a specific community by ID</td>
-<td>Community page</td>
-</tr>
-<tr>
-<td>23</td>
-<td><code>update-banner.js</code> (161 lines)</td>
-<td>Helper for updating profile banner image</td>
-<td><code>x.com/USERNAME</code></td>
-</tr>
-<tr>
-<td>24</td>
-<td><code>update-bio.js</code> (147 lines)</td>
-<td>Update profile bio text</td>
-<td><code>x.com/settings/profile</code></td>
-</tr>
-<tr>
-<td>25</td>
-<td><code>update-profile-picture.js</code> (162 lines)</td>
-<td>Helper for updating profile picture</td>
-<td><code>x.com/USERNAME</code></td>
-</tr>
-<tr>
-<td>26</td>
-<td><code>scrape-profile-posts.js</code> (887 lines)</td>
-<td>Advanced tweet scraper with filtering, analytics, multi-format export</td>
-<td>Any profile page</td>
-</tr>
-<tr>
-<td>27</td>
-<td><code>scraper-toolbox.js</code> (1309 lines)</td>
-<td>Interactive scraper control panel: GraphQL capture (exact counts, full long-post text), start/pause/stop, live filters, user exclusions, 5 export formats + clipboard</td>
-<td>Any timeline (profile, search, list, likes, bookmarks, home)</td>
-</tr>
-</tbody></table>
-<h3 id="82-scripts-that-mirror-browser-features-shared-as-standalone-versions">8.2 Scripts that MIRROR <code>browser/</code> features (shared as standalone versions)</h3>
-<p><code>unfollow-everyone.js</code>, <code>unfollow-non-followers.js</code>, <code>unfollow-with-log.js</code>, <code>smart-unfollow.js</code>, <code>detect-unfollowers.js</code>, <code>monitor-account.js</code>, <code>continuous-monitor.js</code>, <code>new-followers-alert.js</code>, <code>auto-liker.js</code>, <code>auto-commenter.js</code>, <code>follow-engagers.js</code>, <code>follow-target-users.js</code>, <code>keyword-follow.js</code>, <code>protect-active-users.js</code>, <code>growth-suite.js</code>, <code>multi-account.js</code>, <code>audit-followers.js</code>, <code>block-bots.js</code>, <code>mass-block.js</code>, <code>mass-unblock.js</code>, <code>mass-unmute.js</code>, <code>mute-by-keywords.js</code>, <code>report-spam.js</code>, <code>clear-all-bookmarks.js</code>, <code>clear-all-likes.js</code>, <code>clear-all-retweets.js</code>, <code>leave-all-communities.js</code>, <code>join-communities.js</code>, <code>send-direct-message.js</code>, <code>backup-account.js</code>, <code>best-time-to-post.js</code>, <code>competitor-analysis.js</code>, <code>engagement-analytics.js</code>, <code>hashtag-analytics.js</code>, <code>bookmark-exporter.js</code>, <code>thread-unroller.js</code>, <code>video-downloader.js</code>, <code>viral-tweets-scraper.js</code>, <code>link-scraper.js</code></p>
 <hr>
 <h2 id="9-skills-reference-skills">9. Skills Reference (<code>skills/</code>)</h2>
 <p>50 skills, one directory each, following the
@@ -3617,6 +3588,56 @@ xactions diff exports/january exports/february
 <p>Migration targets Bluesky and Mastodon, and is a dry run unless <code>--execute</code> is
 passed. Full guide: <a href="/docs/guides/portability">portability.md</a>.</p>
 <hr>
+<h2 id="14-the-official-x-api">14. The official X API</h2>
+<p>An optional lane that needs the user&#39;s own X developer credentials. Everything
+else in this inventory works without it. It covers every operation in X&#39;s
+published API v2 OpenAPI document: 274 operations in 23 areas as of spec 2.175.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/xapi/catalog.generated.js</code></td>
+<td>Every operation as data: id, method, path, area, credentials and scopes, parameters with types, enums and patterns, body, pagination, and the link to the official reference page. Generated, no prose copied</td>
+</tr>
+<tr>
+<td><code>src/xapi/rate-limits.generated.js</code>, <code>src/xapi/rate-limits.js</code></td>
+<td>The published per-endpoint limits, looked up with <code>rateLimitsFor(method, path)</code></td>
+</tr>
+<tr>
+<td><code>src/xapi/client.js</code></td>
+<td><code>XApiClient</code>: parameter checks against the spec, credential choice, 429 waits from the reset header, <code>usage_capped</code>, retries, OAuth 2.0 refresh, <code>paginate</code>/<code>collect</code>, <code>stream</code> with reconnects, chunked <code>uploadMedia</code></td>
+</tr>
+<tr>
+<td><code>src/xapi/oauth1.js</code>, <code>src/xapi/oauth2.js</code></td>
+<td>OAuth 1.0a request signing; OAuth 2.0 PKCE, code exchange, refresh and revoke</td>
+</tr>
+<tr>
+<td><code>src/xapi/token-store.js</code></td>
+<td>The stored OAuth 2.0 login (<code>$XACTIONS_HOME/xapi-oauth2.json</code>, mode 0600, never the client secret) and <code>clientFromStore()</code></td>
+</tr>
+<tr>
+<td><code>src/xapi/webhooks.js</code></td>
+<td>CRC response, signature check, and a ready <code>node:http</code> handler for Account Activity and X Activity deliveries</td>
+</tr>
+<tr>
+<td><code>src/cli/commands/xapi.js</code></td>
+<td><code>xactions xapi</code>: <code>tags</code>, <code>list</code>, <code>describe</code>, <code>call</code>, <code>stream</code>, <code>upload</code>, <code>auth</code></td>
+</tr>
+<tr>
+<td><code>scripts/sync-x-api.mjs</code></td>
+<td><code>npm run sync:xapi</code> regenerates the catalog, the limits and <code>docs/x-api/endpoints.md</code>; <code>npm run sync:xapi:check</code> reports drift</td>
+</tr>
+</tbody></table>
+<p>MCP tools, in the <code>xapi</code> group: <code>x_api_list_operations</code>, <code>x_api_describe</code>,
+<code>x_api_get</code>, <code>x_api_stream_sample</code> and <code>x_api_write</code> (a write tool, held by the
+approval gate and charged against the daily caps). Full guide:
+<a href="/docs/x-api/readme">x-api/README.md</a>. Every endpoint:
+<a href="/docs/x-api/endpoints">x-api/endpoints.md</a>.</p>
+<hr>
 <h2 id="quick-stats">Quick Stats</h2>
 <p>Every figure below is a count of files or of declarations in the code, so it can
 be rechecked rather than believed. <code>npm run docs:audit</code> recomputes the starred
@@ -3631,17 +3652,17 @@ rows on every run and fails the build when one has drifted.</p>
 </thead>
 <tbody><tr>
 <td>MCP tools *</td>
-<td>160</td>
+<td>165</td>
 <td>the <code>TOOLS</code> array in <code>src/mcp/server.js</code></td>
 </tr>
 <tr>
 <td>CLI commands *</td>
-<td>59</td>
+<td>61</td>
 <td>the <code>GROUPS</code> arrays in <code>src/cli/help-groups.js</code>, which is what <code>xactions --help</code> prints</td>
 </tr>
 <tr>
 <td>CLI subcommands</td>
-<td>106</td>
+<td>108</td>
 <td>the subcommands registered under those commands</td>
 </tr>
 <tr>
@@ -3785,7 +3806,7 @@ number that no longer matches the tree.</p>
     </article>
 
     <div class="page-meta">
-      <span>52 min read</span>
+      <span>56 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/FEATURE_INVENTORY.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20v5.0.0%3A%20Complete%20Feature%20Inventory" target="_blank" rel="noopener">Report a problem</a>
     </div>

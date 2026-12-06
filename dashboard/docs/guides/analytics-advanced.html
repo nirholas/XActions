@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -320,16 +326,12 @@ console.log(stats);
 </tr>
 <tr>
 <td><code>llm</code></td>
-<td>OpenRouter API with configurable model</td>
-<td><code>OPENROUTER_API_KEY</code> env var</td>
+<td>A free LLM through the free lane chain</td>
+<td>None; optional free-tier keys add capacity</td>
 </tr>
 </tbody></table>
 <pre><code class="language-javascript">// LLM mode
-const result = await analyzeSentiment(&#39;This is a nuanced political statement.&#39;, {
-  mode: &#39;llm&#39;,
-  apiKey: process.env.OPENROUTER_API_KEY,
-  model: &#39;meta-llama/llama-3.1-8b-instruct:free&#39;
-});
+const result = await analyzeSentiment(&#39;This is a nuanced political statement.&#39;, { mode: &#39;llm&#39; });
 </code></pre>
 <h3 id="score-range">Score Range</h3>
 <table>
@@ -659,9 +661,9 @@ await exportSegment(&#39;high-value-devs&#39;, { format: &#39;csv&#39; });
 </tr>
 </thead>
 <tbody><tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>Only for LLM mode</td>
-<td>OpenRouter API key for advanced sentiment</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
+<td>No</td>
+<td>Optional free-tier keys that add capacity to LLM mode</td>
 </tr>
 <tr>
 <td><code>XACTIONS_SESSION_COOKIE</code></td>

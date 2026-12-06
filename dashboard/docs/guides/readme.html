@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -300,7 +306,7 @@
 </tr>
 <tr>
 <td><a href="/docs/guides/mcp-setup">MCP Server</a></td>
-<td>Set up the local MCP server for Claude, Cursor, Windsurf, GPT: 160 tools, write access, your own session</td>
+<td>Set up the local MCP server for Claude, Cursor, Windsurf, GPT: 165 tools, write access, your own session</td>
 </tr>
 <tr>
 <td><a href="/docs/guides/browser-scripts">Browser Scripts</a></td>
@@ -426,8 +432,8 @@ else, and that choice is the one that costs a session when it is wrong.</p>
 └──────────┴──────────┴───────┴──────────┴────────────┘
 </code></pre>
 <ol>
-<li><strong>CLI</strong>: <code>xactions &lt;command&gt;</code> from your terminal. 59 commands, grouped by task, with 106 subcommands under them.</li>
-<li><strong>MCP Server</strong>: 160 tools for Claude, Cursor, Windsurf, GPT. stdio or Streamable HTTP, filterable by tool group.</li>
+<li><strong>CLI</strong>: <code>xactions &lt;command&gt;</code> from your terminal. 61 commands, grouped by task, with 106 subcommands under them.</li>
+<li><strong>MCP Server</strong>: 165 tools for Claude, Cursor, Windsurf, GPT. stdio or Streamable HTTP, filterable by tool group.</li>
 <li><strong>REST API</strong>: 41 route modules served at <code>localhost:3001/api</code>.</li>
 <li><strong>Web Dashboard</strong>: full-featured UI at <code>localhost:3001</code>.</li>
 <li><strong>Browser Scripts</strong>: 95 scripts you paste into DevTools on x.com, no install at all.</li>

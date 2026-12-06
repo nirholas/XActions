@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -374,6 +380,7 @@ echo &quot;how do I download a video&quot; | xactions ask
 <li><a href="#team-management">Team Management</a></li>
 <li><a href="#bulk-operations">Bulk Operations</a></li>
 <li><a href="#importexport-compatibility">Import/Export Compatibility</a></li>
+<li><a href="#mcp-server">MCP Server</a></li>
 <li><a href="#mcp-config">MCP Config</a></li>
 <li><a href="#output-formats">Output Formats</a><ul>
 <li><a href="#compact-output-for-agents">Compact output for agents</a></li>
@@ -472,7 +479,7 @@ xactions completion fish &gt; ~/.config/fish/completions/xactions.fish
 </tr>
 <tr>
 <td><code>--cookies-file &lt;path&gt;</code></td>
-<td>Import cookies from a file: Netscape <code>cookies.txt</code>, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer <code>storageState</code>, or a raw <code>auth_token=...; ct0=...</code> string.</td>
+<td>Import cookies from a file: Netscape <code>cookies.txt</code>, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer <code>storageState</code>, or a raw <code>auth_token=...; ct0=...</code> string. <code>-</code> reads the same formats from stdin.</td>
 </tr>
 </tbody></table>
 <p>With no flags, <code>xactions login</code> prompts you to paste <code>auth_token</code> and <code>ct0</code> by hand.</p>
@@ -493,6 +500,10 @@ is faked and nothing is sent anywhere.</p>
 ✔ Imported 4 x.com cookies
   Saved to ~/.xactions/cookies.json (owner-only)
   auth_token + ct0 captured. Session-tier commands are unlocked.
+</code></pre>
+<p><code>--cookies-file -</code> reads stdin instead, which is how a container logs in without
+a bind mount the container user may not be able to read:</p>
+<pre><code class="language-bash">docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - &lt; x.com_cookies.txt
 </code></pre>
 <p>Accepted formats (auto-detected):</p>
 <ul>
@@ -1120,6 +1131,7 @@ xactions thread https://x.com/user/status/123456789 -o thread.json
 <h3 id="xactions-article">xactions article</h3>
 <p>Read the full text of an X long-form Article in one GraphQL request, with no browser.</p>
 <p>X&#39;s own web client asks for articles with <code>withArticlePlainText: false</code> and gets only the short preview back. This command sets it to <code>true</code>, so the response carries the whole body. If X still answers with the preview only, the command fails rather than printing a teaser as if it were the article.</p>
+<p>It needs a session from <code>xactions login</code>; without one it stops before sending any request. Pass the status URL of the post that carries the Article, or its id. Article links (<code>x.com/i/article/&lt;id&gt;</code>, <code>x.com/&lt;user&gt;/article/&lt;id&gt;</code>) are refused because they carry the article&#39;s own id, not the post&#39;s.</p>
 <p><strong>Syntax:</strong></p>
 <pre><code class="language-bash">xactions article &lt;url&gt; [options]
 </code></pre>
@@ -1134,7 +1146,7 @@ xactions thread https://x.com/user/status/123456789 -o thread.json
 </thead>
 <tbody><tr>
 <td><code>url</code></td>
-<td><code>x.com/i/article/&lt;id&gt;</code> URL, a status URL, or the numeric id</td>
+<td>Status URL of the post that carries the Article, or its numeric id</td>
 <td>Yes</td>
 </tr>
 </tbody></table>
@@ -1164,10 +1176,10 @@ xactions thread https://x.com/user/status/123456789 -o thread.json
 <p><code>--compact</code> prints <code>id username date likes views title url text</code> on one line.</p>
 <p><strong>Examples:</strong></p>
 <pre><code class="language-bash"># Title, author and the whole body
-xactions article https://x.com/i/article/1234567890123456789
+xactions article https://x.com/nichxbt/status/1234567890123456789
 
 # Just the body, for piping
-xactions article https://x.com/i/article/1234567890123456789 --json | jq -r .text
+xactions article https://x.com/nichxbt/status/1234567890123456789 --json | jq -r .text
 </code></pre>
 <p>From Node, the same read is <code>scrapeArticle(client, url)</code> from <code>xactions/scrapers/twitter/http</code>, and the MCP tool is <code>x_get_article</code>.</p>
 <hr>
@@ -1413,7 +1425,7 @@ xactions download https://x.com/nichxbt/status/123 --dry-run
 </tr>
 <tr>
 <td><code>--provider &lt;name&gt;</code></td>
-<td><code>openrouter</code> (default), <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code></td>
+<td><code>free</code> (default: free models, no key needed), or your own key with <code>openrouter</code>, <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code></td>
 </tr>
 <tr>
 <td><code>--model &lt;name&gt;</code></td>
@@ -1421,7 +1433,7 @@ xactions download https://x.com/nichxbt/status/123 --dry-run
 </tr>
 <tr>
 <td><code>--api-key &lt;key&gt;</code></td>
-<td>Or the provider&#39;s env var (<code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>)</td>
+<td>Your own key for a non-free provider, or its env var (<code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>)</td>
 </tr>
 <tr>
 <td><code>--base-url &lt;url&gt;</code></td>
@@ -1443,7 +1455,7 @@ xactions download https://x.com/nichxbt/status/123 --dry-run
 <p>If no post could be scored (a bad key, an unreachable provider), the command prints the first model error and exits 1 rather than reporting a score.</p>
 <pre><code class="language-bash">xactions reputation nichxbt
 xactions reputation nichxbt --replies --limit 200
-XAI_API_KEY=xai-... xactions reputation nichxbt --provider xai --json
+GROQ_API_KEY=gsk_... xactions reputation nichxbt --json   # a free-tier key adds capacity
 </code></pre>
 <h3 id="xactions-engage">xactions engage</h3>
 <p>Like, repost, and reply across a profile, a search, or a list, with replies from templates or from an LLM given a brief. Needs a logged-in session (<code>xactions connect</code>) for anything but <code>--dry-run</code>.</p>
@@ -1512,7 +1524,7 @@ xactions engage --list &lt;id&gt; [options]
 </tr>
 <tr>
 <td><code>--provider &lt;name&gt;</code></td>
-<td><code>openrouter</code> (default), <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code></td>
+<td><code>free</code> (default: free models, no key needed), or your own key with <code>openrouter</code>, <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code></td>
 </tr>
 <tr>
 <td><code>--model &lt;name&gt;</code></td>
@@ -1520,7 +1532,7 @@ xactions engage --list &lt;id&gt; [options]
 </tr>
 <tr>
 <td><code>--api-key &lt;key&gt;</code></td>
-<td>Or the provider&#39;s env var (<code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>)</td>
+<td>Your own key for a non-free provider, or its env var (<code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>)</td>
 </tr>
 <tr>
 <td><code>--base-url &lt;url&gt;</code></td>
@@ -1816,9 +1828,9 @@ $ xactions persona create --preset custom
 <td>X auth token (alt: <code>--token</code> or <code>xactions login</code>)</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>Yes</td>
-<td>OpenRouter key for LLM-generated comments/posts</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
+<td>No</td>
+<td>Comments and posts use free models; these free-tier keys add capacity</td>
 </tr>
 </tbody></table>
 <p><strong>Examples:</strong></p>
@@ -2939,12 +2951,13 @@ xactions scrape trending -p twitter
 </thead>
 <tbody><tr>
 <td><code>-c, --command &lt;cmd&gt;</code></td>
-<td>Command to execute</td>
+<td>The xactions command to run, with or without the leading <code>xactions</code>. Not a shell command: no pipes or redirects</td>
 <td><strong>required</strong></td>
 </tr>
 </tbody></table>
 <p><strong>Example:</strong></p>
 <pre><code class="language-bash">xactions schedule add morning-scrape &quot;0 9 * * *&quot; -c &quot;xactions followers nichxbt -l 100 -o daily.json&quot;
+xactions schedule add hourly-search &quot;0 * * * *&quot; -c &#39;search &quot;agent skills&quot; --limit 20 --output latest.json&#39;
 </code></pre>
 <h3 id="xactions-schedule-list">xactions schedule list</h3>
 <p>List all scheduled jobs.</p>
@@ -2957,7 +2970,7 @@ xactions scrape trending -p twitter
 <pre><code class="language-bash">xactions schedule remove &lt;name&gt;
 </code></pre>
 <h3 id="xactions-schedule-run">xactions schedule run</h3>
-<p>Run a job immediately (ignoring cron schedule).</p>
+<p>Run a job immediately (ignoring cron schedule). Exits 1 when the job does not exist or its command fails.</p>
 <pre><code class="language-bash">xactions schedule run &lt;name&gt;
 </code></pre>
 <hr>
@@ -3237,6 +3250,17 @@ xactions bulk scrape usernames.txt -o results.json
 </tr>
 </tbody></table>
 <hr>
+<h2 id="mcp-server">MCP Server</h2>
+<p>Run the MCP server. The same server as the <code>xactions-mcp</code> binary, reachable
+through the <code>xactions</code> command, which is what the Docker image&#39;s entrypoint
+names (<code>docker run -i --rm &lt;image&gt; mcp</code>). Every argument is passed to the
+server unchanged.</p>
+<pre><code class="language-bash">xactions mcp                                  # stdio, for a local client
+xactions mcp --tools read,analytics           # only these tool groups
+xactions mcp --http --port 3000               # Streamable HTTP on /mcp
+xactions mcp --help                           # the server&#39;s own flags
+</code></pre>
+<hr>
 <h2 id="mcp-config">MCP Config</h2>
 <p>Generate MCP server configuration for AI tools.</p>
 <pre><code class="language-bash">xactions mcp-config [options]
@@ -3259,13 +3283,38 @@ xactions bulk scrape usernames.txt -o results.json
 <td>claude, cursor, windsurf, vscode</td>
 <td><code>claude</code></td>
 </tr>
+<tr>
+<td><code>--docker</code></td>
+<td>Run the server from the Docker image with <code>docker run -i --rm</code> and the <code>xactions:/data</code> volume, instead of <code>npx</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>--image &lt;ref&gt;</code></td>
+<td>With <code>--docker</code>: the image to run</td>
+<td><code>ghcr.io/nirholas/xactions-cli:latest</code></td>
+</tr>
+<tr>
+<td><code>-p, --preset &lt;name&gt;</code></td>
+<td>Start the server for a job: research, monitor, community-manager, growth, data, read-only, full (<a href="/docs/guides/mcp-setup#presets-start-for-a-job">sizes</a>)</td>
+<td>asks on a terminal; none when piped</td>
+</tr>
 </tbody></table>
+<p>On an interactive terminal with no <code>--preset</code>, the command asks which preset to
+use and shows each one&#39;s tool count and schema size. Piped or in a script it
+asks nothing and prints the config with no preset, as before.</p>
 <p><strong>Example:</strong></p>
 <pre><code class="language-bash"># Generate config for Claude Desktop
 xactions mcp-config -c claude
 
+# Start the server for research only (read and analytics tools)
+xactions mcp-config -c claude --preset research --write
+
 # Write directly to Claude config file
 xactions mcp-config -c claude --write
+
+# Run the server from the Docker image instead (no Node on the machine)
+xactions mcp-config --docker
+xactions mcp-config --docker --image ghcr.io/nirholas/xactions-cli:browser --client cursor
 </code></pre>
 <hr>
 <h2 id="output-formats">Output Formats</h2>
@@ -3326,8 +3375,13 @@ page (<code>XACTIONS_AUTH_TOKEN</code>, <code>XACTIONS_CONFIG_DIR</code>, <code>
 </tr>
 <tr>
 <td><code>XACTIONS_SESSION_COOKIE</code></td>
-<td><code>persona run</code>, <code>workflow run</code>, the MCP server</td>
-<td>An <code>auth_token</code> used when no <code>--token</code> / <code>--auth</code> is passed and nothing is saved</td>
+<td>the HTTP reads (<code>profile</code>, <code>tweets</code>, <code>search</code>, <code>followers</code> and the rest), <code>doctor</code>, <code>persona run</code>, <code>workflow run</code>, the MCP server</td>
+<td>An <code>auth_token</code>. The reads and <code>doctor</code> use it ahead of a saved session; <code>persona run</code> and <code>workflow run</code> use it when no <code>--token</code> / <code>--auth</code> is passed and nothing is saved</td>
+</tr>
+<tr>
+<td><code>XACTIONS_CSRF_TOKEN</code></td>
+<td>with <code>XACTIONS_SESSION_COOKIE</code></td>
+<td>The matching <code>ct0</code> cookie. X treats a session without it as logged out, so search, followers and DMs need both</td>
 </tr>
 <tr>
 <td><code>TWITTER_AUTH_TOKEN</code></td>
@@ -3335,14 +3389,14 @@ page (<code>XACTIONS_AUTH_TOKEN</code>, <code>XACTIONS_CONFIG_DIR</code>, <code>
 <td>Fallback <code>auth_token</code> when <code>xactions login</code> has not saved one</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code>, <code>OPENROUTER_MODEL</code></td>
-<td><code>ai</code>, <code>optimize</code> and the other AI commands</td>
-<td>Key and model for OpenRouter</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>(<code>S</code>)</td>
+<td><code>ai</code>, <code>optimize</code> and every other AI feature</td>
+<td>Optional free-tier keys; each adds a lane to the free models those features use (<a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>). <code>XACTIONS_LLM=off</code> turns LLM calls off</td>
 </tr>
 <tr>
 <td><code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code> (or <code>GROK_API_KEY</code>), <code>ANTHROPIC_API_KEY</code></td>
 <td><code>engage</code>, <code>reputation</code>, <code>ask --provider</code></td>
-<td>Key for the matching <code>--provider</code> when <code>--api-key</code> / <code>--key</code> is not passed</td>
+<td>Your own key for the matching <code>--provider</code> when <code>--api-key</code> / <code>--key</code> is not passed. Only used when you name that provider</td>
 </tr>
 <tr>
 <td><code>XACTIONS_DEBUG</code></td>
@@ -3355,8 +3409,8 @@ page (<code>XACTIONS_AUTH_TOKEN</code>, <code>XACTIONS_CONFIG_DIR</code>, <code>
 XACTIONS_HOME=~/.xactions-work xactions login --from-browser chrome
 XACTIONS_HOME=~/.xactions-work xactions followers nichxbt --limit 200 --compact
 
-# Score posts with xAI without passing the key on the command line
-XAI_API_KEY=xai-... xactions reputation nichxbt --provider xai
+# Give the free models a lane of your own (a free Groq key) without passing it on the command line
+GROQ_API_KEY=gsk_... xactions reputation nichxbt
 </code></pre>
 <hr>
 <h2 id="configuration">Configuration</h2>
@@ -4121,7 +4175,138 @@ xactions archive migrate twitter-2026-01-01-abc123.zip --to mastodon --execute -
     #xactions  3
 </code></pre>
 <p>A spinner tracks the scan (<code>Scanning 4/12 data/tweets.js</code>, <code>Parsed tweets (18,204 records) from data/tweets.js</code>). Under <code>--json</code> with stdout piped, the spinner is silent and only the document is printed, so <code>xactions archive summary me.zip --json | jq .counts</code> works as expected.</p>
+<h2 id="doctor-reports-json-and-the-checks">Doctor: reports, JSON and the checks</h2>
+<pre><code class="language-bash">xactions doctor                  # every check, with the fix next to each failure
+xactions doctor --json           # every check as JSON
+xactions doctor --report         # a redacted Markdown block to paste into an issue
+xactions doctor --issue          # the report plus a prefilled new-issue link
+xactions doctor --issue --open   # the same, and open the link in your browser
+xactions doctor --offline        # skip the checks that reach x.com
+xactions doctor --refresh-ids    # rediscover GraphQL query IDs first
+</code></pre>
+<p>Every form exits <code>1</code> when any check fails and <code>0</code> otherwise. <code>--json</code>
+cannot be combined with <code>--report</code> or <code>--issue</code>; <code>--open</code> implies <code>--issue</code>.</p>
+<p><strong><code>--json</code></strong> prints one document on stdout:</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;5.0.0&quot;,
+  &quot;checks&quot;: [
+    { &quot;id&quot;: &quot;node&quot;, &quot;group&quot;: &quot;environment&quot;, &quot;name&quot;: &quot;Node&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;detail&quot;: &quot;Node 22.19.0 satisfies &gt;=22.19&quot;, &quot;fix&quot;: null }
+  ],
+  &quot;summary&quot;: { &quot;ok&quot;: 9, &quot;warn&quot;: 5, &quot;fail&quot;: 0 }
+}
+</code></pre>
+<p><code>status</code> is <code>ok</code>, <code>warn</code> or <code>fail</code>; <code>fix</code> is a string or <code>null</code>. The JSON is
+not redacted (details carry local paths and the signed-in handle); share
+<code>--report</code> instead. The ids are stable, in this order:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>Group</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>node</code></td>
+<td>environment</td>
+<td>Node against <code>engines.node</code> in package.json</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>environment</td>
+<td>The native <code>better-sqlite3</code> module loads and opens a database. A Node upgrade leaves it built for the old ABI; the fix is <code>npm rebuild better-sqlite3</code></td>
+</tr>
+<tr>
+<td><code>home</code></td>
+<td>environment</td>
+<td><code>XACTIONS_HOME</code> (default <code>~/.xactions</code>) is writable, or can be created. Doctor never creates it</td>
+</tr>
+<tr>
+<td><code>shadowed-install</code></td>
+<td>environment</td>
+<td>An older <code>xactions</code> earlier on PATH is not hiding a newer one, and the one on PATH matches this run</td>
+</tr>
+<tr>
+<td><code>browser</code></td>
+<td>environment</td>
+<td>Puppeteer and Chromium, for <code>connect</code> and the browser-driven writes</td>
+</tr>
+<tr>
+<td><code>mcp</code></td>
+<td>environment</td>
+<td>The MCP server loads and lists its tools</td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td>environment</td>
+<td>Agent skills installed for Claude, Cursor, Codex or Windsurf</td>
+</tr>
+<tr>
+<td><code>query-ids</code></td>
+<td>environment</td>
+<td>Age of the GraphQL query-ID cache</td>
+</tr>
+<tr>
+<td><code>clock</code></td>
+<td>environment</td>
+<td>This machine&#39;s clock against x.com&#39;s <code>Date</code> header. Warns past 30 seconds, fails past five minutes: signed requests carry a timestamp</td>
+</tr>
+<tr>
+<td><code>guest-profile</code></td>
+<td>guest</td>
+<td>A logged-out profile read</td>
+</tr>
+<tr>
+<td><code>guest-timeline</code></td>
+<td>guest</td>
+<td>A logged-out timeline read</td>
+</tr>
+<tr>
+<td><code>session-saved</code></td>
+<td>session</td>
+<td>A session is saved, and carries <code>ct0</code></td>
+</tr>
+<tr>
+<td><code>session-valid</code></td>
+<td>session</td>
+<td>The saved session still authenticates</td>
+</tr>
+<tr>
+<td><code>accounts</code></td>
+<td>session</td>
+<td>The multi-account pool, if there is one</td>
+</tr>
+</tbody></table>
+<p><code>--offline</code> reports <code>clock</code>, <code>guest-profile</code>, <code>guest-timeline</code> and
+<code>session-valid</code> as <code>warn</code> with the detail <code>Skipped: --offline</code>.</p>
+<p><strong><code>--report</code></strong> prints the XActions version, how it was installed (global
+npm, npx, local clone with its commit, project dependency, and Docker when
+it runs in a container), the Node version against <code>engines</code>, OS and
+architecture, which optional packages are present (the browser stack,
+<code>ioredis</code>, <code>bull</code>, <code>nodemailer</code>, <code>exceljs</code>, the Bluesky and x402 packages),
+the guest tier result, whether a session is saved and carries <code>ct0</code>, the
+query-ID cache age, the MCP self-test, the installed skills count, and a
+table of every check. Before it is printed, every environment variable
+value, saved cookie and config value, the home directory (shown as <code>~</code>),
+the OS account name, the hostname and the signed-in handle and id are
+removed, and then anything shaped like a URL, a credential, an email
+address, an @handle, an account id, a token or an IP address. Version
+strings, and values equal to facts the report prints on purpose (npm
+exports <code>npm_package_name=xactions</code>), are kept.</p>
+<p><strong><code>--issue</code></strong> prints the report, then a link to the bug form with the title
+(the first failing check) and the report field filled in. It opens nothing
+unless you pass <code>--open</code>, and sends nothing anywhere. When the report is too
+long for a link, the link carries the summary and asks you to paste the rest.</p>
+<p>Any other command that fails ends with one line on stderr pointing here:</p>
+<pre><code>If this looks like a bug in XActions, run `xactions doctor --report` and paste the result into a new issue.
+</code></pre>
+<p>Usage errors (an unknown command, a missing argument) do not get the line.</p>
 <h2 id="doctor-query-ids-and-account-pool">Doctor: query IDs and account pool</h2>
+<p><code>xactions doctor --json</code> prints the same checks as JSON (sections, each check&#39;s
+status, detail and fix, and a summary), with the same exit code. Cookie values
+are never included. <code>--offline</code> skips the checks that call x.com (the guest
+reads, whether the saved session still signs in, and <code>--refresh-ids</code>), so it is
+instant; the MCP server&#39;s <code>xactions://status</code> resource is this report.</p>
 <p><code>xactions doctor</code> has two extra lines beyond the environment and session checks:</p>
 <ul>
 <li><strong>GraphQL query IDs.</strong> X rotates the persisted query IDs of its GraphQL operations whenever it ships a new web bundle, and a stale one answers <code>404 Query not found</code>. The line reports how many discovered IDs are cached in <code>~/.xactions/query-ids.json</code>, how old they are, and warns past the 24 hour freshness window. <code>xactions doctor --refresh-ids</code> discovers the current IDs from x.com before running the checks and reports the refresh result. With no cache, the pinned table in <code>src/scrapers/twitter/http/endpoints.js</code> is in use, which is fine until X rotates.</li>
@@ -4134,7 +4319,7 @@ xactions archive migrate twitter-2026-01-01-abc123.zip --to mastodon --execute -
     </article>
 
     <div class="page-meta">
-      <span>40 min read</span>
+      <span>44 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/cli-reference.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20CLI%20Reference" target="_blank" rel="noopener">Report a problem</a>
     </div>

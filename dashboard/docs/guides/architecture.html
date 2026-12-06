@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -332,9 +338,9 @@
 │
 ├── src/                    # Core source code
 │   ├── cli/                # CLI entry point
-│   │   └── index.js        # 59 commands
+│   │   └── index.js        # 61 commands
 │   ├── mcp/                # MCP server
-│   │   └── server.js       # 160 tools
+│   │   └── server.js       # 165 tools
 │   ├── scrapers/           # Multi-platform scrapers
 │   │   ├── twitter/        # Twitter Puppeteer scrapers
 │   │   ├── bluesky/        # Bluesky AT Protocol scrapers
@@ -352,7 +358,7 @@
 │   ├── graph/              # Social network graph
 │   └── *.js                # index.js (library entry) and Node modules
 │
-├── browser/                # 112 standalone browser console scripts (IIFEs)
+├── browser/                # 208 standalone browser console scripts (IIFEs)
 │
 ├── dashboard/              # Static HTML frontend
 │   ├── index.html          # Main dashboard
@@ -560,9 +566,9 @@ job will not run again.</li>
 <td>Stripe payments</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code></td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
 <td>No</td>
-<td>AI features (OpenRouter)</td>
+<td>Optional free-tier keys for the AI features, which use free models only (<a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>)</td>
 </tr>
 <tr>
 <td><code>X_SESSION_COOKIE</code></td>
@@ -665,7 +671,7 @@ job will not run again.</li>
 </tr>
 <tr>
 <td><a href="/docs/guides/cli-reference">cli-reference.md</a></td>
-<td>59 CLI commands</td>
+<td>61 CLI commands</td>
 </tr>
 <tr>
 <td><a href="/docs/guides/rest-api">rest-api.md</a></td>

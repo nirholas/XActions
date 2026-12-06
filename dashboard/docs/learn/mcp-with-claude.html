@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -172,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -197,7 +202,7 @@
 <h1 id="tutorial-02--claude-that-can-use-x">Tutorial 02 — Claude that can use X</h1>
 <p><strong>Time:</strong> 10 minutes · <strong>Login required:</strong> optional · <strong>You need:</strong> Node.js 18+ and an MCP client</p>
 <p>MCP (Model Context Protocol) is how AI assistants call external tools. This
-tutorial connects the XActions MCP server&#39;s 160 tools to Claude Desktop, Cursor,
+tutorial connects the XActions MCP server&#39;s 165 tools to Claude Desktop, Cursor,
 or Windsurf, so
 you can ask for a competitor analysis in English and have the assistant actually
 go and get the data.</p>
@@ -212,7 +217,7 @@ saves most of the debugging people do later:</p>
 <pre><code>💻 XActions MCP Server: Local mode (free)
    Using Puppeteer for browser automation
 
-⚡ XActions MCP Server v3.5.0 — 160 tools
+⚡ XActions MCP Server v3.5.0 — 165 tools
    The free, open-source Twitter/X MCP server
    https://github.com/nirholas/XActions
 
@@ -236,7 +241,7 @@ cd XActions &amp;&amp; npm install
 node examples/08-mcp-tool-call.js
 </code></pre>
 <pre><code>Connected to xactions-mcp v3.5.0
-Server offers 160 tools.
+Server offers 165 tools.
 
 Calling x_get_profile — Get profile information for a user including bio, follower count, etc. Supports Twitter, Bluesky, Threads, and Mastodon.
 
@@ -289,7 +294,7 @@ servers are spawned at application startup.</p>
 </code></pre>
 <hr>
 <h2 id="step-3--add-a-session">Step 3 — Add a session</h2>
-<p>Without a session the MCP server still starts and still offers all 160 tools. The
+<p>Without a session the MCP server still starts and still offers all 165 tools. The
 guest-tier ones work; the rest report that they need a login. To unlock
 everything, put your cookies in the <code>env</code> block:</p>
 <pre><code class="language-json">{
@@ -336,7 +341,7 @@ sentiment.</p>
 <code>x_get_tweets</code> to pull the timeline, then its own reasoning over the results.</p>
 <hr>
 <h2 id="step-5--know-what-it-can-do">Step 5 — Know what it can do</h2>
-<p>The MCP server&#39;s 160 tools group roughly like this:</p>
+<p>The MCP server&#39;s 165 tools group roughly like this:</p>
 <table>
 <thead>
 <tr>

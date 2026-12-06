@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -216,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -251,7 +256,7 @@
 </thead>
 <tbody><tr>
 <td>Search Sweep</td>
-<td><code>scripts/searchSweep.js</code></td>
+<td><code>browser/searchSweep.js</code></td>
 <td>Delete (or like/repost/reply to) every post an X search returns</td>
 </tr>
 <tr>
@@ -281,7 +286,7 @@
 </tr>
 </tbody></table>
 <h2 id="search-sweep-delete-everything-matching-a-search">Search Sweep: delete everything matching a search</h2>
-<p><strong>File:</strong> <code>scripts/searchSweep.js</code> (full guide: <code>docs/search-sweep.md</code>)</p>
+<p><strong>File:</strong> <code>browser/searchSweep.js</code> (full guide: <code>docs/search-sweep.md</code>)</p>
 <p>The one to reach for when the user wants &quot;delete every reply I sent @someone&quot;,
 &quot;remove all my posts mentioning X&quot;, or &quot;delete everything I posted before 2024&quot;.
 X has no bulk tool for that, but its search finds the posts:</p>
@@ -291,7 +296,7 @@ X has no bulk tool for that, but its search finds the posts:</p>
 <ol>
 <li>Open that search on x.com (use the Latest tab, <code>f=live</code>; Top ranking hides most results)</li>
 <li>Open DevTools (F12) then Console</li>
-<li>Paste <code>scripts/searchSweep.js</code>. A panel appears bottom-right, pre-filled with the query already in the address bar</li>
+<li>Paste <code>browser/searchSweep.js</code>. A panel appears bottom-right, pre-filled with the query already in the address bar</li>
 <li>Pick the action: Delete, Like, Repost, or Reply. Leave Dry run ON and click Start</li>
 <li>Read the log, untick Dry run, start again</li>
 </ol>
@@ -303,7 +308,7 @@ deletions by minutes. The script re-runs the query for several passes and rememb
 every id it acted on, so running it again a day later only picks up stragglers.</li>
 <li><strong>Filters protect posts worth keeping</strong>: minimum age, likes/reposts ceiling, keyword
 exclusions, and the pinned post is always skipped.</li>
-<li><strong>Deletion is permanent.</strong> Back up first with <code>scripts/backupAccount.js</code>.</li>
+<li><strong>Deletion is permanent.</strong> Back up first with <code>browser/backupAccount.js</code>.</li>
 </ul>
 <h3 id="query-building">Query building</h3>
 <table>

@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -216,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -289,7 +294,7 @@ and present the peak, not just the average: one post at 92 among four clean ones
 averages to 18, and reporting only that contradicts the grade the same report
 gives.</p>
 <h2 id="browser-script-with-the-shareable-score-card">Browser script (with the shareable score card)</h2>
-<p><strong>File:</strong> <code>scripts/reputationAudit.js</code> — full guide: <code>docs/reputation-audit.md</code></p>
+<p><strong>File:</strong> <code>browser/reputationAudit.js</code> — full guide: <code>docs/reputation-audit.md</code></p>
 <p>The only surface that renders the downloadable/copyable PNG score card.</p>
 <h3 id="how-to-use">How to use</h3>
 <ol>
@@ -305,7 +310,7 @@ what got flagged (its own dry run, off by default)</li>
 <ul>
 <li>Scanning only reads and scores. Nothing is touched until Cleanup runs, and
 that starts in dry run.</li>
-<li>Cleanup reuses the same verified-delete logic as <code>scripts/searchSweep.js</code>
+<li>Cleanup reuses the same verified-delete logic as <code>browser/searchSweep.js</code>
 and only ever touches the account&#39;s own posts.</li>
 <li>The card downloads as a 1200x675 PNG (X&#39;s own card ratio) or copies straight
 to the clipboard to paste into a new post.</li>
@@ -317,7 +322,7 @@ after a cleanup or the next day does not re-bill already-scored posts.</li>
 <pre><code class="language-bash">xactions reputation USERNAME
 xactions reputation USERNAME --replies --limit 200
 xactions reputation USERNAME --dimensions hostile,legal --custom-question &quot;Does this reveal my employer?&quot;
-XAI_API_KEY=xai-... xactions reputation USERNAME --provider xai --json
+GROQ_API_KEY=gsk_... xactions reputation USERNAME --json   # free models; a free-tier key adds capacity
 </code></pre>
 <p>Prints the score, a bar per dimension, and the flagged/review posts with the
 reason each was flagged. <code>--json</code> for scripting; no card image (terminal-only,

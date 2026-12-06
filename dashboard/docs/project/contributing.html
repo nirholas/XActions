@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -172,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -228,6 +233,26 @@ npm run cli -- profile nasa   # or drive the CLI straight from the source tree
 <p>XActions needs Node.js 22.19 or newer (<code>engines.node</code> is <code>&gt;=22.19</code>, the floor
 undici 8 sets). CI runs the test suite on 22 and 24, so either is a safe
 local choice.</p>
+<h3 id="develop-in-a-container">Develop in a container</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://codespaces.new/nirholas/XActions?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces"></a></p>
+<p>Open the repository in GitHub Codespaces, or in VS Code with the Dev Containers
+extension (<strong>Reopen in Container</strong>), and the setup above is already done: Node
+22, the dependencies, Chromium for Puppeteer, the GitHub CLI, and the <code>xactions</code>
+command on the path, linked to your checkout. Two configurations:</p>
+<ul>
+<li><strong>XActions</strong> (the default): the library, the CLI, the MCP server and the
+tests. Pick this one unless you are changing the API server.</li>
+<li><strong>XActions (full: API, PostgreSQL, Redis)</strong>: adds both services, sets
+<code>DATABASE_URL</code> and the Redis variables, runs <code>prisma migrate deploy</code>, and
+forwards port 3001, so <code>npm run dev</code> serves the API and the dashboard.</li>
+</ul>
+<p>Nothing has to be configured. Public reads work logged out. For logged-in
+features in Codespaces, add a Codespaces secret named <code>XACTIONS_SESSION_COOKIE</code>
+(GitHub &gt; Settings &gt; Codespaces &gt; Secrets) holding the <code>auth_token</code> cookie of a
+<strong>dedicated X account, not your main one</strong>: automation can get an account
+limited, and any code running in the codespace can read the secret. In a local
+container, run <code>xactions login</code> inside it instead. What each file does:
+<a href="/docs/guides/readme">.devcontainer/README.md</a>.</p>
 <h2 id="-before-you-open-a-pr">✅ Before you open a PR</h2>
 <p>These all run in CI, so running them locally saves a round trip:</p>
 <pre><code class="language-bash">npm test              # the whole suite, offline, under two minutes
@@ -309,6 +334,14 @@ itself is dependency-free and takes about a second. Run it alone with
 </code></pre>
 <p>Query IDs that need a session are reported as unchecked rather than as
 failures; set <code>X_AUTH_TOKEN</code> and <code>X_CSRF_TOKEN</code> to cover those too.</p>
+<p>XActions uses free LLMs only. Code that needs a model calls <code>freeChat()</code> from
+<code>src/ai/freeLLM.js</code>, which runs the free lane chain in <code>src/ask/lanes.js</code>;
+<code>tests/ai/freeLLM.test.js</code> fails if another file calls an LLM endpoint. If you
+touched anything that names a model, also run:</p>
+<pre><code class="language-bash">npm run check:models      # is every OpenRouter model id in the code live and free?
+</code></pre>
+<p>Use <code>openrouter/free</code> rather than a single <code>:free</code> id, which OpenRouter retires
+without notice.</p>
 <h2 id="-contribution-guidelines">📝 Contribution Guidelines</h2>
 <h3 id="code-standards">Code Standards</h3>
 <ul>
@@ -369,7 +402,7 @@ most confusing thing this tool can do, and it has happened more than once.</li>
 <h2 id="-project-structure">🏗️ Project Structure</h2>
 <pre><code>xactions/
 ├── src/              # Node library, CLI, MCP server
-│   └── automation/   # Automation features
+│   └── automation/   # Browser console scripts (paste core.js first)
 ├── browser/          # Browser console scripts (paste into DevTools on x.com)
 ├── api/              # Backend API routes
 ├── dashboard/        # Frontend UI
@@ -384,14 +417,13 @@ most confusing thing this tool can do, and it has happened more than once.</li>
 <p><a href="/docs/guides/agents">AGENTS.md</a> has the full map, the three runtime contexts, and the
 mistakes that have cost people time here. Read it before your first PR.</p>
 <h2 id="-reporting-issues">🐛 Reporting Issues</h2>
-<p>When filing an issue, please include:</p>
-<ul>
-<li><strong>Clear title</strong> describing the problem</li>
-<li><strong>Steps to reproduce</strong> the issue</li>
-<li><strong>Expected vs actual</strong> behavior</li>
-<li><strong>Screenshots</strong> if applicable</li>
-<li><strong>Environment</strong> (browser, Node version, etc.)</li>
-</ul>
+<p>Run <code>xactions doctor --issue</code>. It prints a redacted report of your install
+(version, how it was installed, Node, OS, optional packages, session and
+cache state) and a link that opens the bug form with it filled in. The form
+then asks for the command you ran, what happened and what you expected.</p>
+<p>A browser console script that stopped working on x.com has its own form,
+which asks for the script, the page and the console output. Questions go to
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/discussions">Discussions</a>.</p>
 <h2 id="releasing">Releasing</h2>
 <p>Releases are cut from GitHub&#39;s <code>main</code>, never from a local branch.</p>
 <ol>
@@ -444,7 +476,7 @@ doubt, add the dependency instead of copying it.</p>
     </article>
 
     <div class="page-meta">
-      <span>5 min read</span>
+      <span>7 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/CONTRIBUTING.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Contributing%20to%20XActions" target="_blank" rel="noopener">Report a problem</a>
     </div>

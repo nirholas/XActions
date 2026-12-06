@@ -48,14 +48,14 @@ src/                 Core library
   workflows/         Multi-step automation
   spaces/            AI voice agent for live X Spaces
   utils/             Shared utilities
-browser/             112 browser console scripts (IIFEs pasted into DevTools on x.com)
+browser/             208 browser console scripts (IIFEs pasted into DevTools on x.com)
 api/                 Express.js backend
   server.js          Main entry
   routes/            41 REST route modules
   services/          Business logic, job queue, payments
   middleware/        Auth, rate limiting, error handling
   realtime/          Socket.io handlers
-scripts/             95 browser console scripts, plus build and maintenance scripts
+scripts/             208 browser scripts (legacy mirrors of browser/), plus build and maintenance scripts
 dashboard/           Static HTML frontend
 extension/           Chrome and Edge extension (Manifest V3)
 skills/              50 Agent Skills (skills/*/SKILL.md)

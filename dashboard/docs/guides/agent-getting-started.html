@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -179,6 +180,11 @@
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
     </div>
     <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
       <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
       <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
@@ -244,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -364,12 +370,7 @@
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li><strong>Node.js</strong> v18 or higher</li>
-<li><strong>An LLM provider</strong> — one of:<ul>
-<li><a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai">OpenRouter</a> (recommended — $5 credit lasts weeks)</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://platform.openai.com">OpenAI</a> API key</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://ollama.ai">Ollama</a> running locally (free, but slower)</li>
-</ul>
-</li>
+<li><strong>Nothing for the LLM.</strong> The agent uses free models only, and works with no key. Optional free-tier keys (<code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) add capacity, or run <a target="_blank" rel="noopener noreferrer" href="https://ollama.ai">Ollama</a> locally.</li>
 <li><strong>An X/Twitter account</strong> — logged into a Chrome browser</li>
 <li><strong>~500MB disk space</strong> for Chromium and SQLite database</li>
 </ul>
@@ -450,7 +451,7 @@ node src/agents/thoughtLeaderAgent.js
 </tr>
 </tbody></table>
 <h3 id="step-3--configure-llm-provider">Step 3 — Configure LLM Provider</h3>
-<p>Enter your API key for OpenRouter, OpenAI, or Ollama. The wizard validates your key with a test call.</p>
+<p>Choose free models (no key needed) or a local Ollama model. The wizard tests the free models with one call.</p>
 <h3 id="step-4--set-timezone">Step 4 — Set Timezone</h3>
 <p>Your timezone determines the agent&#39;s active hours (default: 6 AM – 11 PM local time).</p>
 <h3 id="step-5--set-intensity">Step 5 — Set Intensity</h3>
@@ -522,8 +523,7 @@ cp config/agent-config.example.json data/agent-config.json
     &quot;avoid&quot;: [&quot;corporate jargon&quot;, &quot;hashtag spam&quot;]
   },
   &quot;llm&quot;: {
-    &quot;provider&quot;: &quot;openrouter&quot;,
-    &quot;apiKey&quot;: &quot;sk-or-v1-YOUR-KEY-HERE&quot;
+    &quot;provider&quot;: &quot;free&quot;
   },
   &quot;schedule&quot;: {
     &quot;timezone&quot;: &quot;America/New_York&quot;,
@@ -561,7 +561,7 @@ pm2 save  # persist across reboots
 <h3 id="running-with-docker">Running with Docker</h3>
 <pre><code class="language-bash">docker run -d \
   -v $(pwd)/data:/app/data \
-  -e OPENROUTER_API_KEY=sk-or-v1-... \
+  -e GROQ_API_KEY=gsk_... \
   xactions/agent
 </code></pre>
 <hr>

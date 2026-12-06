@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -172,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension" aria-current="page">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -410,7 +415,7 @@ make the call:</p>
   request: {
     provider: &#39;openrouter&#39;,           // openrouter | openai | anthropic | xai | ollama | custom
     apiKey: &#39;sk-or-...&#39;,              // blank for ollama
-    model: &#39;google/gemini-2.5-flash&#39;, // provider default when omitted
+    model: &#39;openrouter/free&#39;,         // provider default when omitted (free models)
     messages: [{ role: &#39;user&#39;, content: &#39;hi&#39; }],
     temperature: 0.9,
     maxTokens: 160,
@@ -440,7 +445,7 @@ worker for that one request and is not stored by the extension.</p>
     </div>
 
     <nav class="page-nav" aria-label="Previous and next">
-      <a class="page-nav__link" href="/docs/extras/integrations-n8n"><span class="page-nav__dir">← Previous</span><span class="page-nav__title">n8n-nodes-xactions</span></a>
+      <a class="page-nav__link" href="/docs/extras/scripts"><span class="page-nav__dir">← Previous</span><span class="page-nav__title">scripts/</span></a>
       <a class="page-nav__link page-nav__link--next" href="/docs/extras/src-plugins-excel"><span class="page-nav__dir">Next →</span><span class="page-nav__title">XActions Excel Plugin</span></a>
     </nav>
 

@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -175,9 +180,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
-      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -200,8 +205,8 @@
 <h1 id="browser-scripts-reference">Browser Scripts Reference</h1>
 <p>Three browser console scripts for algorithm cultivation, with different trade-offs.</p>
 <h2 id="algorithmbuilderjs-full-featured">algorithmBuilder.js (Full-featured)</h2>
-<p><strong>File:</strong> <code>src/automation/algorithmBuilder.js</code>
-<strong>Requires:</strong> Paste <code>src/automation/core.js</code> first.</p>
+<p><strong>File:</strong> <code>browser/algorithmBuilder.js</code>
+<strong>Requires:</strong> Nothing. It uses <code>browser/core.js</code> when that is pasted first, and built-in helpers otherwise.</p>
 <p>969-line browser automation with LLM-powered comment generation.</p>
 <h3 id="features">Features</h3>
 <ul>
@@ -232,7 +237,7 @@
 <li><code>window.algoConfig()</code> — show current configuration</li>
 </ul>
 <h2 id="thoughtleadercultivatorjs-standalone">thoughtLeaderCultivator.js (Standalone)</h2>
-<p><strong>File:</strong> <code>scripts/thoughtLeaderCultivator.js</code></p>
+<p><strong>File:</strong> <code>browser/thoughtLeaderCultivator.js</code></p>
 <p>Zero dependencies. Paste directly into DevTools console on x.com.</p>
 <h3 id="controls-1">Controls</h3>
 <ul>
@@ -241,8 +246,8 @@
 <li><code>cultivatorReset()</code> — clear all tracking data</li>
 </ul>
 <h2 id="algorithmtrainerjs-multi-niche">algorithmTrainer.js (Multi-niche)</h2>
-<p><strong>File:</strong> <code>src/automation/algorithmTrainer.js</code>
-<strong>Requires:</strong> Paste <code>src/automation/core.js</code> first.</p>
+<p><strong>File:</strong> <code>browser/algorithmTrainer.js</code>
+<strong>Requires:</strong> Paste <code>browser/core.js</code> first.</p>
 <p>Multi-niche rotation, intensity presets, cycle-based architecture.</p>
 <h3 id="controls-2">Controls</h3>
 <ul>

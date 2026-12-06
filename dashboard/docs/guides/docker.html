@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docker: the CLI and the MCP server with no Node install — XActions Docs</title>
+<meta name="description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta name="keywords" content="xactions, twitter automation, x automation, free, open source, docker, docker:, server, node, install, guides &amp; reference">
+<meta name="author" content="nich (@nichxbt)">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Docker: the CLI and the MCP server with no Node install — XActions">
+<meta property="og:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta property="og:url" content="https://xactions.app/docs/guides/docker">
+<meta property="og:image" content="https://xactions.app/og-docs.png">
+<meta property="og:site_name" content="XActions">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@nichxbt">
+<meta name="twitter:title" content="Docker: the CLI and the MCP server with no Node install — XActions">
+<meta name="twitter:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta name="twitter:image" content="https://xactions.app/og-docs.png">
+
+<link rel="canonical" href="https://xactions.app/docs/guides/docker">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="/docs/assets/docs.css">
+
+<script>
+/* Applied before first paint so a dark-theme reader never sees a white flash. */
+(function(){try{var t=localStorage.getItem('xactions-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Docker: the CLI and the MCP server with no Node install — XActions Docs",
+  "description": "That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later",
+  "url": "https://xactions.app/docs/guides/docker",
+  "image": "https://xactions.app/og-docs.png",
+  "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+  "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+  "isAccessibleForFree": true,
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "mainEntityOfPage": "https://xactions.app/docs/guides/docker",
+  "articleSection": "Guides & Reference",
+  "keywords": "xactions, twitter automation, x automation, free, open source, docker, docker:, server, node, install, guides & reference"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+    { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://xactions.app/docs" },
+    { "@type": "ListItem", "position": 3, "name": "Guides & Reference", "item": "https://xactions.app/docs" },
+    { "@type": "ListItem", "position": 4, "name": "Docker: the CLI and the MCP server with no Node install", "item": "https://xactions.app/docs/guides/docker" }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" data-menu-toggle aria-expanded="false" aria-label="Open navigation">☰</button>
+  <a class="topbar__brand" href="/">⚡ XActions</a>
+  <div class="topbar__spacer"></div>
+  <button class="search-trigger" data-search-trigger aria-label="Search documentation">
+    <span aria-hidden="true">🔍</span><span class="search-trigger__label">Search docs</span><kbd>⌘K</kbd>
+  </button>
+  <nav class="topbar__nav" aria-label="Main">
+    <a class="topbar__link" href="/docs" aria-current="page">Docs</a>
+    <a class="topbar__link" href="/tutorials">Tutorials</a>
+    <a class="topbar__link" href="/examples">Examples</a>
+    <a class="topbar__link" href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="icon-btn" data-theme-toggle aria-label="Switch theme">☾</button>
+</header>
+
+<div class="scrim" data-scrim></div>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Documentation sections">
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Guides &amp; Reference</div>
+      <a class="sidebar__link" href="/docs/guides/a2a-api-reference">A2A API Reference — XActions</a>
+      <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
+      <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
+      <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
+      <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
+      <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
+      <a class="sidebar__link" href="/docs/guides/ask">Ask XActions</a>
+      <a class="sidebar__link" href="/docs/guides/audience-overlap">Audience Overlap Analysis</a>
+      <a class="sidebar__link" href="/docs/guides/spaces-agent">Autonomous Space Agent</a>
+      <a class="sidebar__link" href="/docs/guides/browser-extension">Browser Extension</a>
+      <a class="sidebar__link" href="/docs/guides/browser-scripts">Browser Scripts</a>
+      <a class="sidebar__link" href="/docs/guides/bulk-operations">Bulk Operations</a>
+      <a class="sidebar__link" href="/docs/guides/configuration">Configuration</a>
+      <a class="sidebar__link" href="/docs/guides/content-calendar">Content Calendar</a>
+      <a class="sidebar__link" href="/docs/guides/control-panel">Control Panel — Browser Automation UI</a>
+      <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
+      <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
+      <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker" aria-current="page">Docker: the CLI and the MCP server with no Node install</a>
+      <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
+      <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
+      <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
+      <a class="sidebar__link" href="/docs/guides/examples">Examples</a>
+      <a class="sidebar__link" href="/docs/guides/follower-crm">Follower CRM</a>
+      <a class="sidebar__link" href="/docs/guides/getting-started">Getting Started with XActions</a>
+      <a class="sidebar__link" href="/docs/guides/history-store">History Store &amp; Auto-Snapshots</a>
+      <a class="sidebar__link" href="/docs/guides/media-archive">Media archive</a>
+      <a class="sidebar__link" href="/docs/guides/monitoring">Monitoring Guide</a>
+      <a class="sidebar__link" href="/docs/guides/notifications">Notifications</a>
+      <a class="sidebar__link" href="/docs/guides/orgs">Organizations: run a family of X accounts as a team</a>
+      <a class="sidebar__link" href="/docs/guides/x402">Paying for XActions: x402 and MCP</a>
+      <a class="sidebar__link" href="/docs/guides/plugins">Plugin System</a>
+      <a class="sidebar__link" href="/docs/guides/streaming">Real-Time Streaming</a>
+      <a class="sidebar__link" href="/docs/guides/streams">Real-time Streams — Live Twitter Monitoring</a>
+      <a class="sidebar__link" href="/docs/guides/reputation-audit">Reputation audit: AI-score your own timeline, get a shareable card</a>
+      <a class="sidebar__link" href="/docs/guides/scheduler">Scheduler &amp; Webhook Triggers</a>
+      <a class="sidebar__link" href="/docs/guides/scrapers">Scrapers</a>
+      <a class="sidebar__link" href="/docs/guides/scraping-infrastructure">Scraping Infrastructure</a>
+      <a class="sidebar__link" href="/docs/guides/scraping">Scraping Infrastructure</a>
+      <a class="sidebar__link" href="/docs/guides/analytics">Sentiment Analysis &amp; Reputation Monitoring</a>
+      <a class="sidebar__link" href="/docs/guides/skills">Skills Reference</a>
+      <a class="sidebar__link" href="/docs/guides/social-graph">Social Graph</a>
+      <a class="sidebar__link" href="/docs/guides/graph">Social Graph — Network Analysis &amp; Visualization</a>
+      <a class="sidebar__link" href="/docs/guides/graph-system">Social Graph System</a>
+      <a class="sidebar__link" href="/docs/guides/stealth-scraping">Stealth Scraping &amp; Proxy Rotation</a>
+      <a class="sidebar__link" href="/docs/guides/search-sweep">Sweep an X search: delete, like, repost, or reply to every result</a>
+      <a class="sidebar__link" href="/docs/guides/scheduling">Task Scheduling</a>
+      <a class="sidebar__link" href="/docs/guides/teams">Team Management</a>
+      <a class="sidebar__link" href="/docs/guides/cryptocurrency-api-guide">The Complete Guide to Cryptocurrency APIs in 2026</a>
+      <a class="sidebar__link" href="/docs/guides/mcp-remote">The hosted MCP server</a>
+      <a class="sidebar__link" href="/docs/guides/agents">Thought Leader Agent</a>
+      <a class="sidebar__link" href="/docs/guides/agent-advanced">Thought Leader Agent — Advanced Features</a>
+      <a class="sidebar__link" href="/docs/guides/agent-api-reference">Thought Leader Agent — API Reference</a>
+      <a class="sidebar__link" href="/docs/guides/agent-architecture">Thought Leader Agent — Architecture</a>
+      <a class="sidebar__link" href="/docs/guides/agent-config-reference">Thought Leader Agent — Configuration Reference</a>
+      <a class="sidebar__link" href="/docs/guides/agent-getting-started">Thought Leader Agent — Getting Started</a>
+      <a class="sidebar__link" href="/docs/guides/agent-system">Thought Leader Agent System</a>
+      <a class="sidebar__link" href="/docs/guides/troubleshooting">Troubleshooting</a>
+      <a class="sidebar__link" href="/docs/guides/price-correlation">Tweet-Price Correlation</a>
+      <a class="sidebar__link" href="/docs/guides/video-downloader">Video Downloader</a>
+      <a class="sidebar__link" href="/docs/guides/video">Video Engine — Programmatic Video Generation</a>
+      <a class="sidebar__link" href="/docs/guides/video-generation">Video Generation</a>
+      <a class="sidebar__link" href="/docs/guides/workflows">Workflow Engine</a>
+      <a class="sidebar__link" href="/docs/guides/x-developer-api-crypto-guide-2026">X Developer API in 2026: The Complete Guide for Crypto Builders</a>
+      <a class="sidebar__link" href="/docs/guides/dom-selectors">X/Twitter DOM Selector Reference</a>
+      <a class="sidebar__link" href="/docs/guides/ai-api">XActions AI API Documentation</a>
+      <a class="sidebar__link" href="/docs/guides/api-reference">XActions API Reference</a>
+      <a class="sidebar__link" href="/docs/guides/automation">XActions Automation Framework Guide</a>
+      <a class="sidebar__link" href="/docs/guides/chat">XActions Chat</a>
+      <a class="sidebar__link" href="/docs/guides/cli-reference">XActions CLI Reference</a>
+      <a class="sidebar__link" href="/docs/guides/xactions-reference">XActions Complete Function Reference</a>
+      <a class="sidebar__link" href="/docs/guides/readme">XActions Documentation</a>
+      <a class="sidebar__link" href="/docs/guides/extension-api">XActions Extension — Internal API Reference</a>
+      <a class="sidebar__link" href="/docs/guides/extension">XActions Extension — User Guide</a>
+      <a class="sidebar__link" href="/docs/guides/growth_strategy">XActions Growth Strategy: 76 → 100,000 Stars</a>
+      <a class="sidebar__link" href="/docs/guides/mcp-setup">XActions MCP Server Setup Guide</a>
+      <a class="sidebar__link" href="/docs/guides/rest-api">XActions REST API Reference</a>
+      <a class="sidebar__link" href="/docs/guides/feature_inventory">XActions v5.0.0: Complete Feature Inventory</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Tutorials</div>
+      <a class="sidebar__link" href="/docs/learn/your-first-scrape">Tutorial 01 — Your first scrape</a>
+      <a class="sidebar__link" href="/docs/learn/mcp-with-claude">Tutorial 02 — Claude that can use X</a>
+      <a class="sidebar__link" href="/docs/learn/clean-up-your-following">Tutorial 03 — Clean up your following list</a>
+      <a class="sidebar__link" href="/docs/learn/build-a-brand-monitor">Tutorial 04 — Build a brand monitor</a>
+      <a class="sidebar__link" href="/docs/learn/competitive-intelligence">05: Read any account like an analyst</a>
+      <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
+      <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
+      <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Developer Guides</div>
+      <a class="sidebar__link" href="/docs/guides/developer/contributing-features">Adding New Features</a>
+      <a class="sidebar__link" href="/docs/guides/developer/agent-troubleshooting">Agent Troubleshooting Guide</a>
+      <a class="sidebar__link" href="/docs/guides/developer/browser-script-patterns">Browser Script Patterns</a>
+      <a class="sidebar__link" href="/docs/guides/developer/selectors">X/Twitter DOM Selectors Reference</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Architecture</div>
+      <a class="sidebar__link" href="/docs/architecture/http-scraper">HTTP-Based Scraper — Architecture &amp; Implementation Plan</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Browser Automation</div>
+      <a class="sidebar__link" href="/docs/automation/advanced-techniques">Advanced Automation Techniques</a>
+      <a class="sidebar__link" href="/docs/automation/getting-started-browser">Getting Started with Browser Automation</a>
+      <a class="sidebar__link" href="/docs/automation/actions-reference">XActions Actions Library Reference (`actions.js`)</a>
+      <a class="sidebar__link" href="/docs/automation/scripts-reference">XActions Automation Scripts — Complete Reference</a>
+      <a class="sidebar__link" href="/docs/automation/core-reference">XActions Core Module Reference (`core.js`)</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Research &amp; Architecture</div>
+      <a class="sidebar__link" href="/docs/research/llm-powered-thought-leader">24/7 LLM-Powered Thought Leadership Agent — Architecture &amp; Implementation Guide</a>
+      <a class="sidebar__link" href="/docs/research/algorithm-cultivation">Algorithmic Feed Cultivation: A Technical Research Paper on Automated Thought Leadership via Platform Signal Training</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Case Studies</div>
+      <a class="sidebar__link" href="/docs/case-studies/robust-dom-extraction">Robust DOM Extraction: A Case Study in Browser Automation Resilience</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Agent Skills</div>
+      <a class="sidebar__link" href="/docs/skills/account-backup">Account Backup &amp; Data Export</a>
+      <a class="sidebar__link" href="/docs/skills/account-tools">Account Tools (Miscellaneous)</a>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation">Algorithm Cultivation &amp; Thought Leadership</a>
+      <a class="sidebar__link" href="/docs/skills/analytics-insights">Analytics &amp; Insights</a>
+      <a class="sidebar__link" href="/docs/skills/articles-longform">Articles &amp; Longform</a>
+      <a class="sidebar__link" href="/docs">+ 45 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Skill References</div>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation-algorithm-internals">Algorithm Internals &amp; Architecture</a>
+      <a class="sidebar__link" href="/docs/skills/analytics-insights-script-configs">Analytics Script Configs</a>
+      <a class="sidebar__link" href="/docs/skills/blocking-muting-management-script-details">Blocking &amp; Muting Script Details</a>
+      <a class="sidebar__link" href="/docs/skills/algorithm-cultivation-browser-scripts">Browser Scripts Reference</a>
+      <a class="sidebar__link" href="/docs/skills/content-posting-script-configs">Content Posting Script Configs</a>
+      <a class="sidebar__link" href="/docs">+ 4 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Claude Prompt Library</div>
+      <a class="sidebar__link" href="/docs/prompts/mcp-setup-and-first-commands">Tutorial: Setting Up XActions MCP Server with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/unfollow-non-followers-cleanup">Tutorial: Unfollow Non-Followers &amp; Follower Cleanup with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/growth-automation-suite">Tutorial: Growth Automation Suite — Grow Your X Account on Autopilot</a>
+      <a class="sidebar__link" href="/docs/prompts/scraping-research-analysis">Tutorial: Tweet Scraping, Profile Analysis &amp; Research with Claude</a>
+      <a class="sidebar__link" href="/docs/prompts/content-posting-threads-scheduling">Tutorial: Content Posting, Threads, Polls &amp; Scheduling with Claude</a>
+      <a class="sidebar__link" href="/docs">+ 19 more…</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Project Info</div>
+      <a class="sidebar__link" href="/docs/project/contributing">Contributing to XActions</a>
+      <a class="sidebar__link" href="/docs/project/changelog">Changelog</a>
+      <a class="sidebar__link" href="/docs/project/roadmap">Roadmap</a>
+      <a class="sidebar__link" href="/docs/project/security">Security Policy</a>
+      <a class="sidebar__link" href="/docs/project/code_of_conduct">Contributor Covenant Code of Conduct</a>
+      <a class="sidebar__link" href="/docs/project/readme">XActions: the complete X/Twitter automation toolkit</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
+      <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
+      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
+      <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
+      <a class="sidebar__link" href="/docs/extras/src-plugins-template">xactions-plugin-example</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Launch &amp; Releases</div>
+      <a class="sidebar__link" href="/docs/launch/v310-launch-content">XActions v3.1.0 — Launch Content</a>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="https://xactions.app">Home</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Docs</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Guides &amp; Reference</a> <span aria-hidden="true">›</span> <span>Docker: the CLI and the MCP server with no Node install</span>
+    </nav>
+
+    <span class="eyebrow">📖 Guides &amp; Reference</span>
+
+    <article class="prose">
+<h1 id="docker-the-cli-and-the-mcp-server-with-no-node-install">Docker: the CLI and the MCP server with no Node install</h1>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli profile nasa
+</code></pre>
+<p>That is the whole install. The image carries the <code>xactions</code> command, the MCP
+server and the Node runtime they need (the project itself needs Node 22.19 or
+later, which many machines do not have).</p>
+<p>This is not the API server image. <code>ghcr.io/nirholas/xactions</code> is the Express
+backend and dashboard: it runs Prisma migrations at start and expects
+PostgreSQL and Redis. See <a href="/docs/guides/deployment">deployment.md</a> for that one.</p>
+<h2 id="tags">Tags</h2>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>What is in it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>latest</code>, <code>&lt;version&gt;</code> (for example <code>5.0.0</code>), <code>&lt;major&gt;.&lt;minor&gt;</code></td>
+<td>The CLI and MCP server, no browser. HTTP reads, the guest tier, logged-in reads, MCP over stdio and HTTP</td>
+</tr>
+<tr>
+<td><code>browser</code>, <code>&lt;version&gt;-browser</code>, <code>&lt;major&gt;.&lt;minor&gt;-browser</code></td>
+<td>The same plus Debian&#39;s Chromium and the optional dependencies (Puppeteer and its stealth plugin, the x402 and Bluesky clients)</td>
+</tr>
+<tr>
+<td><code>main</code>, <code>main-browser</code></td>
+<td>Built from the main branch after CI passes</td>
+</tr>
+</tbody></table>
+<p>Both are published for <code>linux/amd64</code> and <code>linux/arm64</code>.</p>
+<p>Use <code>:browser</code> for the commands that drive a browser: <code>bulk</code>, <code>persona run</code>,
+<code>agent</code>, and the MCP write tools (follow, post, like and the rest, in the
+default local mode). Every read works on the default tag. <code>xactions connect</code>
+opens a visible browser window and so does not work in a container on either
+tag; log in with a cookie file or the environment variable instead (below).</p>
+<h2 id="keep-state-in-a-volume">Keep state in a volume</h2>
+<p>The image sets <code>XACTIONS_HOME=/data</code>. Everything XActions saves goes there: the
+session cookie jar, the GraphQL query-ID cache, scrape checkpoints, the daily
+action ledger the MCP server charges writes against, held drafts. Mount a named
+volume to keep it between <code>--rm</code> runs:</p>
+<pre><code class="language-bash">docker run --rm -v xactions:/data ghcr.io/nirholas/xactions-cli tweets nasa --limit 20 --compact
+</code></pre>
+<p>The container runs as the non-root <code>node</code> user (uid 1000). A new named volume
+is created owned by that user, so the first run can write to it. To use a host
+directory instead, make it writable by uid 1000, or run as yourself:</p>
+<pre><code class="language-bash">mkdir -p ~/.xactions
+docker run --rm --user &quot;$(id -u):$(id -g)&quot; -v ~/.xactions:/data ghcr.io/nirholas/xactions-cli doctor
+</code></pre>
+<p>That last form shares one session between the container and a host install of
+<code>xactions</code>.</p>
+<h2 id="log-in-without-a-browser">Log in without a browser</h2>
+<p>Public reads (<code>profile</code>, <code>tweets</code>, <code>thread</code>, <code>media</code>, <code>analyze</code>, <code>hashtag</code>)
+need no account. Search, followers, likes, bookmarks and DMs need a session.</p>
+<p><strong>From an exported cookies file</strong>, saved into the volume once:</p>
+<pre><code class="language-bash">docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - &lt; cookies.txt
+</code></pre>
+<p><code>-</code> reads the file from stdin, so it works whatever the file&#39;s owner and
+permissions on the host. It takes the same formats as a path: a Netscape
+<code>cookies.txt</code>, a Cookie-Editor or EditThisCookie JSON export, a Playwright or
+Puppeteer <code>storageState</code>, or a raw <code>auth_token=...; ct0=...</code> string. A mounted
+file works too when uid 1000 can read it:</p>
+<pre><code class="language-bash">docker run --rm -v xactions:/data -v &quot;$PWD/cookies.txt:/cookies.txt:ro&quot; \
+  ghcr.io/nirholas/xactions-cli login --cookies-file /cookies.txt
+</code></pre>
+<p><strong>From the environment</strong>, per run, with nothing saved:</p>
+<pre><code class="language-bash">export XACTIONS_SESSION_COOKIE=...   # the auth_token cookie
+export XACTIONS_CSRF_TOKEN=...       # optional: the ct0 cookie, which writes need
+docker run --rm -e XACTIONS_SESSION_COOKIE -e XACTIONS_CSRF_TOKEN ghcr.io/nirholas/xactions-cli followers nasa --limit 100 --compact
+</code></pre>
+<p><code>-e NAME</code> with no value forwards the variable from your shell, so the cookie
+is not written on the command line. No cookie or other secret is baked into
+the image.</p>
+<h2 id="the-mcp-server">The MCP server</h2>
+<p>Over stdio, for a local client. <code>xactions mcp</code> is the server; every argument
+after it goes to the server (<code>--tools</code>, <code>--exclude</code>, <code>--require-approval</code>):</p>
+<pre><code class="language-bash">docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli mcp --tools read,analytics
+docker run -i --rm -v xactions:/data --entrypoint xactions-mcp ghcr.io/nirholas/xactions-cli
+</code></pre>
+<p><code>xactions mcp-config --docker</code> prints the client config for that. Run it from
+the image if XActions is not installed on the host:</p>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker
+docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker --client cursor --image ghcr.io/nirholas/xactions-cli:browser
+</code></pre>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;xactions&quot;: {
+      &quot;command&quot;: &quot;docker&quot;,
+      &quot;args&quot;: [&quot;run&quot;, &quot;-i&quot;, &quot;--rm&quot;, &quot;-v&quot;, &quot;xactions:/data&quot;, &quot;-e&quot;, &quot;XACTIONS_SESSION_COOKIE&quot;, &quot;ghcr.io/nirholas/xactions-cli:latest&quot;, &quot;mcp&quot;],
+      &quot;env&quot;: { &quot;XACTIONS_SESSION_COOKIE&quot;: &quot;your_auth_token_here&quot; }
+    }
+  }
+}
+</code></pre>
+<p>Replace the placeholder, or delete <code>env</code> to use the session saved in the
+volume. Keep the <code>-i</code>: stdio MCP needs stdin open. The container exits when
+the client disconnects.</p>
+<p>Over Streamable HTTP, for a remote client or several local ones. The image
+listens on port 3000 on every interface; set a token whenever the port is
+reachable from anywhere but your own machine:</p>
+<pre><code class="language-bash">docker run -d --name xactions-mcp -p 3000:3000 \
+  -e XACTIONS_MCP_TOKEN=change-me -v xactions:/data \
+  ghcr.io/nirholas/xactions-cli mcp --http
+
+curl -s http://localhost:3000/health
+</code></pre>
+<p>Clients connect to <code>http://localhost:3000/mcp</code> and send
+<code>Authorization: Bearer change-me</code>. Behind a reverse proxy on another hostname,
+also set <code>XACTIONS_MCP_ALLOWED_HOSTS</code>. <a href="/docs/guides/mcp-setup">mcp-setup.md</a> has the
+client side.</p>
+<h2 id="build-it-yourself">Build it yourself</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">docker build -f deploy/docker/cli.Dockerfile -t xactions-cli .
+docker build -f deploy/docker/cli.Dockerfile --target browser -t xactions-cli:browser .
+</code></pre>
+<p>The Dockerfile packs the repository with <code>npm pack</code>, so the image holds exactly
+the files the npm package publishes, and installs the root package&#39;s
+production dependencies from the lockfile, without the <code>api/</code> workspace.</p>
+<p>Check a build the way CI does: <code>--version</code>, a live <code>profile nasa --compact</code>
+against the guest tier, the volume&#39;s owner, and an MCP <code>initialize</code> and
+<code>tools/list</code> over stdio. It needs Docker and Node on the host:</p>
+<pre><code class="language-bash">deploy/docker/smoke.sh xactions-cli
+deploy/docker/smoke.sh xactions-cli:browser --browser
+</code></pre>
+<h2 id="environment">Environment</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default in the image</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>XACTIONS_HOME</code></td>
+<td><code>/data</code></td>
+<td>Where state is saved</td>
+</tr>
+<tr>
+<td><code>XACTIONS_SESSION_COOKIE</code></td>
+<td>unset</td>
+<td>The <code>auth_token</code> cookie; wins over a saved session</td>
+</tr>
+<tr>
+<td><code>XACTIONS_CSRF_TOKEN</code></td>
+<td>unset</td>
+<td>The <code>ct0</code> cookie, with <code>XACTIONS_SESSION_COOKIE</code></td>
+</tr>
+<tr>
+<td><code>XACTIONS_MCP_TOKEN</code></td>
+<td>unset</td>
+<td>Bearer token required by <code>mcp --http</code></td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td>Port for <code>mcp --http</code></td>
+</tr>
+<tr>
+<td><code>XACTIONS_MCP_HOST</code></td>
+<td><code>0.0.0.0</code></td>
+<td>Bind address for <code>mcp --http</code></td>
+</tr>
+<tr>
+<td><code>PUPPETEER_EXECUTABLE_PATH</code></td>
+<td><code>/usr/bin/chromium</code> (<code>:browser</code> only)</td>
+<td>The browser Puppeteer launches</td>
+</tr>
+</tbody></table>
+<p>Everything else in <a href="/docs/guides/mcp-setup">the MCP environment table</a> and
+<a href="/docs/guides/cli-reference#environment-variables">cli-reference.md</a> applies unchanged.</p>
+
+    </article>
+
+    <div class="page-meta">
+      <span>4 min read</span>
+      <a href="https://github.com/nirholas/XActions/edit/main/docs/docker.md" target="_blank" rel="noopener">Edit this page</a>
+      <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Docker%3A%20the%20CLI%20and%20the%20MCP%20server%20with%20no%20Node%20install" target="_blank" rel="noopener">Report a problem</a>
+    </div>
+
+    <nav class="page-nav" aria-label="Previous and next">
+      <a class="page-nav__link" href="/docs/guides/deployment"><span class="page-nav__dir">← Previous</span><span class="page-nav__title">Deployment Guide</span></a>
+      <a class="page-nav__link page-nav__link--next" href="/docs/guides/engagement-booster"><span class="page-nav__dir">Next →</span><span class="page-nav__title">Engagement Booster — Smart Tweet Engagement</span></a>
+    </nav>
+
+    <div class="callout">
+      <h3>⚡ Free and open source</h3>
+      <p>No API keys, no monthly fees, no signup. Star the repo if it saved you a subscription.</p>
+      <a class="btn" href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </main>
+
+  <aside class="toc" data-toc aria-label="On this page">
+    <div class="toc__heading">On this page</div>
+  </aside>
+</div>
+
+<dialog class="search-dialog" data-search-dialog aria-label="Search documentation">
+  <input class="search-dialog__input" data-search-input type="search" placeholder="Search the documentation…" aria-label="Search query" autocomplete="off" spellcheck="false">
+  <div class="search-dialog__results" data-search-results role="listbox" aria-label="Search results"></div>
+  <div class="search-dialog__footer">
+    <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> open</span>
+    <span><kbd>esc</kbd> close</span>
+  </div>
+</dialog>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h4>XActions</h4>
+      <p>Free, open-source X/Twitter automation.</p>
+      <p>Built by <a href="https://x.com/nichxbt" target="_blank" rel="noopener">@nichxbt</a></p>
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <a href="/docs/learn/your-first-scrape">Your first scrape</a>
+      <a href="/docs/learn/mcp-with-claude">MCP with Claude</a>
+      <a href="/examples">Examples</a>
+      <a href="/docs/guides/troubleshooting">Troubleshooting</a>
+    </div>
+    <div>
+      <h4>Reference</h4>
+      <a href="/docs/guides/cli-reference">CLI</a>
+      <a href="/docs/guides/api-reference">API</a>
+      <a href="/docs/guides/mcp-setup">MCP server</a>
+      <a href="/docs/guides/browser-scripts">Browser scripts</a>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">GitHub</a>
+      <a href="/docs/project/contributing">Contributing</a>
+      <a href="/docs/project/changelog">Changelog</a>
+      <a href="/docs/project/security">Security</a>
+    </div>
+  </div>
+  <div class="site-footer__bottom">
+    <p>© 2024–2026 XActions. Apache-2.0 licensed. No API fees.</p>
+  </div>
+</footer>
+
+<script src="/docs/assets/docs.js" defer></script>
+</body>
+</html>
