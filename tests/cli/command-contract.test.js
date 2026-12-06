@@ -111,6 +111,8 @@ afterAll(() => {
   fs.rmSync(home, { recursive: true, force: true });
 });
 
+const PASSTHROUGH_COMMAND = 'mcp';
+
 describe('the command tree', () => {
   it('registers the read commands AGENTS.md documents', () => {
     const names = new Set(program.commands.map((c) => c.name()));
@@ -169,6 +171,9 @@ describe('--help', () => {
   it('every command prints its usage and options and exits 0', async () => {
     const failures = [];
     for (const { path: p, cmd } of tree) {
+      // `mcp` hands every argument, --help included, to the MCP server's own
+      // parser; the real-binary test below checks that path.
+      if (p.join(' ') === PASSTHROUGH_COMMAND) continue;
       const result = await parse([...p, '--help']);
       if (result?.code !== 'commander.helpDisplayed' || result.exitCode !== 0) {
         failures.push(`${p.join(' ')}: ${result?.code} ${result?.exitCode}`);
@@ -272,6 +277,13 @@ describe('the real binary', () => {
     });
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
+
+  it('prints the MCP server usage for `mcp --help`, since that command forwards every argument', () => {
+    const help = run([PASSTHROUGH_COMMAND, '--help']);
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain('Usage: xactions-mcp');
+    expect(help.stdout).toContain('--preset');
+  });
 
   it('exits 0 for --help, and 1 for an unknown command, a missing argument and a negative --limit', () => {
     const help = run(['search', '--help']);

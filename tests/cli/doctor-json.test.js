@@ -22,7 +22,7 @@ const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../sr
 /** The ids are a public contract: scripts and issue triage key on them. */
 const STABLE_IDS = [
   'node', 'sqlite', 'home', 'shadowed-install', 'browser', 'mcp', 'skills', 'query-ids', 'clock',
-  'guest-profile', 'guest-timeline',
+  'guest-profile', 'guest-timeline', 'public-check',
   'session-saved', 'session-valid', 'accounts',
 ];
 const NETWORK_IDS = ['clock', 'guest-profile', 'guest-timeline', 'session-valid'];
@@ -134,6 +134,7 @@ describe('xactions doctor --report and --issue', () => {
     HTTPS_PROXY: PROXY,
     ALL_PROXY: SOCKS,
     XACTIONS_SESSION_COOKIE: AUTH_TOKEN,
+    XACTIONS_CSRF_TOKEN: CT0,
     X_BEARER_TOKEN: 'AAAAAAAAAAAAAAAAAAAAAPrivateBearerValue0123456789',
   };
   const leaks = () => [AUTH_TOKEN, CT0, PROXY, SOCKS, 'hunter2pass', '172.16.9.9', 'corp-example', 'PrivateBearerValue', tmp, os.homedir()];
