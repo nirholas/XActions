@@ -117,8 +117,10 @@ describe('build output', () => {
   });
 
   it('inlines core.js only for scripts that need it', () => {
-    expect(byId.get('autoLiker').needsCore).toBe(true);
-    expect(read('autoLiker')).toContain('window.XActions.Core = (() => {');
+    expect(byId.get('quotaSupervisor').needsCore).toBe(true);
+    expect(byId.get('autoLiker').needsCore).toBe(false);
+    expect(read('quotaSupervisor')).toContain('window.XActions.Core = (() => {');
+    expect(read('autoLiker')).not.toContain('window.XActions.Core = (() => {');
     expect(read('unfollowback')).not.toContain('window.XActions.Core = (() => {');
   });
 
@@ -157,7 +159,7 @@ describe('a write script', () => {
     page.w.confirm = (text) => { asked = text; return false; };
     page.click('▶ Run Unfollow Non-Followers');
     expect(asked).toContain('acts on your account');
-    expect(asked).toContain('Dry run is OFF');
+    expect(asked).toContain('Dry run is ON');
     expect(page.logs).toEqual([]);
   });
 });
@@ -170,10 +172,10 @@ describe('settings', () => {
     page.click('⚙ Settings');
     let root = page.dialog();
     const field = (name) => root.querySelector(`[name="${name}"]`);
-    expect(field('dryRun').checked).toBe(false);
+    expect(field('dryRun').checked).toBe(true);
     expect(field('maxUnfollows').value).toBe('');
     expect(field('maxUnfollows').placeholder).toBe('Infinity');
-    field('dryRun').checked = true;
+    field('dryRun').checked = false;
     field('maxEmptyScrolls').value = '1';
     field('scrollDelay').value = '5';
     field('exportOnComplete').checked = false;
@@ -182,21 +184,21 @@ describe('settings', () => {
     expect(page.dialog()).toBeUndefined();
 
     expect(decodeConfig(page.store.get('config:unfollowback'))).toEqual({
-      dryRun: true, maxEmptyScrolls: 1, scrollDelay: 5, exportOnComplete: false, whitelist: ['nichxbt', 'friend'],
+      dryRun: false, maxEmptyScrolls: 1, scrollDelay: 5, exportOnComplete: false, whitelist: ['nichxbt', 'friend'],
     });
 
     page.click('⚙ Settings');
     root = page.dialog();
-    expect(field('dryRun').checked).toBe(true);
+    expect(field('dryRun').checked).toBe(false);
     expect(field('whitelist').value).toBe('nichxbt\nfriend');
     [...root.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click();
 
     let asked = null;
-    page.w.confirm = (text) => { asked = text; return true; };
+    page.w.confirm = (text) => { asked = text; return false; };
     page.click('▶ Run');
-    expect(asked).toContain('Dry run is ON');
+    expect(asked).toContain('Dry run is OFF');
     await wait(50);
-    expect(page.logs.join('\n')).toContain('YES (preview only)');
+    expect(page.logs).toEqual([]);
   });
 
   it('rejects input that does not fit the option and keeps the form open', () => {
@@ -232,7 +234,7 @@ describe('settings', () => {
     expect(parseOptionInput({ name: 'u', type: 'null', default: null }, '  ')).toBeNull();
     expect(collectSettings([
       { option: num, input: '3' },
-      { option: { name: 'max', type: 'number', expression: 'Infinity' }, input: '' },
+      { option: { name: 'max', type: 'number', source: 'Infinity' }, input: '' },
       { option: { name: 'b', type: 'boolean', default: false }, input: true },
     ])).toEqual({ b: true });
   });
@@ -270,13 +272,12 @@ describe('wrong-page warning', () => {
 
 describe('core and the combined userscript', () => {
   it('installs core.js before a script that needs it', async () => {
-    const page = load('autoLiker', 'https://x.com/home', { 'config:autoLiker': encodeConfig({ MAX_LIKES: 0, MAX_SCROLL_DEPTH: 0 }) });
+    const page = load('quotaSupervisor', 'https://x.com/home');
     page.w.confirm = () => true;
     page.click('▶ Run');
     await wait(50);
     expect(page.w.XActions.Core).toBeDefined();
     expect(page.errors.join('\n')).not.toContain('Core module not loaded');
-    expect(page.logs.join('\n')).toContain('Done! Liked 0 tweets');
   });
 
   it('puts every tool behind one picker', () => {
