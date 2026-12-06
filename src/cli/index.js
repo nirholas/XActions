@@ -17,12 +17,13 @@ import inquirer from 'inquirer';
 import fs from 'fs/promises';
 import { mkdirSync, realpathSync } from 'node:fs';
 import path from 'path';
-import os from 'os';
 import { fileURLToPath } from 'node:url';
 
 import scrapers from '../scrapers/index.js';
 import { registerConnectCommand } from './commands/connect.js';
 import { registerDoctorCommand } from './commands/doctor.js';
+import { installFailureHint, reportFatal } from './failure-hint.js';
+import { registerMcpConfigCommand } from './commands/mcp-config.js';
 import { registerAskCommand } from './commands/ask.js';
 import { registerDownloadCommand } from './commands/download.js';
 import { registerReportCommand } from './commands/report.js';
@@ -66,6 +67,13 @@ async function saveConfig(config) {
   await fs.mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 });
   await fs.writeFile(CONFIG_FILE, JSON.stringify(config, null, 2), { mode: 0o600 });
   await fs.chmod(CONFIG_FILE, 0o600);
+}
+
+/** Read all of stdin as UTF-8 text. */
+async function readStdinText() {
+  const chunks = [];
+  for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk));
+  return Buffer.concat(chunks).toString('utf-8');
 }
 
 /** Where the full cookie jar lives; `createHttpScraper` reads this first. */
@@ -140,9 +148,31 @@ async function loadOptionalCookies(scraper, cookiePath) {
  *
  * @returns {Promise<import('../client/index.js').Scraper>}
  */
+/**
+ * The session from the environment as a cookie string, or null when
+ * XACTIONS_SESSION_COOKIE is unset. It wins over a saved session, the rule
+ * `loadSavedSession` documents for the MCP server and the browser paths, so
+ * `docker run -e XACTIONS_SESSION_COOKIE ...` reads logged in with nothing
+ * saved in the container.
+ *
+ * @returns {string|null}
+ */
+function envCookieString() {
+  const authToken = process.env.XACTIONS_SESSION_COOKIE;
+  if (!authToken) return null;
+  const ct0 = process.env.XACTIONS_CSRF_TOKEN;
+  return ct0 ? `auth_token=${authToken}; ct0=${ct0}` : `auth_token=${authToken}`;
+}
+
 async function createHttpScraper() {
   const { Scraper } = await import('../client/index.js');
   const scraper = new Scraper();
+
+  const fromEnv = envCookieString();
+  if (fromEnv) {
+    await scraper.setCookies(fromEnv);
+    return scraper;
+  }
 
   // Prefer a full cookie jar exported from the browser — it carries ct0, which
   // X requires as a CSRF header before it will treat a session as logged in.
@@ -206,12 +236,16 @@ async function createTwitterHttpClient() {
 }
 
 /**
- * The saved session as a `name=value; ...` cookie string, or null when there
- * is none: the cookie jar first, then the two tokens `xactions login` stores.
+ * The session as a `name=value; ...` cookie string, or null when there is
+ * none: XACTIONS_SESSION_COOKIE first, then the cookie jar, then the two
+ * tokens `xactions login` stores.
  *
  * @returns {Promise<string|null>}
  */
 async function loadSavedCookieString() {
+  const fromEnv = envCookieString();
+  if (fromEnv) return fromEnv;
+
   try {
     const jar = JSON.parse(await fs.readFile(COOKIE_FILE, 'utf-8'));
     const cookies = (Array.isArray(jar) ? jar : jar.cookies || [])
@@ -514,7 +548,7 @@ program
   .description('Set up authentication with session cookie')
   .option(
     '--cookies-file <path>',
-    'Import cookies from a file: Netscape cookies.txt, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer storageState, or a raw "auth_token=...; ct0=..." string',
+    'Import cookies from a file (or - for stdin): Netscape cookies.txt, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer storageState, or a raw "auth_token=...; ct0=..." string',
   )
   .option(
     '--from-browser [browser]',
@@ -524,12 +558,19 @@ program
     // --cookies-file: parse an export and save it through the session path.
     if (options.cookiesFile) {
       const { parseCookieInput } = await import('../client/auth/cookieImport.js');
-      const spinner = ora(`Reading cookies from ${options.cookiesFile}`).start();
+      // `-` reads stdin, so `docker run -i ... login --cookies-file - < cookies.txt`
+      // imports a file the container user could not read through a mount.
+      const fromStdin = options.cookiesFile === '-';
+      const source = fromStdin ? 'stdin' : options.cookiesFile;
+      const spinner = ora(`Reading cookies from ${source}`).start();
       try {
-        const text = await fs.readFile(options.cookiesFile, 'utf-8');
+        if (fromStdin && process.stdin.isTTY) {
+          throw new Error('--cookies-file - reads stdin, but stdin is a terminal. Pipe the file in: xactions login --cookies-file - < cookies.txt');
+        }
+        const text = fromStdin ? await readStdinText() : await fs.readFile(options.cookiesFile, 'utf-8');
         const cookies = parseCookieInput(text);
         const { authToken, csrfToken, count } = await saveImportedSession(cookies);
-        spinner.succeed(chalk.green(`Imported ${count} x.com cookie${count === 1 ? '' : 's'}`));
+        spinner.succeed(chalk.green(`Imported ${count} x.com cookie${count === 1 ? '' : 's'}${fromStdin ? ' from stdin' : ''}`));
         reportSessionSaved(authToken, csrfToken);
       } catch (error) {
         spinner.fail(chalk.red(error.message));
@@ -2124,122 +2165,30 @@ program
   });
 
 // ============================================================================
+// MCP Server
+// ============================================================================
+
+// The same server as the `xactions-mcp` bin, reachable through the one
+// command a container's ENTRYPOINT names: `docker run -i <image> mcp`. Every
+// argument goes to the server untouched (its own parser reads --http, --port,
+// --tools and --help), so commander must neither claim nor reject any of them.
+program
+  .command('mcp')
+  .description('Run the MCP server over stdio, or Streamable HTTP with --http (same as xactions-mcp; see xactions mcp --help)')
+  .helpOption(false)
+  .allowUnknownOption()
+  .allowExcessArguments()
+  .argument('[args...]', 'Arguments for the MCP server')
+  .action(async (args) => {
+    const { main } = await import('../mcp/server.js');
+    await main(args);
+  });
+
+// ============================================================================
 // MCP Config Generator
 // ============================================================================
 
-program
-  .command('mcp-config')
-  .description('Generate MCP server config for Claude Desktop, Cursor, Windsurf, etc.')
-  .option('-w, --write', 'Write config to Claude Desktop config file')
-  .option('-c, --client <client>', 'Target client: claude, cursor, windsurf, vscode (default: claude)')
-  .action(async (options) => {
-    const client = options.client || 'claude';
-
-    // Detect OS
-    const platform = process.platform;
-    const home = os.homedir();
-
-    // Config file paths per client and OS
-    const configPaths = {
-      claude: {
-        darwin: path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
-        win32: path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'Claude', 'claude_desktop_config.json'),
-        linux: path.join(home, '.config', 'Claude', 'claude_desktop_config.json'),
-      },
-      cursor: {
-        darwin: path.join(home, '.cursor', 'mcp.json'),
-        win32: path.join(home, '.cursor', 'mcp.json'),
-        linux: path.join(home, '.cursor', 'mcp.json'),
-      },
-      windsurf: {
-        darwin: path.join(home, '.codeium', 'windsurf', 'mcp_config.json'),
-        win32: path.join(home, '.codeium', 'windsurf', 'mcp_config.json'),
-        linux: path.join(home, '.codeium', 'windsurf', 'mcp_config.json'),
-      },
-      vscode: {
-        darwin: path.join('.vscode', 'mcp.json'),
-        win32: path.join('.vscode', 'mcp.json'),
-        linux: path.join('.vscode', 'mcp.json'),
-      },
-    };
-
-    // An unknown client used to print Claude Desktop's format and exit 0, and
-    // --write then did nothing. Refuse it, the same as search --filter does.
-    if (!configPaths[client]) {
-      console.error(chalk.red(`Unknown --client "${client}". Use one of: ${Object.keys(configPaths).join(', ')}.`));
-      process.exitCode = 1;
-      return;
-    }
-
-    const configPath = configPaths[client][platform] || configPaths[client].linux;
-
-    // Build the MCP config snippet
-    const mcpEntry = {
-      command: 'npx',
-      args: ['-y', 'xactions-mcp'],
-      env: {
-        XACTIONS_SESSION_COOKIE: 'your_auth_token_here',
-      },
-    };
-
-    const fullConfig = client === 'vscode'
-      ? { mcp: { servers: { xactions: mcpEntry } } }
-      : { mcpServers: { xactions: mcpEntry } };
-
-    console.log(chalk.bold.cyan('\n⚡ XActions MCP Configuration\n'));
-    console.log(chalk.gray(`Client: ${client}`));
-    console.log(chalk.gray(`OS:     ${platform}`));
-    if (configPath) {
-      console.log(chalk.gray(`Config: ${configPath}`));
-    }
-    console.log();
-    console.log(chalk.bold('Add this to your config file:\n'));
-    console.log(chalk.white(JSON.stringify(fullConfig, null, 2)));
-    console.log();
-
-    if (options.write && configPath) {
-      try {
-        let existing = {};
-        try {
-          const data = await fs.readFile(configPath, 'utf-8');
-          existing = JSON.parse(data);
-        } catch {
-          // File doesn't exist yet, start fresh
-        }
-
-        // Merge
-        const key = client === 'vscode' ? 'mcp' : 'mcpServers';
-        if (client === 'vscode') {
-          existing.mcp = existing.mcp || {};
-          existing.mcp.servers = existing.mcp.servers || {};
-          existing.mcp.servers.xactions = mcpEntry;
-        } else {
-          existing[key] = existing[key] || {};
-          existing[key].xactions = mcpEntry;
-        }
-
-        await fs.mkdir(path.dirname(configPath), { recursive: true });
-        await fs.writeFile(configPath, JSON.stringify(existing, null, 2));
-
-        console.log(chalk.green(`✅ Config written to ${configPath}`));
-        console.log(chalk.yellow('\n⚠️  Remember to:'));
-        console.log(chalk.yellow('   1. Replace "your_auth_token_here" with your actual auth_token'));
-        console.log(chalk.yellow(`   2. Restart ${client === 'claude' ? 'Claude Desktop' : client} to apply changes`));
-      } catch (error) {
-        console.error(chalk.red(`Failed to write config: ${error.message}`));
-        console.log(chalk.gray('\nCopy the JSON above and paste it manually.'));
-        process.exitCode = 1;
-      }
-    } else if (options.write) {
-      console.log(chalk.yellow('Config path not found for this client/OS. Copy the JSON above manually.'));
-    } else {
-      console.log(chalk.gray('Tip: Use --write to write directly to the config file.'));
-      console.log(chalk.gray(`     xactions mcp-config --write --client ${client}`));
-    }
-
-    console.log(chalk.gray('\n📖 Full setup guide: https://github.com/nirholas/XActions/blob/main/docs/mcp-setup.md'));
-    console.log();
-  });
+registerMcpConfigCommand(program);
 
 // ============================================================================
 // Info Commands
@@ -4037,9 +3986,12 @@ function isEntryPoint() {
 }
 
 // Importing `xactions/cli` must not run the CLI: parse() would read the host
-// process's argv and could exit it. Only parse when run as the binary.
+// process's argv and could exit it. Only parse when run as the binary. A
+// failed run ends with a pointer to `xactions doctor --report`, and an error
+// no command caught prints its message rather than an unhandled rejection.
 if (isEntryPoint()) {
-  program.parse();
+  installFailureHint(program);
+  program.parseAsync().catch((error) => reportFatal(error));
 }
 
-export { program, isEntryPoint, createMediaScrapers };
+export { program, isEntryPoint, createMediaScrapers, createHttpScraper, loadSavedCookieString };

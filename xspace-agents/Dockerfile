@@ -13,6 +13,8 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
 # Copy package files for dependency installation (layer caching)
 COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# pnpm applies patchedDependencies during install, so the patch files must be present
+COPY patches/ patches/
 COPY packages/core/package.json packages/core/
 COPY packages/server/package.json packages/server/
 COPY packages/cli/package.json packages/cli/

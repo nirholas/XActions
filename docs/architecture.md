@@ -69,7 +69,7 @@ xactions/
 │
 ├── src/                    # Core source code
 │   ├── cli/                # CLI entry point
-│   │   └── index.js        # 60 commands
+│   │   └── index.js        # 61 commands
 │   ├── mcp/                # MCP server
 │   │   └── server.js       # 165 tools
 │   ├── scrapers/           # Multi-platform scrapers
@@ -89,7 +89,7 @@ xactions/
 │   ├── graph/              # Social network graph
 │   └── *.js                # index.js (library entry) and Node modules
 │
-├── browser/                # 112 standalone browser console scripts (IIFEs)
+├── browser/                # 208 standalone browser console scripts (IIFEs)
 │
 ├── dashboard/              # Static HTML frontend
 │   ├── index.html          # Main dashboard
@@ -306,7 +306,7 @@ workflow run morning-engage
 | Document | Covers |
 |----------|--------|
 | [getting-started.md](getting-started.md) | Installation, quick start |
-| [cli-reference.md](cli-reference.md) | 60 CLI commands |
+| [cli-reference.md](cli-reference.md) | 61 CLI commands |
 | [rest-api.md](rest-api.md) | 175+ REST API endpoints |
 | [mcp-setup.md](mcp-setup.md) | MCP server for AI agents |
 | [agents.md](agents.md) | Autonomous thought leader agent |

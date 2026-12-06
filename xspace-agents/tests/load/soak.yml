@@ -28,19 +28,23 @@ config:
     - duration: 30
       arrivalRate: 2
       name: "Cool down"
-  engines:
-    socketio-v3:
-      transports: ["websocket"]
-      path: "/socket.io"
-      query:
-        apiKey: "{{ $processEnvironment.ADMIN_API_KEY }}"
+  socketio:
+    transports: ["websocket"]
+    path: "/socket.io"
+    query:
+      apiKey: "{{ $processEnvironment.ADMIN_API_KEY }}"
   defaults:
     headers:
       X-API-Key: "{{ $processEnvironment.ADMIN_API_KEY }}"
+  # p95/p99 gate the HTTP polling scenario (http.response_time); thresholds gate
+  # the Socket.IO scenarios on socketio.response_time.
   ensure:
     p99: 2000
     p95: 1000
     maxErrorRate: 1
+    thresholds:
+      - socketio.response_time.p95: 1000
+      - socketio.response_time.p99: 2000
   plugins:
     ensure: {}
 
@@ -48,7 +52,7 @@ scenarios:
   # Scenario 1: Long-lived Socket.IO connections
   - name: "Long-lived connection"
     weight: 40
-    engine: socketio-v3
+    engine: socketio
     flow:
       - emit:
           channel: "xspace:status"
@@ -80,7 +84,7 @@ scenarios:
   # Scenario 3: Connection churn (connect/disconnect cycles)
   - name: "Connection churn"
     weight: 20
-    engine: socketio-v3
+    engine: socketio
     flow:
       - emit:
           channel: "xspace:status"

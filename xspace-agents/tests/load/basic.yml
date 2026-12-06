@@ -21,26 +21,28 @@ config:
     - duration: 60
       arrivalRate: 50
       name: "Sustained load"
-  engines:
-    socketio-v3:
-      transports: ["websocket"]
-      path: "/socket.io"
-      query:
-        apiKey: "{{ $processEnvironment.ADMIN_API_KEY }}"
+  socketio:
+    transports: ["websocket"]
+    path: "/socket.io"
+    query:
+      apiKey: "{{ $processEnvironment.ADMIN_API_KEY }}"
   defaults:
     headers:
       X-API-Key: "{{ $processEnvironment.ADMIN_API_KEY }}"
+  # Every scenario here is Socket.IO, so latency is gated on socketio.response_time.
+  # (The shorthand p95/p99 keys only measure http.response_time.)
   ensure:
-    p99: 2000
-    p95: 1000
     maxErrorRate: 1
+    thresholds:
+      - socketio.response_time.p95: 1000
+      - socketio.response_time.p99: 2000
   plugins:
     ensure: {}
 
 scenarios:
   # Scenario 1: Join room, send messages, leave
   - name: "Socket.IO message flow"
-    engine: socketio-v3
+    engine: socketio
     flow:
       - emit:
           channel: "xspace:status"
@@ -62,7 +64,7 @@ scenarios:
 
   # Scenario 2: Rapid status polling (simulates dashboard)
   - name: "Dashboard polling"
-    engine: socketio-v3
+    engine: socketio
     flow:
       - loop:
           - emit:

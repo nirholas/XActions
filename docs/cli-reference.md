@@ -85,6 +85,7 @@ The answer streams as it is written and ends with a **Run it** block naming the 
 - [Team Management](#team-management)
 - [Bulk Operations](#bulk-operations)
 - [Import/Export Compatibility](#importexport-compatibility)
+- [MCP Server](#mcp-server)
 - [MCP Config](#mcp-config)
 - [Output Formats](#output-formats)
   - [Compact output for agents](#compact-output-for-agents)
@@ -209,7 +210,7 @@ xactions login [--from-browser [browser]] [--cookies-file <path>]
 | Option | Description |
 |--------|-------------|
 | `--from-browser [browser]` | Read x.com cookies from a locally installed browser: `chrome`, `chromium`, `brave`, `edge`, `arc`, or `firefox` (default `firefox`). |
-| `--cookies-file <path>` | Import cookies from a file: Netscape `cookies.txt`, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer `storageState`, or a raw `auth_token=...; ct0=...` string. |
+| `--cookies-file <path>` | Import cookies from a file: Netscape `cookies.txt`, Cookie-Editor / EditThisCookie JSON, Playwright / Puppeteer `storageState`, or a raw `auth_token=...; ct0=...` string. `-` reads the same formats from stdin. |
 
 With no flags, `xactions login` prompts you to paste `auth_token` and `ct0` by hand.
 
@@ -236,6 +237,13 @@ $ xactions login --cookies-file ~/Downloads/x.com_cookies.txt
 ✔ Imported 4 x.com cookies
   Saved to ~/.xactions/cookies.json (owner-only)
   auth_token + ct0 captured. Session-tier commands are unlocked.
+```
+
+`--cookies-file -` reads stdin instead, which is how a container logs in without
+a bind mount the container user may not be able to read:
+
+```bash
+docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - < x.com_cookies.txt
 ```
 
 Accepted formats (auto-detected):
@@ -2280,6 +2288,22 @@ xactions convert <file> [options]
 
 ---
 
+## MCP Server
+
+Run the MCP server. The same server as the `xactions-mcp` binary, reachable
+through the `xactions` command, which is what the Docker image's entrypoint
+names (`docker run -i --rm <image> mcp`). Every argument is passed to the
+server unchanged.
+
+```bash
+xactions mcp                                  # stdio, for a local client
+xactions mcp --tools read,analytics           # only these tool groups
+xactions mcp --http --port 3000               # Streamable HTTP on /mcp
+xactions mcp --help                           # the server's own flags
+```
+
+---
+
 ## MCP Config
 
 Generate MCP server configuration for AI tools.
@@ -2292,6 +2316,13 @@ xactions mcp-config [options]
 |--------|-------------|---------|
 | `-w, --write` | Write to config file | `false` |
 | `-c, --client <client>` | claude, cursor, windsurf, vscode | `claude` |
+| `--docker` | Run the server from the Docker image with `docker run -i --rm` and the `xactions:/data` volume, instead of `npx` | `false` |
+| `--image <ref>` | With `--docker`: the image to run | `ghcr.io/nirholas/xactions-cli:latest` |
+| `-p, --preset <name>` | Start the server for a job: research, monitor, community-manager, growth, data, read-only, full ([sizes](mcp-setup.md#presets-start-for-a-job)) | asks on a terminal; none when piped |
+
+On an interactive terminal with no `--preset`, the command asks which preset to
+use and shows each one's tool count and schema size. Piped or in a script it
+asks nothing and prints the config with no preset, as before.
 
 **Example:**
 
@@ -2299,8 +2330,15 @@ xactions mcp-config [options]
 # Generate config for Claude Desktop
 xactions mcp-config -c claude
 
+# Start the server for research only (read and analytics tools)
+xactions mcp-config -c claude --preset research --write
+
 # Write directly to Claude config file
 xactions mcp-config -c claude --write
+
+# Run the server from the Docker image instead (no Node on the machine)
+xactions mcp-config --docker
+xactions mcp-config --docker --image ghcr.io/nirholas/xactions-cli:browser --client cursor
 ```
 
 ---
@@ -2366,7 +2404,8 @@ page (`XACTIONS_AUTH_TOKEN`, `XACTIONS_CONFIG_DIR`, `XACTIONS_HEADLESS`,
 | Variable | Read by | Effect |
 |---|---|---|
 | `XACTIONS_HOME` | every command | Where the config, the saved session (`config.json`, `cookies.json`), the brief cache, the query-ID cache and drafts live. Default `~/.xactions`. The MCP server honours the same variable, so one setting points both lanes at the same account |
-| `XACTIONS_SESSION_COOKIE` | `persona run`, `workflow run`, the MCP server | An `auth_token` used when no `--token` / `--auth` is passed and nothing is saved |
+| `XACTIONS_SESSION_COOKIE` | the HTTP reads (`profile`, `tweets`, `search`, `followers` and the rest), `doctor`, `persona run`, `workflow run`, the MCP server | An `auth_token`. The reads and `doctor` use it ahead of a saved session; `persona run` and `workflow run` use it when no `--token` / `--auth` is passed and nothing is saved |
+| `XACTIONS_CSRF_TOKEN` | with `XACTIONS_SESSION_COOKIE` | The matching `ct0` cookie. X treats a session without it as logged out, so search, followers and DMs need both |
 | `TWITTER_AUTH_TOKEN` | `ai analyze`, `ai generate`, `ai rewrite`, `ai calendar` | Fallback `auth_token` when `xactions login` has not saved one |
 | `GROQ_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY`(`S`) | `ai`, `optimize` and every other AI feature | Optional free-tier keys; each adds a lane to the free models those features use ([Free LLM lanes](ask.md#free-llm-lanes)). `XACTIONS_LLM=off` turns LLM calls off |
 | `OPENAI_API_KEY`, `XAI_API_KEY` (or `GROK_API_KEY`), `ANTHROPIC_API_KEY` | `engage`, `reputation`, `ask --provider` | Your own key for the matching `--provider` when `--api-key` / `--key` is not passed. Only used when you name that provider |
@@ -2746,7 +2785,92 @@ xactions archive migrate twitter-2026-01-01-abc123.zip --to mastodon --execute -
 
 A spinner tracks the scan (`Scanning 4/12 data/tweets.js`, `Parsed tweets (18,204 records) from data/tweets.js`). Under `--json` with stdout piped, the spinner is silent and only the document is printed, so `xactions archive summary me.zip --json | jq .counts` works as expected.
 
+## Doctor: reports, JSON and the checks
+
+```bash
+xactions doctor                  # every check, with the fix next to each failure
+xactions doctor --json           # every check as JSON
+xactions doctor --report         # a redacted Markdown block to paste into an issue
+xactions doctor --issue          # the report plus a prefilled new-issue link
+xactions doctor --issue --open   # the same, and open the link in your browser
+xactions doctor --offline        # skip the checks that reach x.com
+xactions doctor --refresh-ids    # rediscover GraphQL query IDs first
+```
+
+Every form exits `1` when any check fails and `0` otherwise. `--json`
+cannot be combined with `--report` or `--issue`; `--open` implies `--issue`.
+
+**`--json`** prints one document on stdout:
+
+```json
+{
+  "version": "5.0.0",
+  "checks": [
+    { "id": "node", "group": "environment", "name": "Node", "status": "ok", "detail": "Node 22.19.0 satisfies >=22.19", "fix": null }
+  ],
+  "summary": { "ok": 9, "warn": 5, "fail": 0 }
+}
+```
+
+`status` is `ok`, `warn` or `fail`; `fix` is a string or `null`. The JSON is
+not redacted (details carry local paths and the signed-in handle); share
+`--report` instead. The ids are stable, in this order:
+
+| id | Group | Checks |
+|---|---|---|
+| `node` | environment | Node against `engines.node` in package.json |
+| `sqlite` | environment | The native `better-sqlite3` module loads and opens a database. A Node upgrade leaves it built for the old ABI; the fix is `npm rebuild better-sqlite3` |
+| `home` | environment | `XACTIONS_HOME` (default `~/.xactions`) is writable, or can be created. Doctor never creates it |
+| `shadowed-install` | environment | An older `xactions` earlier on PATH is not hiding a newer one, and the one on PATH matches this run |
+| `browser` | environment | Puppeteer and Chromium, for `connect` and the browser-driven writes |
+| `mcp` | environment | The MCP server loads and lists its tools |
+| `skills` | environment | Agent skills installed for Claude, Cursor, Codex or Windsurf |
+| `query-ids` | environment | Age of the GraphQL query-ID cache |
+| `clock` | environment | This machine's clock against x.com's `Date` header. Warns past 30 seconds, fails past five minutes: signed requests carry a timestamp |
+| `guest-profile` | guest | A logged-out profile read |
+| `guest-timeline` | guest | A logged-out timeline read |
+| `session-saved` | session | A session is saved, and carries `ct0` |
+| `session-valid` | session | The saved session still authenticates |
+| `accounts` | session | The multi-account pool, if there is one |
+
+`--offline` reports `clock`, `guest-profile`, `guest-timeline` and
+`session-valid` as `warn` with the detail `Skipped: --offline`.
+
+**`--report`** prints the XActions version, how it was installed (global
+npm, npx, local clone with its commit, project dependency, and Docker when
+it runs in a container), the Node version against `engines`, OS and
+architecture, which optional packages are present (the browser stack,
+`ioredis`, `bull`, `nodemailer`, `exceljs`, the Bluesky and x402 packages),
+the guest tier result, whether a session is saved and carries `ct0`, the
+query-ID cache age, the MCP self-test, the installed skills count, and a
+table of every check. Before it is printed, every environment variable
+value, saved cookie and config value, the home directory (shown as `~`),
+the OS account name, the hostname and the signed-in handle and id are
+removed, and then anything shaped like a URL, a credential, an email
+address, an @handle, an account id, a token or an IP address. Version
+strings, and values equal to facts the report prints on purpose (npm
+exports `npm_package_name=xactions`), are kept.
+
+**`--issue`** prints the report, then a link to the bug form with the title
+(the first failing check) and the report field filled in. It opens nothing
+unless you pass `--open`, and sends nothing anywhere. When the report is too
+long for a link, the link carries the summary and asks you to paste the rest.
+
+Any other command that fails ends with one line on stderr pointing here:
+
+```
+If this looks like a bug in XActions, run `xactions doctor --report` and paste the result into a new issue.
+```
+
+Usage errors (an unknown command, a missing argument) do not get the line.
+
 ## Doctor: query IDs and account pool
+
+`xactions doctor --json` prints the same checks as JSON (sections, each check's
+status, detail and fix, and a summary), with the same exit code. Cookie values
+are never included. `--offline` skips the checks that call x.com (the guest
+reads, whether the saved session still signs in, and `--refresh-ids`), so it is
+instant; the MCP server's `xactions://status` resource is this report.
 
 `xactions doctor` has two extra lines beyond the environment and session checks:
 
