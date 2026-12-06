@@ -237,7 +237,8 @@
     "zod": "^4.6.7",
     "deepmerge": "$deepmerge",
     "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
-    "effect": "^3.22.1"
+    "effect": "^3.22.1",
+    "glob": "^14.0.6"
   },
   "peerDependencies": {
     "bull": "^4.12.0",
