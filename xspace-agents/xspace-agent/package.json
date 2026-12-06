@@ -44,6 +44,7 @@
     "node": ">=20.0.0"
   },
   "overrides": {
+    "glob@^7": "^14.0.6",
     "deepmerge": "$deepmerge"
   }
 }
