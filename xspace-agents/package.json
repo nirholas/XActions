@@ -86,7 +86,6 @@
       "deepmerge": "link:./vendor/deepmerge",
       "engine.io@^6": "^6.6.13",
       "glob@^14": "^14.0.6",
-      "glob@^7": "^14.0.6",
       "cross-spawn@^6": "^6.0.8",
       "minimatch@^11": "^11.0.8"
     }
