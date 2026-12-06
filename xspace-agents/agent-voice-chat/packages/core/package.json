@@ -36,6 +36,6 @@
   "license": "UNLICENSED",
   "keywords": ["voice-chat", "ai", "core", "socket.io", "audio"],
   "overrides": {
-    "ws@^8": "^8.23.0"
+    "ws": "^8.23.0"
   }
 }
