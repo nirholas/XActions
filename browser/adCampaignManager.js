@@ -4,7 +4,7 @@
  * @title       Ad Campaign Manager
  * @description Create, review and manage ad campaigns on ads.x.com.
  * @category    premium
- * @page        x.com/*
+ * @page        x.com/* or ads.x.com/*
  * @writes      true
  */
 // browser/adCampaignManager.js

@@ -25,7 +25,6 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { CATEGORY_RULES } from './lib/script-manifest.mjs';
 import {
   COMBINED_ID,
   renderToolScript,
@@ -33,6 +32,7 @@ import {
   userscriptFileName,
   installLinksMarkdown,
   installLinksHtml,
+  userscriptEntries,
 } from './lib/userscript-build.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,22 +55,16 @@ const LIST_TARGETS = [
 ];
 
 /**
- * @returns {{scripts: object[], core: string}}
+ * The userscript tools and the library they inline, read from the canonical
+ * manifest.
+ *
+ * @returns {{entries: object[], core: object, order: string[]}}
  */
 export function readManifest() {
   if (!existsSync(MANIFEST)) {
-    throw new Error('browser/index.json is missing. Run: node scripts/build-script-manifest.mjs');
+    throw new Error('browser/index.json is missing. Run: npm run browser:build');
   }
-  return JSON.parse(readFileSync(MANIFEST, 'utf8'));
-}
-
-/**
- * Category names in display order.
- *
- * @returns {string[]}
- */
-export function categoryOrder() {
-  return CATEGORY_RULES.map((rule) => rule.category);
+  return userscriptEntries(JSON.parse(readFileSync(MANIFEST, 'utf8')));
 }
 
 /**
@@ -95,22 +89,22 @@ function replaceRegion(text, target, inner) {
  * @returns {{files: string[]}}
  */
 export function buildUserscripts(outDir) {
-  const manifest = readManifest();
+  const { entries, core } = readManifest();
   const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-  const coreSource = readFileSync(join(ROOT, manifest.core), 'utf8');
-  const sources = new Map(manifest.scripts.map((e) => [e.id, readFileSync(join(ROOT, e.path), 'utf8')]));
+  const coreSource = readFileSync(join(ROOT, core.path), 'utf8');
+  const sources = new Map(entries.map((e) => [e.id, readFileSync(join(ROOT, e.path), 'utf8')]));
   if (sources.has(COMBINED_ID)) throw new Error(`A script is named "${COMBINED_ID}", which is the combined userscript's file name.`);
 
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const files = [];
-  for (const entry of manifest.scripts) {
+  for (const entry of entries) {
     const file = join(outDir, userscriptFileName(entry.id));
     writeFileSync(file, renderToolScript({ entry, source: sources.get(entry.id), coreSource, version }));
     files.push(file);
   }
   const combined = join(outDir, userscriptFileName(COMBINED_ID));
-  writeFileSync(combined, renderCombinedScript({ entries: manifest.scripts, sources, coreSource, version }));
+  writeFileSync(combined, renderCombinedScript({ entries, sources, coreSource, version }));
   files.push(combined);
   return { files };
 }
@@ -139,12 +133,11 @@ function syntaxCheck(files) {
  * @returns {string[]} Files that are stale (check) or were written.
  */
 export function updateInstallLists(check) {
-  const { scripts } = readManifest();
-  const order = categoryOrder();
+  const { entries, order } = readManifest();
   const changed = [];
   for (const target of LIST_TARGETS) {
     const current = readFileSync(target.file, 'utf8');
-    const next = replaceRegion(current, target, target.render(scripts, order));
+    const next = replaceRegion(current, target, target.render(entries, order));
     if (next === current) continue;
     changed.push(target.file);
     if (!check) writeFileSync(target.file, next);

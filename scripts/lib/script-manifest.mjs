@@ -239,6 +239,32 @@ function parseScript(source, comments) {
 }
 
 /**
+ * The first `CONFIG` object literal of a script, which is where its options
+ * live. The manifest reads the options from it, and the userscript build wraps
+ * the same literal so a saved setting overrides the default, so both must find
+ * the same node.
+ *
+ * @param {string} source
+ * @returns {{ast: object|null, comments: object[], object: object|null}} The
+ *   parsed program (null when it does not parse), the comments acorn saw, and
+ *   the ObjectExpression node (null when the script has no CONFIG literal).
+ */
+export function findConfigObject(source) {
+  const comments = [];
+  const ast = parseScript(source, comments);
+  if (!ast) return { ast: null, comments, object: null };
+  let object = null;
+  walk(ast, (node) => {
+    if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.id.name === 'CONFIG') {
+      if (node.init?.type === 'ObjectExpression') object = node.init;
+      return true;
+    }
+    return false;
+  });
+  return { ast, comments, object };
+}
+
+/**
  * The options of a script: the keys of its first `CONFIG` object literal, with
  * each value's type, its default when the value is a constant, and the comment
  * that trails it on the same line.
@@ -250,17 +276,7 @@ function parseScript(source, comments) {
  * @returns {{name: string, type: string, default: unknown, description?: string, source?: string}[]}
  */
 export function readConfig(source) {
-  const comments = [];
-  const ast = parseScript(source, comments);
-  if (!ast) return [];
-  let object = null;
-  walk(ast, (node) => {
-    if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && node.id.name === 'CONFIG') {
-      if (node.init?.type === 'ObjectExpression') object = node.init;
-      return true;
-    }
-    return false;
-  });
+  const { comments, object } = findConfigObject(source);
   if (!object) return [];
 
   const lineComments = comments.filter((c) => c.type === 'Line');
@@ -311,7 +327,7 @@ export function describeScript(path, source) {
   }
   const pageTag = need('page');
   const pages = pageTag.split(/\s+or\s+/).map((p) => p.trim()).filter(Boolean);
-  for (const p of pages) if (!/^x\.com\//.test(p)) problems.push(`${path}: @page ${p} must start with x.com/`);
+  for (const p of pages) if (!/^([a-z0-9-]+\.)?x\.com\//.test(p)) problems.push(`${path}: @page ${p} must be on x.com or one of its subdomains`);
   const writesTag = need('writes');
   if (writesTag && writesTag !== 'true' && writesTag !== 'false') {
     problems.push(`${path}: @writes must be true or false, not ${writesTag}`);

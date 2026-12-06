@@ -26,6 +26,7 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'browser/index.json'), 'utf8'));
 const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+const tools = manifest.scripts.filter((s) => s.id !== 'core');
 const byId = new Map(manifest.scripts.map((s) => [s.id, s]));
 const EXPECTED_GRANTS = ['GM_getValue', 'GM_registerMenuCommand', 'GM_setValue', 'GM_unregisterMenuCommand', 'unsafeWindow'];
 
@@ -74,7 +75,7 @@ afterAll(() => {
 describe('build output', () => {
   it('writes one file per manifest entry plus the combined one, all valid JavaScript', () => {
     const files = readdirSync(outDir).sort();
-    expect(files).toEqual([...manifest.scripts.map((s) => `${s.id}.user.js`), 'xactions.user.js'].sort());
+    expect(files).toEqual([...tools.map((s) => `${s.id}.user.js`), 'xactions.user.js'].sort());
     for (const file of files) {
       expect(() => new vm.Script(readFileSync(join(outDir, file), 'utf8'), { filename: file })).not.toThrow();
     }
@@ -138,7 +139,7 @@ describe('never runs on load', () => {
       expect(page.w.document.body.innerHTML, id).toBe(page.bodyBefore);
       expect(page.w.XActions, id).toBeUndefined();
       if (id === 'xactions') {
-        expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${manifest.count} tools)`]);
+        expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${tools.length} tools)`]);
       } else {
         const entry = byId.get(id);
         expect(page.captions()[0], id).toMatch(new RegExp(`^(▶|⚠) Run `));
@@ -240,11 +241,11 @@ describe('settings', () => {
 describe('wrong-page warning', () => {
   it('shows in the menu, follows navigation, and is repeated before a run', async () => {
     const page = load('unfollowback', 'https://x.com/home');
-    expect(page.captions()[0]).toBe('⚠ Run Unfollow Non-Followers (wrong page: open x.com/*/following)');
+    expect(page.captions()[0]).toBe('⚠ Run Unfollow Non-Followers (wrong page: open x.com/<you>/following)');
     let asked = null;
     page.w.confirm = (text) => { asked = text; return false; };
     page.click('⚠ Run');
-    expect(asked).toContain('expects x.com/*/following, and this is x.com/home');
+    expect(asked).toContain('expects x.com/<you>/following, and this is x.com/home');
     expect(asked).toContain('Run it anyway?');
 
     page.w.history.pushState({}, '', '/nichxbt/following');
@@ -283,7 +284,7 @@ describe('core and the combined userscript', () => {
     page.click('▶ XActions');
     const root = page.dialog();
     const rows = [...root.querySelectorAll('[data-search]')];
-    expect(rows.length).toBe(manifest.count);
+    expect(rows.length).toBe(tools.length);
     const filter = root.querySelector('input[type="search"]');
     filter.value = 'unfollow non';
     filter.dispatchEvent(new page.w.Event('input'));

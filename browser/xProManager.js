@@ -4,7 +4,7 @@
  * @title       X Pro Manager
  * @description X Pro (TweetDeck) automation: decks, columns and layouts.
  * @category    premium
- * @page        x.com/*
+ * @page        x.com/* or pro.x.com/*
  * @writes      true
  */
 // browser/xProManager.js

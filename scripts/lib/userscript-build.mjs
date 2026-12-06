@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseScript, findConfigObject } from './script-manifest.mjs';
+import { findConfigObject } from './script-manifest.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -53,6 +53,58 @@ export function userscriptFileName(id) {
  */
 export function installUrl(id) {
   return `${RELEASE_DOWNLOAD}/${userscriptFileName(id)}`;
+}
+
+/** The manifest entry that is the shared helper library, not a tool. */
+export const CORE_ID = 'core';
+
+/**
+ * A manifest page as a glob the runtime matches the address bar against. The
+ * manifest writes pages the way a person would (`x.com/<you>/followers`,
+ * `x.com/search?q=<query>`, `x.com/*` for any page). A placeholder is one path
+ * segment, the query string is ignored (the runtime drops it), and `x.com/*`
+ * is every x.com page.
+ *
+ * @param {string} page
+ * @returns {string}
+ */
+export function pageGlob(page) {
+  const path = page.split('?')[0];
+  if (path === 'x.com/*') return 'https://x.com/**';
+  return `https://${path.replace(/<[^>]+>/g, '*')}`;
+}
+
+/**
+ * A manifest page as the wrong-page note and the install lists show it.
+ *
+ * @param {string} page
+ * @returns {string}
+ */
+export function pageLabel(page) {
+  return page === 'x.com/*' ? 'x.com (any page)' : page;
+}
+
+/**
+ * The tools in a parsed manifest (browser/index.json), in the shape the
+ * userscript build and runtime read: the category as its label, `page` as the
+ * label shown to a person and `pages` as globs. The shared library entry
+ * (core) is returned separately, because tools inline it rather than install
+ * it.
+ *
+ * @param {{categories: Array<{id: string, label: string}>, scripts: object[]}} manifest
+ * @returns {{entries: object[], core: object, order: string[]}}
+ */
+export function userscriptEntries(manifest) {
+  const labels = new Map(manifest.categories.map((c) => [c.id, c.label]));
+  const core = manifest.scripts.find((e) => e.id === CORE_ID);
+  if (!core) throw new Error(`browser/index.json has no ${CORE_ID} entry, so tools that need it cannot be built.`);
+  const entries = manifest.scripts
+    .filter((e) => e.id !== CORE_ID)
+    .map((e) => {
+      if (!labels.has(e.category)) throw new Error(`${e.path}: category ${e.category} is not in browser/index.json.`);
+      return { ...e, category: labels.get(e.category), page: pageLabel(e.page), pages: e.pages.map(pageGlob) };
+    });
+  return { entries, core, order: manifest.categories.map((c) => c.label) };
 }
 
 /**
@@ -140,10 +192,9 @@ export function transformBody(source, path) {
     throw new Error(`${path} uses userscript manager APIs itself; the wrapper owns those.`);
   }
   if (source.includes(CONFIG_HOOK)) throw new Error(`${path} already contains ${CONFIG_HOOK}.`);
-  const { ast } = parseScript(source, path);
-  const config = findConfigObject(ast);
-  if (!config) return source;
-  const { start, end } = config.node;
+  const { object } = findConfigObject(source);
+  if (!object) return source;
+  const { start, end } = object;
   return `${source.slice(0, start)}${CONFIG_HOOK}(${source.slice(start, end)})${source.slice(end)}`;
 }
 
