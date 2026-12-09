@@ -1,0 +1,483 @@
+{
+ "tweetResult": {
+  "result": {
+   "__typename": "Tweet",
+   "cashtag_attachments": [],
+   "content_disclosure": {
+    "ai_generated_disclosure": {
+     "can_edit": true,
+     "has_ai_generated_media": false
+    }
+   },
+   "core": {
+    "user_results": {
+     "result": {
+      "__typename": "User",
+      "action_counts": {
+       "favorites_count": 35467
+      },
+      "affiliates_highlighted_label": {},
+      "avatar": {
+       "image_url": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+      },
+      "banner": {
+       "image_url": "https://pbs.twimg.com/profile_banners/18994444/1778508325"
+      },
+      "core": {
+       "created_at": "Wed Jan 14 20:41:57 +0000 2009",
+       "name": "IBM",
+       "screen_name": "IBM"
+      },
+      "dm_permissions": {
+       "can_dm": false
+      },
+      "follow_request_sent": false,
+      "has_graduated_access": true,
+      "id": "VXNlcjoxODk5NDQ0NA==",
+      "is_blue_verified": false,
+      "location": {
+       "location": "New York, New York"
+      },
+      "media_permissions": {
+       "can_media_tag": false
+      },
+      "notifications_settings": {
+       "notifications_enabled": false
+      },
+      "parody_commentary_fan_label": "None",
+      "pinned_items": {
+       "tweet_ids_str": [
+        "2116151777384898969"
+       ]
+      },
+      "possibly_sensitive": false,
+      "privacy": {
+       "protected": false
+      },
+      "profile_bio": {
+       "description": "We're creating the future. With AI, hybrid cloud & quantum, we’re building a smarter world.  \n\nLet’s create smarter business.",
+       "entities": {
+        "description": {},
+        "url": {
+         "urls": [
+          {
+           "display_url": "ibm.com",
+           "expanded_url": "https://www.ibm.com",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/kCQbD13nLq"
+          }
+         ]
+        }
+       }
+      },
+      "profile_description_language": "en",
+      "profile_image_shape": "Square",
+      "profile_metadata": {
+       "profile_interstitial_type": ""
+      },
+      "profile_translation": {
+       "translator_type": "none"
+      },
+      "relationship_counts": {
+       "followers": 721252,
+       "following": 54
+      },
+      "relationship_perspectives": {
+       "blocked_by": false,
+       "blocking": false,
+       "followed_by": false,
+       "following": false,
+       "live_following": false,
+       "muting": false
+      },
+      "rest_id": "18994444",
+      "super_follow_eligible": false,
+      "super_followed_by": false,
+      "super_following": false,
+      "tweet_counts": {
+       "media_tweets": 7544,
+       "tweets": 29095
+      },
+      "verification": {
+       "verified": false,
+       "verified_type": "Business"
+      },
+      "website": {
+       "url": "https://t.co/kCQbD13nLq"
+      }
+     }
+    }
+   },
+   "edit_control": {
+    "edit_tweet_ids": [
+     "2130707938721300873"
+    ],
+    "editable_until_msecs": "1796838933000",
+    "edits_remaining": "5",
+    "is_edit_eligible": true
+   },
+   "grok_analysis_button": true,
+   "grok_annotations": {},
+   "grok_translated_post_with_availability": {
+    "is_available": false
+   },
+   "is_translatable": false,
+   "legacy": {
+    "bookmark_count": 5,
+    "bookmarked": false,
+    "conversation_id_str": "2130707938721300873",
+    "created_at": "Wed Dec 09 16:55:33 +0000 2026",
+    "display_text_range": [
+     0,
+     277
+    ],
+    "entities": {
+     "media": [
+      {
+       "display_url": "pic.x.com/dRX3PsWInr",
+       "expanded_url": "https://x.com/IBM/status/2130707938721300873/photo/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "features": {
+        "large": {
+         "faces": [
+          {
+           "h": 163,
+           "w": 163,
+           "x": 147,
+           "y": 687
+          },
+          {
+           "h": 179,
+           "w": 179,
+           "x": 149,
+           "y": 1202
+          }
+         ]
+        },
+        "medium": {
+         "faces": [
+          {
+           "h": 96,
+           "w": 96,
+           "x": 86,
+           "y": 403
+          },
+          {
+           "h": 105,
+           "w": 105,
+           "x": 87,
+           "y": 705
+          }
+         ]
+        },
+        "orig": {
+         "faces": [
+          {
+           "h": 192,
+           "w": 192,
+           "x": 173,
+           "y": 806
+          },
+          {
+           "h": 210,
+           "w": 210,
+           "x": 175,
+           "y": 1410
+          }
+         ]
+        },
+        "small": {
+         "faces": [
+          {
+           "h": 54,
+           "w": 54,
+           "x": 49,
+           "y": 228
+          },
+          {
+           "h": 59,
+           "w": 59,
+           "x": 49,
+           "y": 399
+          }
+         ]
+        }
+       },
+       "id_str": "2130707933600051200",
+       "indices": [
+        278,
+        301
+       ],
+       "media_key": "3_2130707933600051200",
+       "media_results": {
+        "result": {
+         "media_key": "3_2130707933600051200"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/media/HZHLk55WcAAH4Dn.png",
+       "original_info": {
+        "focus_rects": [
+         {
+          "h": 1075,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 1920,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 2189,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 2400,
+          "w": 1200,
+          "x": 60,
+          "y": 0
+         },
+         {
+          "h": 2400,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "height": 2400,
+        "width": 1920
+       },
+       "sizes": {
+        "large": {
+         "h": 2048,
+         "resize": "fit",
+         "w": 1638
+        },
+        "medium": {
+         "h": 1200,
+         "resize": "fit",
+         "w": 960
+        },
+        "small": {
+         "h": 680,
+         "resize": "fit",
+         "w": 544
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "photo",
+       "url": "https://t.co/dRX3PsWInr"
+      }
+     ]
+    },
+    "extended_entities": {
+     "media": [
+      {
+       "display_url": "pic.x.com/dRX3PsWInr",
+       "expanded_url": "https://x.com/IBM/status/2130707938721300873/photo/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "features": {
+        "large": {
+         "faces": [
+          {
+           "h": 163,
+           "w": 163,
+           "x": 147,
+           "y": 687
+          },
+          {
+           "h": 179,
+           "w": 179,
+           "x": 149,
+           "y": 1202
+          }
+         ]
+        },
+        "medium": {
+         "faces": [
+          {
+           "h": 96,
+           "w": 96,
+           "x": 86,
+           "y": 403
+          },
+          {
+           "h": 105,
+           "w": 105,
+           "x": 87,
+           "y": 705
+          }
+         ]
+        },
+        "orig": {
+         "faces": [
+          {
+           "h": 192,
+           "w": 192,
+           "x": 173,
+           "y": 806
+          },
+          {
+           "h": 210,
+           "w": 210,
+           "x": 175,
+           "y": 1410
+          }
+         ]
+        },
+        "small": {
+         "faces": [
+          {
+           "h": 54,
+           "w": 54,
+           "x": 49,
+           "y": 228
+          },
+          {
+           "h": 59,
+           "w": 59,
+           "x": 49,
+           "y": 399
+          }
+         ]
+        }
+       },
+       "id_str": "2130707933600051200",
+       "indices": [
+        278,
+        301
+       ],
+       "media_key": "3_2130707933600051200",
+       "media_results": {
+        "result": {
+         "media_key": "3_2130707933600051200"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/media/HZHLk55WcAAH4Dn.png",
+       "original_info": {
+        "focus_rects": [
+         {
+          "h": 1075,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 1920,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 2189,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         },
+         {
+          "h": 2400,
+          "w": 1200,
+          "x": 60,
+          "y": 0
+         },
+         {
+          "h": 2400,
+          "w": 1920,
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "height": 2400,
+        "width": 1920
+       },
+       "sizes": {
+        "large": {
+         "h": 2048,
+         "resize": "fit",
+         "w": 1638
+        },
+        "medium": {
+         "h": 1200,
+         "resize": "fit",
+         "w": 960
+        },
+        "small": {
+         "h": 680,
+         "resize": "fit",
+         "w": 544
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "photo",
+       "url": "https://t.co/dRX3PsWInr"
+      }
+     ]
+    },
+    "favorite_count": 22,
+    "favorited": false,
+    "full_text": "The work to replace vulnerable cryptography must start now. IBM strongly supports the NSA’s directive to accelerate the transition to post-quantum cryptography and is helping clients prepare for this new era.\n\nReady to assess your organization’s quantum readiness? Discover the https://t.co/dRX3PsWInr",
+    "id_str": "2130707938721300873",
+    "is_quote_status": false,
+    "lang": "en",
+    "possibly_sensitive": false,
+    "possibly_sensitive_editable": true,
+    "quote_count": 3,
+    "reply_count": 3,
+    "retweet_count": 6,
+    "retweeted": false,
+    "user_id_str": "18994444"
+   },
+   "note_tweet": {
+    "is_expandable": true,
+    "note_tweet_results": {
+     "result": {
+      "entity_set": {
+       "hashtags": [],
+       "smarttags": [],
+       "symbols": [],
+       "urls": [
+        {
+         "display_url": "ibm.co/6015EXHzf",
+         "expanded_url": "https://ibm.co/6015EXHzf",
+         "indices": [
+          373,
+          396
+         ],
+         "url": "https://t.co/cOL9XlbOIg"
+        }
+       ],
+       "user_mentions": []
+      },
+      "id": "Tm90ZVR3ZWV0OjIxMzA3MDc5Mzg1OTk2ODIwNDg=",
+      "text": "The work to replace vulnerable cryptography must start now. IBM strongly supports the NSA’s directive to accelerate the transition to post-quantum cryptography and is helping clients prepare for this new era.\n\nReady to assess your organization’s quantum readiness? Discover the tools and resources available to help you prepare for the transition to quantum-safe security: https://t.co/cOL9XlbOIg"
+     }
+    }
+   },
+   "rest_id": "2130707938721300873",
+   "unmention_data": {},
+   "views": {
+    "count": "1903",
+    "state": "EnabledWithCount"
+   }
+  }
+ }
+}

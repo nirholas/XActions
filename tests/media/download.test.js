@@ -12,8 +12,11 @@ import { join, sep } from 'node:path';
 
 import { openArchive, hashBytes, identityKey } from '../../src/media/archive.js';
 import { downloadAll, downloadItem } from '../../src/media/download.js';
-import { renderTemplate, resolveWithin, cdnBasename, extensionFor } from '../../src/media/template.js';
+import { DEFAULT_TEMPLATE, renderTemplate, resolveWithin, cdnBasename, extensionFor } from '../../src/media/template.js';
 import { parseTarget, originalImageUrl, originalBannerUrl, applyFilters, itemsFromTweet } from '../../src/media/sources.js';
+import { parseTweetData } from '../../src/scrapers/twitter/http/parse/tweet.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const servers = [];
 afterAll(() => servers.forEach((s) => s.close()));
@@ -123,7 +126,7 @@ describe('media targets', () => {
       ],
     });
     expect(items).toHaveLength(2);
-    expect(items[0]).toMatchObject({ mediaType: 'photo', url: 'https://pbs.twimg.com/media/p.jpg?format=jpg&name=orig', tweetId: '1000', username: 'nichxbt', num: 1 });
+    expect(items[0]).toMatchObject({ mediaType: 'photo', url: 'https://pbs.twimg.com/media/p?format=jpg&name=orig', tweetId: '1000', username: 'nichxbt', num: 1 });
     expect(items[1]).toMatchObject({ mediaType: 'video', url: 'https://video.twimg.com/v/720x1280/v.mp4', num: 2 });
   });
 
@@ -139,6 +142,41 @@ describe('media targets', () => {
     });
     expect(items.map((i) => i.num)).toEqual([1, 2]);
     expect(new Set(items.map((i) => renderTemplate('{tweet_id}_{num}.{ext}', i))).size).toBe(2);
+  });
+
+  // Real x.com bodies captured on 2026-12-09; see tests/http-scraper/tweetEntities.test.js.
+  const parsedFixture = (name) =>
+    parseTweetData(JSON.parse(readFileSync(fileURLToPath(new URL(`../http-scraper/fixtures/${name}.json`, import.meta.url)), 'utf8')).tweetResult.result);
+
+  it('fetches a PNG photo as the original PNG', () => {
+    const [photo] = itemsFromTweet(parsedFixture('x-tweet-note-with-link'));
+    expect(photo).toMatchObject({ kind: 'media', mediaType: 'photo', url: 'https://pbs.twimg.com/media/HZHLk55WcAAH4Dn?format=png&name=orig', width: 1920, height: 2400 });
+  });
+
+  it('saves the link card image and the Article cover as their own kinds', () => {
+    const [card] = itemsFromTweet(parsedFixture('x-tweet-summary-card'));
+    expect(card).toMatchObject({ kind: 'card', mediaType: 'photo', tweetId: '2128605714746581293', username: 'IBM', num: 1, width: 1200, height: 627 });
+    expect(card.url).toBe('https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=orig');
+
+    const [cover] = itemsFromTweet(parsedFixture('x-tweet-article'));
+    expect(cover).toMatchObject({ kind: 'article', mediaType: 'photo', url: 'https://pbs.twimg.com/media/HWH0tz0XkAIBCbd?format=jpg&name=orig', width: 4096 });
+  });
+
+  it('numbers the card and Article cover after the attached media, so the default names never collide', () => {
+    const post = {
+      ...parsedFixture('x-tweet-note-with-link'),
+      card: parsedFixture('x-tweet-summary-card').card,
+      article: parsedFixture('x-tweet-article').article,
+    };
+    const items = itemsFromTweet(post);
+    expect(items.map((i) => `${i.kind}:${i.num}`)).toEqual(['media:1', 'card:2', 'article:3']);
+    expect(new Set(items.map((i) => renderTemplate(DEFAULT_TEMPLATE, i))).size).toBe(3);
+  });
+
+  it('leaves the card and Article out when only photos, videos or GIFs are asked for by kind', () => {
+    const items = itemsFromTweet(parsedFixture('x-tweet-summary-card'));
+    expect(applyFilters(items, { kinds: ['media'] })).toHaveLength(0);
+    expect(applyFilters(items, { kinds: ['card'] })).toHaveLength(1);
   });
 });
 

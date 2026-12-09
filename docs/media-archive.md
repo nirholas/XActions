@@ -1,6 +1,6 @@
 # Media archive
 
-> Download every photo, video and GIF from a profile, tweet, search or community, with filename templates and an archive that makes re-runs incremental. `xactions download @nichxbt`, the `xactions/media` module, or the `x_download_media` MCP tool.
+> Download every photo, video and GIF, plus link preview images and X Article covers, from a profile, tweet, search or community, with filename templates and an archive that makes re-runs incremental. `xactions download @nichxbt`, the `xactions/media` module, or the `x_download_media` MCP tool.
 
 XActions could always *find* media. It could not save it. Anyone who wanted a local archive reached for [gallery-dl](https://github.com/mikf/gallery-dl), which is excellent at exactly this and knows nothing about the rest of the toolkit. This closes that gap, with the two things gallery-dl users have been asking it for.
 
@@ -23,11 +23,23 @@ xactions download https://x.com/nichxbt/status/123 --dry-run
 | `@user:avatar` | Profile picture, at original resolution |
 | `@user:banner` | Header image, at 1500x500 |
 | `@user:all` | Media tab plus avatar and banner |
-| `1234567890` or a status URL | One tweet's media |
+| `1234567890` or a status URL | One tweet's media, its link preview image and its Article cover |
 | `search:<query>` | Everything matching a search (full X search syntax) |
 | `community:<id>` | A community's media |
 
 Avatars are requested at their original size. X serves a 48px `_normal` thumbnail by default, and an archive full of 48px avatars is not an archive.
+
+Photos are requested the same way, as `<id>?format=<ext>&name=orig`: the size and format they were uploaded in. The plain `media_url_https` X puts in a post is a downscale (960x1200 for a 1920x2400 PNG), and the older `<id>.png?format=jpg&name=orig` form is a 404 for every PNG: `name=orig` exists only in the uploaded format. A URL that carries no extension, so no upload format, asks for `name=4096x4096` instead, which X serves in any format at the full original dimensions.
+
+## What one post yields
+
+| Kind | What it is |
+|---|---|
+| `media` | The photos, videos and GIFs attached to the post. Videos and GIFs are the highest-bitrate mp4 |
+| `card` | The image of the post's link preview card (and the media of an app or video card) |
+| `article` | The cover image of the X Article the post publishes |
+
+`--kind card` or `--kind media article` keeps only those kinds. `{num}` runs across all three in that order, so a post with one photo and a link card saves `<tweet_id>_1.jpg` and `<tweet_id>_2.jpg`. Profile targets read the media tab, which holds attached media only.
 
 ## Filename templates
 
@@ -43,10 +55,10 @@ xactions download @nichxbt -f '{date}_{media_filename}.{ext}'
 | `{username}` | Author's handle, without the @ |
 | `{user_id}` | Author's numeric id |
 | `{tweet_id}` | Id of the tweet the media belongs to |
-| `{num}` | Position within the tweet, starting at 1 |
+| `{num}` | Position within the tweet, starting at 1, counting attached media, then the card, then the Article cover |
 | `{ext}` | File extension without the dot |
 | `{type}` | `photo`, `video` or `animated_gif` |
-| `{kind}` | `media`, `avatar` or `banner` |
+| `{kind}` | `media`, `card`, `article`, `avatar` or `banner` |
 | `{date}` | Tweet date as `YYYY-MM-DD` |
 | `{datetime}` | Tweet date as `YYYYMMDD_HHMMSS` |
 | `{year}` `{month}` `{day}` | Date parts, zero padded |
@@ -90,6 +102,7 @@ The store is append-only JSONL, so an interrupted run leaves a readable file, a 
 | `-l, --limit <n>` | How many source items to walk (default 100) |
 | `-c, --concurrency <n>` | Parallel downloads (default 4) |
 | `-t, --type <type...>` | Only `photo`, `video` or `gif` |
+| `-k, --kind <kind...>` | Only `media`, `card`, `article`, `avatar` or `banner` |
 | `--since <date>` / `--until <date>` | Date range, `YYYY-MM-DD` |
 | `--overwrite` | Re-download even when the file or archive entry exists |
 | `--dry-run` | List what would be downloaded, write nothing |
@@ -128,6 +141,8 @@ The module also exports the pieces on their own, so you can drive them from your
   "arguments": { "target": "@nichxbt:all", "outputDir": "./archive", "types": ["photo"] }
 }
 ```
+
+`kinds` (`media`, `card`, `article`, `avatar`, `banner`) narrows the same way `--kind` does.
 
 It returns the summary, the list of files, and every failure with its reason. The write is to the caller's own disk, never to their X account, so it needs no approval gate. Use `x_get_media` instead when you only want to *list* media without saving it.
 

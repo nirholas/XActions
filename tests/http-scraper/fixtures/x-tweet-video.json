@@ -1,0 +1,348 @@
+{
+ "tweetResult": {
+  "result": {
+   "__typename": "Tweet",
+   "cashtag_attachments": [],
+   "content_disclosure": {
+    "ai_generated_disclosure": {
+     "can_edit": true,
+     "has_ai_generated_media": false
+    }
+   },
+   "core": {
+    "user_results": {
+     "result": {
+      "__typename": "User",
+      "action_counts": {
+       "favorites_count": 35467
+      },
+      "affiliates_highlighted_label": {},
+      "avatar": {
+       "image_url": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+      },
+      "banner": {
+       "image_url": "https://pbs.twimg.com/profile_banners/18994444/1778508325"
+      },
+      "core": {
+       "created_at": "Wed Jan 14 20:41:57 +0000 2009",
+       "name": "IBM",
+       "screen_name": "IBM"
+      },
+      "dm_permissions": {
+       "can_dm": false
+      },
+      "follow_request_sent": false,
+      "has_graduated_access": true,
+      "id": "VXNlcjoxODk5NDQ0NA==",
+      "is_blue_verified": false,
+      "location": {
+       "location": "New York, New York"
+      },
+      "media_permissions": {
+       "can_media_tag": false
+      },
+      "notifications_settings": {
+       "notifications_enabled": false
+      },
+      "parody_commentary_fan_label": "None",
+      "pinned_items": {
+       "tweet_ids_str": [
+        "2116151777384898969"
+       ]
+      },
+      "possibly_sensitive": false,
+      "privacy": {
+       "protected": false
+      },
+      "profile_bio": {
+       "description": "We're creating the future. With AI, hybrid cloud & quantum, we’re building a smarter world.  \n\nLet’s create smarter business.",
+       "entities": {
+        "description": {},
+        "url": {
+         "urls": [
+          {
+           "display_url": "ibm.com",
+           "expanded_url": "https://www.ibm.com",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/kCQbD13nLq"
+          }
+         ]
+        }
+       }
+      },
+      "profile_description_language": "en",
+      "profile_image_shape": "Square",
+      "profile_metadata": {
+       "profile_interstitial_type": ""
+      },
+      "profile_translation": {
+       "translator_type": "none"
+      },
+      "relationship_counts": {
+       "followers": 721252,
+       "following": 54
+      },
+      "relationship_perspectives": {
+       "blocked_by": false,
+       "blocking": false,
+       "followed_by": false,
+       "following": false,
+       "live_following": false,
+       "muting": false
+      },
+      "rest_id": "18994444",
+      "super_follow_eligible": false,
+      "super_followed_by": false,
+      "super_following": false,
+      "tweet_counts": {
+       "media_tweets": 7544,
+       "tweets": 29095
+      },
+      "verification": {
+       "verified": false,
+       "verified_type": "Business"
+      },
+      "website": {
+       "url": "https://t.co/kCQbD13nLq"
+      }
+     }
+    }
+   },
+   "edit_control": {
+    "edit_tweet_ids": [
+     "2130316721344925782"
+    ],
+    "editable_until_msecs": "1796745660000",
+    "edits_remaining": "5",
+    "is_edit_eligible": true
+   },
+   "grok_analysis_button": true,
+   "grok_annotations": {
+    "is_image_editable_by_grok": false
+   },
+   "grok_translated_post_with_availability": {
+    "is_available": false
+   },
+   "is_translatable": false,
+   "legacy": {
+    "bookmark_count": 9,
+    "bookmarked": false,
+    "conversation_id_str": "2130316721344925782",
+    "created_at": "Tue Dec 08 15:01:00 +0000 2026",
+    "display_text_range": [
+     0,
+     124
+    ],
+    "entities": {
+     "media": [
+      {
+       "additional_media_info": {
+        "monetizable": false
+       },
+       "display_url": "pic.x.com/zGNGmgBaMZ",
+       "expanded_url": "https://x.com/IBM/status/2130316721344925782/video/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "id_str": "2130085706974298112",
+       "indices": [
+        125,
+        148
+       ],
+       "media_key": "13_2130085706974298112",
+       "media_results": {
+        "result": {
+         "media_key": "13_2130085706974298112"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130085706974298112/img/W5gh4haiXxbB8Iug.jpg",
+       "original_info": {
+        "focus_rects": [],
+        "height": 1920,
+        "width": 1080
+       },
+       "sizes": {
+        "large": {
+         "h": 1920,
+         "resize": "fit",
+         "w": 1080
+        },
+        "medium": {
+         "h": 1200,
+         "resize": "fit",
+         "w": 675
+        },
+        "small": {
+         "h": 680,
+         "resize": "fit",
+         "w": 383
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "video",
+       "url": "https://t.co/zGNGmgBaMZ",
+       "video_info": {
+        "aspect_ratio": [
+         9,
+         16
+        ],
+        "duration_millis": 29750,
+        "variants": [
+         {
+          "content_type": "application/x-mpegURL",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/pl/g54M49caxlek80ax.m3u8?tag=16&v=8db"
+         },
+         {
+          "bitrate": 632000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/320x568/qQlv_ZBKhqH2IKlh.mp4?tag=16"
+         },
+         {
+          "bitrate": 950000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/480x852/ntW2RBOsBHMwhI77.mp4?tag=16"
+         },
+         {
+          "bitrate": 2176000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/720x1280/2aGJi3HBDaMwd94z.mp4?tag=16"
+         },
+         {
+          "bitrate": 10368000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/1080x1920/ZvDRzta5qIP73PKd.mp4?tag=16"
+         }
+        ]
+       }
+      }
+     ],
+     "urls": [
+      {
+       "display_url": "ibm.co/6012EX8sj",
+       "expanded_url": "https://ibm.co/6012EX8sj",
+       "indices": [
+        101,
+        124
+       ],
+       "url": "https://t.co/PHey2P666D"
+      }
+     ]
+    },
+    "extended_entities": {
+     "media": [
+      {
+       "additional_media_info": {
+        "monetizable": false
+       },
+       "display_url": "pic.x.com/zGNGmgBaMZ",
+       "expanded_url": "https://x.com/IBM/status/2130316721344925782/video/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "id_str": "2130085706974298112",
+       "indices": [
+        125,
+        148
+       ],
+       "media_key": "13_2130085706974298112",
+       "media_results": {
+        "result": {
+         "media_key": "13_2130085706974298112"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2130085706974298112/img/W5gh4haiXxbB8Iug.jpg",
+       "original_info": {
+        "focus_rects": [],
+        "height": 1920,
+        "width": 1080
+       },
+       "sizes": {
+        "large": {
+         "h": 1920,
+         "resize": "fit",
+         "w": 1080
+        },
+        "medium": {
+         "h": 1200,
+         "resize": "fit",
+         "w": 675
+        },
+        "small": {
+         "h": 680,
+         "resize": "fit",
+         "w": 383
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "video",
+       "url": "https://t.co/zGNGmgBaMZ",
+       "video_info": {
+        "aspect_ratio": [
+         9,
+         16
+        ],
+        "duration_millis": 29750,
+        "variants": [
+         {
+          "content_type": "application/x-mpegURL",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/pl/g54M49caxlek80ax.m3u8?tag=16&v=8db"
+         },
+         {
+          "bitrate": 632000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/320x568/qQlv_ZBKhqH2IKlh.mp4?tag=16"
+         },
+         {
+          "bitrate": 950000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/480x852/ntW2RBOsBHMwhI77.mp4?tag=16"
+         },
+         {
+          "bitrate": 2176000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/720x1280/2aGJi3HBDaMwd94z.mp4?tag=16"
+         },
+         {
+          "bitrate": 10368000,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/amplify_video/2130085706974298112/vid/avc1/1080x1920/ZvDRzta5qIP73PKd.mp4?tag=16"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "favorite_count": 42,
+    "favorited": false,
+    "full_text": "Can AI secure open source software? Discover how Lightwell leads the charge on Smart Talks with IBM. https://t.co/PHey2P666D https://t.co/zGNGmgBaMZ",
+    "id_str": "2130316721344925782",
+    "is_quote_status": false,
+    "lang": "en",
+    "possibly_sensitive": false,
+    "possibly_sensitive_editable": true,
+    "quote_count": 0,
+    "reply_count": 6,
+    "retweet_count": 10,
+    "retweeted": false,
+    "user_id_str": "18994444"
+   },
+   "rest_id": "2130316721344925782",
+   "unmention_data": {},
+   "views": {
+    "count": "4958",
+    "state": "EnabledWithCount"
+   }
+  }
+ }
+}

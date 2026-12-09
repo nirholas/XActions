@@ -27,7 +27,7 @@ export const TEMPLATE_KEYS = Object.freeze({
   num: 'position within the tweet, starting at 1',
   ext: 'file extension without the dot (jpg, mp4, ...)',
   type: 'photo, video or animated_gif',
-  kind: 'media, avatar or banner',
+  kind: 'media, card (link preview image), article (Article cover), avatar or banner',
   date: 'tweet date as YYYY-MM-DD',
   datetime: 'tweet date as YYYYMMDD_HHMMSS',
   year: 'tweet year',

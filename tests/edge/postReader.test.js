@@ -10,6 +10,8 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { getPost, getThread, normalizePostId } from '../../src/edge/postReader.js';
 
 const ID = '2092648130856571283';
@@ -193,5 +195,62 @@ describe('getThread', () => {
     const thread = await getThread(ID, { limit: 3, timelineReader: async () => ({ tweets: [] }) });
     expect(thread.posts).toHaveLength(3);
     expect(thread.truncated).toBe(true);
+  });
+});
+
+describe('links, cards, Articles and media on real x.com bodies', () => {
+  // Captured from x.com on 2026-12-09; see tests/http-scraper/tweetEntities.test.js.
+  const body = (name) =>
+    JSON.parse(readFileSync(fileURLToPath(new URL(`../http-scraper/fixtures/${name}.json`, import.meta.url)), 'utf8'));
+  const viaGraph = (name) =>
+    stub([['guest/activate', guestOk], ['TweetResultByRestId', () => new Response(JSON.stringify({ data: body(name) }), { status: 200 })]]);
+  const viaSyndication = (name) =>
+    stub([
+      ['guest/activate', guestOk],
+      ['TweetResultByRestId', () => new Response('', { status: 429 })],
+      ['cdn.syndication.twimg.com', () => new Response(JSON.stringify(body(name)), { status: 200 })],
+    ]);
+
+  it('keeps the link a long post carries past the 280-character cut', async () => {
+    viaGraph('x-tweet-note-with-link');
+    const post = await getPost('2130707938721300873');
+    expect(post.entities.urls).toEqual([{ url: 'https://t.co/cOL9XlbOIg', expanded: 'https://ibm.co/6015EXHzf', display: 'ibm.co/6015EXHzf' }]);
+    expect(post.expandedText.endsWith('https://ibm.co/6015EXHzf')).toBe(true);
+    expect(post.textTruncated).toBe(false);
+    expect(post.media[0]).toMatchObject({
+      type: 'photo',
+      originalUrl: 'https://pbs.twimg.com/media/HZHLk55WcAAH4Dn?format=png&name=orig',
+      id: '2130707933600051200',
+      pageUrl: 'https://x.com/IBM/status/2130707938721300873/photo/1',
+    });
+  });
+
+  it('reads the link card on both rails', async () => {
+    viaGraph('x-tweet-summary-card');
+    const graph = await getPost('2128605714746581293');
+    viaSyndication('x-syndication-summary-card');
+    const synd = await getPost('2128605714746581293');
+    for (const post of [graph, synd]) {
+      expect(post.card).toMatchObject({
+        name: 'summary',
+        expandedUrl: 'https://ibm.co/6014EnfEm',
+        domain: 'newsroom.ibm.com',
+        image: { url: 'https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=orig', width: 1200, height: 627 },
+      });
+    }
+  });
+
+  it('returns the Article with its cover image', async () => {
+    viaGraph('x-tweet-article');
+    const post = await getPost('2116151777384898969');
+    expect(post.article).toMatchObject({ id: '2115863046685958144', title: expect.stringContaining('TechXchange'), coverImage: { width: 4096, height: 1638 } });
+  });
+
+  it('says so when syndication only has the cut-off copy of a long post', async () => {
+    viaSyndication('x-syndication-note-truncated');
+    const post = await getPost('2128605704315404447');
+    expect(post.source).toBe('syndication');
+    expect(post.textTruncated).toBe(true);
+    expect(post.expandedText).not.toContain('t.co/');
   });
 });

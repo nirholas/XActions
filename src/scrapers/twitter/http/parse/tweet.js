@@ -11,6 +11,7 @@
  * @author nich (@nichxbt)
  */
 
+import { expandText, noteTweetOf, readArticle, readCard, readMediaEntity, readPostEntities } from './entities.js';
 
 /**
  * Parse Twitter's `created_at` string ("Mon Jan 01 00:00:00 +0000 2007")
@@ -23,20 +24,6 @@ function toISODate(raw) {
   if (!raw) return null;
   const d = new Date(raw);
   return Number.isNaN(d.getTime()) ? raw : d.toISOString();
-}
-
-/**
- * Select the highest-bitrate MP4 variant from a video_info.variants array.
- *
- * @param {object[]} variants
- * @returns {string|null}
- */
-function pickBestVideoUrl(variants) {
-  if (!variants || !variants.length) return null;
-  const mp4s = variants.filter((v) => v.content_type === 'video/mp4' && v.url);
-  if (!mp4s.length) return null;
-  mp4s.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-  return mp4s[0].url;
 }
 
 /**
@@ -123,17 +110,9 @@ export function parseTweetData(rawTweet) {
   };
 
   // ---- Media ------------------------------------------------------------
-  const rawMedia = legacy.extended_entities?.media || [];
-  const media = rawMedia.map((m) => {
-    const originalInfo = m.original_info || {};
-    return {
-      type: m.type || 'photo', // 'photo' | 'video' | 'animated_gif'
-      url: m.media_url_https || m.media_url || '',
-      width: originalInfo.width ?? m.sizes?.large?.w ?? 0,
-      height: originalInfo.height ?? m.sizes?.large?.h ?? 0,
-      videoUrl: m.video_info ? pickBestVideoUrl(m.video_info.variants) : null,
-    };
-  });
+  // `url` stays the CDN image as X names it; `originalUrl` is the full-size
+  // photo, `videoUrl` the best mp4 and `variants` every mp4, best first.
+  const media = (legacy.extended_entities?.media || legacy.entities?.media || []).map(readMediaEntity);
 
   // ---- Quote tweet (recursive) ------------------------------------------
   let quotedTweet = null;
@@ -153,18 +132,10 @@ export function parseTweetData(rawTweet) {
   }
 
   // ---- URLs, hashtags, mentions -----------------------------------------
-  const entityUrls = legacy.entities?.urls || [];
-  const urls = entityUrls.map((u) => ({
-    url: u.url,
-    expandedUrl: u.expanded_url,
-    displayUrl: u.display_url,
-  }));
-
-  const hashtags = (legacy.entities?.hashtags || []).map((h) => h.text);
-  const mentions = (legacy.entities?.user_mentions || []).map((m) => ({
-    username: m.screen_name,
-    id: m.id_str || null,
-  }));
+  // Read from the full note as well as the cut-off legacy copy, or a link past
+  // character 280 of a long post is lost.
+  const { urls, hashtags, symbols, mentions } = readPostEntities(tweet);
+  const text = noteTweetOf(tweet)?.text || legacy.full_text || '';
 
   // ---- Retweet detection ------------------------------------------------
   let isRetweet = false;
@@ -182,7 +153,10 @@ export function parseTweetData(rawTweet) {
     id: tweet.rest_id || legacy.id_str || null,
     // A post over 280 characters arrives with `legacy.full_text` cut off and
     // its whole body in `note_tweet`.
-    text: tweet.note_tweet?.note_tweet_results?.result?.text || legacy.full_text || '',
+    text,
+    // The same text with t.co links replaced by where they go, and the
+    // trailing links to the post's own media removed.
+    expandedText: expandText(text, urls, media),
     createdAt: toISODate(legacy.created_at),
     author,
     metrics,
@@ -191,7 +165,10 @@ export function parseTweetData(rawTweet) {
     inReplyTo,
     urls,
     hashtags,
+    symbols,
     mentions,
+    card: readCard(tweet.card, urls),
+    article: readArticle(tweet),
     isReply,
     isRetweet,
     retweetOf,

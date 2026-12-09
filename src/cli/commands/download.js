@@ -110,6 +110,7 @@ export async function downloadCommand(target, options, deps) {
       archivePath,
       limit: Number(options.limit) || 100,
       types,
+      kinds: options.kind?.length ? options.kind : undefined,
       since,
       until,
       concurrency: Number(options.concurrency) || 4,
@@ -164,13 +165,14 @@ export function registerDownloadCommand(program, deps) {
   program
     .command('download <target>')
     .alias('dl')
-    .description('Download photos, videos and GIFs from a profile, tweet, search or community')
+    .description('Download photos, videos, GIFs, link preview images and Article covers from a profile, tweet, search or community')
     .option('-o, --output <dir>', 'Where files land', './media')
     .option('-f, --filename <template>', `Filename template (${Object.keys(TEMPLATE_KEYS).length} keys, listed under --help)`, DEFAULT_TEMPLATE)
     .option('-a, --archive [path]', 'Record what was downloaded so re-runs are incremental')
     .option('-l, --limit <n>', 'How many source items to walk', '100')
     .option('-c, --concurrency <n>', 'Parallel downloads', '4')
     .option('-t, --type <type...>', 'Only these types: photo, video, gif')
+    .option('-k, --kind <kind...>', 'Only these kinds: media (attached), card (link preview image), article (Article cover), avatar, banner')
     .option('--since <date>', 'Only media from this date onward (YYYY-MM-DD)')
     .option('--until <date>', 'Only media up to this date (YYYY-MM-DD)')
     .option('--overwrite', 'Re-download even when the file or archive entry exists')

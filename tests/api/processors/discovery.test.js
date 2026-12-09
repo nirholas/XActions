@@ -539,7 +539,7 @@ describe('media library and analytics', () => {
     const x = mediaFetch();
     const all = await run('mediaLibrary', {}, x);
     expect(all).toMatchObject({ account: { id: '42', username: 'me' }, posts: 2, count: 3, byType: { photo: 2, video: 1 } });
-    expect(all.items[0]).toMatchObject({ type: 'photo', url: 'https://pbs.twimg.com/media/p1.jpg?format=jpg&name=orig', tweetUrl: 'https://x.com/me/status/201' });
+    expect(all.items[0]).toMatchObject({ type: 'photo', url: 'https://pbs.twimg.com/media/p1?format=jpg&name=orig', tweetUrl: 'https://x.com/me/status/201' });
     expect(new URL(x.called('/UserMedia')[0].url).searchParams.get('variables')).toContain('"userId":"42"');
 
     const videos = await run('mediaLibrary', { types: ['video'] }, mediaFetch());

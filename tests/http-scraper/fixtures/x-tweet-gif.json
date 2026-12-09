@@ -1,0 +1,388 @@
+{
+ "tweetResult": {
+  "result": {
+   "__typename": "Tweet",
+   "cashtag_attachments": [],
+   "core": {
+    "user_results": {
+     "result": {
+      "__typename": "User",
+      "action_counts": {
+       "favorites_count": 7843
+      },
+      "affiliates_highlighted_label": {},
+      "avatar": {
+       "image_url": "https://pbs.twimg.com/profile_images/2021320006341099520/1vRPIhNT_normal.jpg"
+      },
+      "banner": {
+       "image_url": "https://pbs.twimg.com/profile_banners/16319797/1796250284"
+      },
+      "core": {
+       "created_at": "Tue Sep 16 23:39:55 +0000 2008",
+       "name": "IBM Research",
+       "screen_name": "IBMResearch"
+      },
+      "dm_permissions": {
+       "can_dm": false
+      },
+      "follow_request_sent": false,
+      "has_graduated_access": true,
+      "id": "VXNlcjoxNjMxOTc5Nw==",
+      "is_blue_verified": false,
+      "location": {
+       "location": "12 labs on 6 continents"
+      },
+      "media_permissions": {
+       "can_media_tag": false
+      },
+      "notifications_settings": {
+       "notifications_enabled": false
+      },
+      "parody_commentary_fan_label": "None",
+      "pinned_items": {
+       "tweet_ids_str": [
+        "1988577733702459849"
+       ]
+      },
+      "possibly_sensitive": false,
+      "privacy": {
+       "protected": false
+      },
+      "professional": {
+       "category": [
+        {
+         "icon_name": "IconBriefcaseStroke",
+         "id": 713,
+         "name": "Science & Technology"
+        }
+       ],
+       "professional_type": "Business",
+       "rest_id": "1514299500025847811"
+      },
+      "profile_bio": {
+       "description": "Inventing what's next in science and technology. 🌍🔬\n\nSubscribe to our newsletter: https://t.co/kyfsvQN1Dn",
+       "entities": {
+        "description": {
+         "urls": [
+          {
+           "display_url": "ibm.biz/BdMBhJ",
+           "expanded_url": "https://ibm.biz/BdMBhJ",
+           "indices": [
+            82,
+            105
+           ],
+           "url": "https://t.co/kyfsvQN1Dn"
+          }
+         ]
+        },
+        "url": {
+         "urls": [
+          {
+           "display_url": "research.ibm.com",
+           "expanded_url": "http://www.research.ibm.com/",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/eMlcVs33qu"
+          }
+         ]
+        }
+       }
+      },
+      "profile_description_language": "en",
+      "profile_image_shape": "Square",
+      "profile_metadata": {
+       "profile_interstitial_type": ""
+      },
+      "profile_translation": {
+       "translator_type": "none"
+      },
+      "relationship_counts": {
+       "followers": 232181,
+       "following": 1083
+      },
+      "relationship_perspectives": {
+       "blocked_by": false,
+       "blocking": false,
+       "followed_by": false,
+       "following": false,
+       "live_following": false,
+       "muting": false
+      },
+      "rest_id": "16319797",
+      "super_follow_eligible": false,
+      "super_followed_by": false,
+      "super_following": false,
+      "tweet_counts": {
+       "media_tweets": 3693,
+       "tweets": 20359
+      },
+      "verification": {
+       "verified": false,
+       "verified_type": "Business"
+      },
+      "website": {
+       "url": "https://t.co/eMlcVs33qu"
+      }
+     }
+    }
+   },
+   "edit_control": {
+    "edit_tweet_ids": [
+     "1031286690692952070"
+    ],
+    "editable_until_msecs": "1534714682098",
+    "edits_remaining": "5",
+    "is_edit_eligible": true
+   },
+   "grok_analysis_button": true,
+   "grok_annotations": {},
+   "grok_translated_post_with_availability": {
+    "is_available": false
+   },
+   "is_translatable": false,
+   "legacy": {
+    "bookmark_count": 59,
+    "bookmarked": false,
+    "conversation_id_str": "1031286690692952070",
+    "created_at": "Sun Aug 19 21:08:02 +0000 2018",
+    "display_text_range": [
+     0,
+     213
+    ],
+    "entities": {
+     "hashtags": [
+      {
+       "indices": [
+        83,
+        86
+       ],
+       "text": "AI"
+      },
+      {
+       "indices": [
+        203,
+        213
+       ],
+       "text": "ACSBoston"
+      }
+     ],
+     "media": [
+      {
+       "display_url": "pic.x.com/9piKVZX7ST",
+       "expanded_url": "https://x.com/IBMResearch/status/1031286690692952070/photo/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "id_str": "1031286321707401216",
+       "indices": [
+        214,
+        237
+       ],
+       "media_key": "16_1031286321707401216",
+       "media_results": {
+        "result": {
+         "media_key": "16_1031286321707401216"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Dk_dchMWwAA4pFF.jpg",
+       "original_info": {
+        "focus_rects": [],
+        "height": 354,
+        "width": 922
+       },
+       "sizes": {
+        "large": {
+         "h": 354,
+         "resize": "fit",
+         "w": 922
+        },
+        "medium": {
+         "h": 354,
+         "resize": "fit",
+         "w": 922
+        },
+        "small": {
+         "h": 261,
+         "resize": "fit",
+         "w": 680
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "animated_gif",
+       "url": "https://t.co/9piKVZX7ST",
+       "video_info": {
+        "aspect_ratio": [
+         461,
+         177
+        ],
+        "variants": [
+         {
+          "bitrate": 0,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/tweet_video/Dk_dchMWwAA4pFF.mp4"
+         }
+        ]
+       }
+      }
+     ],
+     "urls": [
+      {
+       "display_url": "rxn.res.ibm.com",
+       "expanded_url": "https://rxn.res.ibm.com",
+       "indices": [
+        162,
+        185
+       ],
+       "url": "https://t.co/WmfpnKrloL"
+      }
+     ],
+     "user_mentions": [
+      {
+       "id_str": "201846344",
+       "indices": [
+        106,
+        115
+       ],
+       "name": "IBM Hybrid Cloud & Infrastructure",
+       "screen_name": "IBMcloud"
+      },
+      {
+       "id_str": "262322947",
+       "indices": [
+        186,
+        202
+       ],
+       "name": "American Chemical Society",
+       "screen_name": "AmerChemSociety"
+      }
+     ]
+    },
+    "extended_entities": {
+     "media": [
+      {
+       "display_url": "pic.x.com/9piKVZX7ST",
+       "expanded_url": "https://x.com/IBMResearch/status/1031286690692952070/photo/1",
+       "ext_media_availability": {
+        "status": "Available"
+       },
+       "id_str": "1031286321707401216",
+       "indices": [
+        214,
+        237
+       ],
+       "media_key": "16_1031286321707401216",
+       "media_results": {
+        "result": {
+         "media_key": "16_1031286321707401216"
+        }
+       },
+       "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/Dk_dchMWwAA4pFF.jpg",
+       "original_info": {
+        "focus_rects": [],
+        "height": 354,
+        "width": 922
+       },
+       "sizes": {
+        "large": {
+         "h": 354,
+         "resize": "fit",
+         "w": 922
+        },
+        "medium": {
+         "h": 354,
+         "resize": "fit",
+         "w": 922
+        },
+        "small": {
+         "h": 261,
+         "resize": "fit",
+         "w": 680
+        },
+        "thumb": {
+         "h": 150,
+         "resize": "crop",
+         "w": 150
+        }
+       },
+       "type": "animated_gif",
+       "url": "https://t.co/9piKVZX7ST",
+       "video_info": {
+        "aspect_ratio": [
+         461,
+         177
+        ],
+        "variants": [
+         {
+          "bitrate": 0,
+          "content_type": "video/mp4",
+          "url": "https://video.twimg.com/tweet_video/Dk_dchMWwAA4pFF.mp4"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "favorite_count": 960,
+    "favorited": false,
+    "full_text": "👩‍🔬👨‍🔬Attention chemists and chemistry students: IBM just launched the first, free #AI web service in the @IBMcloud for predicting chemical reactions. Try it now https://t.co/WmfpnKrloL @AmerChemSociety #ACSBoston https://t.co/9piKVZX7ST",
+    "id_str": "1031286690692952070",
+    "is_quote_status": false,
+    "lang": "en",
+    "place": {
+     "bounding_box": {
+      "coordinates": [
+       [
+        [
+         -71.191421,
+         42.227797
+        ],
+        [
+         -71.191421,
+         42.399542
+        ],
+        [
+         -70.986004,
+         42.399542
+        ],
+        [
+         -70.986004,
+         42.227797
+        ],
+        [
+         -71.191421,
+         42.227797
+        ]
+       ]
+      ],
+      "type": "Polygon"
+     },
+     "country": "United States",
+     "country_code": "US",
+     "full_name": "Boston, MA",
+     "id": "67b98f17fdcf20be",
+     "name": "Boston",
+     "place_type": "city",
+     "url": "https://api.twitter.com/1.1/geo/id/67b98f17fdcf20be.json"
+    },
+    "possibly_sensitive": false,
+    "possibly_sensitive_editable": true,
+    "quote_count": 80,
+    "reply_count": 23,
+    "retweet_count": 665,
+    "retweeted": false,
+    "user_id_str": "16319797"
+   },
+   "rest_id": "1031286690692952070",
+   "unmention_data": {},
+   "views": {
+    "state": "Enabled"
+   }
+  }
+ }
+}

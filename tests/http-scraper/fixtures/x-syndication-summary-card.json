@@ -1,0 +1,206 @@
+{
+ "__typename": "Tweet",
+ "favorite_count": 22,
+ "in_reply_to_screen_name": "IBM",
+ "in_reply_to_status_id_str": "2128605712888586611",
+ "in_reply_to_user_id_str": "18994444",
+ "lang": "en",
+ "possibly_sensitive": false,
+ "created_at": "2026-12-03T21:42:04.000Z",
+ "display_text_range": [
+  0,
+  128
+ ],
+ "entities": {
+  "urls": [
+   {
+    "display_url": "ibm.co/6014EnfEm",
+    "expanded_url": "https://ibm.co/6014EnfEm",
+    "indices": [
+     105,
+     128
+    ],
+    "url": "https://t.co/rwEQ53sFOr"
+   }
+  ]
+ },
+ "id_str": "2128605714746581293",
+ "text": "The future of post-quantum cryptography is already taking shape. \n\nLearn more in our CEO’s announcement: https://t.co/rwEQ53sFOr",
+ "user": {
+  "id_str": "18994444",
+  "name": "IBM",
+  "screen_name": "IBM",
+  "is_blue_verified": false,
+  "profile_image_shape": "Square",
+  "verified": false,
+  "verified_type": "Business",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+ },
+ "edit_control": {
+  "edit_tweet_ids": [
+   "2128605714746581293"
+  ],
+  "editable_until_msecs": "1796337724000",
+  "edits_remaining": "5",
+  "is_edit_eligible": false
+ },
+ "conversation_count": 1,
+ "news_action_type": "conversation",
+ "parent": {
+  "favorite_count": 16,
+  "in_reply_to_screen_name": "IBM",
+  "in_reply_to_status_id_str": "2128605711059816763",
+  "in_reply_to_user_id_str": "18994444",
+  "lang": "en",
+  "reply_count": 1,
+  "retweet_count": 3,
+  "created_at": "2026-12-03T21:42:04.000Z",
+  "display_text_range": [
+   0,
+   279
+  ],
+  "entities": {},
+  "id_str": "2128605712888586611",
+  "text": "3️⃣ Address custom applications \n\nIn-house applications bring unique challenges to post-quantum cryptography migration. \n\nIBM Quantum Safe software, IBM Z Crypto Discovery and Inventory, and PowerSC help organizations uncover cryptographic dependencies and plan their transition.",
+  "user": {
+   "id_str": "18994444",
+   "name": "IBM",
+   "screen_name": "IBM",
+   "is_blue_verified": false,
+   "profile_image_shape": "Square",
+   "verified": false,
+   "verified_type": "Business",
+   "profile_image_url_https": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+  },
+  "edit_control": {
+   "edit_tweet_ids": [
+    "2128605712888586611"
+   ],
+   "editable_until_msecs": "1796337724000",
+   "edits_remaining": "5",
+   "is_edit_eligible": false
+  },
+  "isEdited": false,
+  "isStaleEdit": false
+ },
+ "card": {
+  "card_platform": {
+   "platform": {
+    "audience": {
+     "name": "production"
+    },
+    "device": {
+     "name": "iPhone",
+     "version": "13"
+    }
+   }
+  },
+  "name": "summary",
+  "url": "https://t.co/rwEQ53sFOr",
+  "binding_values": {
+   "thumbnail_image": {
+    "image_value": {
+     "height": 144,
+     "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=144x144_2",
+     "width": 144
+    },
+    "type": "IMAGE"
+   },
+   "description": {
+    "string_value": "IBM strongly supports the NSA’s directive to accelerate the transition to post-quantum cryptography.",
+    "type": "STRING"
+   },
+   "domain": {
+    "string_value": "newsroom.ibm.com",
+    "type": "STRING"
+   },
+   "thumbnail_image_large": {
+    "image_value": {
+     "height": 420,
+     "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=420x420_2",
+     "width": 420
+    },
+    "type": "IMAGE"
+   },
+   "thumbnail_image_original": {
+    "image_value": {
+     "height": 627,
+     "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=orig",
+     "width": 1200
+    },
+    "type": "IMAGE"
+   },
+   "thumbnail_image_small": {
+    "image_value": {
+     "height": 100,
+     "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=100x100_2",
+     "width": 100
+    },
+    "type": "IMAGE"
+   },
+   "thumbnail_image_x_large": {
+    "image_value": {
+     "height": 627,
+     "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=png&name=2048x2048_2_exp",
+     "width": 1200
+    },
+    "type": "IMAGE"
+   },
+   "vanity_url": {
+    "scribe_key": "vanity_url",
+    "string_value": "newsroom.ibm.com",
+    "type": "STRING"
+   },
+   "thumbnail_image_color": {
+    "image_color_value": {
+     "palette": [
+      {
+       "percentage": 95.9,
+       "rgb": {
+        "blue": 254,
+        "green": 98,
+        "red": 15
+       }
+      },
+      {
+       "percentage": 2.29,
+       "rgb": {
+        "blue": 254,
+        "green": 180,
+        "red": 139
+       }
+      },
+      {
+       "percentage": 1.31,
+       "rgb": {
+        "blue": 253,
+        "green": 140,
+        "red": 79
+       }
+      },
+      {
+       "percentage": 0.51,
+       "rgb": {
+        "blue": 255,
+        "green": 238,
+        "red": 229
+       }
+      }
+     ]
+    },
+    "type": "IMAGE_COLOR"
+   },
+   "title": {
+    "string_value": "IBM CEO Urges Immediate Action on Post-Quantum Security, Points to Technology and Expertise...",
+    "type": "STRING"
+   },
+   "card_url": {
+    "scribe_key": "card_url",
+    "string_value": "https://t.co/rwEQ53sFOr",
+    "type": "STRING"
+   }
+  }
+ },
+ "isEdited": false,
+ "isStaleEdit": false
+}

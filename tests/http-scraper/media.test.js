@@ -565,7 +565,7 @@ describe('media — scrapeMedia pagination', () => {
     const photo = items.find((m) => m.mediaType === 'photo');
     expect(photo).toBeDefined();
     expect(photo.tweetId).toBe('111');
-    expect(photo.url).toContain('abc.jpg');
+    expect(photo.url).toBe('https://pbs.twimg.com/media/abc?format=jpg&name=orig');
     expect(photo.altText).toBe('A cat');
     expect(photo.width).toBe(1200);
 
@@ -622,11 +622,17 @@ describe('media — parseMediaEntity', () => {
     const result = parseMediaEntity(entity, '100');
     expect(result.tweetId).toBe('100');
     expect(result.mediaType).toBe('photo');
-    expect(result.url).toContain('abc.jpg');
-    expect(result.url).toContain('name=orig');
+    expect(result.url).toBe('https://pbs.twimg.com/media/abc?format=jpg&name=orig');
     expect(result.width).toBe(1200);
     expect(result.height).toBe(800);
     expect(result.altText).toBe('Cat photo');
+  });
+
+  it('asks for a PNG original as a PNG, the only form pbs.twimg.com serves', () => {
+    // `HZHLk55WcAAH4Dn.png?format=jpg&name=orig` is a 404 on pbs.twimg.com
+    // (checked 2026-12-09); `?format=png&name=orig` returns the 1920x2400 original.
+    const entity = { type: 'photo', media_url_https: 'https://pbs.twimg.com/media/HZHLk55WcAAH4Dn.png' };
+    expect(parseMediaEntity(entity, '300').url).toBe('https://pbs.twimg.com/media/HZHLk55WcAAH4Dn?format=png&name=orig');
   });
 
   it('parses a video entity and picks highest bitrate', () => {

@@ -42,6 +42,7 @@ export { DEFAULT_TEMPLATE, TEMPLATE_KEYS, cdnBasename, extensionFor, renderTempl
  * @param {string|null} [options.archivePath]  JSONL archive; null disables recording
  * @param {number} [options.limit]       how many source items to walk
  * @param {string[]} [options.types]     photo | video | gif
+ * @param {string[]} [options.kinds]     media | card | article | avatar | banner
  * @param {Date|null} [options.since]
  * @param {Date|null} [options.until]
  * @param {number} [options.concurrency]
@@ -60,6 +61,7 @@ export async function downloadMediaFor(target, options = {}) {
     archivePath = null,
     limit = 100,
     types,
+    kinds,
     since = null,
     until = null,
     concurrency = 4,
@@ -74,7 +76,7 @@ export async function downloadMediaFor(target, options = {}) {
 
   const parsed = parseTarget(target);
   const archive = await openArchive(archivePath);
-  const items = await collectItems(parsed, scrapers, { limit, types, since, until });
+  const items = await collectItems(parsed, scrapers, { limit, types, kinds, since, until });
 
   const { results, summary } = await downloadAll(items, {
     outputDir,

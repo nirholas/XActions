@@ -16,6 +16,7 @@ import { createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { extname, resolve } from 'node:path';
 import { userTimelineInstructions } from './tweets.js';
+import { originalPhotoUrl } from './parse/entities.js';
 
 // ---------------------------------------------------------------------------
 // GraphQL endpoint constants — will be imported from endpoints.js (Build 01-01)
@@ -447,10 +448,7 @@ export function parseMediaEntity(media, tweetId) {
   const type = media.type; // 'photo' | 'video' | 'animated_gif'
 
   let url = media.media_url_https ?? media.media_url ?? '';
-  if (type === 'photo' && url && !url.includes('?format=')) {
-    // Request original-quality image
-    url = `${url}?format=jpg&name=orig`;
-  }
+  if (type === 'photo' && url && !url.includes('?format=')) url = originalPhotoUrl(url);
 
   let videoUrl = null;
   let bitrate = null;

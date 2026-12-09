@@ -20,6 +20,7 @@ import path from 'path';
 import { fileURLToPath } from 'node:url';
 
 import scrapers from '../scrapers/index.js';
+import { originalPhotoUrl } from '../scrapers/twitter/http/parse/entities.js';
 import { registerConnectCommand } from './commands/connect.js';
 import { registerDoctorCommand } from './commands/doctor.js';
 import { installFailureHint, reportFatal } from './failure-hint.js';
@@ -219,7 +220,7 @@ async function mediaFromTimeline(handle, limit) {
   for await (const tweet of scraper.getTweets(handle, Math.max(limit * 5, 40))) {
     const tweetUrl = `https://x.com/${handle}/status/${tweet.id}`;
     for (const photo of tweet.photos || []) {
-      media.push({ type: 'photo', url: photo.url, tweetUrl, altText: photo.alt || undefined });
+      media.push({ type: 'photo', url: photo.original || originalPhotoUrl(photo.url), tweetUrl, altText: photo.alt || undefined });
     }
     for (const video of tweet.videos || []) {
       if (video.url) media.push({ type: 'video', url: video.url, tweetUrl });
@@ -331,13 +332,15 @@ async function createMediaScrapers(options = {}) {
           createdAt: post.createdAt,
           media: (post.media || []).map((m) => ({
             tweetId: post.id,
-            mediaType: m.type,
-            url: m.url,
+            mediaType: m.type === 'gif' ? 'animated_gif' : m.type,
+            url: m.originalUrl || m.url,
             width: m.width ?? 0,
             height: m.height ?? 0,
             bitrate: m.variants?.[0]?.bitrate ?? 0,
             altText: m.altText ?? null,
           })),
+          card: post.card ?? null,
+          article: post.article ?? null,
         };
       }
     };

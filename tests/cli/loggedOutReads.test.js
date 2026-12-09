@@ -61,7 +61,7 @@ describe('download without a session', () => {
     const scrapers = await createMediaScrapers();
     const media = await scrapers.scrapeMedia('NASA', { limit: 5 });
     expect(media).toEqual([
-      { url: 'https://pbs.twimg.com/media/a.jpg', mediaType: 'photo', tweetId: '1', username: 'NASA', altText: 'a' },
+      { url: 'https://pbs.twimg.com/media/a?format=jpg&name=orig', mediaType: 'photo', tweetId: '1', username: 'NASA', altText: 'a' },
       { url: 'https://video.twimg.com/b.mp4', mediaType: 'video', tweetId: '3', username: 'NASA', altText: null },
     ]);
   });

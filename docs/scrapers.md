@@ -261,6 +261,27 @@ cached, so they keep working when X rotates them. See
 
 ---
 
+## What a scraped post carries
+
+`scrapeTweetById`, the timeline, search and thread readers (HTTP scraper, `parseTweetData`), the client `Tweet` model and the guest edge reader (`getPost`) all read links and media the same way, from one module: [`src/scrapers/twitter/http/parse/entities.js`](../src/scrapers/twitter/http/parse/entities.js).
+
+| Field | What it holds |
+|---|---|
+| `text` | The full text. For a post over 280 characters this is the note body, not the truncated legacy copy |
+| `expandedText` | `text` with every `t.co` link replaced by its destination and the trailing media link removed |
+| `urls` | Every link as `{ url, expandedUrl, displayUrl }`, including links past character 280 of a long post |
+| `hashtags`, `symbols`, `mentions` | Entities from the full text |
+| `media` | Photos, videos and GIFs. A photo has `originalUrl` (`?format=<ext>&name=orig`, the uploaded size and format), `id`, `mediaKey` and `pageUrl`. A video or GIF has `videoUrl` (best mp4), every mp4 in `variants` best first, `hlsUrl`, `durationMs` and `aspectRatio` |
+| `card` | The link preview: `{ name, url, expandedUrl, title, description, domain, image, media }`, or `null` |
+| `article` | An X Article the post publishes: `{ id, title, previewText, url, coverImage }`, or `null` |
+
+Two things the older parser got wrong, and why the fields above exist:
+
+- **Links past character 280 were lost.** X keeps a long post's full text and entities in `note_tweet`, and the legacy copy stops at the cut. A post whose only link sits at the end, which is most announcement posts, came back with `urls: []`.
+- **Photos came back downscaled.** The bare `media_url_https` is served at a reduced size (960x1200 for a 1920x2400 upload). `originalUrl` asks for the original file in its uploaded format, because `name=orig` exists only in that format: `<id>.png?format=jpg&name=orig` is a 404. Where the upload format is unknown (a grid thumbnail), `originalPhotoUrl` asks for `name=4096x4096`, the full dimensions in any format.
+
+The guest edge reader falls back to the syndication endpoint when GraphQL is rate limited. That endpoint has no note body, so a post read that way carries `textTruncated: true` and only the links of its first 280 characters.
+
 ## Adapter System
 
 Swap browser backends without changing scraper code.

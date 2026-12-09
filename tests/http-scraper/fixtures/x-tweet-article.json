@@ -1,0 +1,242 @@
+{
+ "tweetResult": {
+  "result": {
+   "__typename": "Tweet",
+   "article": {
+    "article_results": {
+     "result": {
+      "cover_media": {
+       "id": "QXBpTWVkaWE6DAAFCgABHWH0tz0XkAIKAAIAAAAAASHVDAAA",
+       "media_id": "2117242367681990658",
+       "media_info": {
+        "__typename": "ApiImage",
+        "color_info": {
+         "palette": [
+          {
+           "percentage": 74.42,
+           "rgb": {
+            "blue": 0,
+            "green": 0,
+            "red": 0
+           }
+          },
+          {
+           "percentage": 4.11,
+           "rgb": {
+            "blue": 253,
+            "green": 97,
+            "red": 15
+           }
+          },
+          {
+           "percentage": 3.4,
+           "rgb": {
+            "blue": 86,
+            "green": 34,
+            "red": 9
+           }
+          },
+          {
+           "percentage": 2.67,
+           "rgb": {
+            "blue": 222,
+            "green": 200,
+            "red": 171
+           }
+          },
+          {
+           "percentage": 1.5,
+           "rgb": {
+            "blue": 253,
+            "green": 74,
+            "red": 127
+           }
+          }
+         ]
+        },
+        "original_img_height": 1638,
+        "original_img_url": "https://pbs.twimg.com/media/HWH0tz0XkAIBCbd.jpg",
+        "original_img_width": 4096
+       },
+       "media_key": "3_2117242367681990658"
+      },
+      "id": "QXJ0aWNsZUVudGl0eToyMTE1ODYzMDQ2Njg1OTU4MTQ0",
+      "lifecycle_state": {
+       "modified_at_secs": 1793650722
+      },
+      "metadata": {
+       "first_published_at_secs": 1793364874
+      },
+      "preview_text": "What happens when thousands of devs, engineers, architects and researchers gather to build with the latest AI, data and infrastructure technology? At IBM TechXchange 2026 in Atlanta, the answer looked",
+      "rest_id": "2115863046685958144",
+      "title": "IBM TechXchange 2026: The next era of agentic AI "
+     }
+    }
+   },
+   "card": {
+    "rest_id": "https://t.co/wwU4TZ756H"
+   },
+   "cashtag_attachments": [],
+   "core": {
+    "user_results": {
+     "result": {
+      "__typename": "User",
+      "action_counts": {
+       "favorites_count": 35467
+      },
+      "affiliates_highlighted_label": {},
+      "avatar": {
+       "image_url": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+      },
+      "banner": {
+       "image_url": "https://pbs.twimg.com/profile_banners/18994444/1778508325"
+      },
+      "core": {
+       "created_at": "Wed Jan 14 20:41:57 +0000 2009",
+       "name": "IBM",
+       "screen_name": "IBM"
+      },
+      "dm_permissions": {
+       "can_dm": false
+      },
+      "follow_request_sent": false,
+      "has_graduated_access": true,
+      "id": "VXNlcjoxODk5NDQ0NA==",
+      "is_blue_verified": false,
+      "location": {
+       "location": "New York, New York"
+      },
+      "media_permissions": {
+       "can_media_tag": false
+      },
+      "notifications_settings": {
+       "notifications_enabled": false
+      },
+      "parody_commentary_fan_label": "None",
+      "pinned_items": {
+       "tweet_ids_str": [
+        "2116151777384898969"
+       ]
+      },
+      "possibly_sensitive": false,
+      "privacy": {
+       "protected": false
+      },
+      "profile_bio": {
+       "description": "We're creating the future. With AI, hybrid cloud & quantum, we’re building a smarter world.  \n\nLet’s create smarter business.",
+       "entities": {
+        "description": {},
+        "url": {
+         "urls": [
+          {
+           "display_url": "ibm.com",
+           "expanded_url": "https://www.ibm.com",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/kCQbD13nLq"
+          }
+         ]
+        }
+       }
+      },
+      "profile_description_language": "en",
+      "profile_image_shape": "Square",
+      "profile_metadata": {
+       "profile_interstitial_type": ""
+      },
+      "profile_translation": {
+       "translator_type": "none"
+      },
+      "relationship_counts": {
+       "followers": 721252,
+       "following": 54
+      },
+      "relationship_perspectives": {
+       "blocked_by": false,
+       "blocking": false,
+       "followed_by": false,
+       "following": false,
+       "live_following": false,
+       "muting": false
+      },
+      "rest_id": "18994444",
+      "super_follow_eligible": false,
+      "super_followed_by": false,
+      "super_following": false,
+      "tweet_counts": {
+       "media_tweets": 7544,
+       "tweets": 29095
+      },
+      "verification": {
+       "verified": false,
+       "verified_type": "Business"
+      },
+      "website": {
+       "url": "https://t.co/kCQbD13nLq"
+      }
+     }
+    }
+   },
+   "edit_control": {
+    "edit_tweet_ids": [
+     "2116151777384898969"
+    ],
+    "editable_until_msecs": "1793368474000",
+    "edits_remaining": "5",
+    "is_edit_eligible": false
+   },
+   "grok_analysis_button": true,
+   "grok_annotations": {
+    "is_image_editable_by_grok": false
+   },
+   "grok_translated_post_with_availability": {
+    "is_available": false
+   },
+   "is_translatable": false,
+   "legacy": {
+    "bookmark_count": 11,
+    "bookmarked": false,
+    "conversation_id_str": "2116151777384898969",
+    "created_at": "Fri Oct 30 12:54:34 +0000 2026",
+    "display_text_range": [
+     0,
+     23
+    ],
+    "entities": {
+     "urls": [
+      {
+       "display_url": "x.com/i/article/2115…",
+       "expanded_url": "https://x.com/i/article/2115863046685958144",
+       "indices": [
+        0,
+        23
+       ],
+       "url": "https://t.co/wwU4TZ756H"
+      }
+     ]
+    },
+    "favorite_count": 83,
+    "favorited": false,
+    "full_text": "https://t.co/wwU4TZ756H",
+    "id_str": "2116151777384898969",
+    "is_quote_status": false,
+    "lang": "zxx",
+    "possibly_sensitive": false,
+    "possibly_sensitive_editable": true,
+    "quote_count": 6,
+    "reply_count": 30,
+    "retweet_count": 14,
+    "retweeted": false,
+    "user_id_str": "18994444"
+   },
+   "rest_id": "2116151777384898969",
+   "unmention_data": {},
+   "views": {
+    "count": "18429",
+    "state": "EnabledWithCount"
+   }
+  }
+ }
+}

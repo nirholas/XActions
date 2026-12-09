@@ -1,0 +1,330 @@
+{
+ "tweetResult": {
+  "result": {
+   "__typename": "Tweet",
+   "card": {
+    "legacy": {
+     "binding_values": [
+      {
+       "key": "thumbnail_image",
+       "value": {
+        "image_value": {
+         "height": 144,
+         "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=144x144_2",
+         "width": 144
+        },
+        "type": "IMAGE"
+       }
+      },
+      {
+       "key": "description",
+       "value": {
+        "string_value": "IBM strongly supports the NSA’s directive to accelerate the transition to post-quantum cryptography.",
+        "type": "STRING"
+       }
+      },
+      {
+       "key": "domain",
+       "value": {
+        "string_value": "newsroom.ibm.com",
+        "type": "STRING"
+       }
+      },
+      {
+       "key": "thumbnail_image_large",
+       "value": {
+        "image_value": {
+         "height": 420,
+         "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=420x420_2",
+         "width": 420
+        },
+        "type": "IMAGE"
+       }
+      },
+      {
+       "key": "thumbnail_image_original",
+       "value": {
+        "image_value": {
+         "height": 627,
+         "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=orig",
+         "width": 1200
+        },
+        "type": "IMAGE"
+       }
+      },
+      {
+       "key": "thumbnail_image_small",
+       "value": {
+        "image_value": {
+         "height": 100,
+         "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=jpg&name=100x100_2",
+         "width": 100
+        },
+        "type": "IMAGE"
+       }
+      },
+      {
+       "key": "thumbnail_image_x_large",
+       "value": {
+        "image_value": {
+         "height": 627,
+         "url": "https://pbs.twimg.com/card_img/2128586084892205056/mjH0Vmc2?format=png&name=2048x2048_2_exp",
+         "width": 1200
+        },
+        "type": "IMAGE"
+       }
+      },
+      {
+       "key": "vanity_url",
+       "value": {
+        "scribe_key": "vanity_url",
+        "string_value": "newsroom.ibm.com",
+        "type": "STRING"
+       }
+      },
+      {
+       "key": "thumbnail_image_color",
+       "value": {
+        "image_color_value": {
+         "palette": [
+          {
+           "percentage": 95.9,
+           "rgb": {
+            "blue": 254,
+            "green": 98,
+            "red": 15
+           }
+          },
+          {
+           "percentage": 2.29,
+           "rgb": {
+            "blue": 254,
+            "green": 180,
+            "red": 139
+           }
+          },
+          {
+           "percentage": 1.31,
+           "rgb": {
+            "blue": 253,
+            "green": 140,
+            "red": 79
+           }
+          },
+          {
+           "percentage": 0.51,
+           "rgb": {
+            "blue": 255,
+            "green": 238,
+            "red": 229
+           }
+          }
+         ]
+        },
+        "type": "IMAGE_COLOR"
+       }
+      },
+      {
+       "key": "title",
+       "value": {
+        "string_value": "IBM CEO Urges Immediate Action on Post-Quantum Security, Points to Technology and Expertise...",
+        "type": "STRING"
+       }
+      },
+      {
+       "key": "card_url",
+       "value": {
+        "scribe_key": "card_url",
+        "string_value": "https://t.co/rwEQ53sFOr",
+        "type": "STRING"
+       }
+      }
+     ],
+     "card_platform": {
+      "platform": {
+       "audience": {
+        "name": "production"
+       },
+       "device": {
+        "name": "Swift",
+        "version": "12"
+       }
+      }
+     },
+     "name": "summary",
+     "url": "https://t.co/rwEQ53sFOr",
+     "user_refs_results": []
+    },
+    "rest_id": "https://t.co/rwEQ53sFOr"
+   },
+   "cashtag_attachments": [],
+   "content_disclosure": {
+    "ai_generated_disclosure": {
+     "can_edit": true,
+     "has_ai_generated_media": false
+    }
+   },
+   "core": {
+    "user_results": {
+     "result": {
+      "__typename": "User",
+      "action_counts": {
+       "favorites_count": 35467
+      },
+      "affiliates_highlighted_label": {},
+      "avatar": {
+       "image_url": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+      },
+      "banner": {
+       "image_url": "https://pbs.twimg.com/profile_banners/18994444/1778508325"
+      },
+      "core": {
+       "created_at": "Wed Jan 14 20:41:57 +0000 2009",
+       "name": "IBM",
+       "screen_name": "IBM"
+      },
+      "dm_permissions": {
+       "can_dm": false
+      },
+      "follow_request_sent": false,
+      "has_graduated_access": true,
+      "id": "VXNlcjoxODk5NDQ0NA==",
+      "is_blue_verified": false,
+      "location": {
+       "location": "New York, New York"
+      },
+      "media_permissions": {
+       "can_media_tag": false
+      },
+      "notifications_settings": {
+       "notifications_enabled": false
+      },
+      "parody_commentary_fan_label": "None",
+      "pinned_items": {
+       "tweet_ids_str": [
+        "2116151777384898969"
+       ]
+      },
+      "possibly_sensitive": false,
+      "privacy": {
+       "protected": false
+      },
+      "profile_bio": {
+       "description": "We're creating the future. With AI, hybrid cloud & quantum, we’re building a smarter world.  \n\nLet’s create smarter business.",
+       "entities": {
+        "description": {},
+        "url": {
+         "urls": [
+          {
+           "display_url": "ibm.com",
+           "expanded_url": "https://www.ibm.com",
+           "indices": [
+            0,
+            23
+           ],
+           "url": "https://t.co/kCQbD13nLq"
+          }
+         ]
+        }
+       }
+      },
+      "profile_description_language": "en",
+      "profile_image_shape": "Square",
+      "profile_metadata": {
+       "profile_interstitial_type": ""
+      },
+      "profile_translation": {
+       "translator_type": "none"
+      },
+      "relationship_counts": {
+       "followers": 721252,
+       "following": 54
+      },
+      "relationship_perspectives": {
+       "blocked_by": false,
+       "blocking": false,
+       "followed_by": false,
+       "following": false,
+       "live_following": false,
+       "muting": false
+      },
+      "rest_id": "18994444",
+      "super_follow_eligible": false,
+      "super_followed_by": false,
+      "super_following": false,
+      "tweet_counts": {
+       "media_tweets": 7544,
+       "tweets": 29095
+      },
+      "verification": {
+       "verified": false,
+       "verified_type": "Business"
+      },
+      "website": {
+       "url": "https://t.co/kCQbD13nLq"
+      }
+     }
+    }
+   },
+   "edit_control": {
+    "edit_tweet_ids": [
+     "2128605714746581293"
+    ],
+    "editable_until_msecs": "1796337724000",
+    "edits_remaining": "5",
+    "is_edit_eligible": false
+   },
+   "grok_analysis_button": true,
+   "grok_annotations": {},
+   "grok_translated_post_with_availability": {
+    "is_available": false
+   },
+   "is_translatable": false,
+   "legacy": {
+    "bookmark_count": 9,
+    "bookmarked": false,
+    "conversation_id_str": "2128605704315404447",
+    "created_at": "Thu Dec 03 21:42:04 +0000 2026",
+    "display_text_range": [
+     0,
+     128
+    ],
+    "entities": {
+     "urls": [
+      {
+       "display_url": "ibm.co/6014EnfEm",
+       "expanded_url": "https://ibm.co/6014EnfEm",
+       "indices": [
+        105,
+        128
+       ],
+       "url": "https://t.co/rwEQ53sFOr"
+      }
+     ]
+    },
+    "favorite_count": 22,
+    "favorited": false,
+    "full_text": "The future of post-quantum cryptography is already taking shape. \n\nLearn more in our CEO’s announcement: https://t.co/rwEQ53sFOr",
+    "id_str": "2128605714746581293",
+    "in_reply_to_screen_name": "IBM",
+    "in_reply_to_status_id_str": "2128605712888586611",
+    "in_reply_to_user_id_str": "18994444",
+    "is_quote_status": false,
+    "lang": "en",
+    "possibly_sensitive": false,
+    "possibly_sensitive_editable": true,
+    "quote_count": 0,
+    "reply_count": 1,
+    "retweet_count": 6,
+    "retweeted": false,
+    "user_id_str": "18994444"
+   },
+   "rest_id": "2128605714746581293",
+   "unmention_data": {},
+   "views": {
+    "count": "4355",
+    "state": "EnabledWithCount"
+   }
+  }
+ }
+}

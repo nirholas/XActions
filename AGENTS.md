@@ -270,9 +270,9 @@ claude mcp add xactions -- npx -y xactions-mcp --preset research
 | `monitor` | Watching accounts, keywords and followers over time, with alerts and reports. | `read`, `monitoring`, `analytics` | 70 | 32 KB (41%) | on |
 | `community-manager` | Running an account day to day: replies, posts, DMs and lists, every write held for approval. | `read`, `write`, `dm`, `lists`, `drafts`, `x_detect_unfollowers`, `x_analyze_sentiment` | 58 | 25 KB (32%) | on |
 | `growth` | Growing an account: posting, engagement automation and personas, with timing data. | `read`, `write`, `automation`, `persona`, `drafts`, `x_best_time_to_post`, `x_growth_rate` | 69 | 35 KB (45%) | on |
-| `data` | Exporting, converting and analysing account data and follower graphs. | `read`, `data`, `graph` | 49 | 20 KB (26%) | on |
-| `read-only` | Every tool without a side effect on the account, across all groups. | everything minus `writes` | 129 | 56 KB (72%) | off |
-| `full` | Every tool. The largest context cost; writes are held for approval by default. | everything | 164 | 77 KB (99%) | on |
+| `data` | Exporting, converting and analysing account data and follower graphs. | `read`, `data`, `graph` | 49 | 21 KB (26%) | on |
+| `read-only` | Every tool without a side effect on the account, across all groups. | everything minus `writes` | 129 | 57 KB (72%) | off |
+| `full` | Every tool. The largest context cost; writes are held for approval by default. | everything | 164 | 78 KB (99%) | on |
 <!-- mcp-presets:end -->
 
 Composition, in order: the preset resolves to its tools; `--tools` /

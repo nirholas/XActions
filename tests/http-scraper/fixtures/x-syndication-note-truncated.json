@@ -1,0 +1,170 @@
+{
+ "__typename": "Tweet",
+ "favorite_count": 1954,
+ "lang": "en",
+ "possibly_sensitive": false,
+ "created_at": "2026-12-03T21:42:02.000Z",
+ "display_text_range": [
+  0,
+  277
+ ],
+ "entities": {
+  "media": [
+   {
+    "display_url": "pic.x.com/GkHDga4itt",
+    "expanded_url": "https://x.com/IBM/status/2128605704315404447/photo/1",
+    "indices": [
+     278,
+     301
+    ],
+    "url": "https://t.co/GkHDga4itt"
+   }
+  ]
+ },
+ "id_str": "2128605704315404447",
+ "text": "IBM is a leader in post-quantum cryptography. We’re proud to have contributed algorithms that were selected for the NIST post-quantum standards the world is adopting. \n\nAnd now, we’re advancing quantum-safe protections across our stack and are helping organizations prepare for https://t.co/GkHDga4itt",
+ "user": {
+  "id_str": "18994444",
+  "name": "IBM",
+  "screen_name": "IBM",
+  "is_blue_verified": false,
+  "profile_image_shape": "Square",
+  "verified": false,
+  "verified_type": "Business",
+  "profile_image_url_https": "https://pbs.twimg.com/profile_images/1677090954350583811/Xy93qVY4_normal.jpg"
+ },
+ "edit_control": {
+  "edit_tweet_ids": [
+   "2128605704315404447"
+  ],
+  "editable_until_msecs": "1796337722000",
+  "edits_remaining": "5",
+  "is_edit_eligible": false
+ },
+ "mediaDetails": [
+  {
+   "display_url": "pic.x.com/GkHDga4itt",
+   "expanded_url": "https://x.com/IBM/status/2128605704315404447/photo/1",
+   "ext_media_availability": {
+    "status": "Available"
+   },
+   "indices": [
+    278,
+    301
+   ],
+   "media_url_https": "https://pbs.twimg.com/media/HYpTmyTW8AAY6jI.jpg",
+   "original_info": {
+    "focus_rects": [
+     {
+      "h": 2025,
+      "w": 3616,
+      "x": 13,
+      "y": 0
+     },
+     {
+      "h": 2025,
+      "w": 2025,
+      "x": 809,
+      "y": 0
+     },
+     {
+      "h": 2025,
+      "w": 1776,
+      "x": 933,
+      "y": 0
+     },
+     {
+      "h": 2025,
+      "w": 1013,
+      "x": 1315,
+      "y": 0
+     },
+     {
+      "h": 2025,
+      "w": 3840,
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "height": 2025,
+    "width": 3840
+   },
+   "sizes": {
+    "large": {
+     "h": 1080,
+     "resize": "fit",
+     "w": 2048
+    },
+    "medium": {
+     "h": 633,
+     "resize": "fit",
+     "w": 1200
+    },
+    "small": {
+     "h": 359,
+     "resize": "fit",
+     "w": 680
+    },
+    "thumb": {
+     "h": 150,
+     "resize": "crop",
+     "w": 150
+    }
+   },
+   "type": "photo",
+   "url": "https://t.co/GkHDga4itt"
+  }
+ ],
+ "photos": [
+  {
+   "backgroundColor": {
+    "red": 204,
+    "green": 214,
+    "blue": 221
+   },
+   "cropCandidates": [
+    {
+     "h": 2025,
+     "w": 3616,
+     "x": 13,
+     "y": 0
+    },
+    {
+     "h": 2025,
+     "w": 2025,
+     "x": 809,
+     "y": 0
+    },
+    {
+     "h": 2025,
+     "w": 1776,
+     "x": 933,
+     "y": 0
+    },
+    {
+     "h": 2025,
+     "w": 1013,
+     "x": 1315,
+     "y": 0
+    },
+    {
+     "h": 2025,
+     "w": 3840,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "expandedUrl": "https://x.com/IBM/status/2128605704315404447/photo/1",
+   "url": "https://pbs.twimg.com/media/HYpTmyTW8AAY6jI.jpg",
+   "width": 3840,
+   "height": 2025
+  }
+ ],
+ "conversation_count": 94,
+ "news_action_type": "conversation",
+ "isEdited": false,
+ "isStaleEdit": false,
+ "note_tweet": {
+  "id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTI4NjA1NzA0MjM1NzI4ODk4"
+ }
+}

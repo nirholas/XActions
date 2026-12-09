@@ -22,6 +22,7 @@
  */
 
 import { parseMediaEntity } from '../scrapers/twitter/http/media.js';
+import { originalPhotoUrl } from '../scrapers/twitter/http/parse/entities.js';
 
 /** The forms a target string can take. */
 export const TARGET_KINDS = Object.freeze(['profile', 'avatar', 'banner', 'tweet', 'search', 'community']);
@@ -100,8 +101,8 @@ function mediaEntityOf(entry, tweetId) {
   if (entry.media_url_https || entry.media_url || entry.video_info) return parseMediaEntity(entry, tweetId);
   const type = entry.type || 'photo';
   const isVideo = type === 'video' || type === 'animated_gif';
-  let url = isVideo ? entry.videoUrl || null : entry.url || null;
-  if (type === 'photo' && url && !url.includes('?format=')) url = `${originalImageUrl(url)}?format=jpg&name=orig`;
+  let url = isVideo ? entry.videoUrl || null : entry.originalUrl || entry.url || null;
+  if (type === 'photo' && url && !url.includes('?format=')) url = originalPhotoUrl(originalImageUrl(url));
   return {
     tweetId,
     mediaType: type,
@@ -112,7 +113,12 @@ function mediaEntityOf(entry, tweetId) {
   };
 }
 
-/** Pull every media item out of one parsed tweet. */
+/**
+ * Pull every media item out of one parsed tweet: its attached photos, videos
+ * and GIFs (kind `media`), the picture and any media of its link preview card
+ * (kind `card`), and the cover of the X Article it publishes (kind `article`).
+ * `num` runs across all three, so `{tweet_id}_{num}` names stay unique.
+ */
 export function itemsFromTweet(tweet) {
   const media =
     tweet?.media ??
@@ -124,14 +130,35 @@ export function itemsFromTweet(tweet) {
   const userId = tweet.userId || tweet.user?.id || tweet.author?.id || '0';
   const createdAt = tweet.createdAt || tweet.created_at || null;
   const tweetId = tweet.id || tweet.tweetId || tweet.rest_id || '0';
+  const context = { username, userId, createdAt };
 
-  return media
+  const items = media
     .map((entry, index) => {
       const entity = mediaEntityOf(entry, tweetId);
       if (!entity?.url) return null;
-      return toItem(entity, { username, userId, createdAt, num: index + 1 });
+      return toItem(entity, { ...context, num: index + 1 });
     })
     .filter(Boolean);
+  const nextNum = () => (items.at(-1)?.num ?? 0) + 1;
+
+  const card = tweet?.card;
+  if (card) {
+    const cardEntities = [
+      card.image && { tweetId, mediaType: 'photo', url: card.image.url, width: card.image.width, height: card.image.height, altText: card.title ?? null },
+      ...(card.media || []).map((entry) => mediaEntityOf(entry, tweetId)),
+    ].filter((entity) => entity?.url);
+    for (const entity of cardEntities) items.push(toItem(entity, { ...context, num: nextNum(), kind: 'card' }));
+  }
+
+  const cover = tweet?.article?.coverImage;
+  if (cover?.url) {
+    items.push(toItem(
+      { tweetId, mediaType: 'photo', url: cover.url, width: cover.width, height: cover.height, altText: tweet.article.title ?? null },
+      { ...context, num: nextNum(), kind: 'article' },
+    ));
+  }
+
+  return items;
 }
 
 /**
@@ -143,7 +170,7 @@ export function itemsFromTweet(tweet) {
  *
  * @param {object} target  from parseTarget
  * @param {object} scrapers
- * @param {{ limit?: number, types?: string[], since?: Date|null, until?: Date|null }} [options]
+ * @param {{ limit?: number, types?: string[], kinds?: string[], since?: Date|null, until?: Date|null }} [options]
  * @returns {Promise<Array<object>>}
  */
 export async function collectItems(target, scrapers, options = {}) {
@@ -189,11 +216,19 @@ export async function collectItems(target, scrapers, options = {}) {
 }
 
 /**
- * Apply `--type` and date filters. Kept separate so the CLI, the MCP tool and
- * tests all filter identically.
+ * Apply `--type`, `--kind` and date filters. Kept separate so the CLI, the MCP
+ * tool and tests all filter identically.
+ *
+ * @param {Array<any>} items  from toItem
+ * @param {{ types?: string[], kinds?: string[], since?: Date|null, until?: Date|null }} [filters]
+ * @returns {Array<object>}
  */
-export function applyFilters(items, { types, since, until } = {}) {
+export function applyFilters(items, { types, kinds, since, until } = {}) {
   let out = items;
+  if (kinds?.length) {
+    const wanted = new Set(kinds);
+    out = out.filter((item) => wanted.has(item.kind));
+  }
   if (types?.length) {
     const wanted = new Set(types.map((t) => (t === 'gif' ? 'animated_gif' : t)));
     out = out.filter((item) => wanted.has(item.mediaType));

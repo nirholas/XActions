@@ -72,6 +72,7 @@ import {
   readResource,
 } from './catalog.js';
 import { gotoAndRender } from '../utils/navigation.js';
+import { originalPhotoUrl } from '../scrapers/twitter/http/parse/entities.js';
 import { MEDIA_PATH_SCHEMA, ALT_TEXT_SCHEMA, remoteMediaRefusal } from './mediaLane.js';
 import { freeChat, freeAsk, llmEnabled } from '../ai/freeLLM.js';
 import { buildLaneChain } from '../ask/lanes.js';
@@ -1422,7 +1423,8 @@ const TOOLS = [
   {
     name: 'x_download_media',
     description:
-      'Download every photo, video and GIF from a profile, a single tweet, a ' +
+      'Download every photo, video and GIF, plus link preview images and X ' +
+      'Article covers, from a profile, a single tweet, a ' +
       'search or a community to local files. Handles the media tab, avatars and ' +
       'banners at original resolution, filename templates, and an archive file ' +
       'so re-runs only fetch what is new. Use this to build or sync a local ' +
@@ -1439,6 +1441,7 @@ const TOOLS = [
         archive: { type: 'boolean', description: 'Record downloads so later runs skip what is already saved (default: true).' },
         limit: { type: 'number', description: 'How many source items to walk (default: 100).' },
         types: { type: 'array', items: { type: 'string', enum: ['photo', 'video', 'gif'] }, description: 'Only download these media types.' },
+        kinds: { type: 'array', items: { type: 'string', enum: ['media', 'card', 'article', 'avatar', 'banner'] }, description: 'Only download these kinds: media (attached photos, videos, GIFs), card (link preview images), article (X Article covers), avatar, banner. Default: all.' },
         dryRun: { type: 'boolean', description: 'List what would be downloaded without writing files.' },
       },
       required: ['target'],
@@ -2764,6 +2767,7 @@ async function executeDownloadMediaTool(args) {
     archivePath: args.archive === false ? null : path.join(outputDir, DEFAULT_ARCHIVE),
     limit: Number(args.limit) || 100,
     types: Array.isArray(args.types) && args.types.length ? args.types : undefined,
+    kinds: Array.isArray(args.kinds) && args.kinds.length ? args.kinds : undefined,
     dryRun: Boolean(args.dryRun),
   });
 
@@ -3373,6 +3377,8 @@ async function executeXeepyTool(name, args) {
         });
         return items;
       }, { limit: args.limit || 50, type: args.type || 'all' });
+      // The grid shows `name=small` thumbnails; list the full-size image.
+      for (const item of media) if (item.type === 'image') item.url = originalPhotoUrl(item.url);
       return { media, count: media.length, username: args.username };
     }
 

@@ -21,6 +21,7 @@
 import { guestGraphQL } from './twitterClient.js';
 import { NotFoundError, TwitterApiError } from '../scrapers/twitter/http/errors.js';
 import { getQualityLabel, syndicationToken } from '../video/edgeExtractor.js';
+import { expandText, originalPhotoUrl, readArticle, readCard, readPostEntities } from '../scrapers/twitter/http/parse/entities.js';
 
 const POST_URL_RE = /(?:twitter\.com|x\.com)\/(?:\w+|i\/web)\/status\/(\d+)/;
 const ID_RE = /^\d{5,25}$/;
@@ -68,6 +69,10 @@ function postUrl(username, id) {
  * @typedef {object} PostMedia
  * @property {string} type `photo`, `video` or `gif`.
  * @property {string | null} url The image, or the best mp4 for a video or gif.
+ * @property {string | null} originalUrl Photo only: the image at its original resolution.
+ * @property {string | null} id
+ * @property {string | null} mediaKey
+ * @property {string | null} pageUrl The x.com page of this one photo or video.
  * @property {number} width
  * @property {number} height
  * @property {string | null} altText
@@ -86,12 +91,18 @@ function postUrl(username, id) {
  * @property {string | null} createdAt ISO 8601.
  * @property {string | null} lang
  * @property {string} text
+ * @property {string} expandedText The text with t.co links replaced by where they go
+ *   and the trailing links to the post's own media removed.
+ * @property {boolean} textTruncated True when only the cut-off copy of a long post
+ *   was available (the syndication rail never sends the full body).
  * @property {PostAuthor} author
  * @property {{ likes: number, reposts: number, replies: number, quotes: number, bookmarks: number, views: number }} metrics
  * @property {PostMedia[]} media
  * @property {{ hashtags: string[], symbols: string[], mentions: string[], urls: Array<{ url: string, expanded: string, display: string }> }} entities
  * @property {string | null} conversationId
  * @property {{ id: string, username: string | null } | null} replyTo
+ * @property {ReturnType<typeof readCard>} card The link preview card, or null.
+ * @property {ReturnType<typeof readArticle>} article The X Article the post publishes, or null.
  * @property {Post | null} quoted
  * @property {boolean} possiblySensitive
  * @property {'graphql' | 'syndication'} source
@@ -108,7 +119,11 @@ function readMedia(entities) {
     const type = item.type === 'animated_gif' ? 'gif' : item.type;
     const entry = {
       type,
+      id: item.id_str || null,
+      mediaKey: item.media_key || null,
       url: item.media_url_https || null,
+      originalUrl: type === 'photo' ? originalPhotoUrl(item.media_url_https) : null,
+      pageUrl: item.expanded_url || null,
       width: item.original_info?.width || item.sizes?.large?.w || 0,
       height: item.original_info?.height || item.sizes?.large?.h || 0,
       altText: item.ext_alt_text || item.alt_text || null,
@@ -140,17 +155,26 @@ function readMedia(entities) {
   return media;
 }
 
-function readEntities(entities) {
+/**
+ * Entities of the whole post. `source` is a GraphQL Tweet result, whose long
+ * posts carry the full set in `note_tweet`, or a syndication body, which only
+ * has the legacy-style `entities`.
+ */
+function readEntities(source) {
+  const { urls, hashtags, symbols, mentions } = readPostEntities(source);
   return {
-    hashtags: (entities?.hashtags || []).map((tag) => tag.text),
-    symbols: (entities?.symbols || []).map((symbol) => symbol.text),
-    mentions: (entities?.user_mentions || []).map((mention) => mention.screen_name),
-    urls: (entities?.urls || []).map((url) => ({
-      url: url.url,
-      expanded: url.expanded_url,
-      display: url.display_url,
-    })),
+    hashtags,
+    symbols,
+    mentions: mentions.map((mention) => mention.username),
+    urls: urls.map((url) => ({ url: url.url, expanded: url.expandedUrl, display: url.displayUrl })),
   };
+}
+
+/** Text, expanded text and the card, which every rail derives the same way. */
+function readTextAndCard(text, entities, rawMedia, card) {
+  const urls = entities.urls.map((url) => ({ url: url.url, expandedUrl: url.expanded }));
+  const media = (rawMedia || []).map((item) => ({ tcoUrl: item.url }));
+  return { text, expandedText: expandText(text, urls, media), card: readCard(card, urls) };
 }
 
 /**
@@ -180,14 +204,19 @@ function normalizeGraphPost(result) {
   const tweet = result.tweet || result;
   const legacy = tweet.legacy || {};
   const author = readGraphUser(tweet.core?.user_results?.result);
-  const media = readMedia(legacy.extended_entities?.media || legacy.entities?.media);
+  const rawMedia = legacy.extended_entities?.media || legacy.entities?.media;
+  const media = readMedia(rawMedia);
+  const entities = readEntities(tweet);
+  const text = tweet.note_tweet?.note_tweet_results?.result?.text || legacy.full_text || '';
 
   return {
     id: tweet.rest_id || legacy.id_str,
     url: postUrl(author.username, tweet.rest_id || legacy.id_str),
     createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
     lang: legacy.lang || null,
-    text: tweet.note_tweet?.note_tweet_results?.result?.text || legacy.full_text || '',
+    ...readTextAndCard(text, entities, rawMedia, tweet.card),
+    textTruncated: false,
+    article: readArticle(tweet),
     author,
     metrics: {
       likes: toNumber(legacy.favorite_count),
@@ -198,7 +227,7 @@ function normalizeGraphPost(result) {
       views: toNumber(tweet.views?.count),
     },
     media,
-    entities: readEntities(legacy.entities),
+    entities,
     conversationId: legacy.conversation_id_str || null,
     replyTo: legacy.in_reply_to_status_id_str
       ? { id: legacy.in_reply_to_status_id_str, username: legacy.in_reply_to_screen_name || null }
@@ -226,12 +255,18 @@ function normalizeSyndicationPost(data) {
     verifiedType: user.verified_type || null,
   };
 
+  const entities = readEntities({ legacy: { entities: data.entities } });
+
   return {
     id: data.id_str,
     url: postUrl(author.username, data.id_str),
     createdAt: data.created_at ? new Date(data.created_at).toISOString() : null,
     lang: data.lang || null,
-    text: data.text || '',
+    ...readTextAndCard(data.text || '', entities, data.mediaDetails || data.entities?.media, data.card),
+    // A long post comes back as its first 280 characters plus a bare
+    // `note_tweet` id: the full body, and any link past the cut, is not sent.
+    textTruncated: Boolean(data.note_tweet),
+    article: readArticle(data),
     author,
     metrics: {
       likes: toNumber(data.favorite_count),
@@ -242,7 +277,7 @@ function normalizeSyndicationPost(data) {
       views: 0,
     },
     media: readMedia(data.mediaDetails),
-    entities: readEntities(data.entities),
+    entities,
     conversationId: data.conversation_id_str || null,
     replyTo: data.in_reply_to_status_id_str
       ? { id: data.in_reply_to_status_id_str, username: data.in_reply_to_screen_name || null }

@@ -437,7 +437,7 @@ describe('media', () => {
     const result = await cli(['media', 'testuser', '--limit', '10', '--compact']);
     expectCompact(result, 'media', { records: 1, columns: DEFAULT_FIELDS.media });
     expect(result.lines[0]).toBe(
-      'type=photo\turl=https://pbs.twimg.com/media/FakeImg1.jpg?format=jpg&name=orig\ttweetUrl=https://x.com/testuser/status/1800000000000000002',
+      'type=photo\turl=https://pbs.twimg.com/media/FakeImg1?format=jpg&name=orig\ttweetUrl=https://x.com/testuser/status/1800000000000000002',
     );
   });
 

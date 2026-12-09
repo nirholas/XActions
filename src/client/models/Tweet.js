@@ -9,6 +9,8 @@
  * @license Apache-2.0
  */
 
+import { originalPhotoUrl, readArticle, readCard, readPostEntities } from '../../scrapers/twitter/http/parse/entities.js';
+
 /**
  * Parse a Twitter media entity into a normalized object.
  * @param {Object} media - Raw media entity from legacy.entities.media[]
@@ -119,10 +121,14 @@ export class Tweet {
     this.mentions = [];
     /** @type {string[]} */
     this.urls = [];
-    /** @type {Array<{id: string, url: string, alt: string|null}>} */
+    /** @type {Array<{id: string, url: string, original: string|null, alt: string|null}>} */
     this.photos = [];
     /** @type {Array<{id: string, url: string, preview: string, duration: number|null}>} */
     this.videos = [];
+    /** Link preview card, see `readCard` in parse/entities.js. @type {Object|null} */
+    this.card = null;
+    /** The X Article this post publishes, see `readArticle`. @type {Object|null} */
+    this.article = null;
     /** @type {Tweet[]} */
     this.thread = [];
     /** @type {string|null} */
@@ -208,11 +214,15 @@ export class Tweet {
       tweet.timestamp = tweet.timeParsed.getTime();
     }
 
-    // Entities
+    // Entities: from the full note as well as the legacy copy, which on a
+    // long post stops at character 280 and misses any link past it.
     const entities = legacy.entities || {};
-    tweet.hashtags = (entities.hashtags || []).map((h) => h.text).filter(Boolean);
-    tweet.mentions = (entities.user_mentions || []).map((m) => m.screen_name).filter(Boolean);
-    tweet.urls = (entities.urls || []).map((u) => u.expanded_url || u.url).filter(Boolean);
+    const postEntities = readPostEntities(raw);
+    tweet.hashtags = postEntities.hashtags;
+    tweet.mentions = postEntities.mentions.map((m) => m.username).filter(Boolean);
+    tweet.urls = postEntities.urls.map((u) => u.expandedUrl || u.url).filter(Boolean);
+    tweet.card = readCard(raw.card, postEntities.urls);
+    tweet.article = readArticle(raw);
 
     // Media (prefer extended_entities for full media info)
     const mediaEntities = legacy.extended_entities?.media || entities.media || [];
@@ -220,7 +230,7 @@ export class Tweet {
       const parsed = parseMediaEntity(media);
       if (!parsed) continue;
       if (parsed.type === 'photo') {
-        tweet.photos.push({ id: parsed.id, url: parsed.url, alt: parsed.altText });
+        tweet.photos.push({ id: parsed.id, url: parsed.url, original: originalPhotoUrl(parsed.url), alt: parsed.altText });
       } else if (parsed.type === 'video' || parsed.type === 'animated_gif') {
         tweet.videos.push({
           id: parsed.id,
@@ -326,6 +336,8 @@ export class Tweet {
       sensitiveContent: this.sensitiveContent,
       place: this.place,
       poll: this.poll,
+      card: this.card,
+      article: this.article,
       permanentUrl: this.permanentUrl,
     };
   }
