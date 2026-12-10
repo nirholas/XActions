@@ -7,6 +7,22 @@
 (() => {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+  // Navigate inside x.com's single-page app. Assigning window.location.href
+  // reloads the page, which ends this console script before its next step.
+  const spaNavigate = (url) => {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin === window.location.origin) {
+        if (target.href !== window.location.href) {
+          window.history.pushState({}, '', target.href);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+        return;
+      }
+    } catch { /* not a URL this page can push: fall back to a full load */ }
+    window.location.href = url;
+  };
+
   // =============================================
   // CONFIGURATION
   // =============================================
@@ -131,7 +147,7 @@
         continue;
       }
 
-      window.location.href = `https://x.com/${username}`;
+      spaNavigate(`https://x.com/${username}`);
       await sleep(3500);
 
       let attempts = 0;

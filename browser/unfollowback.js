@@ -97,6 +97,9 @@
   } catch {}
 
   const persist = () => {
+    // Dry runs never write the processed list: a later live run must not skip
+    // the accounts a preview only looked at.
+    if (CONFIG.dryRun) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         processed: [...processedUsers],

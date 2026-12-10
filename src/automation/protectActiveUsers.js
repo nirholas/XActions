@@ -19,6 +19,22 @@
 
   const { log, sleep, scrollBy, storage, SELECTORS } = window.XActions.Core;
 
+  // Navigate inside x.com's single-page app. Assigning window.location.href
+  // reloads the page, which ends this console script before its next step.
+  const spaNavigate = (url) => {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin === window.location.origin) {
+        if (target.href !== window.location.href) {
+          window.history.pushState({}, '', target.href);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+        return;
+      }
+    } catch { /* not a URL this page can push: fall back to a full load */ }
+    window.location.href = url;
+  };
+
   // ============================================
   // CONFIGURATION
   // ============================================
@@ -53,7 +69,12 @@
   // ============================================
   // STATE
   // ============================================
+  // Map { user: { engagements, count, protectedAt, expiresAt } } through
+  // storage (localStorage key xactions_xactions_protected_users)
   const KEY = 'xactions_protected_users';
+  // Shared list { savedAt, myUsername, postsScanned, totalProtected, users: [...] }
+  // at the raw localStorage key smartUnfollow and whitelist read
+  const SHARED_KEY = 'xactions_protected_users';
   
   const state = {
     postsScanned: 0,
@@ -62,9 +83,55 @@
     isRunning: true,
   };
 
-  const getProtectedList = () => storage.get(KEY) || {};
+  const getProtectedList = () => {
+    const list = storage.get(KEY) || {};
+    // Include users saved to the shared list by the scripts/twitter variant
+    try {
+      const shared = JSON.parse(localStorage.getItem(SHARED_KEY) || 'null');
+      const savedAt = (shared?.savedAt && Date.parse(shared.savedAt)) || Date.now();
+      (Array.isArray(shared?.users) ? shared.users : []).forEach((u) => {
+        const name = u?.username?.toLowerCase();
+        if (!name || list[name]) return;
+        const engagements = u.engagements || u.engagementTypes || [];
+        list[name] = {
+          engagements,
+          count: u.count ?? u.engagementCount ?? engagements.length,
+          protectedAt: u.protectedAt || savedAt,
+          expiresAt: u.expiresAt || savedAt + (CONFIG.LOOKBACK_DAYS * 24 * 60 * 60 * 1000),
+        };
+      });
+    } catch {
+      // unreadable shared list: the storage map above is still complete
+    }
+    return list;
+  };
   
-  const saveProtectedList = (list) => storage.set(KEY, list);
+  // Writes both the storage map and the shared list smartUnfollow reads, so a
+  // later unfollow run skips the accounts this scan protected
+  const saveProtectedList = (list, meta = {}) => {
+    storage.set(KEY, list);
+    const users = Object.entries(list)
+      .map(([username, data]) => ({
+        username,
+        engagementCount: data.count,
+        engagementTypes: [...new Set(data.engagements || [])],
+        ...data,
+      }))
+      .sort((a, b) => b.engagementCount - a.engagementCount);
+    const result = {
+      savedAt: new Date().toISOString(),
+      myUsername: meta.myUsername || null,
+      postsScanned: meta.postsScanned || 0,
+      totalProtected: users.length,
+      users,
+    };
+    try {
+      localStorage.setItem(SHARED_KEY, JSON.stringify(result));
+    } catch (e) {
+      log(`Could not save the shared protected list: ${e.message}`, 'error');
+    }
+    return result;
+  };
 
   // ============================================
   // DETECT CURRENT USER
@@ -92,7 +159,7 @@
   const getMyPosts = async (username) => {
     log('📍 Fetching your recent posts...', 'info');
     
-    window.location.href = `https://x.com/${username}`;
+    spaNavigate(`https://x.com/${username}`);
     await sleep(3000);
     
     const posts = [];
@@ -135,7 +202,7 @@
     // Scan likers
     if (CONFIG.ENGAGEMENT_TYPES.likers) {
       log('  Scanning likers...', 'action');
-      window.location.href = `${postUrl}/likes`;
+      spaNavigate(`${postUrl}/likes`);
       await sleep(2000);
       
       const users = await scrapeUserList();
@@ -148,7 +215,7 @@
     // Scan retweeters
     if (CONFIG.ENGAGEMENT_TYPES.retweeters) {
       log('  Scanning retweeters...', 'action');
-      window.location.href = `${postUrl}/retweets`;
+      spaNavigate(`${postUrl}/retweets`);
       await sleep(2000);
       
       const users = await scrapeUserList();
@@ -161,7 +228,7 @@
     // Scan quoters
     if (CONFIG.ENGAGEMENT_TYPES.quoters) {
       log('  Scanning quoters...', 'action');
-      window.location.href = `${postUrl}/retweets/with_comments`;
+      spaNavigate(`${postUrl}/retweets/with_comments`);
       await sleep(2000);
       
       const users = await scrapeUserList();
@@ -174,7 +241,7 @@
     // Scan repliers (from the post itself)
     if (CONFIG.ENGAGEMENT_TYPES.repliers) {
       log('  Scanning repliers...', 'action');
-      window.location.href = postUrl;
+      spaNavigate(postUrl);
       await sleep(2000);
       
       // Scroll a bit to load replies
@@ -302,7 +369,7 @@
       }
     }
     
-    saveProtectedList(merged);
+    saveProtectedList(merged, { myUsername: username, postsScanned: state.postsScanned });
 
     console.log(`
 ╔═══════════════════════════════════════════════════════════╗
@@ -368,7 +435,7 @@
       return user && user.expiresAt > Date.now();
     },
     clearProtected: () => {
-      saveProtectedList({});
+      saveProtectedList({}, { myUsername: detectUsername() });
       log('Protected list cleared', 'success');
     },
   };

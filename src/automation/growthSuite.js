@@ -24,6 +24,22 @@
 
   const { log, sleep, randomDelay, scrollBy, clickElement, waitForElement, storage, rateLimit, SELECTORS } = window.XActions.Core;
 
+  // Navigate inside x.com's single-page app. Assigning window.location.href
+  // reloads the page, which ends this console script before its next step.
+  const spaNavigate = (url) => {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin === window.location.origin) {
+        if (target.href !== window.location.href) {
+          window.history.pushState({}, '', target.href);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+        return;
+      }
+    } catch { /* not a URL this page can push: fall back to a full load */ }
+    window.location.href = url;
+  };
+
   // ============================================
   // GROWTH STRATEGY CONFIGURATION
   // ============================================
@@ -210,7 +226,7 @@
       if (!state.isRunning || !checkLimits().canFollow) break;
 
       log(`Searching: "${keyword}"`, 'action');
-      window.location.href = `https://x.com/search?q=${encodeURIComponent(keyword)}&src=typed_query&f=user`;
+      spaNavigate(`https://x.com/search?q=${encodeURIComponent(keyword)}&src=typed_query&f=user`);
       await sleep(3000);
       await waitForElement(SELECTORS.userCell, 10000);
 
@@ -240,7 +256,7 @@
     if (!STRATEGY.ACTIONS.LIKE) return;
     log('📍 Phase 2: Timeline Engagement', 'info');
 
-    window.location.href = 'https://x.com/home';
+    spaNavigate('https://x.com/home');
     await sleep(3000);
 
     let scrolls = 0;
@@ -279,7 +295,7 @@
       ?.textContent?.match(/@(\w+)/)?.[1];
     
     if (username) {
-      window.location.href = `https://x.com/${username}/following`;
+      spaNavigate(`https://x.com/${username}/following`);
       await sleep(3000);
 
       const expiredSet = new Set(expired);
