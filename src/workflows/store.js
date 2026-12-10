@@ -195,9 +195,47 @@ class FileStore {
 // Prisma Store (when available)
 // ============================================================================
 
+// Workflows and runs started without a signed-in user (CLI, MCP, the engine)
+// are filed under this owner. Operation.userId is a required foreign key to
+// User, so the row has to exist before the first ownerless write. Its username
+// holds a ':' so no sign-up (/^[a-zA-Z0-9_]+$/) or X handle can ever claim it,
+// and it has no password, so nobody can sign in as it.
+const SYSTEM_OWNER_ID = 'system';
+const SYSTEM_OWNER_USERNAME = 'xactions:system';
+
+/** One pending or finished owner check per Prisma client, shared by every store on it. */
+const systemOwnerReady = new WeakMap();
+
+function ensureSystemOwner(prisma) {
+  let ready = systemOwnerReady.get(prisma);
+  if (!ready) {
+    ready = prisma.user
+      .upsert({
+        where: { id: SYSTEM_OWNER_ID },
+        update: {},
+        create: { id: SYSTEM_OWNER_ID, username: SYSTEM_OWNER_USERNAME },
+      })
+      .catch((err) => {
+        // Another process created it between our read and insert: it exists now.
+        if (err?.code === 'P2002') return;
+        systemOwnerReady.delete(prisma);
+        throw err;
+      });
+    systemOwnerReady.set(prisma, ready);
+  }
+  return ready;
+}
+
 class PrismaStore {
   constructor(prisma) {
     this._prisma = prisma;
+  }
+
+  /** The owner to write: the record's own, or the system owner once it exists. */
+  async _ownerOf(record) {
+    if (record.userId && record.userId !== SYSTEM_OWNER_ID) return record.userId;
+    await ensureSystemOwner(this._prisma);
+    return SYSTEM_OWNER_ID;
   }
 
   async saveWorkflow(workflow) {
@@ -225,7 +263,7 @@ class PrismaStore {
           type: 'workflow_definition',
           status: workflow.enabled !== false ? 'active' : 'inactive',
           config: JSON.stringify(workflow),
-          userId: workflow.userId || 'system',
+          userId: await this._ownerOf(workflow),
           createdAt: new Date(),
         },
       });
@@ -305,7 +343,7 @@ class PrismaStore {
       config: JSON.stringify(run),
       result: run.result ? JSON.stringify(run.result) : null,
       error: run.error || null,
-      userId: run.userId || 'system',
+      userId: await this._ownerOf(run),
       startedAt: run.startedAt ? new Date(run.startedAt) : null,
       completedAt: run.completedAt ? new Date(run.completedAt) : null,
     };
