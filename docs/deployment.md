@@ -1,6 +1,6 @@
 # Deployment Guide
 
-> Deploy XActions anywhere — Cloudflare, Railway, Fly.io, Render, Docker, or self-host. All free tiers supported.
+> Deploy XActions anywhere: Cloudflare, Railway, Fly.io, Render, Docker, Floo, or self-host. All free tiers supported.
 
 ## Architecture
 
@@ -42,6 +42,7 @@ You can deploy them together (Docker, Fly.io, Railway) or split them across serv
 | **Render** | ✅ | ✅ | 750 hrs/mo web | `render.yaml` |
 | **Docker** | ✅ | ✅ | Free (self-host) | `docker-compose.yml` |
 | **Coolify** | ✅ | ✅ | Free (self-host) | `docker-compose.coolify.yml` |
+| **Floo** | ❌ | ✅ | 7-day free trial | `deploy/floo/README.md` |
 
 **Recommended combo (what xactions.app runs today):** Cloudflare Pages (static site + dashboard) + Google Cloud Run (`xactions-api`, backed by Cloud SQL Postgres and a shared Memorystore Redis instance). Railway, Fly, and Render remain fully supported for self-hosters who prefer them.
 
@@ -241,6 +242,33 @@ Free: 750 hours/month web services, free PostgreSQL (90 days), static sites.
 All environment variables are auto-configured via the blueprint.
 
 > **Note:** Render's free PostgreSQL expires after 90 days. Either recreate or upgrade to $7/mo.
+
+---
+
+## Floo (Backend)
+
+[Floo](https://getfloo.com) runs production web apps for agents: hosting,
+managed Postgres, sign-in, scheduled jobs, file storage, secrets, and logs,
+managed through its MCP server and API. There is no Floo config file to
+maintain in this repo; your agent drives the deploy.
+
+### Deploy
+
+1. Add the Floo MCP server (`https://api.getfloo.com/mcp`, Streamable HTTP,
+   OAuth or `Authorization: Bearer` with your Floo API key) to your agent.
+   Setup: https://getfloo.com/docs/guides/mcp
+2. Ask the agent to create a Floo app for the XActions API from this repo
+   (`api/server.js`, health check `/api/health`, port `3001`), provision
+   managed Postgres, and set its connection string as `DATABASE_URL`.
+3. Set `JWT_SECRET` and `SESSION_SECRET` (`openssl rand -hex 32` each) and
+   `NODE_ENV=production` as app secrets/env, then deploy.
+
+Floo does not provide Redis, so the Bull job queue needs an external Redis:
+set `REDIS_URL` to one (a free Upstash instance works, as in the Render
+notes above). The API boots and serves reads without it; queued jobs wait.
+
+Full walkthrough, including the MCP config snippet and the env table:
+[deploy/floo/README.md](../deploy/floo/README.md).
 
 ---
 

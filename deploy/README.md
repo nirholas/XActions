@@ -1,6 +1,6 @@
 # Deploying XActions
 
-XActions ships configs for seven platforms. That is generous, and it is also how
+XActions ships configs for several platforms. That is generous, and it is also how
 `railway.json` and `railway.toml` ended up saying the same thing twice while
 `nixpacks.toml` describes a build nothing currently runs. This page is the picker:
 which file is live on which platform, and which are inert until you change something.
@@ -15,7 +15,7 @@ Two different things, and most confusion here comes from mixing them up:
 |---|---|---|
 | What it is | Express server, `api/server.js`: REST, jobs, Socket.io | Static pages under `site/` and `dashboard/` |
 | Needs | PostgreSQL, Redis, a `JWT_SECRET` | nothing at runtime |
-| Deploy with | Railway, Fly, Render, Docker, Cloud Run | Cloudflare Pages or Workers |
+| Deploy with | Railway, Fly, Render, Docker, Cloud Run, Floo | Cloudflare Pages or Workers |
 
 Neither is required to use XActions. The CLI, the library and the MCP server all run
 locally with no server at all.
@@ -30,6 +30,7 @@ locally with no server at all.
 | Render | `render.yaml` | connect the repo in Render |
 | Google Cloud Run | `deploy/gcp/cloudbuild-api.yaml` | `deploy/gcp/provision-api.sh` |
 | Coolify | `docker-compose.coolify.yml` | point Coolify at the repo |
+| Floo | `deploy/floo/README.md` | ask your agent, via the Floo MCP server |
 
 ### Railway, and which of its four files wins
 
