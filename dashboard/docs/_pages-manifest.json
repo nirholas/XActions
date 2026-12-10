@@ -9,7 +9,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/FEATURE_INVENTORY.md",
-    "minutes": 56
+    "minutes": 58
   },
   {
     "slug": "growth_strategy",
@@ -285,7 +285,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/browser-scripts.md",
-    "minutes": 59
+    "minutes": 29
   },
   {
     "slug": "bulk-operations",
@@ -1538,7 +1538,7 @@
   {
     "slug": "growth-automation",
     "title": "Growth Automation",
-    "description": "Browser console scripts for X/Twitter. Each runs on its own. Paste browser/core.js first to share its config, selectors, utilities and rate limiting across script…",
+    "description": "Browser console scripts for X/Twitter. Always paste src/automation/core.js first -- it provides shared config, selectors, utilities, and rate limiting.",
     "section": "Agent Skills",
     "icon": "🎯",
     "urlPath": "/docs/skills/growth-automation",
@@ -1898,7 +1898,7 @@
   {
     "slug": "growth-automation-supporting-scripts",
     "title": "Supporting Automation Scripts",
-    "description": "Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require browser/core.js pasted first.",
+    "description": "All require src/automation/core.js pasted first.",
     "section": "Skill References",
     "icon": "📚",
     "urlPath": "/docs/skills/growth-automation-supporting-scripts",
@@ -2241,7 +2241,7 @@
     "outSubdir": "project",
     "priority": 0.5,
     "sourcePath": "CHANGELOG.md",
-    "minutes": 104
+    "minutes": 102
   },
   {
     "slug": "roadmap",
@@ -2365,15 +2365,15 @@
   },
   {
     "slug": "scripts",
-    "title": "scripts/",
-    "description": "Build, check and maintenance tools for this repository, run with Node.",
+    "title": "Chrome DevTools Console Scripts",
+    "description": "This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.",
     "section": "Extensions & Plugins",
     "icon": "🔌",
     "urlPath": "/docs/extras/scripts",
     "outSubdir": "extras",
     "priority": 0.5,
     "sourcePath": "scripts/README.md",
-    "minutes": 2
+    "minutes": 3
   },
   {
     "slug": "v310-launch-content",

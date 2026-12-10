@@ -221,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -271,16 +271,16 @@
 <td><code>xactions persona status &lt;id&gt;</code></td>
 </tr>
 <tr>
-<td>Browser console (full-featured)</td>
-<td><code>browser/algorithmBuilder.js</code></td>
+<td>Browser console (with core.js)</td>
+<td><code>src/automation/algorithmBuilder.js</code></td>
 </tr>
 <tr>
 <td>Browser console (standalone)</td>
-<td><code>browser/thoughtLeaderCultivator.js</code></td>
+<td><code>scripts/thoughtLeaderCultivator.js</code></td>
 </tr>
 <tr>
 <td>Browser console (algorithm trainer)</td>
-<td><code>browser/algorithmTrainer.js</code></td>
+<td><code>src/automation/algorithmTrainer.js</code></td>
 </tr>
 <tr>
 <td>Persona Engine (Node.js module)</td>
@@ -311,8 +311,8 @@ await startAlgorithmBuilder({
 });
 </code></pre>
 <p>Comments and posts are written by free models (no key needed). Optional free-tier keys (<code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) add capacity.</p>
-<h2 id="algorithm-trainer----browseralgorithmtrainerjs">Algorithm Trainer -- <code>browser/algorithmTrainer.js</code></h2>
-<p>Browser console script for manual training sessions. Requires <code>browser/core.js</code> pasted first.</p>
+<h2 id="algorithm-trainer----srcautomationalgorithmtrainerjs">Algorithm Trainer -- <code>src/automation/algorithmTrainer.js</code></h2>
+<p>Browser console script for manual training sessions. Requires <code>src/automation/core.js</code> pasted first.</p>
 <h3 id="training-phases-cycles-through-all-8">Training Phases (cycles through all 8)</h3>
 <ol>
 <li>Search top tweets for niche keywords</li>
@@ -367,8 +367,8 @@ await startAlgorithmBuilder({
 <h3 id="established-account-pivoting-niches">Established account pivoting niches</h3>
 <ol>
 <li>Aggressively engage with new niche content for 1-2 weeks</li>
-<li>Use <code>browser/algorithmTrainer.js</code> on <code>active</code> intensity</li>
-<li>Unfollow accounts from the old niche gradually with <code>browser/smartUnfollow.js</code></li>
+<li>Use <code>src/automation/algorithmTrainer.js</code> on <code>active</code> intensity</li>
+<li>Unfollow accounts from the old niche gradually with <code>src/automation/smartUnfollow.js</code></li>
 <li>The algorithm typically adjusts within 3-7 days of consistent signals</li>
 </ol>
 <h3 id="running-247-with-llm">Running 24/7 with LLM</h3>
@@ -408,7 +408,7 @@ await startAlgorithmBuilder({
 <h2 id="notes">Notes</h2>
 <ul>
 <li>Browser scripts require navigating to x.com first</li>
-<li><code>algorithmTrainer.js</code> requires pasting <code>browser/core.js</code> first; <code>algorithmBuilder.js</code> uses it when present and runs without it</li>
+<li><code>algorithmBuilder.js</code> and <code>algorithmTrainer.js</code> require pasting <code>src/automation/core.js</code> first</li>
 <li><code>thoughtLeaderCultivator.js</code> is standalone (no dependencies)</li>
 <li>Default engagement strategy: 1-3s delays between actions</li>
 <li>Fresh accounts should start with conservative strategy for 1-2 weeks</li>

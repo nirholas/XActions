@@ -250,9 +250,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -3115,19 +3115,189 @@ bookmarks and DMs need a session.</p>
 <hr>
 <h2 id="8-devtools-console-scripts">8. DevTools Console Scripts</h2>
 <blockquote>
-<p><code>browser/</code> holds 208 browser console scripts you paste into DevTools on x.com,
-one file per tool, listed in <code>browser/index.json</code>. The old paths in <code>scripts/</code>,
-<code>scripts/twitter/</code> and <code>src/automation/</code> are generated copies of them.
+<p><code>scripts/</code> holds 95 browser console scripts you paste into DevTools on x.com,
+and <code>scripts/twitter/</code> holds 110 standalone <code>.js</code> variants of the same ideas.
 The full catalogue with a description and the page each one runs on is
 generated from the script headers themselves into
 <a href="/docs/guides/browser-scripts">browser-scripts.md</a> by <code>npm run docs:scripts</code>. A
-hand-kept list of a hundred files is a list that is wrong within a month.</p>
-<p>The tools that used to exist only in <code>scripts/twitter/</code> (blacklist, whitelist,
-filter manager, rate limiter, the like, comment and interact-by scripts, the
-scraper toolbox and the rest) each have a <code>browser/</code> file now. To find where
-an old file name went, search <code>browser/index.json</code> for it: every script lists
-the old paths it replaces under <code>aliases</code>.</p>
+hand-kept list of a hundred files is a list that is wrong within a month, so
+this section covers only what is unique to <code>scripts/twitter/</code>.</p>
 </blockquote>
+<h3 id="81-scripts-unique-to-scriptstwitter-not-in-browser">8.1 Scripts UNIQUE to <code>scripts/twitter/</code> (not in <code>browser/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>File</th>
+<th>What It Does</th>
+<th>Page Required</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>blacklist.js</code> (293 lines)</td>
+<td>Manage a blacklist: users to never follow/like/RT</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>whitelist.js</code> (270 lines)</td>
+<td>Manage a whitelist: protected users to never unfollow/block</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>filter-manager.js</code> (394 lines)</td>
+<td>Configure filters (follower count, age, language, bio keywords, verified, default pic, tweet count)</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>rate-limiter.js</code> (388 lines)</td>
+<td>Rate limiting utility: tracks actions per hour/day, enforces quotas, cooldowns</td>
+<td>Any (paste first)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>block-by-keywords.js</code> (203 lines)</td>
+<td>Block users with specific keywords in their bio</td>
+<td>Followers/following page</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>block-by-ratio.js</code> (235 lines)</td>
+<td>Block accounts by follower/following ratio (spam detection)</td>
+<td><code>x.com/USERNAME/followers</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>comment-by-hashtag.js</code> (289 lines)</td>
+<td>Search hashtags and auto-comment with custom messages</td>
+<td><code>x.com</code> (logged in)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>comment-by-location.js</code> (348 lines)</td>
+<td>Search by location and auto-comment on matching tweets</td>
+<td><code>x.com</code> (logged in)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>interact-by-hashtag.js</code> (315 lines)</td>
+<td>Like + RT + follow users posting with specific hashtags</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>interact-by-place.js</code> (267 lines)</td>
+<td>Like + follow users from specific locations (great for local business)</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>interact-by-users.js</code> (321 lines)</td>
+<td>Full interaction suite for target users: like, reply, RT, follow</td>
+<td>Any x.com page</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>interact-with-likers.js</code> (258 lines)</td>
+<td>Follow users who liked specific tweets (competitor audience building)</td>
+<td>Tweet likes page</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>like-by-feed.js</code> (277 lines)</td>
+<td>Auto-like tweets from home timeline</td>
+<td><code>x.com/home</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>like-by-hashtag.js</code> (265 lines)</td>
+<td>Auto-like tweets containing specific hashtags</td>
+<td>Search page</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>like-by-location.js</code> (296 lines)</td>
+<td>Auto-like tweets from specific geographic locations (uses <code>near:</code> operator)</td>
+<td><code>x.com</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>like-by-user.js</code> (328 lines)</td>
+<td>Auto-like all tweets from a specific user&#39;s profile</td>
+<td><code>x.com/USERNAME</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>like-user-replies.js</code> (357 lines)</td>
+<td>Auto-like replies/comments on a specific tweet</td>
+<td>Tweet page (<code>x.com/user/status/xxx</code>)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>find-fake-followers.js</code> (359 lines)</td>
+<td>Advanced fake/bot follower detection with scoring system</td>
+<td><code>x.com/USERNAME/followers</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>followers-growth-tracker.js</code> (278 lines)</td>
+<td>Track follower growth over time with historical data in localStorage</td>
+<td>Any profile page</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>profile-stats.js</code> (308 lines)</td>
+<td>Comprehensive profile statistics dashboard</td>
+<td>Any profile page</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>unlike-old.js</code> (246 lines)</td>
+<td>Unlike tweets older than N days</td>
+<td><code>x.com/USERNAME/likes</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>leave-community.js</code> (123 lines)</td>
+<td>Leave a specific community by ID</td>
+<td>Community page</td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>update-banner.js</code> (161 lines)</td>
+<td>Helper for updating profile banner image</td>
+<td><code>x.com/USERNAME</code></td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>update-bio.js</code> (147 lines)</td>
+<td>Update profile bio text</td>
+<td><code>x.com/settings/profile</code></td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>update-profile-picture.js</code> (162 lines)</td>
+<td>Helper for updating profile picture</td>
+<td><code>x.com/USERNAME</code></td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>scrape-profile-posts.js</code> (887 lines)</td>
+<td>Advanced tweet scraper with filtering, analytics, multi-format export</td>
+<td>Any profile page</td>
+</tr>
+<tr>
+<td>27</td>
+<td><code>scraper-toolbox.js</code> (1765 lines)</td>
+<td>Interactive scraper control panel: GraphQL capture (exact counts, full long-post text, follower counts), reply-to-parent linking with in-page parent fetching, quoted-post context, Retry on rate limits, start/pause/stop, live filters, user exclusions, 5 export formats + clipboard</td>
+<td>Any timeline (profile, search, list, likes, bookmarks, home)</td>
+</tr>
+</tbody></table>
+<h3 id="82-scripts-that-mirror-browser-features-shared-as-standalone-versions">8.2 Scripts that MIRROR <code>browser/</code> features (shared as standalone versions)</h3>
+<p><code>unfollow-everyone.js</code>, <code>unfollow-non-followers.js</code>, <code>unfollow-with-log.js</code>, <code>smart-unfollow.js</code>, <code>detect-unfollowers.js</code>, <code>monitor-account.js</code>, <code>continuous-monitor.js</code>, <code>new-followers-alert.js</code>, <code>auto-liker.js</code>, <code>auto-commenter.js</code>, <code>follow-engagers.js</code>, <code>follow-target-users.js</code>, <code>keyword-follow.js</code>, <code>protect-active-users.js</code>, <code>growth-suite.js</code>, <code>multi-account.js</code>, <code>audit-followers.js</code>, <code>block-bots.js</code>, <code>mass-block.js</code>, <code>mass-unblock.js</code>, <code>mass-unmute.js</code>, <code>mute-by-keywords.js</code>, <code>report-spam.js</code>, <code>clear-all-bookmarks.js</code>, <code>clear-all-likes.js</code>, <code>clear-all-retweets.js</code>, <code>leave-all-communities.js</code>, <code>join-communities.js</code>, <code>send-direct-message.js</code>, <code>backup-account.js</code>, <code>best-time-to-post.js</code>, <code>competitor-analysis.js</code>, <code>engagement-analytics.js</code>, <code>hashtag-analytics.js</code>, <code>bookmark-exporter.js</code>, <code>thread-unroller.js</code>, <code>video-downloader.js</code>, <code>viral-tweets-scraper.js</code>, <code>link-scraper.js</code></p>
 <hr>
 <h2 id="9-skills-reference-skills">9. Skills Reference (<code>skills/</code>)</h2>
 <p>50 skills, one directory each, following the
@@ -3806,7 +3976,7 @@ number that no longer matches the tree.</p>
     </article>
 
     <div class="page-meta">
-      <span>56 min read</span>
+      <span>58 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/FEATURE_INVENTORY.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20v5.0.0%3A%20Complete%20Feature%20Inventory" target="_blank" rel="noopener">Report a problem</a>
     </div>

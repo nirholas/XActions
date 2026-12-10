@@ -221,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -256,7 +256,7 @@
 </thead>
 <tbody><tr>
 <td>Export bookmarks (full metadata)</td>
-<td><code>browser/bookmarkExporter.js</code></td>
+<td><code>scripts/scrapeBookmarks.js</code></td>
 <td><code>x.com/i/bookmarks</code></td>
 </tr>
 <tr>
@@ -276,7 +276,7 @@
 </tr>
 </tbody></table>
 <h2 id="scrape-bookmarks">Scrape Bookmarks</h2>
-<p><strong>File:</strong> <code>browser/bookmarkExporter.js</code></p>
+<p><strong>File:</strong> <code>scripts/scrapeBookmarks.js</code></p>
 <p>Scrolls through your bookmarks and exports all posts with full metadata: text, author, engagement metrics, media URLs, external links, hashtags, and mentions. Exports as JSON, CSV, or both.</p>
 <h3 id="how-to-use">How to Use</h3>
 <ol>
@@ -384,7 +384,7 @@
 <li>1.5s scroll delay between pagination cycles</li>
 <li>0.8–2.2s delay between individual removals (gaussian randomized)</li>
 <li>Rate limit detection via <code>[data-testid=&quot;toast&quot;]</code> with 60s cooldown</li>
-<li><strong>Clearing is irreversible</strong> — export first with <code>browser/bookmarkExporter.js</code></li>
+<li><strong>Clearing is irreversible</strong> — export first with <code>scripts/scrapeBookmarks.js</code></li>
 </ul>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>

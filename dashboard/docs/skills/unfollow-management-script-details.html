@@ -180,9 +180,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -231,7 +231,7 @@
 <p>Same non-follower detection as <code>unfollowback.js</code> but collects usernames and auto-downloads a <code>.txt</code> log file when complete. Useful for record-keeping before mass unfollowing.</p>
 <p><strong>Output:</strong> Downloaded <code>unfollowed-nonfollowers-TIMESTAMP.txt</code> file + console summary.</p>
 <h2 id="smartunfollowjs">smartUnfollow.js</h2>
-<p><strong>Requires:</strong> Nothing. It uses <code>browser/core.js</code> when that is pasted first.</p>
+<p><strong>Requires:</strong> Paste <code>src/automation/core.js</code> first.</p>
 <p>Uses follow timestamps from <code>keywordFollow.js</code> to only unfollow users who haven&#39;t followed you back within a configurable grace period. Supports a whitelist to protect VIP accounts.</p>
 <p><strong>Config:</strong></p>
 <ul>

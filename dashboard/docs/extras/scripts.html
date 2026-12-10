@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>scripts/ — XActions Docs</title>
-<meta name="description" content="Build, check and maintenance tools for this repository, run with Node.">
-<meta name="keywords" content="xactions, twitter automation, x automation, free, open source, scripts, scripts/, extensions &amp; plugins">
+<title>Chrome DevTools Console Scripts — XActions Docs</title>
+<meta name="description" content="This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.">
+<meta name="keywords" content="xactions, twitter automation, x automation, free, open source, scripts, chrome, devtools, console, extensions &amp; plugins">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="color-scheme" content="light dark">
 
 <meta property="og:type" content="article">
-<meta property="og:title" content="scripts/ — XActions">
-<meta property="og:description" content="Build, check and maintenance tools for this repository, run with Node.">
+<meta property="og:title" content="Chrome DevTools Console Scripts — XActions">
+<meta property="og:description" content="This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.">
 <meta property="og:url" content="https://xactions.app/docs/extras/scripts">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
-<meta name="twitter:title" content="scripts/ — XActions">
-<meta name="twitter:description" content="Build, check and maintenance tools for this repository, run with Node.">
+<meta name="twitter:title" content="Chrome DevTools Console Scripts — XActions">
+<meta name="twitter:description" content="This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/extras/scripts">
@@ -37,8 +37,8 @@
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
-  "headline": "scripts/ — XActions Docs",
-  "description": "Build, check and maintenance tools for this repository, run with Node.",
+  "headline": "Chrome DevTools Console Scripts — XActions Docs",
+  "description": "This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.",
   "url": "https://xactions.app/docs/extras/scripts",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -47,7 +47,7 @@
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "mainEntityOfPage": "https://xactions.app/docs/extras/scripts",
   "articleSection": "Extensions & Plugins",
-  "keywords": "xactions, twitter automation, x automation, free, open source, scripts, scripts/, extensions & plugins"
+  "keywords": "xactions, twitter automation, x automation, free, open source, scripts, chrome, devtools, console, extensions & plugins"
 }
 </script>
 <script type="application/ld+json">
@@ -58,7 +58,7 @@
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
     { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://xactions.app/docs" },
     { "@type": "ListItem", "position": 3, "name": "Extensions & Plugins", "item": "https://xactions.app/docs" },
-    { "@type": "ListItem", "position": 4, "name": "scripts/", "item": "https://xactions.app/docs/extras/scripts" }
+    { "@type": "ListItem", "position": 4, "name": "Chrome DevTools Console Scripts", "item": "https://xactions.app/docs/extras/scripts" }
   ]
 }
 </script>
@@ -177,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts" aria-current="page">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts" aria-current="page">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -193,121 +193,242 @@
 
   <main class="content" id="main">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="https://xactions.app">Home</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Docs</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Extensions &amp; Plugins</a> <span aria-hidden="true">›</span> <span>scripts/</span>
+      <a href="https://xactions.app">Home</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Docs</a> <span aria-hidden="true">›</span> <a href="https://xactions.app/docs">Extensions &amp; Plugins</a> <span aria-hidden="true">›</span> <span>Chrome DevTools Console Scripts</span>
     </nav>
 
     <span class="eyebrow">🔌 Extensions &amp; Plugins</span>
 
     <article class="prose">
-<h1 id="scripts">scripts/</h1>
-<p>Build, check and maintenance tools for this repository, run with Node.</p>
-<p><strong>Looking for a console script to paste into DevTools on x.com?</strong> They live in
-<a href="https://github.com/nirholas/XActions/tree/main/browser"><code>browser/</code></a>, one file per tool, and
-<a href="https://github.com/nirholas/XActions/blob/main/browser/index.json"><code>browser/index.json</code></a> lists every one with its title,
-the page to run it on, whether it changes your account, and its options. The
-catalog with descriptions is <a href="/docs/guides/browser-scripts"><code>docs/browser-scripts.md</code></a>.</p>
-<h2 id="the-js-console-scripts-here-are-copies">The <code>.js</code> console scripts here are copies</h2>
-<p>Console scripts used to live in four places: <code>browser/</code>, this folder,
-<code>scripts/twitter/</code> and <code>src/automation/</code>. The same tool often existed in two or
-three of them with different code. Each tool now has one source,
-<code>browser/&lt;id&gt;.js</code>, and every old path is kept as a generated copy of it so a
-raw GitHub URL someone saved still pastes and runs. A copy&#39;s first line says:</p>
-<pre><code class="language-js">// GENERATED FILE: a copy of browser/unfollowEveryone.js, written by scripts/build-script-manifest.mjs. ...
-</code></pre>
-<p>Do not edit a copy; the next build overwrites it. Edit the <code>browser/</code> file,
-then:</p>
-<pre><code class="language-bash">npm run browser:build   # rewrite browser/index.json and every copy
-npm run browser:check   # fail if either is stale (part of npm run docs:check)
-</code></pre>
-<p>Each script lists the old paths it replaces in its <code>@aliases</code> header tag. To
-find which file a copy comes from, read its first line or search
-<code>browser/index.json</code> for the path.</p>
-<h2 id="what-is-here">What is here</h2>
+<h1 id="-chrome-devtools-console-scripts">🛠️ Chrome DevTools Console Scripts</h1>
+<p>This folder contains ready-to-use scripts that you can copy-paste directly into Chrome DevTools Console to perform various automation tasks.</p>
+<h2 id="-whats-in-this-folder">📋 What&#39;s in This Folder?</h2>
 <table>
 <thead>
 <tr>
-<th>File</th>
-<th>What it does</th>
+<th>Folder</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>build-script-manifest.mjs</code></td>
-<td>Builds <code>browser/index.json</code> from the header and <code>CONFIG</code> of each <code>browser/</code> script, and writes the legacy copies</td>
-</tr>
-<tr>
-<td><code>build-browser-scripts-doc.mjs</code></td>
-<td>The catalog in <code>docs/browser-scripts.md</code>, from the manifest</td>
-</tr>
-<tr>
-<td><code>build-script-pages.js</code></td>
-<td>The <code>/scripts/&lt;slug&gt;</code> pages on xactions.app, from the manifest, with redirects for old file names</td>
-</tr>
-<tr>
-<td><code>build-toolkit.mjs</code></td>
-<td><code>scripts/twitter/xactions-command-center.js</code>, the one-paste palette of every standalone script</td>
-</tr>
-<tr>
-<td><code>build-ask-index.mjs</code>, <code>build-ask-actions.mjs</code></td>
-<td>The Ask XActions search index and action catalog</td>
-</tr>
-<tr>
-<td><code>audit-docs.mjs</code></td>
-<td>Dead links, stale counts and missing references in the docs</td>
-</tr>
-<tr>
-<td><code>check-*.mjs</code>, <code>sync-*.mjs</code></td>
-<td>Release, site, endpoint and registry checks, and the syncs they rely on</td>
-</tr>
-<tr>
-<td><code>build-*.js</code>, <code>build-*.mjs</code></td>
-<td>Site, docs, bundle and package builds</td>
-</tr>
-<tr>
-<td><code>lib/</code></td>
-<td>Helpers shared by the tools above</td>
+<td><code>twitter/</code></td>
+<td>Scripts for Twitter/X automation (scraping, data extraction)</td>
 </tr>
 <tr>
 <td><code>templates/</code></td>
-<td>A starting point for a new console script</td>
-</tr>
-<tr>
-<td><code>twitter/</code></td>
-<td>The command center (<code>_command-center-shell.js</code> and its generated bundle) and generated copies of <code>browser/</code> scripts</td>
+<td>Template files for creating your own scripts</td>
 </tr>
 </tbody></table>
-<h2 id="writing-a-new-console-script">Writing a new console script</h2>
-<p>Put it in <code>browser/</code>, not here. Start from
-<a href="https://github.com/nirholas/XActions/blob/main/scripts/templates/script-template.js"><code>templates/script-template.js</code></a> and give the
-first doc block these tags, one per line:</p>
-<pre><code class="language-js">// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
-/**
- * @name        myScript.js
- * @title       My Script
- * @description One sentence on what it does.
- * @category    cleanup
- * @page        x.com/&lt;you&gt;/following
- * @writes      true
- */
-</code></pre>
-<p><code>@category</code> is one of the ids in <code>browser/index.json</code> under <code>categories</code>.
-<code>@page</code> is the x.com page to run it on, with <code>&lt;you&gt;</code>, <code>&lt;username&gt;</code>, <code>&lt;id&gt;</code> or
-<code>&lt;query&gt;</code> placeholders and alternatives joined by <code>or</code>. Keep every option in
-a <code>CONFIG</code> object literal; a <code>dryRun</code> key there marks the script as supporting
-a dry run. Then run <code>npm run browser:build</code>.</p>
+<h2 id="-how-to-use-these-scripts">🚀 How to Use These Scripts</h2>
+<h3 id="step-1-open-the-target-website">Step 1: Open the Target Website</h3>
+<p>Navigate to the website where you want to run the script (e.g., <code>twitter.com/username</code> for Twitter scripts).</p>
+<h3 id="step-2-open-chrome-devtools">Step 2: Open Chrome DevTools</h3>
+<ul>
+<li><strong>Windows/Linux:</strong> Press <code>F12</code> or <code>Ctrl + Shift + I</code></li>
+<li><strong>Mac:</strong> Press <code>Cmd + Option + I</code></li>
+</ul>
+<h3 id="step-3-go-to-console-tab">Step 3: Go to Console Tab</h3>
+<p>Click on the &quot;Console&quot; tab in DevTools.</p>
+<h3 id="step-4-paste-and-run">Step 4: Paste and Run</h3>
+<ol>
+<li>Copy the entire script from this folder</li>
+<li>Paste it into the Console</li>
+<li>Press <code>Enter</code> to run</li>
+</ol>
+<h3 id="step-5-follow-console-output">Step 5: Follow Console Output</h3>
+<p>Watch the console for progress messages and results!</p>
+<h2 id="-important-security-warning">⚠️ Important Security Warning</h2>
+<blockquote>
+<p><strong>Only run scripts from sources you trust!</strong></p>
+<p>Malicious scripts can steal your data, compromise your accounts, or perform unwanted actions. Always:</p>
+<ul>
+<li>Read and understand what a script does before running it</li>
+<li>Only use scripts from trusted sources</li>
+<li>Never paste scripts from random websites or strangers</li>
+</ul>
+</blockquote>
+<h2 id="-available-scripts">📁 Available Scripts</h2>
+<h3 id="twitterx-scripts-twitter">Twitter/X Scripts (<code>twitter/</code>)</h3>
+<h4 id="-unfollow--cleanup">🗑️ Unfollow &amp; Cleanup</h4>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unfollow-everyone.js</code></td>
+<td>Mass unfollow all accounts you follow</td>
+</tr>
+<tr>
+<td><code>unfollow-non-followers.js</code></td>
+<td>Unfollow accounts that don&#39;t follow you back</td>
+</tr>
+<tr>
+<td><code>unfollow-with-log.js</code></td>
+<td>Unfollow with a downloadable log of all actions</td>
+</tr>
+<tr>
+<td><code>smart-unfollow.js</code></td>
+<td>Time-based smart unfollow for non-followers after grace period</td>
+</tr>
+<tr>
+<td><code>leave-all-communities.js</code></td>
+<td>Leave all X Communities you&#39;ve joined</td>
+</tr>
+</tbody></table>
+<h4 id="-monitoring--tracking">👀 Monitoring &amp; Tracking</h4>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>detect-unfollowers.js</code></td>
+<td>Compare follower snapshots to detect who unfollowed you</td>
+</tr>
+<tr>
+<td><code>monitor-account.js</code></td>
+<td>Track any account&#39;s follower/following changes</td>
+</tr>
+<tr>
+<td><code>continuous-monitor.js</code></td>
+<td>Auto-refresh monitoring with browser notifications</td>
+</tr>
+<tr>
+<td><code>new-followers-alert.js</code></td>
+<td>New follower alerts with welcome message templates</td>
+</tr>
+</tbody></table>
+<h4 id="-automation">🤖 Automation</h4>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>auto-liker.js</code></td>
+<td>Auto-like tweets with keyword/user filtering</td>
+</tr>
+<tr>
+<td><code>auto-commenter.js</code></td>
+<td>Auto-comment on target user&#39;s posts</td>
+</tr>
+<tr>
+<td><code>follow-engagers.js</code></td>
+<td>Follow likers/retweeters of specific posts</td>
+</tr>
+<tr>
+<td><code>follow-target-users.js</code></td>
+<td>Follow followers/following of target accounts</td>
+</tr>
+<tr>
+<td><code>keyword-follow.js</code></td>
+<td>Follow users from keyword search results</td>
+</tr>
+<tr>
+<td><code>protect-active-users.js</code></td>
+<td>Find engaged users to protect from unfollow</td>
+</tr>
+</tbody></table>
+<h4 id="-analytics">� Analytics</h4>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tweet-price-correlation.js</code></td>
+<td>Correlate founder tweets with token price movements (CoinGecko/GeckoTerminal)</td>
+</tr>
+</tbody></table>
+<h4 id="-scrapers">�📊 Scrapers</h4>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>scrape-profile-posts.js</code></td>
+<td>Advanced tweet scraper with filtering, analytics, multi-format export</td>
+</tr>
+<tr>
+<td><code>viral-tweets-scraper.js</code></td>
+<td>Find top-performing viral tweets by engagement</td>
+</tr>
+<tr>
+<td><code>link-scraper.js</code></td>
+<td>Extract all links shared by a specific user</td>
+</tr>
+<tr>
+<td><code>bookmark-exporter.js</code></td>
+<td>Export all your bookmarks to JSON and CSV</td>
+</tr>
+<tr>
+<td><code>thread-unroller.js</code></td>
+<td>Save Twitter threads as markdown, text, or JSON</td>
+</tr>
+<tr>
+<td><code>video-downloader.js</code></td>
+<td>Download videos from any X/Twitter post</td>
+</tr>
+</tbody></table>
+<h3 id="templates-templates">Templates (<code>templates/</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>script-template.js</code></td>
+<td>Boilerplate template for creating new DevTools scripts</td>
+</tr>
+</tbody></table>
+<h2 id="-tips">💡 Tips</h2>
+<ul>
+<li><strong>Rate Limiting:</strong> Most scripts include delays to avoid triggering rate limits</li>
+<li><strong>Console Logs:</strong> Scripts use emoji prefixes for easy reading (🚀 start, ✅ success, ❌ error)</li>
+<li><strong>Data Export:</strong> Scripts typically offer multiple export options (JSON download, clipboard copy)</li>
+<li><strong>Scrolling:</strong> Twitter scripts auto-scroll to load more content</li>
+</ul>
+<h2 id="-creating-your-own-scripts">🔧 Creating Your Own Scripts</h2>
+<p>Check out <code>templates/script-template.js</code> for a starting point. Follow the patterns established there for:</p>
+<ul>
+<li>Header comments with usage instructions</li>
+<li>Progress logging</li>
+<li>Error handling</li>
+<li>Data export options</li>
+</ul>
+<h2 id="-related-resources">📚 Related Resources</h2>
+<ul>
+<li><a href="https://github.com/nirholas/XActions/tree/main/docs">XActions Documentation</a></li>
+<li><a href="https://github.com/nirholas/XActions/tree/main/src">Browser Console Scripts (src/)</a></li>
+<li><a href="/docs/guides/agents">AGENTS.md</a> - Selector references and patterns</li>
+</ul>
 <hr>
 <p><em>Part of the <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions">XActions</a> toolkit by <a target="_blank" rel="noopener noreferrer" href="https://x.com/nichxbt">@nichxbt</a></em></p>
 
     </article>
 
     <div class="page-meta">
-      <span>2 min read</span>
+      <span>3 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/scripts/README.md" target="_blank" rel="noopener">Edit this page</a>
-      <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20scripts%2F" target="_blank" rel="noopener">Report a problem</a>
+      <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Chrome%20DevTools%20Console%20Scripts" target="_blank" rel="noopener">Report a problem</a>
     </div>
 
     <nav class="page-nav" aria-label="Previous and next">
-      <a class="page-nav__link" href="/docs/extras/integrations-n8n"><span class="page-nav__dir">← Previous</span><span class="page-nav__title">n8n-nodes-xactions</span></a>
-      <a class="page-nav__link page-nav__link--next" href="/docs/extras/extension"><span class="page-nav__dir">Next →</span><span class="page-nav__title">XActions Browser Extension</span></a>
+      <span></span>
+      <a class="page-nav__link page-nav__link--next" href="/docs/extras/examples"><span class="page-nav__dir">Next →</span><span class="page-nav__title">Examples</span></a>
     </nav>
 
     <div class="callout">

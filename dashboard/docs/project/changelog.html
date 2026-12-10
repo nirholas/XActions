@@ -177,9 +177,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -221,15 +221,7 @@
 </li>
 <li><p><strong>The comment generator (<code>xactions engage</code>, <code>xactions reputation</code>, <code>x_engage</code>, <code>/api/ai/writer/comment</code>) defaults to provider <code>free</code>.</strong> Your own key for OpenRouter, OpenAI, xAI, Anthropic, Ollama or a custom endpoint still works when you name one. Its OpenRouter default is now <code>openrouter/free</code>, and its direct-Anthropic default is <code>claude-haiku-5-5</code> (the retired <code>claude-3-5-haiku-latest</code> before). The browser extension&#39;s LLM proxy defaults match.</p>
 </li>
-<li><p><strong>Every browser console script has one file, in <code>browser/</code>.</strong> The same tool used to live in up to four places (<code>browser/</code>, <code>scripts/</code>, <code>scripts/twitter/</code> and <code>src/automation/</code>) with different code, so &quot;the unfollow script&quot; meant several scripts that disagreed. 97 duplicate groups were merged into one canonical <code>browser/&lt;id&gt;.js</code> each, keeping the version that did more and porting every option, filter, export and stop control only another copy had; 61 single-copy scripts moved in. That makes 208 scripts. What was decided for each tool is in <a href="https://github.com/nirholas/XActions/blob/main/docs/audits/2026-11-27-browser-script-merge.md">docs/audits/2026-11-27-browser-script-merge.md</a>.</p>
-<ul>
-<li><strong>Old paths still work.</strong> All 247 old paths are now generated copies of their canonical file, with a first line naming the source, so a raw GitHub URL you saved still pastes and runs the current script. Edit the <code>browser/</code> file, never a copy.</li>
-<li><strong>Safer defaults where copies disagreed.</strong> Every old path now runs the canonical file, so where one copy dry-ran, asked for confirmation, capped the run or waited longer, the canonical file does too. For example <code>bulkDeleteTweets</code> caps a run at 10 deletes, <code>unfollowback</code>, <code>unlikeAllPosts</code>, <code>massUnblock</code>, <code>massUnmute</code>, <code>autoRepost</code> and <code>algorithmBuilder</code> start in dry run, and <code>unfollowEveryone</code> asks before a live run. Set the option back in <code>CONFIG</code> to get the old behaviour.</li>
-<li><strong>The <code>src/automation/</code> scripts no longer need <code>core.js</code>.</strong> Their canonical files use <code>window.XActions.Core</code> when it is pasted first and built-in helpers when it is not. Six scripts still need it (<code>actions</code>, <code>algorithmTrainer</code>, <code>controlPanel</code>, <code>customerService</code>, <code>quotaSupervisor</code>, <code>sessionLogger</code>); the manifest marks them.</li>
-<li><strong>Fixed while merging:</strong> scripts that moved between pages by setting <code>location.href</code> (followEngagers, keywordFollow, protectActiveUsers, the growth suite, massBlock&#39;s list mode) reloaded the page and ended themselves after the first navigation; they now navigate in-app. protectActiveUsers saved its list under a key smartUnfollow never read. unfollowback recorded accounts as processed during a dry run, so a live run after a preview skipped them. sendDirectMessage matched handles by substring and could message <code>johnny</code> when asked for <code>john</code>.</li>
-<li><strong>The command center bundles every standalone script</strong> (202, up from 110), with titles, categories and pages from the manifest.</li>
-<li><strong>Script pages and Ask read the manifest.</strong> Old script URLs such as <code>/scripts/delete-tweets</code> redirect to the page for the script that replaced them.</li>
-</ul>
+<li><p><strong>Every browser console script copy is back.</strong> The 2026-11-27 merge that folded the 97 tools living in two to four of <code>browser/</code>, <code>scripts/</code>, <code>scripts/twitter/</code> and <code>src/automation/</code> into one <code>browser/&lt;id&gt;.js</code> each is undone on <code>main</code>: each of those paths runs its own code again instead of a generated copy of the merged file, and the 97 files the merge added to <code>browser/</code> are gone. <code>browser/index.json</code> again describes the 129 scripts in <code>browser/</code> and <code>src/automation/</code>. The merged tree, with every change made since, lives on the <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/tree/consolidated"><code>consolidated</code></a> branch.</p>
 </li>
 </ul>
 <h3 id="security">Security</h3>
@@ -295,7 +287,7 @@
 </li>
 <li><p><strong>A failed command points at the report.</strong> Any CLI command that exits non-zero ends with one line on stderr suggesting <code>xactions doctor --report</code>. Usage errors do not get it. An error no command caught now prints its message instead of an unhandled-rejection stack (set <code>DEBUG=1</code> for the stack).</p>
 </li>
-<li><p><strong><code>browser/index.json</code>, one manifest of every browser console script.</strong> Each entry has the id, title, description, category, path, the x.com page to run it on, whether it changes your account, whether it supports a dry run and its default, whether it needs <code>core.js</code> first, its <code>CONFIG</code> options with type, default and comment, and the old paths it replaces. It is built from each script&#39;s header tags and <code>CONFIG</code> object by <code>npm run browser:build</code> (<a href="https://github.com/nirholas/XActions/blob/main/scripts/build-script-manifest.mjs"><code>scripts/build-script-manifest.mjs</code></a>), and <code>npm run browser:check</code>, now part of <code>npm run docs:check</code>, fails on a stale manifest, a drifted copy, a missing header tag, or a console script added outside <code>browser/</code>. The docs catalog, the script pages, the command center, Ask, and the scripts API (<code>GET /api/scripts</code> now includes each script&#39;s title, category, page and whether it writes) all read it. Covered by <a href="https://github.com/nirholas/XActions/blob/main/tests/scripts/scriptManifest.test.js"><code>tests/scripts/scriptManifest.test.js</code></a> and <a href="https://github.com/nirholas/XActions/blob/main/tests/api/scriptManifest.test.js"><code>tests/api/scriptManifest.test.js</code></a>.</p>
+<li><p><strong><code>browser/index.json</code> describes every browser console script</strong> (129: <code>browser/</code> and the console scripts in <code>src/automation/</code>): title, description, category, the page to run it on, whether it writes, its dry-run switch and default, whether it needs <code>core.js</code>, and each <code>CONFIG</code> option with its type and default. It is generated from the scripts by <code>node scripts/build-script-manifest.mjs</code>, and <code>npm run docs:check</code> fails when it drifts.</p>
 </li>
 <li><p><strong>An optional lane for the official X API v2.</strong> Users with their own developer credentials can now reach every operation in X&#39;s published OpenAPI document (274 operations in 23 areas, spec 2.175) by operation id. Nothing in the no-key lane depends on it. Docs: <a href="/docs/x-api/readme">docs/x-api/README.md</a>.</p>
 <ul>
@@ -893,7 +885,7 @@ environments without Cloudflare access</li>
     </article>
 
     <div class="page-meta">
-      <span>104 min read</span>
+      <span>102 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/CHANGELOG.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Changelog" target="_blank" rel="noopener">Report a problem</a>
     </div>

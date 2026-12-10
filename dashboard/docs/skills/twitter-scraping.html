@@ -221,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -333,87 +333,87 @@ await browser.close();
 </tr>
 <tr>
 <td>Scrape followers</td>
-<td><code>browser/scrapeFollowers.js</code></td>
+<td><code>scripts/scrapeFollowers.js</code></td>
 <td><code>x.com/USER/followers</code></td>
 </tr>
 <tr>
 <td>Scrape following</td>
-<td><code>browser/scrapeFollowing.js</code></td>
+<td><code>scripts/scrapeFollowing.js</code></td>
 <td><code>x.com/USER/following</code></td>
 </tr>
 <tr>
 <td>Scrape profile</td>
-<td><code>browser/scrapeProfile.js</code></td>
+<td><code>scripts/scrapeProfile.js</code></td>
 <td>User profile</td>
 </tr>
 <tr>
 <td>Scrape search</td>
-<td><code>browser/scrapeSearch.js</code></td>
+<td><code>scripts/scrapeSearch.js</code></td>
 <td>Search results</td>
 </tr>
 <tr>
 <td>Scrape hashtag</td>
-<td><code>browser/scrapeHashtag.js</code></td>
+<td><code>scripts/scrapeHashtag.js</code></td>
 <td><code>x.com/hashtag/TAG</code></td>
 </tr>
 <tr>
 <td>Scrape likes</td>
-<td><code>browser/scrapeLikes.js</code></td>
+<td><code>scripts/scrapeLikes.js</code></td>
 <td><code>x.com/USER/likes</code></td>
 </tr>
 <tr>
 <td>Scrape likers</td>
-<td><code>browser/scrapeLikers.js</code></td>
+<td><code>scripts/scrapeLikers.js</code></td>
 <td>Any tweet</td>
 </tr>
 <tr>
 <td>Scrape replies</td>
-<td><code>browser/scrapeReplies.js</code></td>
+<td><code>scripts/scrapeReplies.js</code></td>
 <td>Any tweet</td>
 </tr>
 <tr>
 <td>Scrape media</td>
-<td><code>browser/scrapeMedia.js</code></td>
+<td><code>scripts/scrapeMedia.js</code></td>
 <td>User media tab</td>
 </tr>
 <tr>
 <td>Scrape DMs</td>
-<td><code>browser/scrapeDMs.js</code></td>
+<td><code>scripts/scrapeDMs.js</code></td>
 <td><code>x.com/messages</code></td>
 </tr>
 <tr>
 <td>Scrape notifications</td>
-<td><code>browser/scrapeNotifications.js</code></td>
+<td><code>scripts/scrapeNotifications.js</code></td>
 <td><code>x.com/notifications</code></td>
 </tr>
 <tr>
 <td>Scrape list</td>
-<td><code>browser/scrapeList.js</code></td>
+<td><code>scripts/scrapeList.js</code></td>
 <td>Any X List</td>
 </tr>
 <tr>
 <td>Scrape bookmarks</td>
-<td><code>browser/bookmarkExporter.js</code></td>
+<td><code>scripts/scrapeBookmarks.js</code></td>
 <td><code>x.com/i/bookmarks</code></td>
 </tr>
 <tr>
 <td>Export to CSV</td>
-<td><code>browser/exportToCSV.js</code></td>
+<td><code>scripts/exportToCSV.js</code></td>
 <td>After any scrape</td>
 </tr>
 <tr>
 <td>Link scraper</td>
-<td><code>browser/linkScraper.js</code></td>
+<td><code>scripts/linkScraper.js</code></td>
 <td>Any timeline</td>
 </tr>
 <tr>
 <td>Quote retweets</td>
-<td><code>browser/scrapeRetweeters.js</code></td>
+<td><code>scripts/scrapeQuoteRetweets.js</code></td>
 <td>Any tweet</td>
 </tr>
 </tbody></table>
 <h2 id="interactive-browser-toolbox-recommended-for-console-scraping">Interactive browser toolbox (recommended for console scraping)</h2>
-<p>For paste-in-console scraping, prefer <code>browser/scraperToolbox.js</code>: an on-page
+<p>For paste-in-console scraping, prefer <code>scripts/twitter/scraper-toolbox.js</code>: an on-page
 control panel (start/pause/stop, live filters, user exclusions, keyword rules) that
 captures X&#39;s own GraphQL responses, so counts are exact integers and long posts are
 untruncated. Exports JSON/CSV/Markdown/TXT/HTML and copies to clipboard. Works on any

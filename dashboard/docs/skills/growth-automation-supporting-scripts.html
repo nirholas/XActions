@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Supporting Automation Scripts — XActions Docs</title>
-<meta name="description" content="Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require browser/core.js pasted first.">
+<meta name="description" content="All require src/automation/core.js pasted first.">
 <meta name="keywords" content="xactions, twitter automation, x automation, free, open source, growth, automation, supporting, scripts, skill references">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="Supporting Automation Scripts — XActions">
-<meta property="og:description" content="Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require browser/core.js pasted first.">
+<meta property="og:description" content="All require src/automation/core.js pasted first.">
 <meta property="og:url" content="https://xactions.app/docs/skills/growth-automation-supporting-scripts">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
 <meta name="twitter:title" content="Supporting Automation Scripts — XActions">
-<meta name="twitter:description" content="Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require browser/core.js pasted first.">
+<meta name="twitter:description" content="All require src/automation/core.js pasted first.">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/skills/growth-automation-supporting-scripts">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Supporting Automation Scripts — XActions Docs",
-  "description": "Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require browser/core.js pasted first.",
+  "description": "All require src/automation/core.js pasted first.",
   "url": "https://xactions.app/docs/skills/growth-automation-supporting-scripts",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -180,9 +180,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -203,18 +203,18 @@
 
     <article class="prose">
 <h1 id="supporting-automation-scripts">Supporting Automation Scripts</h1>
-<p>Quota Supervisor, Session Logger, Customer Service Bot and the Actions Library require <code>browser/core.js</code> pasted first. Multi-Account Manager, Protect Active Users and Link Scraper run standalone and use core.js when it is present.</p>
-<h2 id="quota-supervisor--browserquotasupervisorjs">Quota Supervisor — <code>browser/quotaSupervisor.js</code></h2>
+<p>All require <code>src/automation/core.js</code> pasted first.</p>
+<h2 id="quota-supervisor--srcautomationquotasupervisorjs">Quota Supervisor — <code>src/automation/quotaSupervisor.js</code></h2>
 <p>Rate limiting supervisor. Enforces hourly and daily quotas per action type (follow, like, unfollow, etc.). Includes stochastic variance and automatic sleep behavior when limits are approached. <strong>Paste before other automation scripts</strong> for safety.</p>
-<h2 id="session-logger--browsersessionloggerjs">Session Logger — <code>browser/sessionLogger.js</code></h2>
+<h2 id="session-logger--srcautomationsessionloggerjs">Session Logger — <code>src/automation/sessionLogger.js</code></h2>
 <p>Tracks all automation actions with timestamps. Generates summary reports. Exports data to JSON or CSV. Useful for measuring automation effectiveness and auditing.</p>
-<h2 id="multi-account-manager--browsermultiaccountjs">Multi-Account Manager — <code>browser/multiAccount.js</code></h2>
+<h2 id="multi-account-manager--srcautomationmultiaccountjs">Multi-Account Manager — <code>src/automation/multiAccount.js</code></h2>
 <p>Manages multiple X accounts with rotation. Tracks account status: active, paused, limited, or suspended. Rotates between accounts to distribute actions.</p>
-<h2 id="customer-service-bot--browsercustomerservicejs">Customer Service Bot — <code>browser/customerService.js</code></h2>
+<h2 id="customer-service-bot--srcautomationcustomerservicejs">Customer Service Bot — <code>src/automation/customerService.js</code></h2>
 <p>Monitors mentions and DMs for incoming messages. Auto-responds using configurable response templates. Supports business hours configuration (only responds during set hours).</p>
-<h2 id="protect-active-users--browserprotectactiveusersjs">Protect Active Users — <code>browser/protectActiveUsers.js</code></h2>
+<h2 id="protect-active-users--srcautomationprotectactiveusersjs">Protect Active Users — <code>src/automation/protectActiveUsers.js</code></h2>
 <p>Scans your posts for users who actively engage (like, retweet, reply). Adds them to a protected list that <code>smartUnfollow.js</code> respects — prevents unfollowing your most engaged followers.</p>
-<h2 id="actions-library--browseractionsjs">Actions Library — <code>browser/actions.js</code></h2>
+<h2 id="actions-library--srcautomationactionsjs">Actions Library — <code>src/automation/actions.js</code></h2>
 <p>Complete DOM actions library (~2100 lines). Provides namespaced functions:</p>
 <ul>
 <li><code>XActions.tweet.post()</code>, <code>XActions.tweet.like()</code>, <code>XActions.tweet.retweet()</code></li>
@@ -223,7 +223,7 @@
 <li><code>XActions.bookmark.add()</code></li>
 </ul>
 <p>Used internally by other automation scripts. Can also be used standalone after pasting <code>core.js</code>.</p>
-<h2 id="link-scraper--browserlinkscraperjs">Link Scraper — <code>browser/linkScraper.js</code></h2>
+<h2 id="link-scraper--srcautomationlinkscraperjs">Link Scraper — <code>src/automation/linkScraper.js</code></h2>
 <p>Extracts all links shared by a user from their timeline. Filters by domain. Auto-downloads results as a file.</p>
 
     </article>

@@ -221,9 +221,9 @@
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Extensions &amp; Plugins</div>
+      <a class="sidebar__link" href="/docs/extras/scripts">Chrome DevTools Console Scripts</a>
       <a class="sidebar__link" href="/docs/extras/examples">Examples</a>
       <a class="sidebar__link" href="/docs/extras/integrations-n8n">n8n-nodes-xactions</a>
-      <a class="sidebar__link" href="/docs/extras/scripts">scripts/</a>
       <a class="sidebar__link" href="/docs/extras/extension">XActions Browser Extension</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-excel">XActions Excel Plugin</a>
       <a class="sidebar__link" href="/docs/extras/src-plugins-google-sheets">XActions Google Sheets Plugin</a>
@@ -294,7 +294,7 @@ and present the peak, not just the average: one post at 92 among four clean ones
 averages to 18, and reporting only that contradicts the grade the same report
 gives.</p>
 <h2 id="browser-script-with-the-shareable-score-card">Browser script (with the shareable score card)</h2>
-<p><strong>File:</strong> <code>browser/reputationAudit.js</code> — full guide: <code>docs/reputation-audit.md</code></p>
+<p><strong>File:</strong> <code>scripts/reputationAudit.js</code> — full guide: <code>docs/reputation-audit.md</code></p>
 <p>The only surface that renders the downloadable/copyable PNG score card.</p>
 <h3 id="how-to-use">How to use</h3>
 <ol>
@@ -310,7 +310,7 @@ what got flagged (its own dry run, off by default)</li>
 <ul>
 <li>Scanning only reads and scores. Nothing is touched until Cleanup runs, and
 that starts in dry run.</li>
-<li>Cleanup reuses the same verified-delete logic as <code>browser/searchSweep.js</code>
+<li>Cleanup reuses the same verified-delete logic as <code>scripts/searchSweep.js</code>
 and only ever touches the account&#39;s own posts.</li>
 <li>The card downloads as a 1200x675 PNG (X&#39;s own card ratio) or copies straight
 to the clipboard to paste into a new post.</li>
