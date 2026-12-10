@@ -5,15 +5,14 @@
  * ============================================================
  *
  * @name        audienceDemographics.js
- * @title       Audience Demographics
- * @description Profile your followers by niche, verification, avatar and bio quality, bot likelihood and top bio keywords, with a JSON export.
- * @category    analytics
- * @page        x.com/<you>/followers
- * @writes      false
- * @aliases     scripts/audienceDemographics.js
+ * @description Analyze your followers' demographics by scraping
+ *              visible profile data: bio keywords, locations,
+ *              account age, verified status, engagement level,
+ *              and content niches. Builds a comprehensive
+ *              audience profile without API access.
  * @author      nichxbt (https://x.com/nichxbt)
  * @version     1.0.0
- * @date        2026-11-26
+ * @date        2026-02-24
  * @repository  https://github.com/nirholas/XActions
  *
  * ============================================================
@@ -21,7 +20,7 @@
  *
  * 1. Go to: https://x.com/YOUR_USERNAME/followers
  * 2. Open DevTools Console (F12)
- * 3. Paste browser/audienceDemographics.js and run
+ * 3. Paste and run
  * 4. Auto-scrolls to collect follower data
  * ============================================================
  */

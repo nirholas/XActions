@@ -5,15 +5,12 @@
  * ============================================================
  *
  * @name        accountHealthMonitor.js
- * @title       Account Health Monitor
- * @description Score your account from 0 to 100 across engagement, profile, content, growth and risk, with recommendations.
- * @category    analytics
- * @page        x.com/<you>
- * @writes      false
- * @aliases     scripts/accountHealthMonitor.js
+ * @description Comprehensive health check for your X/Twitter account.
+ *              Generates a composite health score (0–100) across
+ *              engagement, growth, content quality, and risk factors.
  * @author      nichxbt (https://x.com/nichxbt)
  * @version     1.0.0
- * @date        2026-11-26
+ * @date        2026-02-24
  * @repository  https://github.com/nirholas/XActions
  *
  * ============================================================

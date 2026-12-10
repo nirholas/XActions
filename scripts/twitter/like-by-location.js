@@ -1,17 +1,11 @@
-// GENERATED FILE: a copy of browser/likeByLocation.js, written by scripts/build-script-manifest.mjs. Edit browser/likeByLocation.js instead, then run: npm run browser:build
 // Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
 /**
  * ============================================
  * 📍 Like By Location - XActions
  * ============================================
  * 
- * @name        likeByLocation.js
- * @description Like posts from specific geographic locations.
- * @title       Like by Location
- * @category    engage
- * @page        x.com/search?q=<query>&f=live
- * @writes      true
- * @aliases     scripts/twitter/like-by-location.js
+ * @name         like-by-location
+ * @description  Automatically like tweets from specific geographic locations
  * @author       nichxbt
  * @version      1.0.0
  * @date         2026-01-26
@@ -105,7 +99,7 @@
         window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
         return;
       }
-    } catch { /* fall through to a full page load below */ }
+    } catch (e) {}
     window.location.href = url;
   };
 

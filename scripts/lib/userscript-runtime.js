@@ -274,7 +274,7 @@ export function currentValue(option, saved) {
 export function collectSettings(entries) {
   const values = {};
   for (const { option, input } of entries) {
-    if ((option.default === undefined || option.source !== undefined) && typeof input === 'string' && input.trim() === '') continue;
+    if (option.default === undefined && typeof input === 'string' && input.trim() === '') continue;
     const parsed = parseOptionInput(option, input);
     if (option.default !== undefined && encodeConfig({ v: parsed }) === encodeConfig({ v: option.default })) continue;
     values[option.name] = parsed;
@@ -421,7 +421,7 @@ function button(doc, text, primary, onClick) {
  *
  * @param {Window} win
  * @param {object} gm
- * @param {{id: string, title: string, config: Array<{name: string, type: string, default?: unknown, source?: string, description?: string}>}} tool
+ * @param {{id: string, title: string, config: Array<{name: string, type: string, default?: unknown, expression?: string, description?: string}>}} tool
  */
 export function openSettings(win, gm, tool) {
   const doc = win.document;
@@ -441,7 +441,7 @@ export function openSettings(win, gm, tool) {
     if (option.description) row.append(el(doc, 'div', { color: '#8b98a5', fontSize: '13px' }, [option.description]));
 
     if (!EDITABLE_TYPES.includes(option.type)) {
-      row.append(el(doc, 'code', { color: '#8b98a5' }, [`${option.source ?? ''} (fixed in the script)`]));
+      row.append(el(doc, 'code', { color: '#8b98a5' }, [`${option.expression ?? ''} (fixed in the script)`]));
       dialog.body.append(row);
       continue;
     }
@@ -461,7 +461,7 @@ export function openSettings(win, gm, tool) {
       input = doc.createElement('input');
       input.type = 'text';
       input.value = value;
-      if (option.type === 'number' && option.source) input.placeholder = option.source;
+      if (option.type === 'number' && option.expression) input.placeholder = option.expression;
     }
     if (option.type !== 'boolean') {
       Object.assign(input.style, {

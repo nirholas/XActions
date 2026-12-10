@@ -26,7 +26,6 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(readFileSync(join(ROOT, 'browser/index.json'), 'utf8'));
 const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-const tools = manifest.scripts.filter((s) => s.id !== 'core');
 const byId = new Map(manifest.scripts.map((s) => [s.id, s]));
 const EXPECTED_GRANTS = ['GM_getValue', 'GM_registerMenuCommand', 'GM_setValue', 'GM_unregisterMenuCommand', 'unsafeWindow'];
 
@@ -75,7 +74,7 @@ afterAll(() => {
 describe('build output', () => {
   it('writes one file per manifest entry plus the combined one, all valid JavaScript', () => {
     const files = readdirSync(outDir).sort();
-    expect(files).toEqual([...tools.map((s) => `${s.id}.user.js`), 'xactions.user.js'].sort());
+    expect(files).toEqual([...manifest.scripts.map((s) => `${s.id}.user.js`), 'xactions.user.js'].sort());
     for (const file of files) {
       expect(() => new vm.Script(readFileSync(join(outDir, file), 'utf8'), { filename: file })).not.toThrow();
     }
@@ -117,10 +116,8 @@ describe('build output', () => {
   });
 
   it('inlines core.js only for scripts that need it', () => {
-    expect(byId.get('quotaSupervisor').needsCore).toBe(true);
-    expect(byId.get('autoLiker').needsCore).toBe(false);
-    expect(read('quotaSupervisor')).toContain('window.XActions.Core = (() => {');
-    expect(read('autoLiker')).not.toContain('window.XActions.Core = (() => {');
+    expect(byId.get('autoLiker').needsCore).toBe(true);
+    expect(read('autoLiker')).toContain('window.XActions.Core = (() => {');
     expect(read('unfollowback')).not.toContain('window.XActions.Core = (() => {');
   });
 
@@ -141,7 +138,7 @@ describe('never runs on load', () => {
       expect(page.w.document.body.innerHTML, id).toBe(page.bodyBefore);
       expect(page.w.XActions, id).toBeUndefined();
       if (id === 'xactions') {
-        expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${tools.length} tools)`]);
+        expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${manifest.count} tools)`]);
       } else {
         const entry = byId.get(id);
         expect(page.captions()[0], id).toMatch(new RegExp(`^(▶|⚠) Run `));
@@ -159,7 +156,7 @@ describe('a write script', () => {
     page.w.confirm = (text) => { asked = text; return false; };
     page.click('▶ Run Unfollow Non-Followers');
     expect(asked).toContain('acts on your account');
-    expect(asked).toContain('Dry run is ON');
+    expect(asked).toContain('Dry run is OFF');
     expect(page.logs).toEqual([]);
   });
 });
@@ -172,10 +169,10 @@ describe('settings', () => {
     page.click('⚙ Settings');
     let root = page.dialog();
     const field = (name) => root.querySelector(`[name="${name}"]`);
-    expect(field('dryRun').checked).toBe(true);
+    expect(field('dryRun').checked).toBe(false);
     expect(field('maxUnfollows').value).toBe('');
     expect(field('maxUnfollows').placeholder).toBe('Infinity');
-    field('dryRun').checked = false;
+    field('dryRun').checked = true;
     field('maxEmptyScrolls').value = '1';
     field('scrollDelay').value = '5';
     field('exportOnComplete').checked = false;
@@ -184,21 +181,21 @@ describe('settings', () => {
     expect(page.dialog()).toBeUndefined();
 
     expect(decodeConfig(page.store.get('config:unfollowback'))).toEqual({
-      dryRun: false, maxEmptyScrolls: 1, scrollDelay: 5, exportOnComplete: false, whitelist: ['nichxbt', 'friend'],
+      dryRun: true, maxEmptyScrolls: 1, scrollDelay: 5, exportOnComplete: false, whitelist: ['nichxbt', 'friend'],
     });
 
     page.click('⚙ Settings');
     root = page.dialog();
-    expect(field('dryRun').checked).toBe(false);
+    expect(field('dryRun').checked).toBe(true);
     expect(field('whitelist').value).toBe('nichxbt\nfriend');
     [...root.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click();
 
     let asked = null;
-    page.w.confirm = (text) => { asked = text; return false; };
+    page.w.confirm = (text) => { asked = text; return true; };
     page.click('▶ Run');
-    expect(asked).toContain('Dry run is OFF');
+    expect(asked).toContain('Dry run is ON');
     await wait(50);
-    expect(page.logs).toEqual([]);
+    expect(page.logs.join('\n')).toContain('YES (preview only)');
   });
 
   it('rejects input that does not fit the option and keeps the form open', () => {
@@ -234,7 +231,7 @@ describe('settings', () => {
     expect(parseOptionInput({ name: 'u', type: 'null', default: null }, '  ')).toBeNull();
     expect(collectSettings([
       { option: num, input: '3' },
-      { option: { name: 'max', type: 'number', source: 'Infinity' }, input: '' },
+      { option: { name: 'max', type: 'number', expression: 'Infinity' }, input: '' },
       { option: { name: 'b', type: 'boolean', default: false }, input: true },
     ])).toEqual({ b: true });
   });
@@ -243,11 +240,11 @@ describe('settings', () => {
 describe('wrong-page warning', () => {
   it('shows in the menu, follows navigation, and is repeated before a run', async () => {
     const page = load('unfollowback', 'https://x.com/home');
-    expect(page.captions()[0]).toBe('⚠ Run Unfollow Non-Followers (wrong page: open x.com/<you>/following)');
+    expect(page.captions()[0]).toBe('⚠ Run Unfollow Non-Followers (wrong page: open x.com/*/following)');
     let asked = null;
     page.w.confirm = (text) => { asked = text; return false; };
     page.click('⚠ Run');
-    expect(asked).toContain('expects x.com/<you>/following, and this is x.com/home');
+    expect(asked).toContain('expects x.com/*/following, and this is x.com/home');
     expect(asked).toContain('Run it anyway?');
 
     page.w.history.pushState({}, '', '/nichxbt/following');
@@ -272,12 +269,13 @@ describe('wrong-page warning', () => {
 
 describe('core and the combined userscript', () => {
   it('installs core.js before a script that needs it', async () => {
-    const page = load('quotaSupervisor', 'https://x.com/home');
+    const page = load('autoLiker', 'https://x.com/home', { 'config:autoLiker': encodeConfig({ MAX_LIKES: 0, MAX_SCROLL_DEPTH: 0 }) });
     page.w.confirm = () => true;
     page.click('▶ Run');
     await wait(50);
     expect(page.w.XActions.Core).toBeDefined();
     expect(page.errors.join('\n')).not.toContain('Core module not loaded');
+    expect(page.logs.join('\n')).toContain('Done! Liked 0 tweets');
   });
 
   it('puts every tool behind one picker', () => {
@@ -285,7 +283,7 @@ describe('core and the combined userscript', () => {
     page.click('▶ XActions');
     const root = page.dialog();
     const rows = [...root.querySelectorAll('[data-search]')];
-    expect(rows.length).toBe(tools.length);
+    expect(rows.length).toBe(manifest.count);
     const filter = root.querySelector('input[type="search"]');
     filter.value = 'unfollow non';
     filter.dispatchEvent(new page.w.Event('input'));

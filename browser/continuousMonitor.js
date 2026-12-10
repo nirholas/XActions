@@ -1,52 +1,24 @@
 // Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
-/**
- * @name        continuousMonitor.js
- * @title       Continuous Monitor
- * @description Re-check a followers or following list on a timer and alert you to every follow and unfollow.
- * @category    monitor
- * @page        x.com/<username>/followers or x.com/<username>/following
- * @writes      false
- * @aliases     scripts/continuousMonitor.js, scripts/twitter/continuous-monitor.js
- * @author      nichxbt (https://x.com/nichxbt)
- * @version     1.1.0
- * @date        2026-11-26
- * @repository  https://github.com/nirholas/XActions
- *
- * HOW TO USE:
- * 1. Go to https://x.com/USERNAME/followers (or /following)
- * 2. Open Developer Console (Ctrl+Shift+J or Cmd+Option+J)
- * 3. Paste browser/continuousMonitor.js and press Enter
- * 4. Leave the tab open: it will check periodically and alert you!
- *
- * To stop: stopXActionsMonitor() (or window.stopMonitor()). Pasting the
- * script again replaces the running monitor instead of stacking a second one.
- */
-
+// ContinuousMonitor.js — Auto-refresh monitoring for followers/following changes
+// https://github.com/nirholas/XActions
+//
+// HOW TO USE:
+// 1. Go to https://x.com/USERNAME/followers (or /following)
+// 2. Open Developer Console (Ctrl+Shift+J or Cmd+Option+J)
+// 3. Paste this script and press Enter
+// 4. Leave the tab open — it will check periodically and alert you!
+//
 // CONFIGURATION (edit these values):
-// `var` (not `const`): DevTools keeps top-level lexical bindings alive across
-// separate console pastes, so a `const` here throws "already been declared"
-// the second time this script is pasted in the same tab.
-var CONFIG = {
-  CHECK_INTERVAL_MINUTES: 30,    // How often to check (each check scrolls the whole list)
+const CONFIG = {
+  CHECK_INTERVAL_MINUTES: 5,     // How often to check (default: 5 min)
   ENABLE_NOTIFICATIONS: true,    // Browser notifications (you'll be prompted)
   ENABLE_SOUND: true,           // Play sound on changes
   AUTO_SCROLL: true,            // Auto-scroll to load all users
-  SCROLL_DELAY: 1500,           // Wait after each scroll while loading users (ms)
-  MAX_SCROLLS: 0,               // Max scrolls per check (0 = until the list stops growing)
-  MAX_RETRIES: 3,               // Stop scrolling after this many scrolls with no new users
 };
 
 (() => {
   const STORAGE_PREFIX = 'xactions_continuous_';
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-  // Re-pasting the script must not stack a second timer on top of a still-running
-  // one: that would double (then triple, ...) every check and every notification.
-  if (typeof window.stopXActionsMonitor === 'function') {
-    try { window.stopXActionsMonitor(); } catch (e) { /* ignore */ }
-  } else if (typeof window.stopMonitor === 'function') {
-    try { window.stopMonitor(); } catch (e) { /* ignore */ }
-  }
 
   // Parse page info
   const path = window.location.pathname;
@@ -59,28 +31,19 @@ var CONFIG = {
   }
 
   const pageType = isFollowersPage ? 'followers' : 'following';
-  const rawTargetUser = path.split('/')[1];
-  const targetUser = rawTargetUser.toLowerCase();
+  const targetUser = path.split('/')[1].toLowerCase();
   const storageKey = `${STORAGE_PREFIX}${targetUser}_${pageType}`;
-  // Older versions keyed the snapshot by the handle as typed in the URL.
-  const legacyStorageKey = `${STORAGE_PREFIX}${rawTargetUser}_${pageType}`;
 
   // Request notification permission
   if (CONFIG.ENABLE_NOTIFICATIONS && 'Notification' in window) {
-    if (Notification.permission === 'default') {
-      console.log('🔔 Requesting notification permission...');
-    }
-    Notification.requestPermission().then(permission => {
-      if (permission === 'granted') console.log('✅ Notifications enabled');
-      else console.log('⚠️ Notifications denied: changes will only show in the console');
-    }).catch(() => {});
+    Notification.requestPermission();
   }
 
   const notify = (title, body) => {
     console.log(`🔔 ${title}: ${body}`);
     
-    if (CONFIG.ENABLE_NOTIFICATIONS && 'Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, { body, icon: 'https://abs.twimg.com/favicons/twitter.3.ico' });
+    if (CONFIG.ENABLE_NOTIFICATIONS && Notification.permission === 'granted') {
+      new Notification(title, { body, icon: '🐦' });
     }
     
     if (CONFIG.ENABLE_SOUND) {
@@ -105,11 +68,9 @@ var CONFIG = {
     let retries = 0;
 
     if (CONFIG.AUTO_SCROLL) {
-      let scrolls = 0;
-      while (retries < CONFIG.MAX_RETRIES && (!CONFIG.MAX_SCROLLS || scrolls < CONFIG.MAX_SCROLLS)) {
-        scrolls++;
+      while (retries < 3) {
         window.scrollTo(0, document.body.scrollHeight);
-        await sleep(CONFIG.SCROLL_DELAY);
+        await sleep(1500);
 
         document.querySelectorAll('[data-testid="UserCell"]').forEach(cell => {
           const link = cell.querySelector('a[href^="/"]');
@@ -142,12 +103,8 @@ var CONFIG = {
 
   const loadPrevious = () => {
     try {
-      const data = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey);
-      const parsed = data ? JSON.parse(data) : null;
-      if (!parsed || !Array.isArray(parsed.users)) return null;
-      // Snapshots from older versions kept the handle's original case.
-      parsed.users = parsed.users.map(u => String(u).toLowerCase());
-      return parsed;
+      const data = localStorage.getItem(storageKey);
+      return data ? JSON.parse(data) : null;
     } catch (e) {
       return null;
     }
@@ -174,9 +131,6 @@ var CONFIG = {
     };
   };
 
-  // First few handles of a change, for the notification body.
-  const names = (list) => list.slice(0, 3).map(u => '@' + u).join(', ') + (list.length > 3 ? ', ...' : '');
-
   let checkCount = 0;
 
   const runCheck = async () => {
@@ -199,28 +153,26 @@ var CONFIG = {
         
         if (pageType === 'followers') {
           if (removed.length > 0) {
-            notify('👋 Lost Followers', `${removed.length} accounts unfollowed @${targetUser}: ${names(removed)}`);
+            notify('👋 Lost Followers', `${removed.length} accounts unfollowed @${targetUser}`);
             console.log(`🚨 UNFOLLOWED BY: ${removed.map(u => '@' + u).join(', ')}`);
           }
           if (added.length > 0) {
-            notify('🎉 New Followers', `${added.length} new followers for @${targetUser}: ${names(added)}`);
+            notify('🎉 New Followers', `${added.length} new followers for @${targetUser}`);
             console.log(`✨ NEW FOLLOWERS: ${added.map(u => '@' + u).join(', ')}`);
           }
         } else {
           if (removed.length > 0) {
-            notify('👋 Unfollowed', `@${targetUser} unfollowed ${removed.length} accounts: ${names(removed)}`);
+            notify('👋 Unfollowed', `@${targetUser} unfollowed ${removed.length} accounts`);
             console.log(`📤 UNFOLLOWED: ${removed.map(u => '@' + u).join(', ')}`);
           }
           if (added.length > 0) {
-            notify('➕ New Follow', `@${targetUser} followed ${added.length} accounts: ${names(added)}`);
+            notify('➕ New Follow', `@${targetUser} followed ${added.length} accounts`);
             console.log(`📥 FOLLOWED: ${added.map(u => '@' + u).join(', ')}`);
           }
         }
       } else {
         console.log('   No changes detected.');
       }
-    } else {
-      console.log('   📸 First snapshot saved');
     }
 
     saveData(currentUsers);
@@ -241,31 +193,17 @@ var CONFIG = {
 ╚═══════════════════════════════════════════════════════════╝
   `);
 
-  // A scrape can take longer than a short check interval; never let two
-  // checks scroll the page at the same time.
-  let checkRunning = false;
-  const performCheck = async () => {
-    if (checkRunning) return;
-    checkRunning = true;
-    try {
-      await runCheck();
-    } finally {
-      checkRunning = false;
-    }
-  };
-
-  performCheck();
+  runCheck();
 
   // Set up interval
   const intervalMs = CONFIG.CHECK_INTERVAL_MINUTES * 60 * 1000;
-  const intervalId = setInterval(performCheck, intervalMs);
+  const intervalId = setInterval(runCheck, intervalMs);
 
-  // Provide stop function (stopMonitor is the name older versions used)
+  // Provide stop function
   window.stopXActionsMonitor = () => {
     clearInterval(intervalId);
     console.log('\n🛑 Monitoring stopped.');
   };
-  window.stopMonitor = window.stopXActionsMonitor;
 
   console.log('💡 Tip: Run stopXActionsMonitor() to stop monitoring.\n');
 })();

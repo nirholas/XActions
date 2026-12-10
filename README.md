@@ -1506,8 +1506,8 @@ examples/       Runnable programs, from a profile lookup to the MCP draft gate
 prompts/        Prompt library for coding agents
 
 tests/          Vitest suite
-scripts/        Build, docs and maintenance tooling. The console scripts that used
-                to live here and in twitter/ are generated copies of browser/ files
+scripts/        The 95 browser console scripts, plus build, docs and
+                maintenance tooling. twitter/ holds standalone console variants
 config/         Agent, niche and persona configuration
 prisma/         Database schema and migrations
 deploy/         Cloudflare and GCP deployment assets
