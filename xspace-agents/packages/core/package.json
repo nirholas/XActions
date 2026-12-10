@@ -46,7 +46,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=18"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "publishConfig": {
     "access": "public"

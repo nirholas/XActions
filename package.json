@@ -223,7 +223,7 @@
     "x-algorithm"
   ],
   "engines": {
-    "node": ">=22.19"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "files": [
     "src",

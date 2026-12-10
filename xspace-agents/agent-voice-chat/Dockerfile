@@ -1,7 +1,7 @@
 # ============================================================
 # Stage 1: Production dependencies only
 # ============================================================
-FROM node:20-slim AS deps
+FROM node:24-slim AS deps
 WORKDIR /app
 
 # Copy workspace manifests first for layer caching
@@ -16,7 +16,7 @@ RUN npm ci --omit=dev
 # ============================================================
 # Stage 2: Build TypeScript workspace packages
 # ============================================================
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 WORKDIR /app
 
 COPY . .
@@ -25,7 +25,7 @@ RUN npm ci && npm run build:packages
 # ============================================================
 # Stage 3: Production image
 # ============================================================
-FROM node:20-slim AS production
+FROM node:24-slim AS production
 WORKDIR /app
 
 # Install dumb-init for proper PID 1 signal handling

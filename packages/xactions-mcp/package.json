@@ -37,7 +37,7 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=22.19"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "overrides": {
     "zod": "^4.6.7",
