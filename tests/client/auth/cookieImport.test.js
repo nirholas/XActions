@@ -317,7 +317,7 @@ describe('readBrowserCookies', () => {
     const key = crypto.pbkdf2Sync('peanuts', Buffer.from('saltysalt'), 1, 16, 'sha1');
     const iv = Buffer.alloc(16, ' ');
     const encrypt = (plaintext) => {
-      const cipher = crypto.createCipheriv('aes-128-cbc', key, iv);
+      const cipher = crypto.createCipheriv('aes-128-cbc', key, iv); // pq-allow: builds Chromium v10 cookie fixtures, which use AES-128-CBC
       return Buffer.concat([Buffer.from('v10'), cipher.update(Buffer.from(plaintext, 'utf8')), cipher.final()]);
     };
 
@@ -350,7 +350,7 @@ describe('readBrowserCookies', () => {
     const key = crypto.pbkdf2Sync('peanuts', Buffer.from('saltysalt'), 1, 16, 'sha1');
     const iv = Buffer.alloc(16, ' ');
     const encrypt = (plaintext) => {
-      const cipher = crypto.createCipheriv('aes-128-cbc', key, iv);
+      const cipher = crypto.createCipheriv('aes-128-cbc', key, iv); // pq-allow: builds Chromium v10 cookie fixtures, which use AES-128-CBC
       return Buffer.concat([Buffer.from('v10'), cipher.update(Buffer.from(plaintext, 'utf8')), cipher.final()]);
     };
 

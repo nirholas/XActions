@@ -640,7 +640,7 @@ function decryptChromiumValue(encrypted, key) {
   const iv = Buffer.alloc(16, ' ');
   const body = encrypted.slice(3);
   try {
-    const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv);
+    const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv); // pq-allow: Chromium encrypts v10/v11 cookies with AES-128-CBC on macOS and Linux; reading them needs exactly that cipher
     decipher.setAutoPadding(false);
     let decrypted = Buffer.concat([decipher.update(body), decipher.final()]);
 

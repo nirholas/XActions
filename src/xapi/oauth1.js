@@ -68,7 +68,7 @@ export function oauth1Header({ method, url, form, credentials, nonce, timestamp 
   const params = [...Object.entries(oauth), ...u.searchParams.entries(), ...Object.entries(form ?? {})];
   const base = signatureBaseString(method, url, params);
   const key = `${percentEncode(consumerSecret)}&${percentEncode(tokenSecret ?? '')}`;
-  oauth.oauth_signature = crypto.createHmac('sha1', key).update(base).digest('base64');
+  oauth.oauth_signature = crypto.createHmac('sha1', key).update(base).digest('base64'); // pq-allow: X's OAuth 1.0a accepts only HMAC-SHA1 request signing (RFC 5849); HMAC keeps its strength against quantum attacks
 
   return (
     'OAuth ' +

@@ -44,7 +44,7 @@ describe('OAuth 1.0a', () => {
     ];
     const base = signatureBaseString(rfc.method, rfc.url, params);
     const key = `${rfc.credentials.consumerSecret}&${rfc.credentials.tokenSecret}`;
-    expect(crypto.createHmac('sha1', key).update(base).digest('base64')).toBe('MdpQcU8iPSUjWoN/UDMsK2sui9I=');
+    expect(crypto.createHmac('sha1', key).update(base).digest('base64')).toBe('MdpQcU8iPSUjWoN/UDMsK2sui9I='); // pq-allow: checks the OAuth 1.0a HMAC-SHA1 signature X requires
   });
 
   it('builds a header whose signature covers every oauth_* value it sends', () => {
@@ -55,7 +55,7 @@ describe('OAuth 1.0a', () => {
     const { oauth_signature: signature, ...signed } = fields;
     const base = signatureBaseString('GET', rfc.url, [...Object.entries(signed), ['file', 'vacation.jpg'], ['size', 'original']]);
     const key = `${rfc.credentials.consumerSecret}&${rfc.credentials.tokenSecret}`;
-    expect(signature).toBe(crypto.createHmac('sha1', key).update(base).digest('base64'));
+    expect(signature).toBe(crypto.createHmac('sha1', key).update(base).digest('base64')); // pq-allow: checks the OAuth 1.0a HMAC-SHA1 signature X requires
   });
 
   it('percent-encodes the RFC 3986 reserved set', () => {
