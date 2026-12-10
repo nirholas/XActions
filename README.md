@@ -1535,7 +1535,7 @@ npm run cli -- profile elonmusk   # run the CLI from the source tree
 npm run mcp                       # run the MCP server
 ```
 
-Node.js 22.19 or newer is required (`engines.node` is `>=22.19`); CI runs the
+Node.js 22.20 or newer (or 24.5 or newer) is required (`engines.node` is `^22.20.0 || >=24.5.0`); CI runs the
 suite on 22 and 24. Three commands before you open a PR, all of which run in CI:
 
 ```bash

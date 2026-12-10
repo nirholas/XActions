@@ -42,7 +42,9 @@ describe('base image', () => {
 
   it('is on the Node major that engines.node names as its floor', () => {
     const nodeMajor = dockerfile.match(/javascript-node:\d+-(\d+)-/)[1];
-    const floorMajor = pkg.engines.node.match(/>=\s*(\d+)/)[1];
+    // engines.node is a union such as "^22.20.0 || >=24.5.0": the floor is the lowest major in it.
+    const majors = [...pkg.engines.node.matchAll(/\b(\d+)(?:\.\d+){0,2}\b/g)].map((m) => Number(m[1]));
+    const floorMajor = String(Math.min(...majors));
     expect(nodeMajor).toBe(floorMajor);
   });
 

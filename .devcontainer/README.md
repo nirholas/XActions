@@ -15,7 +15,7 @@ Most changes need only the default.
 ## What you get
 
 Both build `Dockerfile`: the maintained `javascript-node` dev container image on
-Node 22 (`engines.node` is `>=22.19`), Debian's Chromium for Puppeteer, and the
+Node 22 (`engines.node` is `^22.20.0 || >=24.5.0`), Debian's Chromium for Puppeteer, and the
 GitHub CLI. After the container is created, `post-create.sh` runs `npm ci`,
 `npx prisma generate` and `npm link`, so `xactions` runs from this checkout in
 any terminal. Each time the editor attaches, `first-run.sh` prints three lines:

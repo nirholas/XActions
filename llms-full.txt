@@ -18,7 +18,7 @@ Three runtime contexts. Code that is correct in one is broken in another:
 
 ## Tech Stack
 
-- **Runtime**: Node.js >= 22.19 (CI runs the suite on 22 and 24), ESM (`"type": "module"`)
+- **Runtime**: Node.js 22.20+ or 24.5+ (`engines.node` is `^22.20.0 || >=24.5.0`; CI runs the suite on 22 and 24), ESM (`"type": "module"`)
 - **Backend**: Express.js, Helmet, CORS, rate limiting, Morgan
 - **Database**: PostgreSQL via Prisma ORM (`prisma/schema.prisma`)
 - **Job Queue**: Bull + Redis
@@ -138,7 +138,7 @@ xactions/portability            -> ./src/portability/index.js
 - Language: JavaScript (ESM)
 - License: Apache-2.0
 - Author: nirholas (@nichxbt)
-- Node.js >= 22.19 required
+- Node.js 22.20+ or 24.5+ required
 
 ## Contributing
 

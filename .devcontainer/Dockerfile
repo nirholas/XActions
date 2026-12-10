@@ -6,7 +6,7 @@
 # @author nich (@nichxbt)
 
 # 5 is the image's own major version, 22 the Node line engines.node names as its
-# floor (>=22.19), trixie the Debian release. The tag tracks Node 22 patch
+# floor (22.20), trixie the Debian release. The tag tracks Node 22 patch
 # releases; it carried 22.23.5 when this file was written.
 FROM mcr.microsoft.com/devcontainers/javascript-node:5-22-trixie
 

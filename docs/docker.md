@@ -5,7 +5,7 @@ docker run --rm ghcr.io/nirholas/xactions-cli profile nasa
 ```
 
 That is the whole install. The image carries the `xactions` command, the MCP
-server and the Node runtime they need (the project itself needs Node 22.19 or
+server and the Node runtime they need (the project itself needs Node 22.20 or 24.5, or
 later, which many machines do not have).
 
 This is not the API server image. `ghcr.io/nirholas/xactions` is the Express

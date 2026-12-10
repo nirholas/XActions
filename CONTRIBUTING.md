@@ -36,9 +36,9 @@ npm run dev          # the API server on http://localhost:3001
 npm run cli -- profile nasa   # or drive the CLI straight from the source tree
 ```
 
-XActions needs Node.js 22.19 or newer (`engines.node` is `>=22.19`, the floor
-undici 8 sets). CI runs the test suite on 22 and 24, so either is a safe
-local choice.
+XActions needs Node.js 22.20 or newer on the 22 line, or 24.5 or newer
+(`engines.node` is `^22.20.0 || >=24.5.0`). CI runs the test suite on 22 and 24,
+so either is a safe local choice.
 
 ### Develop in a container
 
