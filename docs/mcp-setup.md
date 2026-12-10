@@ -125,7 +125,7 @@ Add to your **Windsurf Settings** (`~/.codeium/windsurf/mcp_config.json`):
 
 ## VS Code (GitHub Copilot)
 
-Add to your **VS Code** user `settings.json` or `.vscode/mcp.json`:
+Add to your **VS Code** user `settings.json` (for `.vscode/mcp.json` in a project, use the same object without the outer `"mcp"` key):
 
 ```json
 {

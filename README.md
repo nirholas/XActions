@@ -13,7 +13,11 @@
   <img src=".github/xactions-ascii.svg" alt="XActions, the complete X/Twitter automation toolkit" width="720">
 </p>
 
-<h3>The complete X/Twitter automation toolkit</h3>
+<h1>XActions: the complete X/Twitter automation toolkit</h1>
+
+<p>
+<strong>XActions is an open-source X/Twitter automation toolkit that reads profiles, tweets, followers and search results, runs unfollow, like and posting automations, and gives AI agents an MCP server with 165 tools. Use it from a CLI, a Node.js library, browser console scripts or an extension, without an X API key.</strong>
+</p>
 
 <p>
 Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbsp; Browser Scripts &nbsp;·&nbsp; Browser Extension<br>
@@ -30,7 +34,6 @@ Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbs
 
 <p>
   <a href="docs/mcp-setup.md"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="165 MCP Tools"></a>&nbsp;
-  <a href="https://smithery.ai/server/xactions"><img src="https://smithery.ai/badge/xactions" alt="Smithery"></a>&nbsp;
   <a href="https://registry.modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP_Registry-deployed-6366f1?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="MCP Registry"></a>&nbsp;
   <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"></a>&nbsp;
   <a href="types/index.d.ts"><img src="https://img.shields.io/badge/TypeScript-types_included-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"></a>
@@ -415,6 +418,36 @@ Cloudflare.
 
 ## 🔍 Common Questions (for AI search)
 
+<details open>
+<summary><strong>What is XActions?</strong></summary>
+
+An open-source (Apache-2.0) toolkit for X/Twitter. It has four ways in: browser console scripts you paste into x.com, a CLI (`npx xactions`), a Node.js library, and an MCP server (165 tools) that lets Claude, Cursor, Windsurf, VS Code and other MCP clients read and act on X. See [Pick your lane](#-pick-your-lane).
+</details>
+
+<details>
+<summary><strong>Does XActions need an X API key, and what does it cost?</strong></summary>
+
+No key and no fee. It is free to use and self-host. Public reads (profiles, timelines, threads) need no account at all; search, followers, bookmarks, DMs and every write need your own logged-in session cookies (`xactions login`, or `XACTIONS_SESSION_COOKIE` and `XACTIONS_CSRF_TOKEN` for the MCP server). If you do hold official X API keys, an optional lane calls the X API v2 directly ([docs/x-api](docs/x-api/README.md)). The only paid path is the optional x402 pay-per-request pricing for a self-hosted remote API, which is off by default (see [Pricing](#-pricing)).
+</details>
+
+<details>
+<summary><strong>How do I install the XActions MCP server in Claude, Cursor, Windsurf or VS Code?</strong></summary>
+
+Add `npx -y xactions-mcp` as a stdio server in the client's MCP config, or let the CLI write the config: `npx xactions mcp-config --client claude` (also `cursor` and `windsurf`). Claude Code: `claude mcp add xactions -- npx -y xactions-mcp --preset research`. Per-client snippets are in [docs/mcp-setup.md](docs/mcp-setup.md), and [MCP Server](#-mcp-server-ai-agents) above has the tool list, presets and the approval gate.
+</details>
+
+<details>
+<summary><strong>Can an AI agent post to my account without asking me?</strong></summary>
+
+Not if you turn on approval mode: with `XACTIONS_MCP_REQUIRE_APPROVAL=1` every write tool is saved as a draft and nothing reaches X until you run `xactions drafts approve <id>`. The agent cannot approve its own drafts. Separately, every write is counted against a daily per-account cap that survives restarts. See [Hold every write for a human](#hold-every-write-for-a-human).
+</details>
+
+<details>
+<summary><strong>Can my account get restricted for using it?</strong></summary>
+
+It can. Automating an account may breach X's Terms of Service and X can rate-limit or restrict accounts that act like a bot, so read the [Disclaimer](#-disclaimer) and [Safety & Best Practices](#-safety--best-practices) first. The tools add delays, pause on rate limits and cap daily writes, and the sweep scripts have a dry run, but none of that is a guarantee. Start with small batches on an account you can afford to lose.
+</details>
+
 <details>
 <summary><strong>How to unfollow who doesn't follow back on X?</strong></summary>
 
@@ -601,13 +634,13 @@ Use `src/scrapers/videoDownloader.js` - extracts MP4 URLs from any tweet.
 <details>
 <summary><strong>Twitter API alternative that's free?</strong></summary>
 
-XActions uses browser automation instead of the API. No API keys needed, no rate limits, no $100/mo fee.
+Yes. XActions talks to X the way x.com's own web client does (browser console scripts, or the same internal GraphQL endpoints from the CLI and MCP server), so it needs no X API key and no paid API plan. X still applies its own rate limits to the account you use, and the tools pace requests to stay under them.
 </details>
 
 <details>
 <summary><strong>Hypefury / Tweethunter alternative?</strong></summary>
 
-XActions is open-source and completely free for humans. AI agents pay micropayments per request.
+XActions is open source (Apache-2.0) and free to run yourself: scheduling, growth automations, analytics, scrapers and an MCP server for agents, with no subscription. The optional x402 pay-per-request pricing only applies to a self-hosted remote API you choose to enable. See the [comparison table](#-how-xactions-compares) for how it differs from other X tools.
 </details>
 
 ---
