@@ -44,6 +44,10 @@ function urlFor(file) {
   // landing page can take /. Check before the /index strip below turns it
   // into '/' (robots.txt keeps /dashboard out of the sitemap).
   if (rel === '/index') return '/dashboard';
+  // dashboard/mcp-docs.html cannot be served at /mcp-docs/mcp (that path is the
+  // hosted MCP endpoint, which hands a browser this page), so its canonical is
+  // /mcp. List the canonical URL, not the file name.
+  if (rel === '/mcp-docs') return '/mcp';
   rel = rel.replace(/\/index$/, '/');
   // docs/index.html and tutorials/index.html are copies of docs.html and
   // tutorials.html whose canonical is the slashless URL; list only that one.
