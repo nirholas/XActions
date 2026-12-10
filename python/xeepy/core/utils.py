@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import random
+import secrets
 import re
 import string
 from datetime import datetime, timezone
@@ -327,7 +328,10 @@ def deduplicate_by_key(items: list[dict], key: str) -> list[dict]:
 
 def hash_string(s: str) -> str:
     """
-    Generate a short hash of a string.
+    Generate a short, non-cryptographic label for a string.
+
+    MD5 is kept so labels already stored by callers stay stable. Do not use
+    the result for integrity, authentication or secrets.
     
     Args:
         s: Input string.
@@ -335,12 +339,12 @@ def hash_string(s: str) -> str:
     Returns:
         8-character hash string.
     """
-    return hashlib.md5(s.encode()).hexdigest()[:8]
+    return hashlib.md5(s.encode(), usedforsecurity=False).hexdigest()[:8]
 
 
 def random_string(length: int = 8) -> str:
     """
-    Generate a random alphanumeric string.
+    Generate a random alphanumeric string from the operating system CSPRNG.
     
     Args:
         length: Length of the string.
@@ -349,7 +353,7 @@ def random_string(length: int = 8) -> str:
         Random string.
     """
     chars = string.ascii_letters + string.digits
-    return "".join(random.choice(chars) for _ in range(length))
+    return "".join(secrets.choice(chars) for _ in range(length))
 
 
 def ensure_dir(path: str | Path) -> Path:

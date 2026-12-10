@@ -11,11 +11,11 @@ Web3 authentication lets users sign in with their crypto wallet — no passwords
 ## SIWE (Sign-In with Ethereum) — Manual Implementation
 
 ```javascript
-import { SiweMessage } from 'siwe';
+import { SiweMessage, generateNonce } from 'siwe';
 
 // 1. Generate nonce (server-side)
 app.get('/nonce', (req, res) => {
-  req.session.nonce = Math.random().toString(36).slice(2);
+  req.session.nonce = generateNonce();
   res.json({ nonce: req.session.nonce });
 });
 
