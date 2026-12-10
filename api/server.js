@@ -47,8 +47,16 @@ if (process.env.NODE_ENV === 'production') {
     console.error('❌ Refusing to start: tokens signed with a default key can be forged.');
     process.exit(1);
   }
+
+  if (!isStrongJwtSecret(process.env.JWT_SECRET)) {
+    console.warn(
+      `⚠️  JWT_SECRET is shorter than ${MIN_JWT_SECRET_LENGTH} characters, below the 256 bits HS256 expects. ` +
+        'Rotate it with `openssl rand -hex 32` (existing sessions will need to sign in again).'
+    );
+  }
 }
 
+import { isStrongJwtSecret, MIN_JWT_SECRET_LENGTH } from './utils/secrets.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/user.js';
 import operationRoutes from './routes/operations.js';
