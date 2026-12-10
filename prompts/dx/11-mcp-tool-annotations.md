@@ -12,7 +12,7 @@ auto-approve reads and warn before destructive calls.
 The six hosted edge tools set `annotations` (`grep -n annotations src/mcp/edgeTools.js`).
 None of the 165 local tools do: `grep -c "readOnlyHint\|destructiveHint"
 src/mcp/server.js` printed 0 on 2026-11-26. To a client, `x_get_profile` and a
-delete-all-tweets tool look equally risky, so the user either approves 165 tools one
+delete-all-tweets tool look equally risky, so the user either approves 170 tools one
 prompt at a time or turns approval off for all of them.
 
 Check the current MCP specification for the annotation fields and their meanings before

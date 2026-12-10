@@ -45,6 +45,10 @@ export const GROUP_RULES = Object.freeze([
   { group: 'drafts', names: [...ALWAYS_AVAILABLE_TOOLS] },
   { group: 'auth', names: ['x_login'] },
   {
+    group: 'accounts',
+    prefixes: ['x_accounts_'],
+  },
+  {
     group: 'dm',
     names: ['x_send_dm', 'x_get_conversations', 'x_export_dms'],
   },
@@ -183,6 +187,9 @@ export const WRITE_TOOLS = Object.freeze(new Set([
   'x_notify_send',
   // Official X API v2: any POST, PUT, PATCH or DELETE operation
   'x_api_write',
+  // Account vault: storing credentials, switching the active session, deleting
+  // an account. Local state, but a human decides it.
+  'x_accounts_add', 'x_accounts_use', 'x_accounts_remove',
 ]));
 
 /**
@@ -285,6 +292,8 @@ function xApiOperationId(operation) {
 export const UNCAPPED_WRITE_TOOLS = Object.freeze(new Set([
   'x_update_profile', 'x_toggle_protected', 'x_migrate_account',
   'x_space_join', 'x_notify_send',
+  // Local vault ops: nothing X rate-limits; gated by approval only.
+  'x_accounts_add', 'x_accounts_use', 'x_accounts_remove',
 ]));
 
 /**

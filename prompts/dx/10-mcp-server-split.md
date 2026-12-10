@@ -10,7 +10,7 @@ does not change at all.
 
 ## Why
 
-`src/mcp/server.js` is about 5,500 lines (`wc -l src/mcp/server.js`) holding the table of 165
+`src/mcp/server.js` is about 5,500 lines (`wc -l src/mcp/server.js`) holding the table of 170
 tools and several dispatch paths. Adding one tool means editing a file nobody can hold in
 their head, a contributor's first PR conflicts with everyone else's, and tool metadata
 cannot be read as data by docs or registry tooling.

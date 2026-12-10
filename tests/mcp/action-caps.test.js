@@ -188,6 +188,24 @@ describe('write-tool mapping', () => {
     }
   });
 
+  it('pins the account-vault approval gate: add/use/remove are writes and uncapped', async () => {
+    // add stores credentials (and reads a server-side file when given a
+    // path), use swaps the live session, remove deletes an account. All
+    // three are held by XACTIONS_MCP_REQUIRE_APPROVAL; none is something X
+    // rate-limits, so none is charged against the daily cap.
+    const groups = await import('../../src/mcp/tool-groups.js');
+    for (const name of ['x_accounts_add', 'x_accounts_use', 'x_accounts_remove']) {
+      expect(groups.WRITE_TOOLS.has(name), `${name} must be approval-gated`).toBe(true);
+      expect(groups.UNCAPPED_WRITE_TOOLS.has(name), `${name} must stay uncapped`).toBe(true);
+      expect(groups.isWriteTool(name)).toBe(true);
+      expect(groups.resolveActionCharge(name)).toBeNull();
+    }
+    // list and test only read the vault.
+    for (const name of ['x_accounts_list', 'x_accounts_test']) {
+      expect(groups.WRITE_TOOLS.has(name), `${name} only reads the vault`).toBe(false);
+    }
+  });
+
   it('resolveActionCharge reads the class off bulk arguments and skips dry runs and read tools', async () => {
     const { resolveActionCharge } = await import('../../src/mcp/tool-groups.js');
     expect(resolveActionCharge('x_follow')).toEqual({ actionClass: 'follow', count: 1 });

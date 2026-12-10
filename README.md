@@ -16,7 +16,7 @@
 <h1>XActions: the complete X/Twitter automation toolkit</h1>
 
 <p>
-<strong>XActions is an open-source X/Twitter automation toolkit that reads profiles, tweets, followers and search results, runs unfollow, like and posting automations, and gives AI agents an MCP server with 165 tools. Use it from a CLI, a Node.js library, browser console scripts or an extension, without an X API key.</strong>
+<strong>XActions is an open-source X/Twitter automation toolkit that reads profiles, tweets, followers and search results, runs unfollow, like and posting automations, and gives AI agents an MCP server with 170 tools. Use it from a CLI, a Node.js library, browser console scripts or an extension, without an X API key.</strong>
 </p>
 
 <p>
@@ -33,7 +33,7 @@ Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbs
 </p>
 
 <p>
-  <a href="docs/mcp-setup.md"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="165 MCP Tools"></a>&nbsp;
+  <a href="docs/mcp-setup.md"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="170 MCP Tools"></a>&nbsp;
   <a href="https://registry.modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP_Registry-deployed-6366f1?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="MCP Registry"></a>&nbsp;
   <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"></a>&nbsp;
   <a href="types/index.d.ts"><img src="https://img.shields.io/badge/TypeScript-types_included-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"></a>
@@ -159,10 +159,10 @@ npx xactions search "your brand" --limit 50               # what people are sayi
 | Feature | **XActions** | twikit | twscrape | x-use | xmcp (official) | bird | twitter-cli | Agent-Reach |
 |---------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **No API Key Required** | ✅ | ✅ Cookies | ✅ Account pool | ✅ Browser | ❌ X API keys | ✅ Cookies | ❌ X API keys | ✅ |
-| **MCP Server (AI agents)** | ✅ **165 tools** | ❌ | ❌ | ✅ (33-tool server) | ✅ (140-tool, metered) | ❌ | ❌ | ❌ Skills, not MCP |
+| **MCP Server (AI agents)** | ✅ **170 tools** | ❌ | ❌ | ✅ (33-tool server) | ✅ (140-tool, metered) | ❌ | ❌ | ❌ Skills, not MCP |
 | **Browser Console Scripts** | ✅ 95 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **AI Voice Agent in Spaces** | ✅ Join, listen, speak | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **CLI** | ✅ 61 commands | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| **CLI** | ✅ 62 commands | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | **Human approval gate on writes** | ✅ Every write held as a draft | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | **Daily action caps that survive a restart** | ✅ Per account, on disk | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | **Account pool with rotation** | ✅ SQLite, per-operation windows | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -199,7 +199,7 @@ Competitor columns come from the [competitive audit](docs/audits/2026-08-27-comp
 | **The official X API, if you have keys** | An optional keyed lane beside the no-key one: every operation in X's published API v2 OpenAPI document (274 of them) by operation id, from `xactions xapi call <op>`, from `import { clientFromStore } from 'xactions/xapi'`, and from five `x_api_*` MCP tools. Parameters are checked against the spec before sending, 429s are waited out from the reset header, pagination and streams are handled, and `xactions xapi auth login` runs OAuth 2.0 with PKCE. Nothing in the no-key lane needs it. [Docs](docs/x-api/README.md). |
 | **Delete every reply you sent one account** | [`scripts/searchSweep.js`](scripts/searchSweep.js) turns any X search into a bulk action. Open `x.com/search?q=from:you @someone&f=live`, paste it, and delete, like, repost, or reply to every result, with a floating panel, a dry run, filters that protect posts that did numbers, and multiple passes because X search returns a slice at a time. Deletes only ever touch your own posts. [Docs](docs/search-sweep.md). |
 | **Sweep a whole profile** | [`scripts/engageProfile.js`](scripts/engageProfile.js) likes, reposts, and replies to every post on an account from the console, with a floating panel, dry run, resume, undo, and replies from your templates or from an LLM given a one-line brief (Grok works straight from the console; any provider through the extension). `xactions engage USERNAME --like --repost --comment --prompt "..."` does the same from the terminal with any provider. [Docs](docs/engage.md). |
-| **A CLI you can find your way around** | All 61 commands are now grouped by task instead of listed alphabetically. `xactions quickstart` gives a guided first run that adapts to what you already have set up. |
+| **A CLI you can find your way around** | All 62 commands are now grouped by task instead of listed alphabetically. `xactions quickstart` gives a guided first run that adapts to what you already have set up. |
 | **Tab completion** | `xactions completion bash\|zsh\|fish` prints a completion script generated from the live command tree, so every command, sub-command, and flag completes. |
 | **Log in without touching DevTools** | `xactions login --from-browser` reads x.com cookies straight out of an installed Chrome, Chromium, Brave, Edge, Arc or Firefox profile. `--cookies-file` imports a Netscape `cookies.txt`, a Cookie-Editor or EditThisCookie JSON export, or a Playwright / Puppeteer `storageState`. A full cookie jar beats a bare `auth_token`, because it carries the `ct0` every write needs. |
 | **Query IDs that heal themselves** | X rotates its GraphQL query IDs and every pinned client 404s at once. Ours are discovered from x.com's own bundles and cached, so a rotation is invisible. `xactions doctor` reports the cache age. |
@@ -421,7 +421,7 @@ Cloudflare.
 <details open>
 <summary><strong>What is XActions?</strong></summary>
 
-An open-source (Apache-2.0) toolkit for X/Twitter. It has four ways in: browser console scripts you paste into x.com, a CLI (`npx xactions`), a Node.js library, and an MCP server (165 tools) that lets Claude, Cursor, Windsurf, VS Code and other MCP clients read and act on X. See [Pick your lane](#-pick-your-lane).
+An open-source (Apache-2.0) toolkit for X/Twitter. It has four ways in: browser console scripts you paste into x.com, a CLI (`npx xactions`), a Node.js library, and an MCP server (170 tools) that lets Claude, Cursor, Windsurf, VS Code and other MCP clients read and act on X. See [Pick your lane](#-pick-your-lane).
 </details>
 
 <details>
@@ -684,7 +684,7 @@ xactions connect
 xactions search "your topic" --limit 50
 ```
 
-All 61 commands, grouped by task, and tab completion: [CLI Reference](#-cli-reference).
+All 62 commands, grouped by task, and tab completion: [CLI Reference](#-cli-reference).
 
 ### Example 1: Unfollow Non-Followers (30 seconds)
 
@@ -1052,13 +1052,13 @@ npx xactions-mcp --list-presets             # every preset with its size
 <!-- mcp-presets:start (generated by scripts/sync-mcp-presets.mjs) -->
 | Preset | For | Selects | Tools listed | Schema | Approval default |
 |---|---|---|---|---|---|
-| `research` | Reading accounts, posts, threads and search results, and analysing them. Nothing is posted. | `read`, `analytics` | 56 | 26 KB (33%) | off |
-| `monitor` | Watching accounts, keywords and followers over time, with alerts and reports. | `read`, `monitoring`, `analytics` | 70 | 32 KB (41%) | on |
-| `community-manager` | Running an account day to day: replies, posts, DMs and lists, every write held for approval. | `read`, `write`, `dm`, `lists`, `drafts`, `x_detect_unfollowers`, `x_analyze_sentiment` | 58 | 25 KB (32%) | on |
-| `growth` | Growing an account: posting, engagement automation and personas, with timing data. | `read`, `write`, `automation`, `persona`, `drafts`, `x_best_time_to_post`, `x_growth_rate` | 69 | 35 KB (45%) | on |
-| `data` | Exporting, converting and analysing account data and follower graphs. | `read`, `data`, `graph` | 49 | 20 KB (26%) | on |
-| `read-only` | Every tool without a side effect on the account, across all groups. | everything minus `writes` | 129 | 56 KB (72%) | off |
-| `full` | Every tool. The largest context cost; writes are held for approval by default. | everything | 164 | 77 KB (99%) | on |
+| `research` | Reading accounts, posts, threads and search results, and analysing them. Nothing is posted. | `read`, `analytics` | 56 | 26 KB (31%) | off |
+| `monitor` | Watching accounts, keywords and followers over time, with alerts and reports. | `read`, `monitoring`, `analytics` | 70 | 32 KB (39%) | on |
+| `community-manager` | Running an account day to day: replies, posts, DMs and lists, every write held for approval. | `read`, `write`, `dm`, `lists`, `drafts`, `x_detect_unfollowers`, `x_analyze_sentiment` | 58 | 25 KB (30%) | on |
+| `growth` | Growing an account: posting, engagement automation and personas, with timing data. | `read`, `write`, `automation`, `persona`, `drafts`, `x_best_time_to_post`, `x_growth_rate` | 69 | 35 KB (43%) | on |
+| `data` | Exporting, converting and analysing account data and follower graphs. | `read`, `data`, `graph` | 49 | 20 KB (25%) | on |
+| `read-only` | Every tool without a side effect on the account, across all groups. | everything minus `writes` | 131 | 57 KB (70%) | off |
+| `full` | Every tool. The largest context cost; writes are held for approval by default. | everything | 169 | 82 KB (99%) | on |
 <!-- mcp-presets:end -->
 
 `--tools` adds to a preset and `--exclude` removes from it, last. A preset that
@@ -1129,7 +1129,7 @@ and a call that would exceed it never reaches X.
 stdio is the default transport and is what a local client wants. For a remote
 or hosted client, the same server speaks
 [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http)
-on `/mcp`, with the same 165 tools and the same tool-group filtering:
+on `/mcp`, with the same 170 tools and the same tool-group filtering:
 
 ```bash
 npx xactions-mcp --http --port 3000    # Streamable HTTP on /mcp

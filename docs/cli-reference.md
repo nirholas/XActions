@@ -2748,6 +2748,22 @@ xactions drafts clear                   # drop executed and failed drafts, keep 
 
 Approval replays the call through the MCP server's own dispatcher, so an approved draft runs the same code path the live tool would have. A draft that already ran is refused, so nothing posts twice; a failed run keeps the draft with its error so you can read it with `show` and retry by re-creating it. Every sub-command takes `--json`; errors under `--json` come back as `{"error": "..."}` with exit code 1. The MCP server is only loaded by `approve`, so `list`, `show`, `discard` and `clear` are instant.
 
+## Accounts (keep several logins and switch between them)
+
+`xactions accounts` keeps named logins for X, Bluesky and Mastodon in one local vault (`accounts.db` in `$XACTIONS_HOME`), encrypted with AES-256-GCM when `XACTIONS_VAULT_KEY` (or `XACTIONS_ORG_KEY`) is set. Full guide: [accounts.md](accounts.md).
+
+```bash
+xactions accounts add main --platform x --cookies-file ~/Downloads/x-cookies.txt
+xactions accounts add me --platform bsky --credentials-file bsky.json
+xactions accounts add main --platform x --cookies-file new.txt --replace   # overwrite an existing account
+xactions accounts list                  # platform, name, proxy host, encrypted, last used
+xactions accounts test main             # one authenticated call; exit 1 when it fails
+xactions accounts use main              # make an X account the live session
+xactions accounts remove me --platform bsky
+```
+
+`use` backs the replaced session up to `cookies.json.bak-<time>`. Every sub-command takes `--json`.
+
 ## Archive (the X data export, without scraping)
 
 X hands you your full history as a zip (Settings > Your account > Download an archive of your data). `xactions archive` reads that zip, or the folder you extracted it to, straight from disk. Nothing here needs a login or the network.

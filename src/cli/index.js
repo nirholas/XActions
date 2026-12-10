@@ -35,6 +35,7 @@ import { registerReputationCommand } from './commands/reputation.js';
 import { registerSkillsCommand } from './commands/skills.js';
 import { registerDraftsCommand } from './commands/drafts.js';
 import { registerOrgCommand } from './commands/org.js';
+import { registerAccountsCommand } from './commands/accounts.js';
 import { registerArchiveCommand } from './commands/archive.js';
 import { registerXapiCommand } from './commands/xapi.js';
 import { renderRootHelp } from './help-groups.js';
@@ -536,6 +537,7 @@ registerCompletionCommand(program);
 registerSkillsCommand(program);
 registerDraftsCommand(program);
 registerOrgCommand(program);
+registerAccountsCommand(program);
 registerArchiveCommand(program);
 registerXapiCommand(program);
 
