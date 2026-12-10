@@ -25,7 +25,7 @@ ARG NODE_VERSION=22
 # ─────────────────────────────────────────────────────────────────────────────
 # pack: exactly the files the npm package publishes (package.json "files")
 # ─────────────────────────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-slim AS pack
+FROM node:${NODE_VERSION}-trixie-slim AS pack
 WORKDIR /src
 COPY . .
 # --ignore-scripts: `prepare` installs git hooks, which a build has no use for.
@@ -36,7 +36,7 @@ RUN npm pack --ignore-scripts --pack-destination /tmp >/dev/null \
 # ─────────────────────────────────────────────────────────────────────────────
 # deps: production dependencies of the root package, from the lockfile
 # ─────────────────────────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-slim AS deps-base
+FROM node:${NODE_VERSION}-trixie-slim AS deps-base
 # better-sqlite3 has no install script, so npm runs its implicit
 # `node-gyp rebuild`, which needs Python and make even when the prebuilt binary
 # means nothing is compiled; g++ covers a platform with no prebuild. They stay
@@ -67,7 +67,7 @@ RUN npm ci --omit=dev --workspaces=false --no-audit --no-fund \
 # ─────────────────────────────────────────────────────────────────────────────
 # runtime-base: what both images share
 # ─────────────────────────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-slim AS runtime-base
+FROM node:${NODE_VERSION}-trixie-slim AS runtime-base
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="xactions-cli" \
       org.opencontainers.image.description="The xactions CLI and MCP server: X/Twitter automation with no API key" \

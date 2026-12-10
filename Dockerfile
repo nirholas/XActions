@@ -5,7 +5,7 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # Stage 1: Dependencies
-FROM node:22-slim AS deps
+FROM node:22-trixie-slim AS deps
 
 # The production stage runs the distro's Chromium, so Puppeteer's own download is wasted here.
 ENV PUPPETEER_SKIP_DOWNLOAD=true
@@ -15,7 +15,7 @@ WORKDIR /app
 # better-sqlite3 has no install script, so npm runs its implicit `node-gyp
 # rebuild`. The package ships a prebuilt binary and binding.gyp then builds
 # nothing, but node-gyp still needs Python (and make) to read binding.gyp, and
-# node:22-slim has neither, so `npm ci` failed here. g++ covers a platform with
+# node:22-trixie-slim has neither, so `npm ci` failed here. g++ covers a platform with
 # no prebuild. All three stay in this stage; the runtime image copies only
 # node_modules.
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
@@ -39,7 +39,7 @@ RUN npm ci --omit=dev && npx prisma generate
 # ═══════════════════════════════════════════════════════════════════════════════
 # Stage 2: Production runtime
 # ═══════════════════════════════════════════════════════════════════════════════
-FROM node:22-slim AS production
+FROM node:22-trixie-slim AS production
 
 # Install Chromium and required system dependencies for Puppeteer
 RUN apt-get update && apt-get install -y --no-install-recommends \
