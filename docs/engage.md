@@ -240,7 +240,7 @@ Notes that matter:
 - **`dryRun` defaults to `true`.** An agent that calls this tool without
   thinking about it previews rather than posts. Pass `dryRun: false` to act.
 - **It is a write tool.** With `XACTIONS_MCP_REQUIRE_APPROVAL=1` a live sweep
-  becomes a draft you approve with `x_approve_draft`, like any other write.
+  becomes a draft a person approves with `xactions drafts approve <id>`, like any other write.
 - **It is charged against the daily action caps** ([action-caps](mcp-setup.md)),
   once per enabled action class for the whole `limit`, before the sweep starts.
   A `limit: 100` sweep with like + reply reserves 100 likes and 100 replies, so

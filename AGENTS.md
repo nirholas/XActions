@@ -329,8 +329,10 @@ XACTIONS_MCP_REQUIRE_APPROVAL=1 node src/mcp/server.js
 ```
 
 Every tool that posts, deletes, follows, mutes or sends is then saved as a
-draft instead of running. Release or bin them with the `x_list_drafts`,
-`x_approve_draft` and `x_discard_draft` tools, or from the shell:
+draft instead of running. The agent can inspect and drop drafts with
+`x_list_drafts`, `x_draft_status` and `x_discard_draft`. `x_approve_draft` is
+not offered while approval mode is on, so a person releases a draft from the
+shell:
 
 ```bash
 xactions drafts list

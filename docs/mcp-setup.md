@@ -484,17 +484,17 @@ A held call returns the draft id:
   "args": { "text": "Shipping approval mode today." },
   "createdAt": "2026-08-27T05:15:05.512Z",
   "message": "Approval mode is on. \"x_post_tweet\" was saved as draft 3f9c1a2b and has NOT been executed.",
-  "next": "Review with x_draft_status, run with x_approve_draft {\"id\":\"3f9c1a2b\"}, or drop with x_discard_draft."
+  "next": "Ask the user to review it and run `xactions drafts approve 3f9c1a2b` to send it, or drop it with x_discard_draft. You cannot approve it yourself."
 }
 ```
 
-Four tools manage drafts and are always available, whatever the tool filter says:
+Four tools manage drafts and are always available, whatever the tool filter says (with approval mode on, `x_approve_draft` is withheld from the agent, so three are listed):
 
 | Tool | Does |
 |------|------|
 | `x_list_drafts` | List drafts, newest first; optional `status` of `pending`, `executed`, `failed`, or `all` |
 | `x_draft_status` | Show one draft with its arguments, state, and result or error |
-| `x_approve_draft` | Execute the stored call exactly as submitted; an already-run draft is refused so nothing posts twice |
+| `x_approve_draft` | Execute the stored call exactly as submitted; an already-run draft is refused so nothing posts twice. Not offered while approval mode is on |
 | `x_discard_draft` | Delete a draft without running it |
 
 Drafts live in `~/.xactions/mcp-drafts.json` (`XACTIONS_HOME` overrides the directory), written atomically, so a second process, a script, or a person with a text editor can review the queue. The same list, approve, and discard functions are exported from `src/mcp/drafts.js` for use outside MCP.
@@ -533,7 +533,7 @@ Cursor, approval on with the drafts reviewed in the same chat:
 }
 ```
 
-A typical exchange: the agent calls `x_post_tweet`, gets draft `3f9c1a2b` back, and shows you the text. You say "approve it", the agent calls `x_approve_draft {"id":"3f9c1a2b"}`, and only then does the tweet go out.
+A typical exchange: the agent calls `x_post_tweet`, gets draft `3f9c1a2b` back, and shows you the text. You review it and run `xactions drafts approve 3f9c1a2b` in a terminal, and only then does the tweet go out. The agent cannot approve its own drafts while approval mode is on.
 
 ### Approve drafts from the terminal
 

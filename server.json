@@ -47,7 +47,7 @@
         },
         {
           "name": "XACTIONS_MCP_REQUIRE_APPROVAL",
-          "description": "Set to 1 to hold every write tool as a draft instead of running it. Approve with the x_approve_draft tool or `xactions drafts approve`.",
+          "description": "Set to 1 to hold every write tool as a draft instead of running it. A person approves a draft with `xactions drafts approve <id>`; the agent cannot approve its own drafts.",
           "isRequired": false,
           "isSecret": false
         }

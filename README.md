@@ -1079,10 +1079,11 @@ XACTIONS_MCP_REQUIRE_APPROVAL=1 npx xactions-mcp
 ```
 
 Every tool that posts, deletes, follows, mutes or sends is then saved as a
-draft instead of running. Release or bin them with `x_list_drafts`,
-`x_approve_draft` and `x_discard_draft`, or from the shell with
-`xactions drafts list`, `xactions drafts approve <id>` and
-`xactions drafts discard <id>`.
+draft instead of running. The agent can list, inspect and drop drafts with
+`x_list_drafts`, `x_draft_status` and `x_discard_draft`. It cannot approve them:
+`x_approve_draft` is not offered while approval mode is on, so a person releases
+a draft from the shell with `xactions drafts approve <id>` (also
+`xactions drafts list` and `xactions drafts discard <id>`).
 
 Independently of that gate, every write is charged against a rolling 24 hour
 per-account cap held in a file under `~/.xactions`, so it survives a restart
