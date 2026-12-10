@@ -69,9 +69,9 @@ xactions/
 │
 ├── src/                    # Core source code
 │   ├── cli/                # CLI entry point
-│   │   └── index.js        # 59 commands
+│   │   └── index.js        # 62 commands
 │   ├── mcp/                # MCP server
-│   │   └── server.js       # 160 tools
+│   │   └── server.js       # 170 tools
 │   ├── scrapers/           # Multi-platform scrapers
 │   │   ├── twitter/        # Twitter Puppeteer scrapers
 │   │   ├── bluesky/        # Bluesky AT Protocol scrapers
@@ -229,7 +229,7 @@ process itself) runs it:
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` | No | Redis for the Bull job queue |
 | `XACTIONS_WORKER_CONCURRENCY` | No | Jobs one worker process runs at once on the shared queue (default 8); types with a queue of their own run on top of this |
 | `STRIPE_SECRET_KEY` | No | Stripe payments |
-| `OPENROUTER_API_KEY` | No | AI features (OpenRouter) |
+| `GROQ_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY` | No | Optional free-tier keys for the AI features, which use free models only ([Free LLM lanes](ask.md#free-llm-lanes)) |
 | `X_SESSION_COOKIE` | No | Default auth_token for CLI |
 | `XACTIONS_PROXIES` | No | Comma-separated proxy list |
 | `XACTIONS_PROXY_FILE` | No | Path to proxy list file |
@@ -306,7 +306,7 @@ workflow run morning-engage
 | Document | Covers |
 |----------|--------|
 | [getting-started.md](getting-started.md) | Installation, quick start |
-| [cli-reference.md](cli-reference.md) | 59 CLI commands |
+| [cli-reference.md](cli-reference.md) | 62 CLI commands |
 | [rest-api.md](rest-api.md) | 175+ REST API endpoints |
 | [mcp-setup.md](mcp-setup.md) | MCP server for AI agents |
 | [agents.md](agents.md) | Autonomous thought leader agent |

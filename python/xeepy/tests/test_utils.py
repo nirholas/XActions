@@ -14,6 +14,8 @@ from xeepy.core.utils import (
     is_valid_tweet_id,
     format_number,
     parse_timestamp,
+    hash_string,
+    random_string,
 )
 
 
@@ -143,3 +145,30 @@ class TestFormatNumber:
     
     def test_billions(self):
         assert format_number(1000000000) == "1.0B"
+
+
+class TestRandomAndHash:
+    def test_random_string_length_and_alphabet(self):
+        value = random_string(32)
+        assert len(value) == 32
+        assert value.isalnum()
+
+    def test_random_string_comes_from_the_secrets_module(self, monkeypatch):
+        import secrets
+
+        calls = []
+        real_choice = secrets.choice
+
+        def spy(seq):
+            calls.append(1)
+            return real_choice(seq)
+
+        monkeypatch.setattr("xeepy.core.utils.secrets.choice", spy)
+        random_string(8)
+        assert len(calls) == 8
+
+    def test_random_string_does_not_repeat(self):
+        assert len({random_string(16) for _ in range(50)}) == 50
+
+    def test_hash_string_is_stable_for_stored_labels(self):
+        assert hash_string("hello") == "5d41402a"

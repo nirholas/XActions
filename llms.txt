@@ -2,7 +2,7 @@
 
 > The complete X/Twitter automation toolkit. Scrapers, an MCP server for AI agents, a CLI, browser console scripts and a browser extension. No X API key, no monthly fee, Apache-2.0. By nichxbt.
 
-XActions automates X/Twitter without official API access. It ships 160 MCP tools, a 59-command CLI, 95 browser console scripts, 50 agent skills, 41 REST route modules, a Puppeteer and HTTP scraping engine, and an Express dashboard backed by PostgreSQL.
+XActions automates X/Twitter without official API access. It ships 170 MCP tools, a 62-command CLI, 95 browser console scripts, 50 agent skills, 41 REST route modules, a Puppeteer and HTTP scraping engine, and an Express dashboard backed by PostgreSQL.
 
 ## Links
 
@@ -39,4 +39,4 @@ XActions automates X/Twitter without official API access. It ships 160 MCP tools
 
 ## Tech Stack
 
-- Node.js >= 22.19 (CI runs 22 and 24), ESM modules, Express.js, Puppeteer, Prisma (PostgreSQL), Bull (Redis), Vitest, Socket.io, Stripe
+- Node.js 22.20+ or 24.5+ (CI runs 22 and 24), ESM modules, Express.js, Puppeteer, Prisma (PostgreSQL), Bull (Redis), Vitest, Socket.io, Stripe

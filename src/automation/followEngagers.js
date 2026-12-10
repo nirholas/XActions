@@ -19,6 +19,22 @@
 
   const { log, sleep, randomDelay, scrollBy, clickElement, waitForElement, storage, SELECTORS } = window.XActions.Core;
 
+  // Navigate inside x.com's single-page app. Assigning window.location.href
+  // reloads the page, which ends this console script before its next step.
+  const spaNavigate = (url) => {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin === window.location.origin) {
+        if (target.href !== window.location.href) {
+          window.history.pushState({}, '', target.href);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+        return;
+      }
+    } catch { /* not a URL this page can push: fall back to a full load */ }
+    window.location.href = url;
+  };
+
   // ============================================
   // CONFIGURATION
   // ============================================
@@ -130,7 +146,7 @@
     }
     
     // Navigate to the post first
-    window.location.href = postUrl;
+    spaNavigate(postUrl);
     await sleep(3000);
     
     // Find and click the appropriate button based on type
@@ -146,7 +162,7 @@
       }
       
       // Alternative: navigate directly
-      window.location.href = `${postUrl}/likes`;
+      spaNavigate(`${postUrl}/likes`);
       await sleep(3000);
       return true;
     } else if (type === 'retweeters') {
@@ -159,11 +175,11 @@
         }
       }
       
-      window.location.href = `${postUrl}/retweets`;
+      spaNavigate(`${postUrl}/retweets`);
       await sleep(3000);
       return true;
     } else if (type === 'quoters') {
-      window.location.href = `${postUrl}/retweets/with_comments`;
+      spaNavigate(`${postUrl}/retweets/with_comments`);
       await sleep(3000);
       return true;
     }

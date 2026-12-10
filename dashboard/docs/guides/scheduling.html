@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -279,14 +285,13 @@
 <pre><code class="language-javascript">import { Scheduler } from &#39;xactions/src/scheduler/scheduler.js&#39;;
 
 const scheduler = new Scheduler();
-await scheduler.load();  // Load saved jobs
+await scheduler.load();  // Bring memory in line with scheduler.json
 
-// Add a job
+// Add a job. `command` is an xactions CLI command line, not a shell command.
 scheduler.addJob({
   name: &#39;daily-unfollow-check&#39;,
   cron: &#39;0 9 * * *&#39;,           // Every day at 9am
-  command: &#39;get_non_followers&#39;,
-  args: { username: &#39;nichxbt&#39; },
+  command: &#39;non-followers nichxbt --limit 500 --output non-followers.json&#39;,
   enabled: true,
   maxRetries: 3,
   timeout: 60000               // 60s timeout
@@ -295,24 +300,28 @@ scheduler.addJob({
 // List jobs
 const jobs = scheduler.listJobs();
 
-// Run a job manually
-await scheduler.runJob(&#39;daily-unfollow-check&#39;);
+// Run a job now, without waiting for cron
+const run = await scheduler.runJobNow(&#39;daily-unfollow-check&#39;);
+if (run.status === &#39;failed&#39;) console.error(`exit code ${run.exitCode}`);
+
+// The last ten runs
+const history = await scheduler.getJobHistory(&#39;daily-unfollow-check&#39;, 10);
 
 // Remove a job
 scheduler.removeJob(&#39;daily-unfollow-check&#39;);
-
-// Get execution history
-const history = scheduler.getHistory(&#39;daily-unfollow-check&#39;);
 </code></pre>
 <h3 id="cli">CLI</h3>
-<pre><code class="language-bash">xactions schedule add daily-check --cron &quot;0 9 * * *&quot; --command get_non_followers --args &#39;{&quot;username&quot;:&quot;nichxbt&quot;}&#39;
+<pre><code class="language-bash">xactions schedule add daily-check &quot;0 9 * * *&quot; -c &quot;non-followers nichxbt --limit 500 --output non-followers.json&quot;
 xactions schedule list
 xactions schedule run daily-check
 xactions schedule remove daily-check
-xactions schedule history daily-check
 </code></pre>
+<p><code>-c</code> is required. It takes the command the way you would type it in a terminal,
+with or without the leading <code>xactions</code>, and quoted arguments stay whole:
+<code>-c &#39;search &quot;agent skills&quot; --limit 20&#39;</code>. A job never runs through a shell, so
+pipes, redirects and other programs are not available.</p>
 <h2 id="rest-api">REST API</h2>
-<p>All routes prefixed with <code>/api/schedule</code>. Requires authentication.</p>
+<p>All routes prefixed with <code>/api/schedule</code>. They need an admin session.</p>
 <table>
 <thead>
 <tr>
@@ -329,27 +338,27 @@ xactions schedule history daily-check
 <tr>
 <td>POST</td>
 <td><code>/api/schedule</code></td>
-<td>Add a new job (requires <code>name</code> + <code>cron</code>)</td>
+<td>Add a new job (requires <code>name</code>, <code>cron</code> and <code>command</code>)</td>
 </tr>
 <tr>
 <td>DELETE</td>
 <td><code>/api/schedule/:name</code></td>
-<td>Remove a job by name</td>
+<td>Remove a job by name (404 when there is none)</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/api/schedule/:name/run</code></td>
-<td>Manually trigger a job</td>
+<td>Run a job now: 200 when its command exits 0, 500 with the run record when it fails, 404 when there is no such job</td>
 </tr>
 </tbody></table>
 <h3 id="add-a-scheduled-job">Add a scheduled job</h3>
 <pre><code class="language-bash">curl -X POST http://localhost:3001/api/schedule \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#39;{
     &quot;name&quot;: &quot;follower-snapshot&quot;,
     &quot;cron&quot;: &quot;0 */6 * * *&quot;,
-    &quot;command&quot;: &quot;get_followers&quot;,
-    &quot;args&quot;: { &quot;username&quot;: &quot;nichxbt&quot;, &quot;limit&quot;: 100 }
+    &quot;command&quot;: &quot;followers nichxbt --limit 100 --output followers.json&quot;
   }&#39;
 </code></pre>
 <h2 id="job-configuration">Job Configuration</h2>
@@ -364,7 +373,7 @@ xactions schedule history daily-check
 <tbody><tr>
 <td><code>name</code></td>
 <td>Yes</td>
-<td>Unique job identifier</td>
+<td>Unique job identifier: letters, digits, <code>.</code>, <code>-</code> and <code>_</code></td>
 </tr>
 <tr>
 <td><code>cron</code></td>
@@ -374,12 +383,12 @@ xactions schedule history daily-check
 <tr>
 <td><code>command</code></td>
 <td>Yes</td>
-<td>XActions command/action to execute</td>
+<td>The xactions command line to run</td>
 </tr>
 <tr>
 <td><code>args</code></td>
 <td>No</td>
-<td>Parameters passed to the command</td>
+<td>Array of extra arguments appended to the command</td>
 </tr>
 <tr>
 <td><code>enabled</code></td>
@@ -389,14 +398,26 @@ xactions schedule history daily-check
 <tr>
 <td><code>maxRetries</code></td>
 <td>No</td>
-<td>Retry count on failure (default: <code>0</code>)</td>
+<td>Retries after a failed run (default: <code>2</code>)</td>
 </tr>
 <tr>
 <td><code>timeout</code></td>
 <td>No</td>
-<td>Execution timeout in ms (default: none)</td>
+<td>Execution timeout in ms (default: <code>300000</code>)</td>
+</tr>
+<tr>
+<td><code>webhookSecret</code></td>
+<td>No</td>
+<td>At least 16 characters; lets a webhook trigger the job</td>
 </tr>
 </tbody></table>
+<h2 id="several-processes-one-file">Several processes, one file</h2>
+<p>The CLI, the MCP server and the API server each read and write
+<code>scheduler.json</code>. Every operation starts with <code>load()</code>, which reconciles
+memory with the file: a job another process removed is dropped, a job another
+process added appears, and a job whose saved config is unchanged keeps its
+running cron task. An entry that cannot be read (an invalid cron expression,
+a missing command) is skipped with a warning and the rest still load.</p>
 <h2 id="cron-expression-reference">Cron Expression Reference</h2>
 <pre><code>┌───── minute (0-59)
 │ ┌───── hour (0-23)
@@ -435,29 +456,31 @@ xactions schedule history daily-check
 </tr>
 </tbody></table>
 <h2 id="execution-history">Execution History</h2>
-<p>Each job execution is logged with:</p>
+<p>Each run writes one file, <code>~/.xactions/scheduler-history/&lt;name&gt;_&lt;timestamp&gt;.log</code>:
+a JSON line, a <code>---OUTPUT---</code> separator, then the command&#39;s stdout and stderr.
+<code>getJobHistory(name, limit)</code> returns the JSON lines, newest first, each with an
+<code>outputPreview</code>:</p>
 <pre><code class="language-javascript">{
-  jobName: &quot;daily-unfollow-check&quot;,
-  status: &quot;completed&quot;,  // completed | failed | timeout
-  startedAt: &quot;2026-02-25T09:00:00Z&quot;,
-  completedAt: &quot;2026-02-25T09:00:15Z&quot;,
-  duration: 15000,
-  result: { /* command output */ },
-  error: null,
-  attempt: 1
+  name: &quot;daily-unfollow-check&quot;,
+  command: &quot;non-followers nichxbt --limit 500 --output non-followers.json&quot;,
+  startTime: &quot;2026-02-25T09:00:00.000Z&quot;,
+  endTime: &quot;2026-02-25T09:00:15.000Z&quot;,
+  duration: &quot;15000ms&quot;,
+  exitCode: 0,
+  status: &quot;success&quot;,   // success | failed
+  retries: 0,
+  outputPreview: &quot;...&quot;
 }
 </code></pre>
-<p>History files stored in <code>~/.xactions/scheduler-history/&lt;jobName&gt;/</code>.</p>
 <h2 id="webhook-triggers">Webhook Triggers</h2>
-<p>Jobs can also be triggered via webhook:</p>
-<pre><code class="language-bash">curl -X POST http://localhost:3001/api/schedule/my-job/run
-</code></pre>
-<p>The <code>webhookTrigger.js</code> module handles inbound webhook requests and maps them to scheduled job execution.</p>
+<p>A job can also be triggered by an HTTP request once the routes are mounted
+with <code>mountWebhookRoutes(app)</code> from <code>src/scheduler/webhookTrigger.js</code> and the
+job has a secret. See <a href="/docs/guides/scheduler#webhook-triggers">scheduler.md</a>.</p>
 
     </article>
 
     <div class="page-meta">
-      <span>1 min read</span>
+      <span>2 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/scheduling.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Task%20Scheduling" target="_blank" rel="noopener">Report a problem</a>
     </div>

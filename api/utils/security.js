@@ -14,40 +14,56 @@ const getEncryptionKey = () => {
   return crypto.createHash('sha256').update(secret || 'dev-only-key').digest();
 };
 
+const GCM_PREFIX = 'gcm';
+
 /**
- * Encrypt sensitive data (like session cookies)
+ * Encrypt sensitive data (like session cookies) with AES-256-GCM.
+ * Output: `gcm:<iv>:<tag>:<ciphertext>` (hex). The authentication tag makes
+ * tampering detectable, which the earlier unauthenticated CBC output was not.
  */
 export function encrypt(text) {
   if (!text) return null;
-  
-  const iv = crypto.randomBytes(16);
+
+  const iv = crypto.randomBytes(12);
   const key = getEncryptionKey();
-  const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
-  
-  let encrypted = cipher.update(text, 'utf8', 'hex');
-  encrypted += cipher.final('hex');
-  
-  // Return IV + encrypted data
-  return iv.toString('hex') + ':' + encrypted;
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+
+  const encrypted = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+
+  return [GCM_PREFIX, iv.toString('hex'), tag.toString('hex'), encrypted.toString('hex')].join(':');
 }
 
 /**
- * Decrypt sensitive data
+ * Decrypt sensitive data. Reads the AES-256-GCM format written by encrypt()
+ * and the earlier `<iv>:<ciphertext>` AES-256-CBC format, so values stored
+ * before the change still open. Returns null for anything that fails to
+ * authenticate or parse.
  */
 export function decrypt(encryptedText) {
   if (!encryptedText) return null;
-  
+
   try {
-    const [ivHex, encrypted] = encryptedText.split(':');
-    if (!ivHex || !encrypted) return null;
-    
-    const iv = Buffer.from(ivHex, 'hex');
+    const parts = encryptedText.split(':');
     const key = getEncryptionKey();
+
+    if (parts[0] === GCM_PREFIX) {
+      if (parts.length !== 4) return null;
+      const [, ivHex, tagHex, dataHex] = parts;
+      const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivHex, 'hex'));
+      decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+      return Buffer.concat([decipher.update(Buffer.from(dataHex, 'hex')), decipher.final()]).toString('utf8');
+    }
+
+    const [ivHex, encrypted] = parts;
+    if (parts.length !== 2 || !ivHex || !encrypted) return null;
+
+    const iv = Buffer.from(ivHex, 'hex');
     const decipher = crypto.createDecipheriv('aes-256-cbc', key, iv);
-    
+
     let decrypted = decipher.update(encrypted, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
-    
+
     return decrypted;
   } catch (e) {
     console.error('❌ Decryption failed:', e.message);

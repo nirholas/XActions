@@ -41,9 +41,10 @@
     "vitest": "^5.0.5"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "overrides": {
-    "deepmerge": "$deepmerge"
+    "deepmerge": "$deepmerge",
+    "glob": "^14.0.6"
   }
 }

@@ -63,10 +63,10 @@ function getInstanceId() {
   if (process.env.XACTIONS_INSTANCE_ID) {
     instanceId = process.env.XACTIONS_INSTANCE_ID;
   } else {
-    // Generate from hostname + random
+    // Generate from hostname + 32 random bytes
     const hostname = process.env.HOSTNAME || process.env.RAILWAY_SERVICE_NAME || 'unknown';
     instanceId = crypto.createHash('sha256')
-      .update(`${hostname}-${Date.now()}-${Math.random()}`)
+      .update(`${hostname}-${Date.now()}-${crypto.randomBytes(32).toString('hex')}`)
       .digest('hex')
       .substring(0, 16);
   }

@@ -64,6 +64,23 @@
   const $ = (s, c = document) => { for (const x of (Array.isArray(s) ? s : [s])) { const e = c.querySelector(x); if (e) return e; } return null; };
   const $$ = (s, c = document) => { for (const x of (Array.isArray(s) ? s : [s])) { const e = c.querySelectorAll(x); if (e.length) return [...e]; } return []; };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // Navigate inside x.com's single-page app. Assigning window.location.href
+  // reloads the page, which ends this console script before its next step.
+  const spaNavigate = (url) => {
+    try {
+      const target = new URL(url, window.location.href);
+      if (target.origin === window.location.origin) {
+        if (target.href !== window.location.href) {
+          window.history.pushState({}, '', target.href);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+        return;
+      }
+    } catch { /* not a URL this page can push: fall back to a full load */ }
+    window.location.href = url;
+  };
+
   const gaussian = (a, b) => Math.floor(a + ((Math.random() + Math.random()) / 2) * (b - a));
   const isRateLimited = () => { const t = $(SEL.toast); return t && /rate limit|try again|too many|slow down/i.test(t.textContent); };
 
@@ -99,7 +116,7 @@
     }
 
     const returnUrl = window.location.href;
-    window.location.href = `https://x.com/${username}`;
+    spaNavigate(`https://x.com/${username}`);
     await sleep(CONFIG.navigationDelay);
 
     // Wait for page to load

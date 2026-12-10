@@ -16,6 +16,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
+import { isDeepStrictEqual } from 'util';
 import { xactionsHome } from '../utils/savedSession.js';
 import { EventEmitter } from 'events';
 
@@ -32,6 +33,75 @@ const historyDir = () => path.join(configDir(), 'scheduler-history');
  */
 export const CLI_PATH = fileURLToPath(new URL('../cli/index.js', import.meta.url));
 
+/**
+ * Split a job's command line into the arguments the xactions CLI receives.
+ *
+ * Jobs are never run through a shell, so the quoting a shell would have
+ * handled is handled here: `search "agent skills" --limit 20` is three
+ * arguments after the command, and the quotes do not reach the CLI. A
+ * backslash escapes the next character outside single quotes. A leading
+ * `xactions` is dropped, because the job already runs the xactions CLI and
+ * people paste the command the way they type it in a terminal.
+ *
+ * @param {string} command
+ * @returns {string[]}
+ * @throws {Error} When a quote is opened and never closed.
+ */
+export function splitCommand(command) {
+  const words = [];
+  let word = '';
+  let inWord = false;
+  let quote = null;
+  const text = String(command ?? '');
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      else if (ch === '\\' && quote === '"' && i + 1 < text.length) word += text[++i];
+      else word += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      inWord = true;
+    } else if (ch === '\\' && i + 1 < text.length) {
+      word += text[++i];
+      inWord = true;
+    } else if (/\s/.test(ch)) {
+      if (inWord) words.push(word);
+      word = '';
+      inWord = false;
+    } else {
+      word += ch;
+      inWord = true;
+    }
+  }
+  if (quote) throw new Error(`Unclosed ${quote} in command: ${text}`);
+  if (inWord) words.push(word);
+
+  if (words[0] === 'xactions') words.shift();
+  return words;
+}
+
+/** A job read back from scheduler.json that can be registered as it stands. */
+function isLoadableJob(config) {
+  return Boolean(
+    config
+    && typeof config.name === 'string' && config.name
+    && typeof config.command === 'string' && config.command.trim()
+    && typeof config.cron === 'string' && cron.validate(config.cron),
+  );
+}
+
+/**
+ * Take a task out of node-cron's registry. destroy() removes it; stop() only
+ * halts it and leaves the dead entry there, so stop() is the fallback for a
+ * node-cron build without destroy().
+ */
+function destroyTask(task) {
+  if (!task) return;
+  try { task.destroy(); } catch { try { task.stop(); } catch { /* already stopped */ } }
+}
+
 // ============================================================================
 // Scheduler Class
 // ============================================================================
@@ -46,18 +116,48 @@ export class Scheduler extends EventEmitter {
   }
 
   /**
-   * Load saved jobs from disk
+   * Bring the in-memory jobs in line with scheduler.json.
+   *
+   * The file is shared: the CLI, the MCP server and the API server each hold
+   * their own Scheduler and call load() before every operation. So load() is
+   * a reconcile, not an append. A job another process removed is dropped here
+   * too (otherwise the next _save() would write it back), a job whose saved
+   * config is unchanged keeps its live cron task, and one unreadable entry is
+   * skipped with a warning instead of hiding every job after it.
+   *
+   * A missing file means nothing has been saved yet, and a file that does not
+   * parse is left alone with the jobs already in memory kept.
    */
   async load() {
+    let data;
     try {
-      const data = JSON.parse(await fsp.readFile(schedulerFile(), 'utf-8'));
-      for (const config of data.jobs || []) {
-        this._registerJob(config);
+      data = JSON.parse(await fsp.readFile(schedulerFile(), 'utf-8'));
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        console.warn(`⚠️  Could not read ${schedulerFile()} (${error.message}); keeping the jobs already loaded`);
       }
-      console.log(`📋 Loaded ${this.jobs.size} scheduled jobs`);
-    } catch {
-      // No saved jobs
+      return this;
     }
+
+    const saved = [];
+    for (const config of Array.isArray(data?.jobs) ? data.jobs : []) {
+      if (isLoadableJob(config)) saved.push(config);
+      else console.warn(`⚠️  Skipped an unreadable job in ${schedulerFile()}: ${JSON.stringify(config)?.slice(0, 120)}`);
+    }
+
+    const savedNames = new Set(saved.map((config) => config.name));
+    for (const [name, job] of this.jobs) {
+      if (!savedNames.has(name)) {
+        destroyTask(job.cronTask);
+        this.jobs.delete(name);
+      }
+    }
+    for (const config of saved) {
+      const existing = this.jobs.get(config.name);
+      if (!existing || !isDeepStrictEqual(existing.config, config)) this._registerJob(config);
+    }
+
+    console.log(`📋 Loaded ${this.jobs.size} scheduled jobs`);
     return this;
   }
 
@@ -67,8 +167,12 @@ export class Scheduler extends EventEmitter {
   addJob(config) {
     const { name, cron: cronExpr, command, args = [], enabled = true, maxRetries = 2, timeout = 300000, webhookSecret } = config;
 
-    if (!name || !cronExpr || !command) {
+    if (!name || !cronExpr || typeof command !== 'string' || !command.trim()) {
       throw new Error('Job requires: name, cron, command');
+    }
+    // Fails here, at add time, rather than at 9am when the job first runs.
+    if (splitCommand(command).length === 0) {
+      throw new Error(`Job command "${command}" names no xactions command to run`);
     }
     // The name becomes part of the history file path, so it must be a plain name.
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name) || name.includes('..')) {
@@ -106,7 +210,7 @@ export class Scheduler extends EventEmitter {
     const job = this.jobs.get(name);
     if (!job) return { error: `Job "${name}" not found` };
 
-    if (job.cronTask) job.cronTask.stop();
+    destroyTask(job.cronTask);
     this.jobs.delete(name);
     this._save();
 
@@ -249,13 +353,7 @@ export class Scheduler extends EventEmitter {
     // createTask, not schedule: node-cron 4 starts a scheduled task
     // immediately, and jobs here must stay idle until start() is called.
     const existing = this.jobs.get(config.name);
-    if (existing?.cronTask) {
-      // destroy() removes the task from node-cron's registry; stop() only
-      // halts it and leaves the dead entry there.
-      // Replacing a job: whichever teardown this node-cron build supports is
-      // enough, and a task that is already stopped needs neither.
-      try { existing.cronTask.destroy(); } catch { try { existing.cronTask.stop(); } catch { /* already stopped */ } }
-    }
+    destroyTask(existing?.cronTask);
 
     const task = cron.createTask(config.cron, () => {
       this._executeJob(this.jobs.get(config.name));
@@ -355,7 +453,7 @@ export class Scheduler extends EventEmitter {
    */
   _runCommand(command, args = [], timeout = 300000) {
     return new Promise((resolve, reject) => {
-      const fullArgs = command.split(/\s+/).filter(Boolean).concat(args);
+      const fullArgs = splitCommand(command).concat(args);
 
       // process.execPath, not "node" from PATH, so the job runs under the same
       // Node that runs the scheduler.
@@ -396,7 +494,11 @@ export class Scheduler extends EventEmitter {
       data.jobs.push(job.config);
     }
     fs.mkdirSync(configDir(), { recursive: true });
-    fs.writeFileSync(schedulerFile(), JSON.stringify(data, null, 2));
+    // Written to a sibling and renamed into place, so another process calling
+    // load() never reads a half-written file and drops the jobs it cannot see.
+    const tmp = `${schedulerFile()}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, schedulerFile());
   }
 }
 

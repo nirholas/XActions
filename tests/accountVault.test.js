@@ -53,11 +53,15 @@ describe('accountVault', () => {
   let home;
   let previousHome;
   let previousHomeDir;
+  let previousKeys;
 
   beforeEach(async () => {
     home = await fsp.mkdtemp(path.join(os.tmpdir(), 'xactions-vault-'));
     previousHome = process.env.XACTIONS_HOME;
     previousHomeDir = process.env.HOME;
+    previousKeys = { XACTIONS_VAULT_KEY: process.env.XACTIONS_VAULT_KEY, XACTIONS_ORG_KEY: process.env.XACTIONS_ORG_KEY };
+    delete process.env.XACTIONS_VAULT_KEY;
+    delete process.env.XACTIONS_ORG_KEY;
     process.env.XACTIONS_HOME = home;
     process.env.HOME = home;
   });
@@ -67,6 +71,10 @@ describe('accountVault', () => {
     else process.env.XACTIONS_HOME = previousHome;
     if (previousHomeDir === undefined) delete process.env.HOME;
     else process.env.HOME = previousHomeDir;
+    for (const [key, value] of Object.entries(previousKeys)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
     await fsp.rm(home, { recursive: true, force: true });
   });
 
@@ -158,7 +166,7 @@ describe('accountVault', () => {
       vault.close();
     });
 
-    it('upserts on duplicate (platform, name) keeping added_at', async () => {
+    it('replaces on duplicate (platform, name) with replace, keeping added_at', async () => {
       const vault = makeVault(home);
       await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS });
       const [first] = await vault.list();
@@ -166,6 +174,7 @@ describe('accountVault', () => {
       const second = await vault.add({
         platform: 'bsky', name: 'b1',
         credentials: { ...BSKY_CREDS, password: 'new-pass' },
+        replace: true,
       });
       expect(second.replaced).toBe(true);
       const listed = await vault.list();
@@ -323,12 +332,13 @@ describe('accountVault', () => {
       fs.writeFileSync(path.join(sessionHome, 'cookies.json'), JSON.stringify([{ name: 'old', value: '1' }]), { mode: 0o600 });
 
       const result = await vault.use({ name: 'a1' });
-      expect(result).toMatchObject({ activated: 'a1', platform: 'twitter', backup: true });
+      expect(result).toMatchObject({ activated: 'a1', platform: 'twitter' });
+      expect(result.backups).toHaveLength(1);
 
       const jar = JSON.parse(fs.readFileSync(path.join(sessionHome, 'cookies.json'), 'utf8'));
       expect(jar.some((c) => c.name === 'auth_token' && c.value === 'tok-abc')).toBe(true);
       expect(fs.statSync(path.join(sessionHome, 'cookies.json')).mode & 0o777).toBe(0o600);
-      expect(fs.existsSync(path.join(sessionHome, 'cookies.json.bak'))).toBe(true);
+      expect(fs.readFileSync(result.backups[0], 'utf8')).toContain('"old"');
 
       // Tokens mirrored into config.json like `xactions login` does.
       const config = JSON.parse(fs.readFileSync(path.join(sessionHome, 'config.json'), 'utf8'));
@@ -453,7 +463,7 @@ describe('accountVault', () => {
     it('twitter test delegates to the injected checker with a cookie header', async () => {
       let seenHeader;
       const vault = makeVault(home, {
-        twitterTest: async (header, proxy) => {
+        twitterTest: async (header, _proxy) => {
           seenHeader = header;
           return { ok: false, reason: 'HTTP 403' };
         },
@@ -545,6 +555,135 @@ describe('accountVault', () => {
       expect(Array.isArray(result)).toBe(true);
     });
   });
+
+  describe('review fixes (PR #197)', () => {
+    it('bluesky test logs in against bsky.social by default, not the read-only AppView', async () => {
+      let seenUrl;
+      const vault = makeVault(home, {
+        fetchImpl: async (url) => {
+          seenUrl = String(url);
+          return { ok: true, status: 200, json: async () => ({ accessJwt: 'jwt' }) };
+        },
+      });
+      await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS });
+      await vault.test({ name: 'b1' });
+      expect(seenUrl).toBe('https://bsky.social/xrpc/com.atproto.server.createSession');
+      vault.close();
+    });
+
+    it('encrypts credentials at rest when XACTIONS_VAULT_KEY is set', async () => {
+      const vault = makeVault(home, { env: { XACTIONS_VAULT_KEY: 'correct horse battery' } });
+      const added = await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS });
+      expect(added.encrypted).toBe(true);
+      vault.close();
+
+      const Database = (await import('better-sqlite3')).default;
+      const db = new Database(path.join(home, 'accounts.db'), { readonly: true });
+      const { credentials } = db.prepare('SELECT credentials FROM vault_accounts').get();
+      db.close();
+      expect(credentials).not.toContain('app-pass-xyz');
+      expect(credentials).not.toContain('alice.bsky.social');
+      expect(JSON.parse(credentials).encryption).toBe('aes-256-gcm/scrypt');
+
+      // The same key reads it back; list reports it as encrypted.
+      const reopened = makeVault(home, { env: { XACTIONS_VAULT_KEY: 'correct horse battery' } });
+      expect((await reopened.test({ name: 'b1' })).ok).toBe(true);
+      expect((await reopened.list())[0].encrypted).toBe(true);
+      reopened.close();
+    });
+
+    it('falls back to XACTIONS_ORG_KEY so one passphrase covers org sessions and the vault', async () => {
+      const vault = makeVault(home, { env: { XACTIONS_ORG_KEY: 'org-pass' } });
+      expect((await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS })).encrypted).toBe(true);
+      vault.close();
+    });
+
+    it('refuses to read an encrypted account without the key, and with the wrong key', async () => {
+      const vault = makeVault(home, { env: { XACTIONS_VAULT_KEY: 'right' } });
+      await vault.add({ platform: 'twitter', name: 'a1', credentials: { cookies: TWITTER_COOKIES } });
+      vault.close();
+
+      const noKey = makeVault(home, { env: {} });
+      await expect(noKey.use({ name: 'a1' })).rejects.toThrow(/XACTIONS_VAULT_KEY/);
+      noKey.close();
+
+      const wrongKey = makeVault(home, { env: { XACTIONS_VAULT_KEY: 'wrong' } });
+      await expect(wrongKey.use({ name: 'a1' })).rejects.toThrow(/passphrase/);
+      wrongKey.close();
+    });
+
+    it('stores plain JSON without a key and says so in add and list', async () => {
+      const vault = makeVault(home, { env: {} });
+      const added = await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS });
+      expect(added.encrypted).toBe(false);
+      expect((await vault.list())[0].encrypted).toBe(false);
+      vault.close();
+    });
+
+    it('refuses to silently replace an existing account unless replace is passed', async () => {
+      const vault = makeVault(home);
+      await vault.add({ platform: 'bluesky', name: 'b1', credentials: BSKY_CREDS });
+      await expect(
+        vault.add({ platform: 'bluesky', name: 'b1', credentials: { ...BSKY_CREDS, password: 'other' } })
+      ).rejects.toThrow(/already exists.*replace/i);
+      const replaced = await vault.add({
+        platform: 'bluesky', name: 'b1', credentials: { ...BSKY_CREDS, password: 'other' }, replace: true,
+      });
+      expect(replaced.replaced).toBe(true);
+      vault.close();
+    });
+
+    it('x_accounts_add does not echo the contents of a file that is not JSON', async () => {
+      const secretFile = path.join(home, 'not-json.txt');
+      fs.writeFileSync(secretFile, 'root:x:0:0:root:/root:/bin/bash\n');
+      const error = await toolMap.x_accounts_add({
+        platform: 'bluesky', name: 'x', credentials_file: secretFile,
+      }).catch((e) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).toMatch(/not valid JSON/);
+      expect(error.message).not.toContain('root');
+    });
+
+    it('x_accounts_add does not echo a cookies_file that fails to parse', async () => {
+      const secretFile = path.join(home, 'broken.json');
+      fs.writeFileSync(secretFile, '[{"name": "hunter2-secret", ');
+      const error = await toolMap.x_accounts_add({
+        platform: 'twitter', name: 'x', cookies_file: secretFile,
+      }).catch((e) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).not.toContain('hunter2');
+    });
+
+    it('two switches in a row keep the session you started with', async () => {
+      const vault = makeVault(home);
+      await vault.add({ platform: 'twitter', name: 'a1', credentials: { cookies: TWITTER_COOKIES } });
+      await vault.add({ platform: 'twitter', name: 'a2', credentials: { cookies: 'auth_token=tok-two; ct0=csrf-two' } });
+      const sessionHome = path.join(home, '.xactions');
+      fs.mkdirSync(sessionHome, { recursive: true });
+      fs.writeFileSync(path.join(sessionHome, 'cookies.json'), JSON.stringify([{ name: 'auth_token', value: 'original' }]));
+
+      const first = await vault.use({ name: 'a1' });
+      const second = await vault.use({ name: 'a2' });
+      expect(first.backups.length).toBeGreaterThan(0);
+      expect(second.backups.length).toBeGreaterThan(0);
+
+      const backups = fs.readdirSync(sessionHome).filter((f) => f.startsWith('cookies.json.bak'));
+      const contents = backups.map((f) => fs.readFileSync(path.join(sessionHome, f), 'utf8'));
+      expect(contents.some((c) => c.includes('original'))).toBe(true);
+      expect(contents.some((c) => c.includes('tok-abc'))).toBe(true);
+      for (const f of backups) expect(fs.statSync(path.join(sessionHome, f)).mode & 0o777).toBe(0o600);
+      vault.close();
+    });
+
+    it('re-activating the account that is already live writes no backup', async () => {
+      const vault = makeVault(home);
+      await vault.add({ platform: 'twitter', name: 'a1', credentials: { cookies: TWITTER_COOKIES } });
+      await vault.use({ name: 'a1' });
+      const again = await vault.use({ name: 'a1' });
+      expect(again.backups).toEqual([]);
+      vault.close();
+    });
+  });
 });
 
 describe('xactions accounts CLI', () => {
@@ -552,7 +691,7 @@ describe('xactions accounts CLI', () => {
 
   function cli(args) {
     return execFileSync(process.execPath, [CLI, ...args], {
-      env: { ...process.env, XACTIONS_HOME: home, HOME: home, FORCE_COLOR: '0' },
+      env: { ...process.env, XACTIONS_HOME: home, HOME: home, FORCE_COLOR: '0', XACTIONS_VAULT_KEY: '', XACTIONS_ORG_KEY: '' },
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -651,6 +790,26 @@ describe('xactions accounts CLI', () => {
     const jar = JSON.parse(fs.readFileSync(path.join(home, '.xactions', 'cookies.json'), 'utf8'));
     const auth = jar.find((c) => c.name === 'auth_token');
     expect(auth.value).toBe('file-wins-token');
+  });
+
+  it('add refuses to overwrite an existing account without --replace', async () => {
+    const credsFile = path.join(home, 'bsky.json');
+    fs.writeFileSync(credsFile, JSON.stringify({ identifier: 'a.bsky.social', password: 'p1' }));
+    cli(['accounts', 'add', 'b1', '--platform', 'bluesky', '--credentials-file', credsFile]);
+    const refused = cliError(['accounts', 'add', 'b1', '--platform', 'bluesky', '--credentials-file', credsFile]);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toMatch(/already exists/);
+    const out = cli(['accounts', 'add', 'b1', '--platform', 'bluesky', '--credentials-file', credsFile, '--replace', '--json']);
+    expect(JSON.parse(out)).toMatchObject({ replaced: true });
+  });
+
+  it('add encrypts when XACTIONS_VAULT_KEY is in the environment, and list shows it', async () => {
+    const credsFile = path.join(home, 'bsky.json');
+    fs.writeFileSync(credsFile, JSON.stringify({ identifier: 'a.bsky.social', password: 'p1' }));
+    const env = { ...process.env, XACTIONS_HOME: home, HOME: home, FORCE_COLOR: '0', XACTIONS_VAULT_KEY: 'cli-pass', XACTIONS_ORG_KEY: '' };
+    const run = (args) => execFileSync(process.execPath, [CLI, ...args], { env, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] });
+    expect(JSON.parse(run(['accounts', 'add', 'b1', '--platform', 'bluesky', '--credentials-file', credsFile, '--json'])).encrypted).toBe(true);
+    expect(JSON.parse(run(['accounts', 'list', '--json']))[0].encrypted).toBe(true);
   });
 });
 

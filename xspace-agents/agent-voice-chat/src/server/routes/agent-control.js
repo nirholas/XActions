@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 nirholas (https://github.com/nirholas/xspace-agent)
 
+const crypto = require("crypto")
 const { PROVIDER_TYPES, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } = require("../constants")
 const { Router } = require("express")
 const { z } = require("zod")
@@ -59,7 +60,7 @@ module.exports = function createAgentControlRoutes(deps) {
       }
     }
 
-    const sessionId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+    const sessionId = crypto.randomUUID()
     broadcastState()
 
     res.json({ status: "launching", sessionId, headless: !!headless })

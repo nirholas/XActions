@@ -1,6 +1,6 @@
 ---
 name: xactions-mcp-server
-description: Free MCP server providing 160 tools for AI agents to automate X/Twitter. Scrapes profiles, followers, tweets. Posts, follows, likes, retweets, downloads videos, analyzes sentiment, monitors brands, manages DMs, runs workflows, and more. Uses local Puppeteer -- no API keys or payments required. Compatible with Claude Desktop, Cursor, Windsurf, VS Code. Use when setting up or using AI agent Twitter automation via MCP.
+description: Free MCP server providing 170 tools for AI agents to automate X/Twitter. Scrapes profiles, followers, tweets. Posts, follows, likes, retweets, downloads videos, analyzes sentiment, monitors brands, manages DMs, runs workflows, and more. Uses local Puppeteer -- no API keys or payments required. Compatible with Claude Desktop, Cursor, Windsurf, VS Code. Use when setting up or using AI agent Twitter automation via MCP.
 license: Apache-2.0
 compatibility: Requires Node.js 18+. Works with Claude Desktop, Cursor, Windsurf, VS Code, and MCP-compatible clients.
 metadata:
@@ -10,7 +10,7 @@ metadata:
 
 # XActions MCP Server
 
-The definitive free Twitter/X MCP server. 160 tools for AI agents.
+The definitive free Twitter/X MCP server. 170 tools for AI agents.
 
 ## Quick Start
 
@@ -53,7 +53,7 @@ xactions mcp-config --client vscode --write
 
 ### 3. Restart your client
 
-## Available Tools (68+)
+## Available Tools (165)
 
 ### Scraping
 `x_get_profile`, `x_get_followers`, `x_get_following`, `x_get_non_followers`, `x_get_tweets`, `x_search_tweets`, `x_get_thread`, `x_download_video`
@@ -76,7 +76,7 @@ xactions mcp-config --client vscode --write
 ### Messaging
 `x_send_dm`, `x_get_conversations`, `x_export_dms`
 
-### AI (requires OPENROUTER_API_KEY)
+### AI (free models, no key needed)
 `x_analyze_voice`, `x_generate_tweet`, `x_rewrite_tweet`, `x_summarize_thread`
 
 ### Advanced
@@ -84,6 +84,11 @@ xactions mcp-config --client vscode --write
 - **Workflows:** `x_workflow_create/run/list/actions`
 - **Social Graph:** `x_graph_build/analyze/recommendations/list`
 - **Portability:** `x_export_account/migrate_account/diff_exports`
+
+### Official X API v2 (`xapi` group)
+`x_api_list_operations`, `x_api_describe`, `x_api_get`, `x_api_stream_sample`, `x_api_write`
+
+These call the official X API v2 with your own developer app keys instead of a browser session. Listing and describing operations needs no keys; `x_api_get` and `x_api_stream_sample` need `X_BEARER_TOKEN` (or user credentials); `x_api_write` needs user context and is held as a draft under approval mode. Expose only this lane with `--tools xapi`. See `docs/x-api/README.md`.
 
 ## Example Prompts
 
@@ -104,7 +109,9 @@ xactions mcp-config --client vscode --write
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `XACTIONS_SESSION_COOKIE` | Yes | X auth_token for authentication |
-| `OPENROUTER_API_KEY` | No | Enables AI tools (voice analysis, tweet generation) |
+| `X_BEARER_TOKEN` | For `xapi` reads | App-only token from your X developer app |
+| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` | For `x_api_write` | OAuth 1.0a user context (or an OAuth 2.0 token from `xactions xapi auth login`) |
+| `GROQ_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY` | No | Optional free-tier keys that add capacity to the AI tools (which use free models only). Image analysis needs `OPENROUTER_API_KEY` or `NVIDIA_API_KEY` |
 
 ## Full Documentation
 See `docs/mcp-setup.md` for complete setup guide with troubleshooting.

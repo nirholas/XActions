@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -567,6 +573,7 @@ Content-Type: application/json
 
 { &quot;url&quot;: &quot;https://x.com/user/status/123456789&quot; }
 </code></pre>
+<p>Or send the posts yourself as <code>{ &quot;tweets&quot;: [{ &quot;text&quot;: &quot;...&quot; }] }</code>. No account is needed. The summary comes from the free LLM lanes (<a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>); when none answers, or <code>XACTIONS_LLM=off</code>, the response has <code>&quot;available&quot;: false</code>. A request is limited to 200 posts and 100,000 characters (<code>400</code> beyond that).</p>
 <h3 id="get-as-textmarkdown">Get as Text/Markdown</h3>
 <pre><code class="language-http">GET /api/thread/:tweetId/text
 GET /api/thread/:tweetId/markdown
@@ -943,7 +950,9 @@ GET    /api/teams/:id/activity           # Activity log
 </code></pre>
 <hr>
 <h2 id="ai-content-optimizer">AI Content Optimizer</h2>
-<p>AI-powered tweet optimization (requires OpenRouter API key).</p>
+<p>Tweet optimization. Every route needs a signed-in user (<code>Authorization: Bearer &lt;jwt_token&gt;</code>). <code>optimize</code>, <code>hashtags</code> and <code>variations</code> ask a free LLM (<a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>), and fall back to rule-based heuristics when none answers or <code>XACTIONS_LLM=off</code>. <code>predict</code> is always rule-based.</p>
+<p><code>text</code> is required on every route: a non-empty string of at most 25,000 characters. <code>count</code> is an integer from 1 to 30 for <code>hashtags</code> (default 5) and 1 to 10 for <code>variations</code> (default 3). <code>goal</code> on <code>optimize</code> is a short phrase such as <code>engagement</code> or <code>replies</code> (letters, digits, spaces and hyphens, up to 40 characters). Anything else answers <code>400</code>.</p>
+<p>The same operations are sold per call without an account over x402 at <code>/api/ai/optimizer/*</code>.</p>
 <h3 id="optimize-tweet">Optimize Tweet</h3>
 <pre><code class="language-http">POST /api/optimizer/optimize
 Content-Type: application/json
@@ -1188,10 +1197,10 @@ socket.on(&#39;alert:sentiment-shift&#39;, (data) =&gt; { /* sentiment change */
 <td>Default X auth token</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code></td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
 <td>No</td>
 <td>—</td>
-<td>For AI writer/optimizer</td>
+<td>Optional free-tier keys for the AI features, which use free models only (<a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>)</td>
 </tr>
 <tr>
 <td><code>X402_PAY_TO_ADDRESS</code></td>
@@ -1210,7 +1219,7 @@ socket.on(&#39;alert:sentiment-shift&#39;, (data) =&gt; { /* sentiment change */
     </article>
 
     <div class="page-meta">
-      <span>5 min read</span>
+      <span>6 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/rest-api.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20REST%20API%20Reference" target="_blank" rel="noopener">Report a problem</a>
     </div>

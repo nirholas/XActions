@@ -5,7 +5,7 @@ do one job with XActions. Each is a markdown file with YAML frontmatter, written
 for a model to read rather than a human: it names the scripts to run, the page
 to run them on, the arguments that matter, and the mistakes to avoid.
 
-They are how you get from "Claude has 160 tools" to "Claude knows which three of
+They are how you get from "Claude has 165 tools" to "Claude knows which three of
 them to use, in what order, for this task."
 
 - Location: [`skills/`](../skills/)
@@ -93,6 +93,15 @@ skill to decide which one applies to your request:
 claude "Read skills/follower-monitoring/SKILL.md and find who unfollowed me this week"
 ```
 
+### Through the MCP server
+
+Every skill is also an MCP prompt on the XActions MCP server, so any MCP client
+can use it with no files installed. In Claude Code each one is a slash command,
+`/mcp__xactions__<skill-id>`; skills that work on a target take an optional
+`account` or `topic` argument. The skill files themselves are served as
+resources at `xactions://skills/<id>/...`. See
+[MCP setup](mcp-setup.md#prompts-and-resources).
+
 ### With any assistant
 
 Skills are plain markdown. Paste the contents of a `SKILL.md` into any chat and
@@ -164,7 +173,7 @@ description because nothing tells the user it happened.
 | `description` | Required. 1 to 1024 characters. What it does and when to use it |
 | `license` | Optional. `Apache-2.0` here |
 | `compatibility` | Optional, up to 500 characters. Only when the skill needs something specific from the environment |
-| `metadata` | Optional. String keys to string values. We use `author` and `version`, and `version` must be quoted so YAML keeps `"4.0"` a string |
+| `metadata` | Optional. String keys to string values. We use `author` and `version`, and `version` must be quoted so YAML keeps `"4.0"` a string. A skill that works on a target adds `arguments: account`, `arguments: topic` or `arguments: account topic`, which become optional arguments of its MCP prompt |
 | `allowed-tools` | Optional, experimental. A space-separated list of pre-approved tools |
 
 One YAML trap worth naming, because it costs a skill its whole entry: an
@@ -229,7 +238,7 @@ _50 skills. Generated from [`skills/index.json`](../skills/index.json)._
 | [X Pro Management](../skills/x-pro-management/SKILL.md) | Navigate X Pro (TweetDeck), set up monitoring columns, manage multi-column view. |
 | [x402 Payments](../skills/x402-payments/SKILL.md) | Enable x402 crypto payment protocol for XActions API access — multi-chain, multi-currency. |
 | [XActions CLI](../skills/xactions-cli/SKILL.md) | Command-line interface for scraping, MCP server config, and automation — `npm install -g xactions`. |
-| [XActions MCP Server](../skills/xactions-mcp-server/SKILL.md) | 160 MCP tools for AI agents to automate X/Twitter (scrape, post, engage, analyze). |
+| [XActions MCP Server](../skills/xactions-mcp-server/SKILL.md) | 170 MCP tools for AI agents to automate X/Twitter (scrape, post, engage, analyze). |
 
 ---
 
@@ -270,7 +279,7 @@ Rules that keep a skill useful:
 
 ## Related
 
-- [MCP Setup](mcp-setup.md): the 160 tools skills drive
+- [MCP Setup](mcp-setup.md): the 170 tools skills drive
 - [Browser Scripts](browser-scripts.md): what most skills reference
 - [Agents](agents.md): the autonomous agent that consumes skills
 - [AGENTS.md](../AGENTS.md): integration notes for AI coding assistants, and when to shell out to the CLI instead of loading the MCP server

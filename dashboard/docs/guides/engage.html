@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage" aria-current="page">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -555,15 +561,15 @@ is no page CSP in the way.</p>
 </tr>
 <tr>
 <td><code>--provider &lt;name&gt;</code></td>
-<td><code>openrouter</code> (default), <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code>.</td>
+<td><code>free</code> (default): XActions&#39; free models, no key needed. Or bring your own key: <code>openrouter</code>, <code>openai</code>, <code>xai</code>, <code>anthropic</code>, <code>ollama</code>, <code>custom</code>.</td>
 </tr>
 <tr>
 <td><code>--model &lt;name&gt;</code></td>
-<td>Provider default if omitted: <code>google/gemini-2.5-flash</code>, <code>gpt-4o-mini</code>, <code>grok-3-mini</code>, <code>claude-3-5-haiku-latest</code>, <code>llama3.1</code>.</td>
+<td>For a non-free provider. Default if omitted: <code>openrouter/free</code>, <code>gpt-4o-mini</code>, <code>grok-3-mini</code>, <code>claude-haiku-5-5</code>, <code>llama3.1</code>.</td>
 </tr>
 <tr>
 <td><code>--api-key &lt;key&gt;</code></td>
-<td>Or set <code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>. Ollama needs none.</td>
+<td>Your own key for a non-free provider, or set <code>OPENROUTER_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>XAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>. <code>free</code> and Ollama need none.</td>
 </tr>
 <tr>
 <td><code>--base-url &lt;url&gt;</code></td>
@@ -599,7 +605,7 @@ asks (five minutes when it does not say), then continue.</p>
 profile sweep and a search sweep keep separate records.</p>
 <h3 id="as-a-cron">As a cron</h3>
 <pre><code class="language-bash"># Every morning: like and reply to whatever @nasa posted since yesterday
-0 9 * * * XAI_API_KEY=xai-... xactions engage nasa --like --comment --provider xai \
+0 9 * * * GROQ_API_KEY=gsk_... xactions engage nasa --like --comment \
   --prompt &quot;curious, specific, one question&quot; --since &quot;$(date -d yesterday +%F)&quot; --json &gt;&gt; ~/engage.log
 </code></pre>
 <hr>

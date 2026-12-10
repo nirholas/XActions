@@ -13,6 +13,7 @@ import { getSkillById } from './skillRegistry.js';
 import { createTextPart, createDataPart, createFilePart, PART_TYPES } from './types.js';
 import { WRITE_TOOLS, resolveActionCharge } from '../mcp/tool-groups.js';
 import { checkAndRecord, ActionCapExceededError, DEFAULT_ACCOUNT } from '../mcp/action-caps.js';
+import { remoteMediaRefusal } from '../mcp/mediaLane.js';
 
 // ============================================================================
 // Natural Language Patterns
@@ -399,7 +400,11 @@ export function createBridge(options = {}) {
           clearTimeout(timer);
         }
       } else {
-        // Remote mode: HTTP POST to API
+        // Remote mode: HTTP POST to API. The remote server cannot read files
+        // on this machine, so a mediaPath is refused here, as the MCP server
+        // refuses it, instead of being sent as a path that means nothing there.
+        const refusal = remoteMediaRefusal(toolName, params);
+        if (refusal) throw new Error(refusal);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeout);
         try {

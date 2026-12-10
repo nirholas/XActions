@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -317,7 +322,7 @@ after a cleanup or the next day does not re-bill already-scored posts.</li>
 <pre><code class="language-bash">xactions reputation USERNAME
 xactions reputation USERNAME --replies --limit 200
 xactions reputation USERNAME --dimensions hostile,legal --custom-question &quot;Does this reveal my employer?&quot;
-XAI_API_KEY=xai-... xactions reputation USERNAME --provider xai --json
+GROQ_API_KEY=gsk_... xactions reputation USERNAME --json   # free models; a free-tier key adds capacity
 </code></pre>
 <p>Prints the score, a bar per dimension, and the flagged/review posts with the
 reason each was flagged. <code>--json</code> for scripting; no card image (terminal-only,

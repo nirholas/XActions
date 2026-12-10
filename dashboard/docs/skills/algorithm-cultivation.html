@@ -93,7 +93,7 @@
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 73 more…</a>
+      <a class="sidebar__link" href="/docs">+ 74 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -105,6 +105,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -305,7 +310,7 @@ await startAlgorithmBuilder({
   maxSessions: 0, // 0 = infinite
 });
 </code></pre>
-<p>Requires <code>OPENROUTER_API_KEY</code> env var for LLM-generated comments and posts.</p>
+<p>Comments and posts are written by free models (no key needed). Optional free-tier keys (<code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) add capacity.</p>
 <h2 id="algorithm-trainer----srcautomationalgorithmtrainerjs">Algorithm Trainer -- <code>src/automation/algorithmTrainer.js</code></h2>
 <p>Browser console script for manual training sessions. Requires <code>src/automation/core.js</code> pasted first.</p>
 <h3 id="training-phases-cycles-through-all-8">Training Phases (cycles through all 8)</h3>
@@ -368,11 +373,11 @@ await startAlgorithmBuilder({
 </ol>
 <h3 id="running-247-with-llm">Running 24/7 with LLM</h3>
 <ol>
-<li>Set <code>OPENROUTER_API_KEY</code> for AI-generated replies</li>
+<li>Optional: set a free-tier key (<code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code> or <code>OPENROUTER_API_KEY</code>) for more LLM capacity</li>
 <li><code>xactions persona create</code> -- configure niche, strategy, schedule</li>
 <li><code>xactions persona run &lt;id&gt;</code> -- starts headless Puppeteer session</li>
 <li>Monitor: <code>xactions persona status &lt;id&gt;</code></li>
-<li>Cost estimate: ~$0.50-2.00/day depending on model and activity level</li>
+<li>LLM cost: none. XActions uses free models only</li>
 </ol>
 <h2 id="environment-variables">Environment Variables</h2>
 <table>
@@ -383,8 +388,8 @@ await startAlgorithmBuilder({
 </tr>
 </thead>
 <tbody><tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>Required for LLM-generated comments and posts</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
+<td>Optional free-tier keys; LLM comments and posts work without them</td>
 </tr>
 <tr>
 <td><code>XACTIONS_SESSION_COOKIE</code></td>

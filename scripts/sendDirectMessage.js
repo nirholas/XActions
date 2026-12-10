@@ -64,11 +64,14 @@
       document.execCommand('insertText', false, username);
       await sleep(2000);
 
-      // Select user
+      // Select user: match the exact @handle so a prefix like
+      // "john" can't select "johnny" (wrong DM recipient)
+      const handle = username.replace(/^@/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const handleRe = new RegExp('@' + handle + '(?![a-zA-Z0-9_])', 'i');
       const cells = document.querySelectorAll('[data-testid="UserCell"]');
       let found = false;
       for (const cell of cells) {
-        if (cell.textContent.toLowerCase().includes(username.toLowerCase())) {
+        if (handleRe.test(cell.textContent)) {
           cell.click();
           found = true;
           await sleep(1000);

@@ -31,6 +31,10 @@ import { hostHeaderValidation, localhostHostValidation } from '@modelcontextprot
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
+  ListPromptsRequestSchema,
+  GetPromptRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { realpathSync } from 'node:fs';
@@ -57,9 +61,20 @@ import {
 } from './tool-groups.js';
 import * as drafts from './drafts.js';
 import * as actionCaps from './action-caps.js';
+import { PRESETS, PRESET_NAMES, getPreset, chosenValue, composeSelection, resolveApproval, measurePreset } from './presets.js';
+import {
+  DEFAULT_SKILLS_DIR,
+  DEFAULT_SCRIPT_MANIFEST,
+  getSkillCatalog,
+  listPrompts,
+  getPrompt,
+  listResources,
+  readResource,
+} from './catalog.js';
 import { gotoAndRender } from '../utils/navigation.js';
-import { typeIntoComposer, clickPostButton, confirmPosted } from './composer.js';
-import { OPENROUTER_FREE_MODEL, OPENROUTER_DEFAULT_MODEL } from '../ai/models.js';
+import { MEDIA_PATH_SCHEMA, ALT_TEXT_SCHEMA, remoteMediaRefusal } from './mediaLane.js';
+import { freeChat, freeAsk, llmEnabled } from '../ai/freeLLM.js';
+import { buildLaneChain } from '../ask/lanes.js';
 
 // ============================================================================
 // Configuration
@@ -318,6 +333,8 @@ const TOOLS = [
           type: 'string',
           description: 'Tweet content (max 280 characters)',
         },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
       required: ['text'],
     },
@@ -367,9 +384,9 @@ const TOOLS = [
         prompt: { type: 'string', description: 'How the replies should sound, e.g. "supportive, specific, one honest question, no hype". Turns on LLM replies.' },
         persona: { type: 'string', description: 'Optional persona line for the LLM, e.g. "You are @you, a founder building X"' },
         templates: { type: 'array', items: { type: 'string' }, description: 'Reply templates; {author} and {name} are filled in. Used directly, or as the fallback when the model fails.' },
-        provider: { type: 'string', enum: ['openrouter', 'openai', 'xai', 'anthropic', 'ollama', 'custom'], description: 'LLM provider (default openrouter)' },
-        model: { type: 'string', description: 'LLM model; provider default if omitted' },
-        apiKey: { type: 'string', description: 'LLM API key; falls back to OPENROUTER_API_KEY / OPENAI_API_KEY / XAI_API_KEY / ANTHROPIC_API_KEY' },
+        provider: { type: 'string', enum: ['free', 'openrouter', 'openai', 'xai', 'anthropic', 'ollama', 'custom'], description: 'LLM provider. Default "free": XActions\' free lane chain, no key needed. The others use your own key.' },
+        model: { type: 'string', description: 'LLM model for a non-free provider; provider default if omitted' },
+        apiKey: { type: 'string', description: 'Your own key for a non-free provider; falls back to OPENROUTER_API_KEY / OPENAI_API_KEY / XAI_API_KEY / ANTHROPIC_API_KEY' },
         baseUrl: { type: 'string', description: 'Chat-completions URL for provider "custom"' },
         includeReplies: { type: 'boolean', description: 'Include replies, not just top-level posts' },
         includeReposts: { type: 'boolean', description: "Include posts the account reposted from others" },
@@ -420,15 +437,29 @@ const TOOLS = [
   // ====== Posting & Content ======
   {
     name: 'x_post_thread',
-    description: 'Publish a multi-tweet thread from an ordered list of texts. Each entry becomes a reply to the previous one.',
+    description: 'Publish a multi-tweet thread from an ordered list of posts. Each entry becomes a reply to the previous one. An entry is a text, or {text, mediaPath, altText} to attach media to that post.',
     inputSchema: {
       type: 'object',
       properties: {
         tweets: {
           type: 'array',
-          items: { type: 'string' },
-          description: 'Array of tweet texts for the thread (2+ tweets)',
+          items: {
+            anyOf: [
+              { type: 'string' },
+              {
+                type: 'object',
+                properties: {
+                  text: { type: 'string', description: 'Text of this post' },
+                  mediaPath: MEDIA_PATH_SCHEMA,
+                  altText: ALT_TEXT_SCHEMA,
+                },
+                required: ['text'],
+              },
+            ],
+          },
+          description: 'Array of tweet texts, or {text, mediaPath, altText} objects, for the thread (2+ tweets)',
         },
+        altText: { type: 'string', description: 'Alt text for every file in the thread that has no altText of its own' },
       },
       required: ['tweets'],
     },
@@ -452,12 +483,14 @@ const TOOLS = [
   },
   {
     name: 'x_schedule_post',
-    description: 'Schedule a tweet for future posting (requires Premium).',
+    description: 'Schedule a tweet for future posting (requires Premium), optionally with media.',
     inputSchema: {
       type: 'object',
       properties: {
         text: { type: 'string', description: 'Tweet text' },
         scheduledAt: { type: 'string', description: 'ISO 8601 datetime for posting' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
       required: ['text', 'scheduledAt'],
     },
@@ -476,14 +509,17 @@ const TOOLS = [
   // ====== Engagement ======
   {
     name: 'x_reply',
-    description: 'Reply to a tweet by its URL with the given text. The reply is posted from the authenticated account.',
+    description: 'Reply to a tweet, named by its URL or its id, with the given text and optional media. The reply is posted from the authenticated account.',
     inputSchema: {
       type: 'object',
       properties: {
-        url: { type: 'string', description: 'URL of the tweet to reply to' },
+        url: { type: 'string', description: 'URL of the tweet to reply to (give this or tweetId)' },
+        tweetId: { type: 'string', description: 'Id of the tweet to reply to, when there is no URL' },
         text: { type: 'string', description: 'Reply text' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
-      required: ['url', 'text'],
+      required: ['text'],
     },
   },
   {
@@ -880,7 +916,7 @@ const TOOLS = [
         },
         mode: {
           type: 'string',
-          description: 'Analysis mode: "rules" (default, offline) or "llm" (requires OPENROUTER_API_KEY)',
+          description: 'Analysis mode: "rules" (default, offline) or "llm" (free models, no key needed)',
           enum: ['rules', 'llm'],
         },
       },
@@ -1209,13 +1245,13 @@ const TOOLS = [
   },
   {
     name: 'x_get_article',
-    description: 'Read the full text of an X long-form Article (x.com/i/article/<id>) with no browser: title, the whole body as plain text, preview and summary text, cover image, author and engagement counts. Accepts the article URL, the status URL of the post that carries it, or its numeric id.',
+    description: 'Read the full text of an X long-form Article with no browser: title, the whole body as plain text, preview and summary text, cover image, author and engagement counts. Takes the status URL of the post that carries the Article, or its numeric id; Article links (x.com/i/article/<id>, x.com/<user>/article/<id>) are refused because they carry the id of the Article itself, not of the post. Requires a saved session (`xactions login` / `xactions connect`, or XACTIONS_SESSION_COOKIE).',
     inputSchema: {
       type: 'object',
       properties: {
         url: {
           type: 'string',
-          description: 'x.com/i/article/<id> URL, a status URL, or a numeric id',
+          description: 'Status URL of the post that carries the Article (x.com/<user>/status/<id>), or its numeric id',
         },
       },
       required: ['url'],
@@ -1286,10 +1322,10 @@ const TOOLS = [
       required: ['usernames'],
     },
   },
-  // ====== AI Tools (require OPENROUTER_API_KEY) ======
+  // ====== AI Tools (free LLM lanes, src/ai/freeLLM.js) ======
   {
     name: 'x_analyze_voice',
-    description: 'Analyze a user\'s writing style/voice from their tweets. Returns tone, vocabulary patterns, emoji usage, avg length, and a voice profile. Requires OPENROUTER_API_KEY for full analysis.',
+    description: 'Analyze a user\'s writing style/voice from their tweets. Returns tone, vocabulary patterns, emoji usage, avg length, and a voice profile.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1307,7 +1343,7 @@ const TOOLS = [
   },
   {
     name: 'x_generate_tweet',
-    description: 'Generate a tweet in the style of a user. First analyzes their voice, then generates content matching their tone. Requires OPENROUTER_API_KEY.',
+    description: 'Generate a tweet in the style of a user. First analyzes their voice, then generates content matching their tone. Uses free models; no key needed.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1338,7 +1374,7 @@ const TOOLS = [
   },
   {
     name: 'x_rewrite_tweet',
-    description: 'Rewrite/improve an existing tweet to be more engaging, shorter, add a hook, etc. Uses a voice profile for style matching. Requires OPENROUTER_API_KEY.',
+    description: 'Rewrite/improve an existing tweet to be more engaging, shorter, add a hook, etc. Uses a voice profile for style matching. Uses free models; no key needed.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1365,7 +1401,7 @@ const TOOLS = [
   },
   {
     name: 'x_summarize_thread',
-    description: 'AI-powered summarization of a Twitter/X thread. Unrolls the thread and generates a concise summary. Requires OPENROUTER_API_KEY.',
+    description: 'AI-powered summarization of a Twitter/X thread. Unrolls the thread and generates a concise summary. Uses free models; no key needed.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1623,7 +1659,7 @@ const TOOLS = [
   },
   {
     name: 'x_persona_run',
-    description: 'Start the 24/7 Algorithm Builder for a persona. Launches headless Puppeteer with LLM-powered engagement (search, like, comment, follow, post). Requires auth token and OPENROUTER_API_KEY for AI comments.',
+    description: 'Start the 24/7 Algorithm Builder for a persona. Launches headless Puppeteer with LLM-powered engagement (search, like, comment, follow, post). Requires an auth token; AI comments use free models.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1783,13 +1819,14 @@ const TOOLS = [
   // ── 09-F: Scheduler ──
   {
     name: 'x_schedule_add',
-    description: 'Add a cron job to the local scheduler — a shell/xactions command run on a cron expression (persisted in ~/.xactions/scheduler.json). Returns the registered job name.',
+    description: 'Add a cron job to the local scheduler: an xactions CLI command (not a shell command) run on a cron expression, persisted in ~/.xactions/scheduler.json. Returns the registered job name and command.',
     inputSchema: {
       type: 'object',
       properties: {
         name: { type: 'string', description: 'Job name' },
         cron: { type: 'string', description: 'Cron expression (e.g. "0 9 * * *" for 9am daily)' },
-        action: { type: 'string', description: 'Action/command to run' },
+        command: { type: 'string', description: 'The xactions command line to run, without the leading "xactions", e.g. "followers nichxbt --limit 100 --output daily.json"' },
+        action: { type: 'string', description: 'Older name for command; used when command is not given' },
       },
       required: ['name', 'cron'],
     },
@@ -2174,14 +2211,17 @@ const TOOLS = [
   // ====== Engagement Automation (from xeepy) ======
   {
     name: 'x_quote_tweet',
-    description: 'Quote tweet — retweet with your own comment/text added.',
+    description: 'Quote tweet: retweet with your own comment/text added, optionally with media.',
     inputSchema: {
       type: 'object',
       properties: {
-        tweetUrl: { type: 'string', description: 'URL of the tweet to quote' },
+        tweetUrl: { type: 'string', description: 'URL of the tweet to quote (give this or tweetId)' },
+        tweetId: { type: 'string', description: 'Id of the tweet to quote, when there is no URL' },
         text: { type: 'string', description: 'Your comment text to add' },
+        mediaPath: MEDIA_PATH_SCHEMA,
+        altText: ALT_TEXT_SCHEMA,
       },
-      required: ['tweetUrl', 'text'],
+      required: ['text'],
     },
   },
   {
@@ -2268,7 +2308,7 @@ const TOOLS = [
   },
   {
     name: 'x_grok_analyze_image',
-    description: 'Analyze an image using Grok\'s multimodal vision capabilities. Extract text, describe content, identify objects, or answer questions about images in tweets.',
+    description: 'Analyze an image with a free vision model (OpenRouter free tier or NVIDIA; needs OPENROUTER_API_KEY or NVIDIA_API_KEY). Extract text, describe content, identify objects, or answer questions about images in tweets.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2483,10 +2523,83 @@ const TOOLS = [
     },
   },
 
+  // ====== Official X API v2 with your own developer keys (src/xapi) ======
+  {
+    name: 'x_api_list_operations',
+    description: 'Search the catalog of every official X API v2 operation (generated from X\'s published OpenAPI document). Returns operation ids, routes, accepted credentials and the official reference link. Use it to find the id to pass to x_api_describe, x_api_get or x_api_write. Needs no keys.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Words to match against the id, path and area, e.g. "followers", "search recent", "bookmarks"' },
+        tag: { type: 'string', description: 'Only this API area, e.g. Posts, Users, Direct Messages, Lists, Spaces, Media, Stream' },
+        writes: { type: 'boolean', description: 'true: only operations that change state; false: only reads' },
+        streaming: { type: 'boolean', description: 'Only streaming operations' },
+        limit: { type: 'number', description: 'Most operations to return (default 40)' },
+      },
+    },
+  },
+  {
+    name: 'x_api_describe',
+    description: 'Everything needed to call one official X API v2 operation: parameters with types, allowed values and ranges, the request body properties, which credentials and OAuth 2.0 scopes it accepts, its published rate limits, and the official reference page. Needs no keys.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        operation: { type: 'string', description: 'Operation id (e.g. getUsersFollowers) or route (e.g. "GET /2/users/:id/followers")' },
+      },
+      required: ['operation'],
+    },
+  },
+  {
+    name: 'x_api_get',
+    description: 'Call a read (GET) operation of the official X API v2 with the configured developer credentials (X_BEARER_TOKEN, OAuth 1.0a keys, or an OAuth 2.0 user token from `xactions xapi auth login`). Parameters are validated against the catalog before any request. Set all: true to follow pagination. Returns data, includes, meta, errors and the rate-limit state.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        operation: { type: 'string', description: 'Operation id or route, e.g. searchPostsRecent' },
+        params: { type: 'object', description: 'Path and query parameters by name, e.g. {"query": "from:XDevelopers", "max_results": 100, "tweet.fields": ["created_at", "public_metrics"]}' },
+        all: { type: 'boolean', description: 'Follow next_token through every page' },
+        limit: { type: 'number', description: 'With all: stop after this many items (default 500)' },
+        maxPages: { type: 'number', description: 'With all: stop after this many pages' },
+        auth: { type: 'string', enum: ['bearer', 'oauth2', 'oauth1'], description: 'Force a credential instead of the automatic choice' },
+      },
+      required: ['operation'],
+    },
+  },
+  {
+    name: 'x_api_stream_sample',
+    description: 'Open a streaming operation of the official X API v2 (filtered stream, sample stream, firehose, activity stream) and return the first messages, then close it. Bounded by a message count and a time limit. Needs app or user credentials the operation accepts.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        operation: { type: 'string', description: 'Streaming operation id, e.g. streamPosts or streamPostsSample' },
+        params: { type: 'object', description: 'Query parameters, e.g. {"tweet.fields": ["created_at"]}' },
+        limit: { type: 'number', description: 'Messages to collect (default 20, max 500)' },
+        timeoutSeconds: { type: 'number', description: 'Stop after this long even if fewer messages arrived (default 30, max 300)' },
+        auth: { type: 'string', enum: ['bearer', 'oauth2', 'oauth1'] },
+      },
+      required: ['operation'],
+    },
+  },
+  {
+    name: 'x_api_write',
+    description: 'Call an operation of the official X API v2 that changes state (POST, PUT, PATCH, DELETE): create or delete posts, like, repost, follow, block, mute, send DMs, manage lists, bookmarks, webhooks and more. Uses the configured user credentials. Held as a draft when approval is required, and charged against the daily action caps by what the operation does. Pass dryRun: true to see the exact request first.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        operation: { type: 'string', description: 'Operation id or route, e.g. createPosts, likePost, followUser' },
+        params: { type: 'object', description: 'Path and query parameters, e.g. {"id": "<your user id>"}' },
+        body: { type: 'object', description: 'JSON request body, e.g. {"text": "hello"} for createPosts or {"tweet_id": "123"} for likePost' },
+        dryRun: { type: 'boolean', description: 'Return the request that would be sent without sending it' },
+        auth: { type: 'string', enum: ['oauth2', 'oauth1', 'bearer'] },
+      },
+      required: ['operation'],
+    },
+  },
+
   // ====== Account vault (local credential store — see src/vault/accountVault.js) ======
   {
     name: 'x_accounts_add',
-    description: 'Store credentials for a platform account in the local vault (accounts.db in the XActions cache dir — $XACTIONS_HOME or ~/.xactions) so several logins per platform can be kept and switched between. Platforms: twitter (aliases x), bluesky (bsky), mastodon (masto); threads is anonymous and rejected. PREFER file-path credential inputs so secrets never enter the conversation log: credentials_file (JSON object of credential fields for any platform, e.g. {"identifier":"...","password":"..."} for bluesky or {"instance":"...","accessToken":"..."} for mastodon) or cookies_file (twitter session cookies in any format xactions login accepts: cookies.txt, Cookie-Editor JSON, Playwright storageState, or an "auth_token=...; ct0=..." header). Inline fields (cookies, identifier, password, service, instance, accessToken) are accepted as a fallback. Re-adding the same platform+name updates the stored credentials. Results are masked — stored secrets are never returned.',
+    description: 'Store credentials for a platform account in the local vault (accounts.db in the XActions cache dir — $XACTIONS_HOME or ~/.xactions) so several logins per platform can be kept and switched between. Platforms: twitter (aliases x), bluesky (bsky), mastodon (masto); threads is anonymous and rejected. PREFER file-path credential inputs so secrets never enter the conversation log: credentials_file (JSON object of credential fields for any platform, e.g. {"identifier":"...","password":"..."} for bluesky or {"instance":"...","accessToken":"..."} for mastodon) or cookies_file (twitter session cookies in any format xactions login accepts: cookies.txt, Cookie-Editor JSON, Playwright storageState, or an "auth_token=...; ct0=..." header). Inline fields (cookies, identifier, password, service, instance, accessToken) are accepted as a fallback. An existing platform+name is only overwritten when replace is true. Credentials are encrypted at rest with AES-256-GCM when XACTIONS_VAULT_KEY (or XACTIONS_ORG_KEY) is set on the server; the result says whether they were. Results are masked — stored secrets are never returned.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2497,10 +2610,11 @@ const TOOLS = [
         cookies: { type: 'string', description: 'Twitter: inline cookie string fallback when no file is available' },
         identifier: { type: 'string', description: 'Bluesky: account identifier (handle or did)' },
         password: { type: 'string', description: 'Bluesky: app password' },
-        service: { type: 'string', description: 'Bluesky: PDS/AppView URL (default https://public.api.bsky.app)' },
+        service: { type: 'string', description: 'Bluesky: PDS URL used to log in (default https://bsky.social)' },
         instance: { type: 'string', description: 'Mastodon: instance URL (e.g. mastodon.social)' },
         accessToken: { type: 'string', description: 'Mastodon: access token' },
         proxy: { type: 'string', description: 'Proxy URL used for requests made as this account' },
+        replace: { type: 'boolean', description: 'Overwrite the credentials of an account that already exists under this platform and name (default false: refuse)' },
       },
       required: ['platform', 'name'],
     },
@@ -2529,7 +2643,7 @@ const TOOLS = [
   },
   {
     name: 'x_accounts_use',
-    description: 'Activate a stored twitter vault account as the live X session: the current cookies.json is backed up to cookies.json.bak, then the stored jar is written owner-only. Only twitter accounts can be activated — bluesky/mastodon entries are stored credentials only.',
+    description: 'Activate a stored twitter vault account as the live X session: the current cookies.json is backed up to a timestamped cookies.json.bak-<time> (skipped when it already holds this account), then the stored jar is written owner-only. Only twitter accounts can be activated — bluesky/mastodon entries are stored credentials only.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -2735,6 +2849,110 @@ async function executeDownloadMediaTool(args) {
   };
 }
 
+/**
+ * x_api_*: the official X API v2 lane (src/xapi). The client is rebuilt from
+ * the environment and the token store on every call. X rotates the refresh
+ * token on each refresh, so a client cached here would go stale the moment
+ * the CLI logs in again or refreshes the shared token file. A refresh made
+ * here is written back to that file for the same reason.
+ */
+async function getXApiClient() {
+  const { clientFromStore } = await import('../xapi/index.js');
+  return clientFromStore();
+}
+
+function xApiResult(result) {
+  const { body: _raw, ...rest } = result;
+  return rest;
+}
+
+async function executeXApiTool(name, args = {}) {
+  const xapi = await import('../xapi/index.js');
+  const params = args.params && typeof args.params === 'object' ? args.params : {};
+  try {
+    switch (name) {
+      case 'x_api_list_operations': {
+        const limit = Math.max(1, Math.min(Number(args.limit) || 40, 300));
+        const ops = xapi.listOperations({
+          query: args.query,
+          tag: args.tag,
+          write: typeof args.writes === 'boolean' ? args.writes : undefined,
+          streaming: args.streaming ? true : undefined,
+        });
+        return {
+          spec: xapi.SOURCE.version,
+          total: ops.length,
+          operations: ops.slice(0, limit).map((op) => ({
+            id: op.id,
+            method: op.method,
+            path: op.path,
+            tag: op.tag,
+            write: op.write,
+            streaming: op.streaming,
+            auth: { bearer: op.auth.bearer, oauth2Scopes: op.auth.oauth2User, oauth1: op.auth.oauth1User },
+            docsUrl: op.docsUrl,
+          })),
+          ...(ops.length > limit ? { more: `${ops.length - limit} more; narrow the query or raise limit` } : {}),
+          tags: args.query || args.tag ? undefined : xapi.listTags(),
+        };
+      }
+      case 'x_api_describe':
+        return xapi.describeOperation(String(args.operation || ''));
+      case 'x_api_get': {
+        const op = xapi.getOperation(String(args.operation || ''));
+        if (op.write) throw new xapi.XApiError(`${op.id} is ${op.method}, which changes state. Use x_api_write.`, { code: 'invalid_params', operationId: op.id });
+        if (op.streaming) throw new xapi.XApiError(`${op.id} is a stream. Use x_api_stream_sample.`, { code: 'invalid_params', operationId: op.id });
+        const client = await getXApiClient();
+        if (args.all) {
+          const limit = Math.max(1, Math.min(Number(args.limit) || 500, 10_000));
+          return xApiResult(await client.collect(op.id, params, { auth: args.auth, limit, maxPages: Number(args.maxPages) || undefined }));
+        }
+        return xApiResult(await client.call(op.id, params, { auth: args.auth }));
+      }
+      case 'x_api_stream_sample': {
+        const op = xapi.getOperation(String(args.operation || ''));
+        if (!op.streaming) throw new xapi.XApiError(`${op.id} is not a stream. Use x_api_get.`, { code: 'invalid_params', operationId: op.id });
+        const limit = Math.max(1, Math.min(Number(args.limit) || 20, 500));
+        const timeoutMs = Math.max(1, Math.min(Number(args.timeoutSeconds) || 30, 300)) * 1000;
+        const client = await getXApiClient();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(new Error('time limit')), timeoutMs);
+        const messages = [];
+        const events = [];
+        try {
+          for await (const message of client.stream(op.id, params, {
+            auth: args.auth,
+            signal: controller.signal,
+            maxReconnects: 2,
+            onEvent: (e) => events.push(e),
+          })) {
+            messages.push(message);
+            if (messages.length >= limit) break;
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+        return { operation: op.id, received: messages.length, timedOut: controller.signal.aborted, messages, events };
+      }
+      case 'x_api_write': {
+        const op = xapi.getOperation(String(args.operation || ''));
+        if (!op.write) throw new xapi.XApiError(`${op.id} is a read. Use x_api_get.`, { code: 'invalid_params', operationId: op.id });
+        const client = await getXApiClient();
+        if (args.dryRun) {
+          const plan = client.build(op.id, params, { body: args.body, auth: args.auth, requireAuth: false });
+          return { dryRun: true, operation: op.id, method: op.method, url: plan.url, auth: plan.auth ?? 'none configured', body: plan.body ?? null, docsUrl: op.docsUrl };
+        }
+        return xApiResult(await client.call(op.id, params, { body: args.body, auth: args.auth }));
+      }
+      default:
+        throw new Error(`Unknown X API tool: ${name}`);
+    }
+  } catch (error) {
+    if (error instanceof xapi.XApiError) return { error: error.message, ...error.toJSON() };
+    throw error;
+  }
+}
+
 async function executeTool(name, args, options = {}) {
   // One context per call, so the call holds the shared Puppeteer page for as
   // long as it needs it and no parallel call can drive the page under it.
@@ -2750,6 +2968,13 @@ async function executeTool(name, args, options = {}) {
 }
 
 async function dispatchTool(name, args, options = {}) {
+  // A mediaPath names a file on this machine, which the remote server cannot
+  // read: refuse before the call leaves, rather than post the text alone.
+  if (MODE === 'remote') {
+    const refusal = remoteMediaRefusal(name, args);
+    if (refusal) throw new Error(refusal);
+  }
+
   // Add session cookie to args if provided globally
   if (SESSION_COOKIE && !args.cookie && name === 'x_login') {
     args.cookie = SESSION_COOKIE;
@@ -2787,6 +3012,11 @@ async function dispatchTool(name, args, options = {}) {
   // Ask XActions: reads the shipped documentation index, needs no browser
   if (name === 'x_ask') {
     return await executeAskTool(args);
+  }
+
+  // Official X API v2: plain HTTPS with the user's own keys, needs no browser
+  if (name.startsWith('x_api_')) {
+    return await executeXApiTool(name, args);
   }
 
   if (name === 'x_download_media') {
@@ -3428,38 +3658,6 @@ async function executeXeepyTool(name, args) {
     }
 
     // ── Engagement Automation ──
-    case 'x_quote_tweet': {
-      const page = await localTools.getPage();
-      await gotoAndRender(page, args.tweetUrl, '[data-testid="retweet"]');
-      // Click retweet button, select quote.
-      // Each step is checked: a quote that never reached the composer is a
-      // failure, not a success.
-      const retweetButton = await page.$('[data-testid="retweet"]');
-      if (!retweetButton) {
-        return { success: false, message: 'The repost button was not on the post', quotedUrl: args.tweetUrl };
-      }
-      await retweetButton.click();
-      await new Promise(r => setTimeout(r, 1000));
-      const quoteOption = await page.$('text/Quote');
-      if (!quoteOption) {
-        return { success: false, message: 'The Quote option was not in the repost menu', quotedUrl: args.tweetUrl };
-      }
-      await quoteOption.click();
-      await new Promise(r => setTimeout(r, 1500));
-      // The quote opens the same contenteditable composer as a new post, so it
-      // takes the same click-then-keyboard input and the same confirmation.
-      if (!(await typeIntoComposer(page, 0, args.text))) {
-        return { success: false, message: 'The quote text did not reach the composer, so nothing was posted', quotedUrl: args.tweetUrl };
-      }
-      await new Promise(r => setTimeout(r, 500));
-      if (!(await clickPostButton(page))) {
-        return { success: false, message: 'The post button never became enabled, so nothing was posted', quotedUrl: args.tweetUrl };
-      }
-      const confirmation = await confirmPosted(page, { typed: args.text });
-      if (!confirmation.ok) return { success: false, message: confirmation.reason, quotedUrl: args.tweetUrl };
-      return { success: true, quotedUrl: args.tweetUrl, text: args.text, confirmedBy: confirmation.via };
-    }
-
     case 'x_auto_comment': {
       const searchResults = await localTools.x_search_tweets?.({ query: args.query, limit: args.limit || 5 });
       const commented = [];
@@ -3621,12 +3819,7 @@ async function executeXeepyTool(name, args) {
     }
 
     case 'x_grok_analyze_image': {
-      // Use Grok API for multimodal analysis
-      const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-      if (!OPENROUTER_API_KEY) {
-        throw new Error('OPENROUTER_API_KEY required for Grok image analysis. Get a free key at https://openrouter.ai');
-      }
-      
+      // Free vision models (src/ai/freeLLM.js). The name is kept for existing callers.
       let imageUrl = args.imageUrl;
       if (!imageUrl && args.tweetUrl) {
         // Scrape tweet to extract image
@@ -3637,28 +3830,19 @@ async function executeXeepyTool(name, args) {
           return img?.src || null;
         });
       }
-      
+
       if (!imageUrl) {
         throw new Error('No image found. Provide imageUrl or a tweetUrl containing an image.');
       }
 
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: OPENROUTER_DEFAULT_MODEL,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image_url', image_url: { url: imageUrl } },
-              { type: 'text', text: args.question || 'Describe this image in detail.' },
-            ],
-          }],
-        }),
-      });
-      
-      const data = await response.json();
-      return { imageUrl, analysis: data.choices?.[0]?.message?.content || 'No analysis generated' };
+      const { text, lane, model } = await freeChat([{
+        role: 'user',
+        content: [
+          { type: 'image_url', image_url: { url: imageUrl } },
+          { type: 'text', text: args.question || 'Describe this image in detail.' },
+        ],
+      }], { vision: true, maxTokens: 1200, timeoutMs: 90_000 });
+      return { imageUrl, analysis: text || 'No analysis generated', model: `${lane}:${model}` };
     }
 
     // ── Analytics ──
@@ -4257,8 +4441,14 @@ async function executeCompetitiveTool(name, args) {
       const { getScheduler } = await import('../scheduler/scheduler.js');
       const scheduler = getScheduler();
       await scheduler.load();
-      scheduler.addJob({ name: args.name, cron: args.cron, command: args.action || args.name });
-      return { status: 'scheduled', name: args.name, cron: args.cron };
+      // `command` is the name the scheduler, the CLI and the REST route use;
+      // `action` is this tool's older name for the same thing.
+      const command = String(args.command ?? args.action ?? '').trim();
+      if (!command) {
+        throw new Error('x_schedule_add needs `command`: the xactions command to run on schedule, for example "followers nichxbt --limit 100". It is not a shell command.');
+      }
+      scheduler.addJob({ name: args.name, cron: args.cron, command });
+      return { status: 'scheduled', name: args.name, cron: args.cron, command };
     }
     case 'x_schedule_list': {
       const { getScheduler } = await import('../scheduler/scheduler.js');
@@ -4270,7 +4460,11 @@ async function executeCompetitiveTool(name, args) {
       const { getScheduler } = await import('../scheduler/scheduler.js');
       const scheduler = getScheduler();
       await scheduler.load();
-      return scheduler.removeJob(args.name);
+      // removeJob reports a missing job as { error } rather than throwing.
+      // Returned as it is, the tool call would read as a success.
+      const removed = scheduler.removeJob(args.name);
+      if (removed?.error) throw new Error(removed.error);
+      return removed;
     }
 
     // ── 09-H: Evergreen ──
@@ -4542,8 +4736,6 @@ async function executePersonaTool(name, args) {
  * Execute AI-specific tools (voice analysis, tweet generation, thread summarization)
  */
 async function executeAITool(name, args) {
-  const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-
   switch (name) {
     case 'x_analyze_voice': {
       const ai = await import('../ai/index.js');
@@ -4564,9 +4756,6 @@ async function executeAITool(name, args) {
     }
 
     case 'x_generate_tweet': {
-      if (!OPENROUTER_API_KEY) {
-        return { error: 'OPENROUTER_API_KEY environment variable required for AI tweet generation. Get one free at https://openrouter.ai' };
-      }
       const ai = await import('../ai/index.js');
       const scrapersMod = await import('../scrapers/index.js');
       const scrapers = scrapersMod.default || scrapersMod;
@@ -4598,9 +4787,6 @@ async function executeAITool(name, args) {
     }
 
     case 'x_rewrite_tweet': {
-      if (!OPENROUTER_API_KEY) {
-        return { error: 'OPENROUTER_API_KEY environment variable required for AI tweet rewriting. Get one free at https://openrouter.ai' };
-      }
       const ai = await import('../ai/index.js');
       const scrapersMod = await import('../scrapers/index.js');
       const scrapers = scrapersMod.default || scrapersMod;
@@ -4622,9 +4808,6 @@ async function executeAITool(name, args) {
     }
 
     case 'x_summarize_thread': {
-      if (!OPENROUTER_API_KEY) {
-        return { error: 'OPENROUTER_API_KEY environment variable required for AI thread summarization. Get one free at https://openrouter.ai' };
-      }
       const scrapersMod = await import('../scrapers/index.js');
       const scrapers = scrapersMod.default || scrapersMod;
       const browser = await scrapers.createBrowser();
@@ -4643,30 +4826,12 @@ async function executeAITool(name, args) {
           bullet: 'Provide a bullet-point summary with key takeaways.',
         };
 
-        const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-            'HTTP-Referer': 'https://xactions.app',
-            'X-Title': 'XActions MCP',
-          },
-          body: JSON.stringify({
-            model: process.env.OPENROUTER_MODEL || OPENROUTER_FREE_MODEL,
-            messages: [
-              { role: 'system', content: `You are a thread summarizer. ${stylePrompts[style]}` },
-              { role: 'user', content: `Summarize this Twitter/X thread:\n\n${fullThread}` },
-            ],
-          }),
-        });
-
-        if (!response.ok) {
-          const err = await response.text();
-          return { error: `OpenRouter API error: ${err}` };
+        let summary;
+        try {
+          summary = await freeAsk(`You are a thread summarizer. ${stylePrompts[style]}`, `Summarize this Twitter/X thread:\n\n${fullThread}`, { maxTokens: 800 });
+        } catch (error) {
+          return { error: `Free LLMs unavailable: ${error.message}` };
         }
-
-        const data = await response.json();
-        const summary = data.choices?.[0]?.message?.content || 'No summary generated';
         return {
           url: args.url,
           tweetCount: threadTexts.length,
@@ -4763,32 +4928,93 @@ async function enforceActionCap(name, args, options) {
  * (not import time) so tests and the CLI can change the environment before
  * building a server.
  *
+ * An environment value that is empty, or an MCPB `${user_config.*}`
+ * placeholder the user left unfilled, counts as unset.
+ *
  * @param {object} [overrides]
- * @param {string | string[]} [overrides.tools] allowlist tokens (tool or group names)
- * @param {string | string[]} [overrides.exclude] denylist tokens
- * @param {boolean} [overrides.requireApproval] hold write tools as drafts
+ * @param {string} [overrides.preset] preset name (src/mcp/presets.js)
+ * @param {string | string[]} [overrides.tools] allowlist tokens (tool or group names); with a preset, added to it
+ * @param {string | string[]} [overrides.exclude] denylist tokens; always wins
+ * @param {boolean} [overrides.requireApproval] hold write tools as drafts; unset lets the preset decide
  * @param {string} [overrides.account] ledger account for daily action caps
- * @returns {{ tools: string | string[] | undefined, exclude: string | string[] | undefined, requireApproval: boolean, account: string | undefined }}
+ * @param {string} [overrides.skillsDir] where the skills served as prompts and resources live
+ * @param {string} [overrides.scriptManifestPath] the browser script manifest served as a resource when present
+ * @returns {{ preset: Readonly<import('./presets.js').Preset> | null, tools: string | string[] | undefined, exclude: string | string[] | undefined, requireApproval: boolean, account: string | undefined, skillsDir: string, scriptManifestPath: string }}
+ * @throws {import('./presets.js').UnknownPresetError} for a preset that does not exist
  */
 function resolveServerOptions(overrides = {}) {
-  const truthy = (v) => v !== undefined && v !== '' && !['0', 'false', 'no', 'off'].includes(String(v).toLowerCase());
+  const preset = getPreset(overrides.preset ?? process.env.XACTIONS_MCP_PRESET);
   return {
-    tools: overrides.tools ?? process.env.XACTIONS_MCP_TOOLS,
-    exclude: overrides.exclude ?? process.env.XACTIONS_MCP_EXCLUDE,
-    requireApproval: overrides.requireApproval ?? truthy(process.env.XACTIONS_MCP_REQUIRE_APPROVAL),
+    preset,
+    tools: overrides.tools ?? chosenValue(process.env.XACTIONS_MCP_TOOLS),
+    exclude: overrides.exclude ?? chosenValue(process.env.XACTIONS_MCP_EXCLUDE),
+    requireApproval: resolveApproval({
+      flag: overrides.requireApproval,
+      env: process.env.XACTIONS_MCP_REQUIRE_APPROVAL,
+      preset,
+      tools: TOOLS,
+    }),
     account: overrides.account ?? process.env.XACTIONS_ACCOUNT,
+    skillsDir: overrides.skillsDir ?? DEFAULT_SKILLS_DIR,
+    scriptManifestPath: overrides.scriptManifestPath ?? DEFAULT_SCRIPT_MANIFEST,
   };
 }
 
 /**
  * Build the filter over the core tools plus whatever plugins registered.
  * Plugin tools are only known after initializePlugins(), so the filter is
- * rebuilt per request rather than cached at construction.
+ * rebuilt per request rather than cached at construction. A preset is
+ * resolved into concrete names first, then --tools adds and --exclude
+ * removes (see src/mcp/presets.js).
  */
 function buildToolFilter(options) {
   const pluginToolDefs = getPluginTools().map(({ _plugin, handler, ...def }) => def);
   const all = [...TOOLS, ...pluginToolDefs];
-  return { all, filter: createToolFilter({ include: options.tools, exclude: options.exclude, tools: all }) };
+  const { include, exclude } = composeSelection(options, all);
+  return { all, filter: createToolFilter({ include, exclude, tools: all }) };
+}
+
+/**
+ * The tools a client is offered: everything the filter allows, minus
+ * x_approve_draft in approval mode, where a person approves drafts and the
+ * agent must not approve its own held writes.
+ */
+function listedTools(options) {
+  const { all, filter } = buildToolFilter(options);
+  const tools = filter.filter(all);
+  return options.requireApproval ? tools.filter((t) => t.name !== 'x_approve_draft') : tools;
+}
+
+/** The skills catalogue, read once per skills directory. */
+function skillCatalogFor(options) {
+  const { all } = buildToolFilter(options);
+  return getSkillCatalog(options.skillsDir, all.map((t) => t.name));
+}
+
+/**
+ * The session status resource: `xactions doctor` as JSON plus what this
+ * server is running with. Offline unless `live`. Says whether a session
+ * cookie is configured, never what it is.
+ */
+async function statusReport(options, { live }) {
+  const { collectChecks, toJson } = await import('../cli/commands/doctor.js');
+  const report = toJson(await collectChecks({ offline: !live }));
+  return {
+    version: report.version,
+    generatedAt: new Date().toISOString(),
+    offline: !live,
+    server: {
+      name: 'xactions-mcp',
+      mode: MODE,
+      preset: options.preset?.name ?? null,
+      tools: listedTools(options).length,
+      requireApproval: options.requireApproval,
+      sessionCookieConfigured: Boolean(SESSION_COOKIE),
+      draftsPath: drafts.getDraftsPath(),
+    },
+    checks: report.checks,
+    summary: report.summary,
+  };
 }
 
 /** Wrap a plain object as an MCP text result. */
@@ -4832,6 +5058,20 @@ function textResult(payload, isError = false) {
 function createMcpServer(overrides = {}) {
   const options = resolveServerOptions(overrides);
 
+  // Skills become prompts and, with their files and the session status,
+  // resources. A capability is declared only when its list has something in
+  // it, and the SDK refuses a handler for an undeclared capability, so the
+  // handlers below are registered under the same conditions.
+  const catalog = skillCatalogFor(options);
+  const isAllowed = (name) => buildToolFilter(options).filter.isAllowed(name);
+  const resourceSources = {
+    catalog,
+    scriptManifestPath: options.scriptManifestPath,
+    status: (/** @type {{live: boolean}} */ { live }) => statusReport(options, { live }),
+  };
+  const offersPrompts = listPrompts(catalog, isAllowed).length > 0;
+  const offersResources = listResources(resourceSources).length > 0;
+
   const srv = new Server(
     {
       name: 'xactions-mcp',
@@ -4840,18 +5080,25 @@ function createMcpServer(overrides = {}) {
     {
       capabilities: {
         tools: {},
+        ...(offersPrompts ? { prompts: {} } : {}),
+        ...(offersResources ? { resources: {} } : {}),
       },
     }
   );
 
   // List available tools (core + plugins), minus anything filtered out
-  srv.setRequestHandler(ListToolsRequestSchema, async () => {
-    const { all, filter } = buildToolFilter(options);
-    const tools = filter.filter(all);
-    // In approval mode a person approves drafts, so the agent is not offered
-    // the tool that would let it approve its own held writes.
-    return { tools: options.requireApproval ? tools.filter((t) => t.name !== 'x_approve_draft') : tools };
-  });
+  srv.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listedTools(options) }));
+
+  if (offersPrompts) {
+    srv.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts: listPrompts(catalog, isAllowed) }));
+    srv.setRequestHandler(GetPromptRequestSchema, async (request) =>
+      getPrompt(catalog, isAllowed, request.params.name, request.params.arguments || {}));
+  }
+
+  if (offersResources) {
+    srv.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: listResources(resourceSources) }));
+    srv.setRequestHandler(ReadResourceRequestSchema, async (request) => readResource(request.params.uri, resourceSources));
+  }
 
   // Execute tools
   srv.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -5020,7 +5267,6 @@ function installShutdownHandlers() {
  * Print startup banner and status info.
  */
 function printBanner(pluginCount, pluginToolCount) {
-  const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 
   console.error('');
   console.error(`⚡ XActions MCP Server v${VERSION} — ${TOOLS.length + pluginToolCount} tools`);
@@ -5046,12 +5292,12 @@ function printBanner(pluginCount, pluginToolCount) {
   }
 
   // ── AI Tools Status ──
-  if (OPENROUTER_API_KEY) {
-    console.error('✅ AI tools enabled (OPENROUTER_API_KEY set)');
-    console.error('   x_analyze_voice, x_generate_tweet, x_summarize_thread');
+  const llmLanes = buildLaneChain(process.env).map((lane) => lane.name);
+  if (!llmEnabled()) {
+    console.error('ℹ️  AI tools off (XACTIONS_LLM=off).');
   } else {
-    console.error('ℹ️  AI tools disabled. Set OPENROUTER_API_KEY for voice analysis & tweet generation.');
-    console.error('   Get a free key at https://openrouter.ai');
+    console.error(`✅ AI tools use free models: ${llmLanes.join(' → ')}`);
+    console.error('   Optional free-tier keys add capacity: GROQ_API_KEY, NVIDIA_API_KEY, OPENROUTER_API_KEY(S).');
   }
 
   console.error('');
@@ -5091,14 +5337,21 @@ Transport
   --port <n>             HTTP port (default: PORT env or 8787)
   --host <addr>          HTTP bind address (default: XACTIONS_MCP_HOST env or 127.0.0.1)
 
+Presets (start for a job by name)
+  --preset <name>        ${PRESET_NAMES.join(', ')} (XACTIONS_MCP_PRESET)
+  --list-presets         Print every preset with its tool count and schema size, and exit
+
 Tool filtering (tool names, group names, or prefix* patterns; comma separated)
-  --tools <list>         Only expose these tools/groups (XACTIONS_MCP_TOOLS)
-  --exclude <list>       Hide these tools/groups (XACTIONS_MCP_EXCLUDE);
+  --tools <list>         Only expose these tools/groups (XACTIONS_MCP_TOOLS);
+                         with --preset, adds them to the preset
+  --exclude <list>       Hide these tools/groups (XACTIONS_MCP_EXCLUDE), applied last;
                          \`writes\` hides every tool with a side effect
   --list-groups          Print every group with its tools and exit
 
 Safety
   --require-approval     Hold write tools as drafts for x_approve_draft (XACTIONS_MCP_REQUIRE_APPROVAL=1)
+  --no-require-approval  Run writes directly, even under a preset that holds them
+                         (a preset that includes writes turns approval on unless you choose)
 
   -h, --help             Show this help
 
@@ -5112,13 +5365,13 @@ Bearer auth for --http: set XACTIONS_MCP_TOKEN and send "Authorization: Bearer <
  *
  * @param {string[]} argv
  * @returns {{
- *   http: boolean, port?: number, host?: string,
+ *   http: boolean, port?: number, host?: string, preset?: string,
  *   tools: string[], exclude: string[], requireApproval?: boolean,
- *   listGroups: boolean, help: boolean,
+ *   listGroups: boolean, listPresets: boolean, help: boolean,
  * }}
  */
 function parseCliArgs(argv) {
-  const out = { http: false, tools: [], exclude: [], listGroups: false, help: false };
+  const out = { http: false, tools: [], exclude: [], listGroups: false, listPresets: false, help: false };
   const takeValue = (i) => {
     const eq = argv[i].indexOf('=');
     if (eq !== -1) return [argv[i].slice(eq + 1), i];
@@ -5134,9 +5387,11 @@ function parseCliArgs(argv) {
       case '--host': { const [v, j] = takeValue(i); out.host = v; i = j; break; }
       case '--tools': { const [v, j] = takeValue(i); if (v) out.tools.push(v); i = j; break; }
       case '--exclude': { const [v, j] = takeValue(i); if (v) out.exclude.push(v); i = j; break; }
+      case '--preset': { const [v, j] = takeValue(i); if (v) out.preset = v; i = j; break; }
       case '--require-approval': out.requireApproval = true; break;
       case '--no-require-approval': out.requireApproval = false; break;
       case '--list-groups': out.listGroups = true; break;
+      case '--list-presets': out.listPresets = true; break;
       case '-h':
       case '--help': out.help = true; break;
       default: break;
@@ -5151,6 +5406,7 @@ function parseCliArgs(argv) {
 /** Turn parsed flags into createMcpServer() overrides (undefined means "use env"). */
 function serverOptionsFromCli(cli) {
   return {
+    preset: cli.preset,
     tools: cli.tools.length ? cli.tools : undefined,
     exclude: cli.exclude.length ? cli.exclude : undefined,
     requireApproval: cli.requireApproval,
@@ -5161,6 +5417,9 @@ function serverOptionsFromCli(cli) {
 function printFilterStatus(serverOverrides) {
   const options = resolveServerOptions(serverOverrides);
   const { all, filter } = buildToolFilter(options);
+  if (options.preset) {
+    console.error(`🧰 Preset: ${options.preset.name} (${options.preset.summary})`);
+  }
   if (filter.active) {
     const visible = filter.filter(all).length;
     console.error(`🔎 Tool filter active: ${visible}/${all.length} tools exposed`);
@@ -5175,7 +5434,7 @@ function printFilterStatus(serverOverrides) {
     console.error('🛡️  Approval mode: write tools are held as drafts in ' + drafts.getDraftsPath());
     console.error('   Approve with `xactions drafts approve <id>` in a terminal; agents can inspect with x_list_drafts / x_draft_status.');
   }
-  if (filter.active || options.requireApproval) console.error('');
+  if (options.preset || filter.active || options.requireApproval) console.error('');
 }
 
 // ============================================================================
@@ -5365,7 +5624,7 @@ async function main(argv = process.argv.slice(2)) {
   const cli = parseCliArgs(argv);
 
   // `xactions-mcp --list-groups | head` closes the pipe early; that is not an error worth a stack trace.
-  process.stdout.on('error', (err) => {
+  process.stdout.on('error', (/** @type {NodeJS.ErrnoException} */ err) => {
     if (err.code === 'EPIPE') process.exit(0);
     throw err;
   });
@@ -5380,6 +5639,13 @@ async function main(argv = process.argv.slice(2)) {
       if (groups[g]) process.stdout.write(`${g} (${groups[g].length})\n  ${groups[g].join(', ')}\n`);
     }
     process.stdout.write(`always available: ${ALWAYS_AVAILABLE_TOOLS.join(', ')}\n`);
+    return;
+  }
+  if (cli.listPresets) {
+    for (const preset of PRESETS) {
+      const size = measurePreset(preset, TOOLS);
+      process.stdout.write(`${preset.name.padEnd(18)} ${String(size.tools).padStart(3)} tools  ${String(Math.round(size.bytes / 1024)).padStart(3)} KB  approval ${size.requireApproval ? 'on ' : 'off'}  ${preset.summary}\n`);
+    }
     return;
   }
 

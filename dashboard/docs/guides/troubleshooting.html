@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Troubleshooting — XActions Docs</title>
-<meta name="description" content="Symptoms in the left column, causes and fixes below. If your problem is not here, open an issue with the command you ran and its full output.">
+<meta name="description" content="It checks the install, Node, the native SQLite module, XACTIONS_HOME, your clock, the guest tier, the saved session, the query-ID cache and the MCP server, an">
 <meta name="keywords" content="xactions, twitter automation, x automation, free, open source, troubleshooting, guides &amp; reference">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="Troubleshooting — XActions">
-<meta property="og:description" content="Symptoms in the left column, causes and fixes below. If your problem is not here, open an issue with the command you ran and its full output.">
+<meta property="og:description" content="It checks the install, Node, the native SQLite module, XACTIONS_HOME, your clock, the guest tier, the saved session, the query-ID cache and the MCP server, an">
 <meta property="og:url" content="https://xactions.app/docs/guides/troubleshooting">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
 <meta name="twitter:title" content="Troubleshooting — XActions">
-<meta name="twitter:description" content="Symptoms in the left column, causes and fixes below. If your problem is not here, open an issue with the command you ran and its full output.">
+<meta name="twitter:description" content="It checks the install, Node, the native SQLite module, XACTIONS_HOME, your clock, the guest tier, the saved session, the query-ID cache and the MCP server, an">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/guides/troubleshooting">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Troubleshooting — XActions Docs",
-  "description": "Symptoms in the left column, causes and fixes below. If your problem is not here, open an issue with the command you ran and its full output.",
+  "description": "It checks the install, Node, the native SQLite module, XACTIONS_HOME, your clock, the guest tier, the saved session, the query-ID cache and the MCP server, an",
   "url": "https://xactions.app/docs/guides/troubleshooting",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -267,9 +273,27 @@
 
     <article class="prose">
 <h1 id="troubleshooting">Troubleshooting</h1>
-<p>Symptoms in the left column, causes and fixes below. If your problem is not
-here, <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/issues">open an issue</a> with the
-command you ran and its full output.</p>
+<p>Start with one command:</p>
+<pre><code class="language-bash">xactions doctor --report       # or: npx xactions doctor --report
+</code></pre>
+<p>It checks the install, Node, the native SQLite module, <code>XACTIONS_HOME</code>, your
+clock, the guest tier, the saved session, the query-ID cache and the MCP
+server, and prints the result as a Markdown block. Every failing line in
+plain <code>xactions doctor</code> has its fix next to it; <code>--report</code> is the same
+checks in a form made to paste.</p>
+<p>The report leaves out cookies, tokens, usernames, account ids, proxy URLs,
+home directory paths and environment variable values, so it is safe to post
+in a public issue. Nothing is sent anywhere.</p>
+<p>If your problem is not in the table below, open a bug report with the report
+already filled in:</p>
+<pre><code class="language-bash">xactions doctor --issue        # prints the report and a prefilled new-issue link
+xactions doctor --issue --open # the same, and opens the link in your browser
+</code></pre>
+<p>The <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/issues/new?template=bug_report.yml">bug report form</a>
+asks for that report, the command you ran, what happened and what you
+expected. A browser console script that stopped finding buttons on x.com has
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/issues/new?template=script_broken.yml">its own form</a>.</p>
+<p>Symptoms in the left column, causes and fixes below.</p>
 <table>
 <thead>
 <tr>
@@ -560,7 +584,7 @@ that are not bugs.</li>
     </article>
 
     <div class="page-meta">
-      <span>7 min read</span>
+      <span>8 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/troubleshooting.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Troubleshooting" target="_blank" rel="noopener">Report a problem</a>
     </div>

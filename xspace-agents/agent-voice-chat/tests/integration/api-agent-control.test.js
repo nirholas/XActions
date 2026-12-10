@@ -57,6 +57,7 @@ describe("Agent Control API routes", () => {
       expect(res.status).toBe(200)
       expect(res.body.status).toBe("launching")
       expect(res.body.sessionId).toBeDefined()
+      expect(res.body.sessionId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
       expect(broadcastState).toHaveBeenCalled()
     })
 

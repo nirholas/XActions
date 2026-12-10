@@ -51,7 +51,7 @@ scenarios:
   # Scenario 2: Socket.IO connection stress
   - name: "Socket.IO connection churn"
     weight: 30
-    engine: socketio-v3
+    engine: socketio
     flow:
       - emit:
           channel: "xspace:status"

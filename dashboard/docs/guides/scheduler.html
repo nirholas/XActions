@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -285,30 +291,33 @@
 <hr>
 <h2 id="quick-start">Quick Start</h2>
 <h3 id="cli">CLI</h3>
-<pre><code class="language-bash"># Add a daily snapshot job at 9 AM
-unfollowx schedule add daily-snapshot &quot;0 9 * * *&quot; -c snapshot
+<pre><code class="language-bash"># Save the follower list every day at 9 AM
+xactions schedule add daily-followers &quot;0 9 * * *&quot; -c &quot;followers nichxbt --limit 100 --output followers.json&quot;
 
-# Add an hourly engagement check
-unfollowx schedule add engagement-check &quot;0 * * * *&quot; -c engagement
+# Search a topic every hour
+xactions schedule add hourly-search &quot;0 * * * *&quot; -c &#39;search &quot;agent skills&quot; --limit 20 --output latest.json&#39;
 
 # List all jobs
-unfollowx schedule list
+xactions schedule list
 
 # Run a job immediately
-unfollowx schedule run daily-snapshot
+xactions schedule run daily-followers
 
 # Remove a job
-unfollowx schedule remove daily-snapshot
+xactions schedule remove daily-followers
 </code></pre>
+<p><code>-c</code> is required and takes an xactions command line, with or without the
+leading <code>xactions</code>. Quoted arguments stay whole. A job never runs through a
+shell, so pipes and redirects are not available.</p>
 <h3 id="mcp-ai-agents">MCP (AI Agents)</h3>
 <pre><code>Tool: x_schedule_add
-Args: { &quot;name&quot;: &quot;daily-snapshot&quot;, &quot;cron&quot;: &quot;0 9 * * *&quot;, &quot;command&quot;: &quot;snapshot&quot; }
+Args: { &quot;name&quot;: &quot;daily-followers&quot;, &quot;cron&quot;: &quot;0 9 * * *&quot;, &quot;command&quot;: &quot;followers nichxbt --limit 100 --output followers.json&quot; }
 
 Tool: x_schedule_list
 Args: {}
 
 Tool: x_schedule_remove
-Args: { &quot;name&quot;: &quot;daily-snapshot&quot; }
+Args: { &quot;name&quot;: &quot;daily-followers&quot; }
 </code></pre>
 <h3 id="nodejs">Node.js</h3>
 <pre><code class="language-javascript">import { getScheduler, JOB_TEMPLATES } from &#39;xactions/src/scheduler/scheduler.js&#39;;
@@ -318,10 +327,10 @@ await scheduler.load();
 
 // Add a job
 scheduler.addJob({
-  name: &#39;daily-snapshot&#39;,
+  name: &#39;daily-followers&#39;,
   cron: &#39;0 9 * * *&#39;,       // Every day at 9 AM
-  command: &#39;snapshot&#39;,
-  args: [&#39;nichxbt&#39;],
+  command: &#39;followers nichxbt --limit 100&#39;,
+  args: [&#39;--output&#39;, &#39;followers.json&#39;],   // appended to the command
   enabled: true,
   maxRetries: 2,
   timeout: 300000           // 5 minute timeout
@@ -336,14 +345,14 @@ scheduler.on(&#39;job:complete&#39;, ({ name, result, duration }) =&gt; {
 });
 
 scheduler.on(&#39;job:error&#39;, ({ name, error }) =&gt; {
-  console.error(`${name} failed: ${error.message}`);
+  console.error(`${name} failed: ${error}`);
 });
 
 // Run a job immediately
-await scheduler.runJobNow(&#39;daily-snapshot&#39;);
+await scheduler.runJobNow(&#39;daily-followers&#39;);
 
 // View history
-const history = await scheduler.getJobHistory(&#39;daily-snapshot&#39;, 10);
+const history = await scheduler.getJobHistory(&#39;daily-followers&#39;, 10);
 
 // Stop
 scheduler.stop();
@@ -354,20 +363,19 @@ GET /api/schedule
 
 # Add a job
 POST /api/schedule
-{ &quot;name&quot;: &quot;daily-snapshot&quot;, &quot;cron&quot;: &quot;0 9 * * *&quot;, &quot;action&quot;: &quot;snapshot&quot; }
+{ &quot;name&quot;: &quot;daily-followers&quot;, &quot;cron&quot;: &quot;0 9 * * *&quot;, &quot;command&quot;: &quot;followers nichxbt --limit 100 --output followers.json&quot; }
 
-# Run immediately
-POST /api/schedule/daily-snapshot/run
+# Run immediately: 200 when the command exits 0, 500 with the run record when it fails
+POST /api/schedule/daily-followers/run
 
 # Remove a job
-DELETE /api/schedule/daily-snapshot
+DELETE /api/schedule/daily-followers
 </code></pre>
 <hr>
 <h2 id="architecture">Architecture</h2>
 <pre><code>src/scheduler/
 ├── scheduler.js       → Cron engine (node-cron) + job persistence
-├── webhookTrigger.js  → Express webhook routes
-└── index.js           → Re-exports
+└── webhookTrigger.js  → Express webhook routes
 
 api/routes/schedule.js → REST API endpoints
 dashboard/calendar.html → Visual calendar UI
@@ -375,7 +383,7 @@ dashboard/calendar.html → Visual calendar UI
 <h3 id="data-storage">Data Storage</h3>
 <ul>
 <li><strong>Jobs:</strong> <code>~/.xactions/scheduler.json</code></li>
-<li><strong>History:</strong> <code>~/.xactions/scheduler-history/{jobName}.jsonl</code></li>
+<li><strong>History:</strong> <code>~/.xactions/scheduler-history/{jobName}_{timestamp}.log</code></li>
 </ul>
 <hr>
 <h2 id="cron-syntax">Cron Syntax</h2>
@@ -495,7 +503,7 @@ name to anyone who asked, and was removed.</p>
 </thead>
 <tbody><tr>
 <td><code>load()</code></td>
-<td>Load saved jobs from disk</td>
+<td>Reconcile the jobs in memory with <code>scheduler.json</code>: adds, updates and drops to match the file</td>
 </tr>
 <tr>
 <td><code>addJob(config)</code></td>

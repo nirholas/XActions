@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -288,6 +294,11 @@
 <td>2 minutes</td>
 </tr>
 <tr>
+<td><strong>Docker</strong></td>
+<td>The CLI and MCP server on a machine without Node</td>
+<td>1 minute</td>
+</tr>
+<tr>
 <td><strong>Node.js Library</strong></td>
 <td>Custom integrations, bots</td>
 <td>5 minutes</td>
@@ -353,6 +364,18 @@
 <p><strong>Note:</strong> Scripts in <code>src/automation/</code> require pasting <code>src/automation/core.js</code> first.</p>
 </blockquote>
 <hr>
+<h2 id="quick-start-docker-no-node-needed">Quick Start: Docker (no Node needed)</h2>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli profile nasa
+</code></pre>
+<p>That runs the CLI with nothing installed but Docker. Keep the session and caches
+in a volume, and log in from an exported cookies file:</p>
+<pre><code class="language-bash">docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - &lt; cookies.txt
+docker run --rm -v xactions:/data ghcr.io/nirholas/xactions-cli followers nasa --limit 100 --compact
+</code></pre>
+<p><code>docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker</code> prints an MCP
+client config that runs the same image. Tags, the <code>:browser</code> variant, HTTP mode
+and building it yourself: <a href="/docs/guides/docker">docker.md</a>.</p>
+<hr>
 <h2 id="quick-start-cli">Quick Start: CLI</h2>
 <pre><code class="language-bash">npm install -g xactions
 xactions login --from-browser firefox  # Import your session (or: --cookies-file, connect, login)
@@ -360,7 +383,7 @@ xactions profile elonmusk --json
 xactions followers elonmusk --limit 500 --output followers.csv
 xactions non-followers myhandle
 </code></pre>
-<p>See the full <a href="/docs/guides/cli-reference">CLI Reference</a> for all 59 commands.</p>
+<p>See the full <a href="/docs/guides/cli-reference">CLI Reference</a> for all 61 commands.</p>
 <p>Two global flags make the CLI easy to pipe into another program: <code>--compact</code>
 prints one record per line with no colours or spinners, and <code>--fields</code> picks
 the columns.</p>
@@ -438,7 +461,7 @@ const masto = await scrape(&#39;mastodon&#39;, &#39;profile&#39;, {
 <p>Generate this config automatically:</p>
 <pre><code class="language-bash">xactions mcp-config
 </code></pre>
-<p>160 MCP tools are available: scraping, posting, engagement, analytics, streaming, and more. See <a href="/docs/guides/mcp-setup">MCP Setup</a>.</p>
+<p>165 MCP tools are available: scraping, posting, engagement, analytics, streaming, and more. See <a href="/docs/guides/mcp-setup">MCP Setup</a>.</p>
 <p>Three flags shape what an agent gets. Run <code>npx xactions-mcp --help</code> for the full list.</p>
 <pre><code class="language-bash">npx xactions-mcp --list-groups                 # every tool group and its tools
 npx xactions-mcp --tools read,analytics        # expose only these groups (or tool names, or prefix* patterns)
@@ -550,7 +573,7 @@ X. Ask an agent to call <code>x_action_budget</code> to see what is left.</p>
 </thead>
 <tbody><tr>
 <td><a href="/docs/guides/cli-reference">CLI Reference</a></td>
-<td>All 59 CLI commands</td>
+<td>All 61 CLI commands</td>
 </tr>
 <tr>
 <td><a href="/docs/guides/api-reference">API Reference</a></td>

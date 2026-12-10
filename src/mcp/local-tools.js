@@ -29,6 +29,7 @@ import {
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'fs/promises';
+import os from 'node:os';
 import path from 'path';
 
 import { isBrowserConnected, isPageUsable } from '../utils/browserState.js';
@@ -46,6 +47,14 @@ import {
 } from './composer.js';
 import { clearBookmarksOneByOne } from './clearBookmarks.js';
 import { isLiveRun } from './tool-groups.js';
+import {
+  hasMedia,
+  mediaPaths,
+  sessionClient,
+  uploadAll,
+  postedTweet,
+  targetTweetId,
+} from './mediaLane.js';
 import { createAccountVault } from '../vault/accountVault.js';
 
 // ============================================================================
@@ -474,29 +483,24 @@ export async function x_get_thread({ url }) {
 /**
  * Full text of an X long-form Article, in one GraphQL read and no browser.
  *
- * Uses the http layer's `scrapeArticle`, which asks `TweetResultByRestId` for
- * the article body (`withArticlePlainText`). A response carrying only the
- * preview is an error, not a short article.
+ * The session comes from the environment or the one `xactions login` saved;
+ * without one the tool fails with the login steps.
  *
- * @param {{url: string}} args Article URL, status URL, or numeric id
+ * @param {{url: string}} args Status URL of the post that carries the Article, or its numeric id
  * @returns {Promise<object>}
  */
 export async function x_get_article({ url }) {
+  const session = await loadSavedSession();
+  if (!session) {
+    throw new Error('Not logged in to X: run `xactions login` (or `xactions connect`), or set XACTIONS_SESSION_COOKIE, then retry.');
+  }
   const [{ TwitterHttpClient }, { scrapeArticle }] = await Promise.all([
     import('../scrapers/twitter/http/client.js'),
     import('../scrapers/twitter/http/tweets.js'),
   ]);
-
-  const authToken = process.env.XACTIONS_SESSION_COOKIE;
-  const csrfToken = process.env.XACTIONS_CSRF_TOKEN;
-  const cookies = authToken ? [`auth_token=${authToken}`, csrfToken && `ct0=${csrfToken}`].filter(Boolean).join('; ') : null;
-  const client = new TwitterHttpClient(cookies ? { cookies } : {});
-
-  const article = await scrapeArticle(client, url);
-  if (!article.text) {
-    throw new Error(`X returned only the preview of article ${article.id}, not its body. Set XACTIONS_SESSION_COOKIE and retry.`);
-  }
-  return article;
+  const parts = [`auth_token=${session.authToken}`];
+  if (session.ct0) parts.push(`ct0=${session.ct0}`);
+  return scrapeArticle(new TwitterHttpClient({ cookies: parts.join('; ') }), url);
 }
 
 /**
@@ -746,7 +750,112 @@ async function postAndConfirm(pg, typed, { testids } = {}) {
   return { ok: true, confirmation };
 }
 
-export async function x_post_tweet({ text }) {
+// ----------------------------------------------------------------------------
+// The HTTP lane for posts that attach media (see mediaLane.js)
+// ----------------------------------------------------------------------------
+
+/** A tool result for an error thrown while checking or sending a post over HTTP. */
+function lanefailure(error) {
+  return { success: false, message: error?.message || String(error) };
+}
+
+/**
+ * Upload the files and post once over HTTP.
+ *
+ * @param {object} args
+ * @param {string} args.text
+ * @param {string|string[]} args.mediaPath
+ * @param {string} [args.altText]
+ * @param {string} [args.replyTo] Post to reply to
+ * @param {string} [args.quoteTweetId] Post to quote
+ */
+async function postWithMedia({ text, mediaPath, altText, replyTo, quoteTweetId }) {
+  try {
+    if (typeof text !== 'string' || !text.trim()) return { success: false, message: 'text is required' };
+    const paths = mediaPaths(mediaPath);
+    const client = await sessionClient();
+    const mediaIds = await uploadAll(client, paths, altText);
+    const { postTweet } = await import('../scrapers/twitter/http/actions.js');
+    const { id, url } = postedTweet(await postTweet(client, text, { mediaIds, replyTo, quoteTweetId }));
+    return {
+      success: true,
+      message: replyTo ? 'Reply posted' : quoteTweetId ? 'Quote posted' : 'Tweet posted',
+      tweetId: id,
+      url,
+      mediaIds,
+      ...(replyTo ? { inReplyTo: replyTo } : {}),
+      ...(quoteTweetId ? { quoteOf: quoteTweetId } : {}),
+    };
+  } catch (error) {
+    return lanefailure(error);
+  }
+}
+
+/**
+ * The posts of a thread as `{ text, paths, altText }`, every one checked.
+ *
+ * @throws {Error} Naming the post, for an empty text or a bad `mediaPath`.
+ */
+function threadItems(tweets, defaultAltText) {
+  return tweets.map((tweet, index) => {
+    const item = typeof tweet === 'string' ? { text: tweet } : (tweet || {});
+    const label = `Post ${index + 1} of the thread`;
+    if (typeof item.text !== 'string' || !item.text.trim()) throw new Error(`${label} has no text`);
+    let paths = null;
+    if (hasMedia(item.mediaPath)) {
+      try {
+        paths = mediaPaths(item.mediaPath);
+      } catch (error) {
+        throw new Error(`${label}: ${error.message}`, { cause: error });
+      }
+    }
+    return { text: item.text, paths, altText: item.altText ?? defaultAltText };
+  });
+}
+
+/** Post a thread over HTTP, each post a reply to the one before with its own media. */
+async function postThreadWithMedia(items) {
+  try {
+    const client = await sessionClient();
+    const posts = [];
+    for (const item of items) {
+      posts.push({ text: item.text, mediaIds: item.paths ? await uploadAll(client, item.paths, item.altText) : [] });
+    }
+    const { postThread } = await import('../scrapers/twitter/http/actions.js');
+    const tweetIds = [];
+    try {
+      const created = await postThread(client, posts);
+      for (const result of created) tweetIds.push(postedTweet(result));
+    } catch (error) {
+      if (!Array.isArray(error.partialResults)) throw error;
+      const live = error.partialResults.map(postedTweet);
+      const failedAt = error.failedIndex ?? live.length;
+      return {
+        success: false,
+        message: `Post ${failedAt + 1} of ${posts.length} failed: ${error.message}. ${live.length} earlier post${live.length === 1 ? ' is' : 's are'} live and not rolled back.`,
+        tweetIds: live.map((t) => t.id).filter(Boolean),
+        url: live[0]?.url ?? null,
+        postedCount: live.length,
+        totalCount: posts.length,
+        stoppedAt: failedAt,
+      };
+    }
+    return {
+      success: true,
+      message: `Thread posted (${posts.length} tweets)`,
+      tweetIds: tweetIds.map((t) => t.id).filter(Boolean),
+      url: tweetIds[0]?.url ?? null,
+    };
+  } catch (error) {
+    return lanefailure(error);
+  }
+}
+
+/**
+ * @param {{ text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_post_tweet({ text, mediaPath, altText }) {
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText });
   const { page: pg } = await ensureBrowser();
   if (!(await openComposer(pg))) return { success: false, message: COMPOSE_FAIL.open };
   await randomDelay();
@@ -1026,35 +1135,47 @@ export async function x_update_profile({ name, bio, location, website }) {
 // 17–20. Posting & Content
 // ============================================================================
 
-export async function x_post_thread({ tweets }) {
-  if (!tweets || tweets.length < 2) {
+/**
+ * @param {{ tweets: Array<string|{ text: string, mediaPath?: string|string[], altText?: string }>, altText?: string }} args
+ */
+export async function x_post_thread({ tweets, altText }) {
+  if (!Array.isArray(tweets) || tweets.length < 2) {
     return { success: false, message: 'Thread requires at least 2 tweets' };
   }
+
+  let items;
+  try {
+    items = threadItems(tweets, altText);
+  } catch (error) {
+    return lanefailure(error);
+  }
+  if (items.some((item) => item.paths)) return postThreadWithMedia(items);
+  const texts = items.map((item) => item.text);
 
   const { page: pg } = await ensureBrowser();
   if (!(await openComposer(pg))) return { success: false, message: COMPOSE_FAIL.open };
   await randomDelay();
 
-  if (!(await typeIntoComposer(pg, 0, tweets[0], { delay: 40 }))) {
+  if (!(await typeIntoComposer(pg, 0, texts[0], { delay: 40 }))) {
     return { success: false, message: COMPOSE_FAIL.typed };
   }
   await sleep(500);
 
-  for (let i = 1; i < tweets.length; i++) {
+  for (let i = 1; i < texts.length; i++) {
     // "Add another post" opens the next editor. A thread missing a post must
     // not go out, so a box that never takes its text stops the whole thread.
     await clickIfPresent(pg, '[role="dialog"] [data-testid="addButton"], [data-testid="addButton"]');
     await sleep(500);
-    if (!(await typeIntoComposer(pg, i, tweets[i], { delay: 40 }))) {
+    if (!(await typeIntoComposer(pg, i, texts[i], { delay: 40 }))) {
       return { success: false, message: `Post ${i + 1} of the thread did not reach the composer, so nothing was posted.` };
     }
     await sleep(300);
   }
 
-  const posted = await postAndConfirm(pg, tweets[0]);
+  const posted = await postAndConfirm(pg, texts[0]);
   if (!posted.ok) return { success: false, message: posted.message };
   await randomDelay();
-  return { success: true, message: `Thread posted (${tweets.length} tweets)`, confirmedBy: posted.confirmation.via };
+  return { success: true, message: `Thread posted (${texts.length} tweets)`, confirmedBy: posted.confirmation.via };
 }
 
 export async function x_create_poll({ question, options, durationMinutes = 1440 }) {
@@ -1121,7 +1242,10 @@ export async function x_create_poll({ question, options, durationMinutes = 1440 
   };
 }
 
-export async function x_schedule_post({ text, scheduledAt }) {
+/**
+ * @param {{ text: string, scheduledAt: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_schedule_post({ text, scheduledAt, mediaPath, altText }) {
   // The dialog takes a local date and time, so the date is parsed and
   // checked before anything is opened.
   const when = new Date(scheduledAt);
@@ -1130,6 +1254,26 @@ export async function x_schedule_post({ text, scheduledAt }) {
   }
   if (when.getTime() <= Date.now()) {
     return { success: false, message: 'scheduledAt is in the past; pick a future date/time' };
+  }
+
+  if (hasMedia(mediaPath)) {
+    try {
+      if (typeof text !== 'string' || !text.trim()) return { success: false, message: 'text is required' };
+      const paths = mediaPaths(mediaPath);
+      const client = await sessionClient();
+      const mediaIds = await uploadAll(client, paths, altText);
+      const { schedulePost } = await import('../scrapers/twitter/http/actions.js');
+      const { scheduledTweetId } = await schedulePost(client, text, when, { mediaIds });
+      return {
+        success: true,
+        message: `Tweet scheduled for ${when.toString()}`,
+        scheduledTweetId,
+        scheduledAt: when.toISOString(),
+        mediaIds,
+      };
+    } catch (error) {
+      return lanefailure(error);
+    }
   }
 
   const { page: pg } = await ensureBrowser();
@@ -1202,9 +1346,18 @@ export async function x_delete_tweet({ url }) {
 // 21–25. Engagement
 // ============================================================================
 
-export async function x_reply({ url, text }) {
+/**
+ * @param {{ url?: string, tweetId?: string, text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_reply({ url, tweetId, text, mediaPath, altText }) {
+  const target = targetTweetId(url, tweetId);
+  if (!target) {
+    return { success: false, message: 'x_reply needs the post to reply to: pass a status url (https://x.com/<user>/status/<id>) or a tweetId' };
+  }
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText, replyTo: target });
+
   const { page: pg } = await ensureBrowser();
-  await gotoAndRender(pg, url, '[data-testid="tweetTextarea_0"]');
+  await gotoAndRender(pg, targetTweetId(url) ? url : `https://x.com/i/status/${target}`, '[data-testid="tweetTextarea_0"]');
   await randomDelay();
 
   // The inline reply box is the same contenteditable editor as the compose
@@ -1219,6 +1372,50 @@ export async function x_reply({ url, text }) {
   if (!posted.ok) return { success: false, message: `Could not reply to tweet: ${posted.message}` };
   await randomDelay();
   return { success: true, message: 'Reply posted', confirmedBy: posted.confirmation.via };
+}
+
+/**
+ * Quote a post: the repost menu's Quote option in the browser, or one HTTP
+ * post with the attachment URL when the quote carries media.
+ *
+ * @param {{ tweetUrl?: string, tweetId?: string, text: string, mediaPath?: string|string[], altText?: string }} args
+ */
+export async function x_quote_tweet({ tweetUrl, tweetId, text, mediaPath, altText }) {
+  const target = targetTweetId(tweetUrl, tweetId);
+  if (!target) {
+    return { success: false, message: 'x_quote_tweet needs the post to quote: pass tweetUrl (https://x.com/<user>/status/<id>) or a tweetId' };
+  }
+  if (hasMedia(mediaPath)) return postWithMedia({ text, mediaPath, altText, quoteTweetId: target });
+
+  const quotedUrl = targetTweetId(tweetUrl) ? tweetUrl : `https://x.com/i/status/${target}`;
+  const { page: pg } = await ensureBrowser();
+  await gotoAndRender(pg, quotedUrl, '[data-testid="retweet"]');
+  // Each step is checked: a quote that never reached the composer is a
+  // failure, not a success.
+  const retweetButton = await pg.$('[data-testid="retweet"]');
+  if (!retweetButton) {
+    return { success: false, message: 'The repost button was not on the post', quotedUrl };
+  }
+  await retweetButton.click();
+  await sleep(1000);
+  const quoteOption = await pg.$('text/Quote');
+  if (!quoteOption) {
+    return { success: false, message: 'The Quote option was not in the repost menu', quotedUrl };
+  }
+  await quoteOption.click();
+  await sleep(1500);
+  // The quote opens the same contenteditable composer as a new post, so it
+  // takes the same click-then-keyboard input and the same confirmation.
+  if (!(await typeIntoComposer(pg, 0, text))) {
+    return { success: false, message: 'The quote text did not reach the composer, so nothing was posted', quotedUrl };
+  }
+  await sleep(500);
+  if (!(await clickPostButton(pg))) {
+    return { success: false, message: 'The post button never became enabled, so nothing was posted', quotedUrl };
+  }
+  const confirmation = await confirmPosted(pg, { typed: text });
+  if (!confirmation.ok) return { success: false, message: confirmation.reason, quotedUrl };
+  return { success: true, quotedUrl, text, confirmedBy: confirmation.via };
 }
 
 export async function x_bookmark({ url }) {
@@ -2015,7 +2212,7 @@ export async function x_client_get_trends() {
 }
 
 // ============================================================================
-// Account vault tools (x_accounts_*) — local credential store; use/remove are approval-gated as writes
+// Account vault tools (x_accounts_*) — local credential store; add/use/remove are approval-gated as writes
 // ============================================================================
 
 /**
@@ -2040,17 +2237,25 @@ function resolveVaultFilePath(filePath) {
  * the inline fields (`cookies`, `identifier`, `password`, `service`,
  * `instance`, `accessToken`).
  *
- * @param {object} args
- * @returns {Promise<object|Array<object>>}
+ * @param {Record<string, any>} args
+ * @returns {Promise<Record<string, any>>}
  */
 async function vaultCredentialsFromArgs(args) {
   const credentialsFile = resolveVaultFilePath(args.credentials_file || args.credentialsFile);
   if (credentialsFile) {
+    // Neither error quotes the file: a parser message repeats its first
+    // bytes, and over the HTTP transport this file is on the server.
+    let text;
+    try {
+      text = await fs.readFile(credentialsFile, 'utf8');
+    } catch (error) {
+      throw new Error(`x_accounts_add: cannot read credentials_file "${credentialsFile}" (${error.code || 'read failed'}).`, { cause: error });
+    }
     let parsed;
     try {
-      parsed = JSON.parse(await fs.readFile(credentialsFile, 'utf8'));
+      parsed = JSON.parse(text);
     } catch (error) {
-      throw new Error(`x_accounts_add: cannot read credentials_file "${credentialsFile}": ${error.message}`);
+      throw new Error(`x_accounts_add: credentials_file "${credentialsFile}" is not valid JSON.`, { cause: error });
     }
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('x_accounts_add: credentials_file must contain a JSON object (or cookie array for twitter) of credential fields.');
@@ -2063,10 +2268,11 @@ async function vaultCredentialsFromArgs(args) {
     try {
       return { cookies: await fs.readFile(cookiesFile, 'utf8') };
     } catch (error) {
-      throw new Error(`x_accounts_add: cannot read cookies_file "${cookiesFile}": ${error.message}`);
+      throw new Error(`x_accounts_add: cannot read cookies_file "${cookiesFile}" (${error.code || 'read failed'}).`, { cause: error });
     }
   }
 
+  /** @type {Record<string, any>} */
   const credentials = {};
   for (const key of ['cookies', 'identifier', 'password', 'service', 'instance', 'accessToken']) {
     if (args[key] != null && args[key] !== '') credentials[key] = args[key];
@@ -2088,7 +2294,13 @@ async function withAccountVault(fn) {
 export async function x_accounts_add(args = {}) {
   const credentials = await vaultCredentialsFromArgs(args);
   return withAccountVault((vault) =>
-    vault.add({ platform: args.platform, name: args.name, credentials, proxy: args.proxy })
+    vault.add({
+      platform: args.platform,
+      name: args.name,
+      credentials,
+      proxy: args.proxy,
+      replace: args.replace === true,
+    })
   );
 }
 
@@ -2119,7 +2331,7 @@ export async function x_accounts_test(args = {}) {
 export const toolMap = {
   // Auth
   x_login,
-  // Account vault (local credential store — use/remove gated as writes, rest reads)
+  // Account vault (local credential store — add/use/remove gated as writes, list/test reads)
   x_accounts_add,
   x_accounts_list,
   x_accounts_remove,
@@ -2157,6 +2369,7 @@ export const toolMap = {
   x_delete_tweet,
   // Engagement
   x_reply,
+  x_quote_tweet,
   x_bookmark,
   x_get_bookmarks,
   x_clear_bookmarks,

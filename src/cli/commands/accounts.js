@@ -12,7 +12,8 @@
  * Secret hygiene: credential material enters only through flags or a file
  * the user points at (`--cookies-file`, or the credential flags for
  * bluesky/mastodon). Nothing here echoes a stored credential back — `list`
- * shows platform, name, proxy host and timestamps only.
+ * shows platform, name, proxy host, encryption and timestamps only. Set
+ * `XACTIONS_VAULT_KEY` (or `XACTIONS_ORG_KEY`) to encrypt rows at rest.
  *
  * @author nich (@nichxbt)
  * @license Apache-2.0
@@ -52,8 +53,8 @@ function printJson(data) {
 /**
  * Run an action and turn a thrown error into a red line plus exit code 1,
  * or a JSON error object when `--json` was asked for.
- * @param {Function} fn
- * @returns {Function}
+ * @param {(...args: any[]) => unknown} fn
+ * @returns {(...args: any[]) => Promise<void>}
  */
 function guarded(fn) {
   return async (...args) => {
@@ -101,12 +102,13 @@ async function listCommand(options = {}) {
 
   console.log('');
   console.log(
-    `  ${chalk.bold('PLATFORM'.padEnd(10))}${chalk.bold('NAME'.padEnd(20))}${chalk.bold('PROXY'.padEnd(24))}${chalk.bold('LAST USED')}`
+    `  ${chalk.bold('PLATFORM'.padEnd(10))}${chalk.bold('NAME'.padEnd(20))}${chalk.bold('PROXY'.padEnd(24))}${chalk.bold('ENCRYPTED'.padEnd(11))}${chalk.bold('LAST USED')}`
   );
   for (const account of accounts) {
     console.log(
       `  ${chalk.cyan(account.platform.padEnd(10))}${account.name.padEnd(20)}` +
         `${(account.proxy ?? chalk.gray('direct')).padEnd(24)}` +
+        `${(account.encrypted ? 'yes' : chalk.yellow('no')).padEnd(11)}` +
         `${account.lastUsedAt ? account.lastUsedAt.slice(0, 10) : chalk.gray('never')}`
     );
   }
@@ -127,16 +129,24 @@ async function addCommand(name, options = {}) {
   // wins; lower-precedence flags that were also given are ignored with a note.
   const INLINE_KEYS = ['cookies', 'identifier', 'password', 'service', 'instance', 'accessToken'];
   const givenInline = INLINE_KEYS.filter((key) => options[key] != null && options[key] !== '');
+  /** @type {Record<string, any>} */
   let credentials = {};
+  /** @type {string[]} */
   let ignored = [];
 
   const credentialsPath = expandHome(options.credentialsFile);
   if (credentialsPath) {
+    let text;
+    try {
+      text = fs.readFileSync(credentialsPath, 'utf8');
+    } catch (error) {
+      throw new Error(`Cannot read credentials file "${options.credentialsFile}" (${error.code || 'read failed'}).`, { cause: error });
+    }
     let parsed;
     try {
-      parsed = JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
+      parsed = JSON.parse(text);
     } catch (error) {
-      throw new Error(`Cannot read credentials file "${options.credentialsFile}": ${error.message}`);
+      throw new Error(`Credentials file "${options.credentialsFile}" is not valid JSON.`, { cause: error });
     }
     if (Array.isArray(parsed)) credentials = { cookies: parsed };
     else if (parsed && typeof parsed === 'object') credentials = { ...parsed };
@@ -147,7 +157,7 @@ async function addCommand(name, options = {}) {
     try {
       credentials.cookies = fs.readFileSync(cookiesPath, 'utf8');
     } catch (error) {
-      throw new Error(`Cannot read cookies file "${options.cookiesFile}": ${error.message}`);
+      throw new Error(`Cannot read cookies file "${options.cookiesFile}" (${error.code || 'read failed'}).`, { cause: error });
     }
     ignored = givenInline.map((key) => `--${key}`);
   } else {
@@ -170,6 +180,7 @@ async function addCommand(name, options = {}) {
       name: accountName,
       credentials,
       proxy: options.proxy,
+      replace: Boolean(options.replace),
     })
   );
 
@@ -183,6 +194,9 @@ async function addCommand(name, options = {}) {
       (result.proxy ? chalk.gray(` via ${result.proxy}`) : '') +
       '\n'
   );
+  if (!result.encrypted) {
+    console.log(chalk.gray('  Stored unencrypted in an owner-only file. Set XACTIONS_VAULT_KEY to a passphrase to encrypt credentials at rest.\n'));
+  }
 }
 
 async function removeCommand(name, options = {}) {
@@ -202,9 +216,12 @@ async function useCommand(name, options = {}) {
   }
   console.log(
     chalk.green(`\n  X session now uses twitter account "${result.activated}" (${result.cookies} cookies)`) +
-      (result.backup ? chalk.gray(' — previous cookies.json saved as cookies.json.bak') : '') +
       '\n'
   );
+  for (const backupPath of result.backups) {
+    console.log(chalk.gray(`  Previous session saved as ${backupPath}`));
+  }
+  if (result.backups.length > 0) console.log('');
 }
 
 async function testCommand(name, options = {}) {
@@ -229,10 +246,11 @@ const CREDENTIAL_OPTIONS = [
   ['--cookies-file <path>', 'Twitter: file with the session cookies (cookies.txt, Cookie-Editor JSON, Playwright storageState, or "auth_token=...; ct0=...")'],
   ['--identifier <id>', 'Bluesky: account identifier (handle or did) — fallback, prefer --credentials-file'],
   ['--password <password>', 'Bluesky: app password — fallback, prefer --credentials-file'],
-  ['--service <url>', 'Bluesky: PDS/AppView URL (default public.api.bsky.app); must be https'],
+  ['--service <url>', 'Bluesky: PDS URL used to log in (default bsky.social); must be https'],
   ['--instance <url>', 'Mastodon: instance URL (e.g. mastodon.social); must be https'],
   ['--access-token <token>', 'Mastodon: access token — fallback, prefer --credentials-file'],
   ['--proxy <url>', 'Proxy URL for requests with this account'],
+  ['--replace', 'Overwrite an account that already exists under this platform and name'],
 ];
 
 /**
@@ -256,7 +274,7 @@ export function registerAccountsCommand(program) {
 
   const add = accounts
     .command('add [name]')
-    .description('Store credentials for a platform account (re-adding updates it)')
+    .description('Store credentials for a platform account (encrypted when XACTIONS_VAULT_KEY is set)')
     .option('--platform <platform>', 'twitter|x, bluesky|bsky, mastodon|masto', null)
     .option('--name <name>', 'Account name (alternative to the positional argument)')
     .option('--json', 'Print the result as JSON');
@@ -272,7 +290,7 @@ export function registerAccountsCommand(program) {
 
   accounts
     .command('use <name>')
-    .description('Activate a twitter account as the live X session (backs up cookies.json)')
+    .description('Activate a twitter account as the live X session (backs up the current cookies.json)')
     .option('--platform <platform>', 'Required only when the name exists on several platforms')
     .option('--json', 'Print the result as JSON')
     .action(guarded(useCommand));

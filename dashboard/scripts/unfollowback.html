@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v2.0.0</span>
           <span>Updated: 2026-02-24</span>
-          <span>308 lines</span>
+          <span>311 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -292,6 +292,9 @@ window.XActions.status()  — Show progress</code></pre>
   } catch {}
 
   const persist = () =&gt; {
+    // Dry runs never write the processed list: a later live run must not skip
+    // the accounts a preview only looked at.
+    if (CONFIG.dryRun) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         processed: [...processedUsers],

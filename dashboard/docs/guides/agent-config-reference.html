@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -348,13 +354,7 @@
     }
   },
   &quot;llm&quot;: {
-    &quot;provider&quot;: &quot;openrouter&quot;,
-    &quot;apiKey&quot;: &quot;sk-or-v1-YOUR-KEY-HERE&quot;,
-    &quot;models&quot;: {
-      &quot;fast&quot;: &quot;deepseek/deepseek-chat&quot;,
-      &quot;mid&quot;: &quot;anthropic/claude-3.5-haiku&quot;,
-      &quot;smart&quot;: &quot;anthropic/claude-sonnet-4&quot;
-    }
+    &quot;provider&quot;: &quot;free&quot;
   },
   &quot;schedule&quot;: {
     &quot;timezone&quot;: &quot;America/New_York&quot;,
@@ -557,106 +557,39 @@
 <td><code>provider</code></td>
 <td>string</td>
 <td>no</td>
-<td><code>&quot;openrouter&quot;</code></td>
-<td><code>&quot;openrouter&quot;</code>, <code>&quot;openai&quot;</code>, or <code>&quot;ollama&quot;</code></td>
-</tr>
-<tr>
-<td><code>apiKey</code></td>
-<td>string</td>
-<td>yes*</td>
-<td>env var</td>
-<td>API key (*not needed for Ollama)</td>
+<td><code>&quot;free&quot;</code></td>
+<td><code>&quot;free&quot;</code> (XActions&#39; free lane chain, no key needed) or <code>&quot;ollama&quot;</code> (a local model). A config that says <code>&quot;openrouter&quot;</code> or <code>&quot;openai&quot;</code> runs on free models and logs a note.</td>
 </tr>
 <tr>
 <td><code>baseUrl</code></td>
 <td>string</td>
 <td>no</td>
-<td>auto-detected</td>
-<td>Custom API base URL</td>
+<td><code>http://localhost:11434/v1/chat/completions</code></td>
+<td>Ollama only</td>
 </tr>
 <tr>
 <td><code>models.fast</code></td>
 <td>string</td>
 <td>no</td>
-<td><code>&quot;deepseek/deepseek-chat&quot;</code></td>
-<td>Model for scoring (high volume, cheap)</td>
+<td>—</td>
+<td>Ollama only: model for scoring (high volume)</td>
 </tr>
 <tr>
 <td><code>models.mid</code></td>
 <td>string</td>
 <td>no</td>
-<td><code>&quot;anthropic/claude-3.5-haiku&quot;</code></td>
-<td>Model for reply generation</td>
+<td>—</td>
+<td>Ollama only: model for reply generation</td>
 </tr>
 <tr>
 <td><code>models.smart</code></td>
 <td>string</td>
 <td>no</td>
-<td><code>&quot;anthropic/claude-sonnet-4&quot;</code></td>
-<td>Model for content creation and strategy</td>
+<td>—</td>
+<td>Ollama only: model for content creation and strategy</td>
 </tr>
 </tbody></table>
-<p><strong>Provider URLs (auto-detected):</strong></p>
-<table>
-<thead>
-<tr>
-<th>Provider</th>
-<th>Base URL</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>openrouter</code></td>
-<td><code>https://openrouter.ai/api/v1/chat/completions</code></td>
-</tr>
-<tr>
-<td><code>openai</code></td>
-<td><code>https://api.openai.com/v1/chat/completions</code></td>
-</tr>
-<tr>
-<td><code>ollama</code></td>
-<td><code>http://localhost:11434/v1/chat/completions</code></td>
-</tr>
-</tbody></table>
-<p><strong>Environment variable fallbacks:</strong></p>
-<ul>
-<li>OpenRouter: <code>OPENROUTER_API_KEY</code></li>
-<li>OpenAI: <code>OPENAI_API_KEY</code></li>
-</ul>
-<p><strong>Cost estimates per day (Normal intensity):</strong></p>
-<table>
-<thead>
-<tr>
-<th>Model Tier</th>
-<th>Daily Calls</th>
-<th>Avg Tokens/Call</th>
-<th>Est. Cost</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Fast (scoring)</td>
-<td>~200</td>
-<td>500 input / 50 output</td>
-<td>~$0.02</td>
-</tr>
-<tr>
-<td>Mid (replies)</td>
-<td>~25</td>
-<td>800 input / 200 output</td>
-<td>~$0.03</td>
-</tr>
-<tr>
-<td>Smart (content)</td>
-<td>~5</td>
-<td>1500 input / 500 output</td>
-<td>~$0.05</td>
-</tr>
-<tr>
-<td><strong>Total</strong></td>
-<td></td>
-<td></td>
-<td><strong>~$0.10/day</strong></td>
-</tr>
-</tbody></table>
+<p><strong>Cost:</strong> nothing. The agent uses free models only. Free tiers have daily quotas, so optional free-tier keys (<code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) add lanes; see <a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a>.</p>
 <h3 id="schedule">schedule</h3>
 <p>Controls when the agent is active.</p>
 <table>
@@ -948,12 +881,8 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>OpenRouter API key (fallback for <code>llm.apiKey</code>)</td>
-</tr>
-<tr>
-<td><code>OPENAI_API_KEY</code></td>
-<td>OpenAI API key (fallback for <code>llm.apiKey</code>)</td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
+<td>Optional free-tier keys that add capacity to the free lanes</td>
 </tr>
 <tr>
 <td><code>AGENT_CONFIG_PATH</code></td>
@@ -964,7 +893,7 @@
     </article>
 
     <div class="page-meta">
-      <span>6 min read</span>
+      <span>5 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/agent-config-reference.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Thought%20Leader%20Agent%20%E2%80%94%20Configuration%20Reference" target="_blank" rel="noopener">Report a problem</a>
     </div>

@@ -55,15 +55,32 @@ describe('xactions schedule add (CLI)', () => {
     assert.equal(job.command, 'echo hi');
   });
 
-  it('persists the default command when -c is omitted', () => {
+  // The old default (echo "Job: <name>") was not an xactions command, so a
+  // job added without -c was saved and then failed every time cron fired it.
+  it.each([
+    ['no --command', []],
+    ['a blank --command', ['--command', '   ']],
+  ])('refuses a job with %s and saves nothing', (_label, options) => {
+    assert.throws(
+      () => execFileSync(
+        process.execPath,
+        [CLI, 'schedule', 'add', 'cli-no-command', '0 10 * * *', ...options],
+        { env: { ...process.env, HOME: tmpHome }, stdio: 'pipe' },
+      ),
+      (error) => error.status === 1 && /--command is required/.test(error.stderr.toString()),
+    );
+    assert.ok(!savedJobs().some((j) => j.name === 'cli-no-command'));
+  });
+
+  it('keeps the earlier job when a second one is added', () => {
     execFileSync(
       process.execPath,
-      [CLI, 'schedule', 'add', 'cli-default', '0 10 * * *'],
+      [CLI, 'schedule', 'add', 'cli-second', '0 10 * * *', '--command', 'xactions --version'],
       { env: { ...process.env, HOME: tmpHome } }
     );
-    const job = savedJobs().find((j) => j.name === 'cli-default');
+    const job = savedJobs().find((j) => j.name === 'cli-second');
     assert.ok(job);
-    assert.equal(job.command, 'echo "Job: cli-default"');
+    assert.equal(job.command, 'xactions --version');
     // Regression: without load() before add, each add overwrote scheduler.json
     // with only the newest job — the earlier one vanished from disk.
     assert.ok(
@@ -78,7 +95,63 @@ describe('xactions schedule add (CLI)', () => {
       encoding: 'utf-8',
     });
     assert.match(out, /cli-cmd/);
-    assert.match(out, /cli-default/);
+    assert.match(out, /cli-second/);
+  });
+
+  it('runs a command written the way it is typed in a terminal', () => {
+    // docs/cli-reference.md shows -c "xactions followers ...". The job runs the
+    // xactions CLI already, so the leading word used to reach it as an unknown
+    // command and the documented example failed.
+    const out = execFileSync(process.execPath, [CLI, 'schedule', 'run', 'cli-second'], {
+      env: { ...process.env, HOME: tmpHome },
+      encoding: 'utf-8',
+    });
+    assert.match(out, /Job "cli-second" executed/);
+  });
+});
+
+describe('Scheduler.load() with another process writing the same file', () => {
+  it('drops a job removed elsewhere, picks up one added elsewhere, and leaves unchanged tasks alone', async () => {
+    const { Scheduler } = await import('../../src/scheduler/scheduler.js');
+    const mine = await new Scheduler().load();
+    mine.addJob({ name: 'removed-elsewhere', cron: '0 9 * * *', command: 'doctor' });
+
+    const other = await new Scheduler().load();
+    const untouchedTask = other.jobs.get('cli-second').cronTask;
+    assert.ok(other.jobs.has('removed-elsewhere'));
+
+    mine.removeJob('removed-elsewhere');
+    mine.addJob({ name: 'added-elsewhere', cron: '0 9 * * *', command: 'doctor' });
+    const onDisk = fs.readFileSync(schedulerFile(), 'utf8');
+
+    await other.load();
+    assert.equal(other.jobs.has('removed-elsewhere'), false, 'a job removed by another process must not survive load()');
+    assert.ok(other.jobs.has('added-elsewhere'));
+    assert.equal(other.jobs.get('cli-second').cronTask, untouchedTask, 'an unchanged job keeps its live cron task');
+    assert.equal(fs.readFileSync(schedulerFile(), 'utf8'), onDisk, 'load() only reads');
+
+    // The bug: this save used to write the removed job back to disk.
+    other.addJob({ name: 'after-reload', cron: '0 9 * * *', command: 'doctor' });
+    assert.ok(!savedJobs().some((j) => j.name === 'removed-elsewhere'));
+    other.removeJob('added-elsewhere');
+    other.removeJob('after-reload');
+  });
+
+  it('skips one unreadable entry and still loads the jobs after it', async () => {
+    const { Scheduler } = await import('../../src/scheduler/scheduler.js');
+    const before = savedJobs();
+    const good = { name: 'after-the-bad-one', cron: '0 9 * * *', command: 'doctor', args: [], enabled: true };
+    fs.writeFileSync(schedulerFile(), JSON.stringify({
+      jobs: [...before, { name: 'bad-cron', cron: 'not a cron', command: 'doctor' }, null, good],
+    }));
+
+    const scheduler = await new Scheduler().load();
+    assert.equal(scheduler.jobs.has('bad-cron'), false);
+    // Before, the invalid entry threw inside load() and every job after it
+    // was silently left out, then erased from disk by the next save.
+    assert.ok(scheduler.jobs.has('after-the-bad-one'));
+    for (const job of before) assert.ok(scheduler.jobs.has(job.name));
+    scheduler.removeJob('after-the-bad-one');
   });
 });
 
@@ -96,12 +169,26 @@ describe('x_schedule_add (MCP)', () => {
     assert.equal(job.command, 'echo mcp');
   });
 
-  it('defaults command to the job name when action is omitted', async () => {
+  it('persists a job given as command, the name the CLI and REST route use', async () => {
     const { executeTool } = await import('../../src/mcp/server.js');
-    await executeTool('x_schedule_add', { name: 'mcp-default', cron: '0 7 * * *' });
-    const job = savedJobs().find((j) => j.name === 'mcp-default');
+    const result = await executeTool('x_schedule_add', {
+      name: 'mcp-command',
+      cron: '0 7 * * *',
+      command: 'followers nichxbt --limit 100',
+    });
+    assert.equal(result.command, 'followers nichxbt --limit 100');
+    const job = savedJobs().find((j) => j.name === 'mcp-command');
     assert.ok(job);
-    assert.equal(job.command, 'mcp-default');
+    assert.equal(job.command, 'followers nichxbt --limit 100');
+  });
+
+  it('refuses a job with no command instead of scheduling its name as one', async () => {
+    const { executeTool } = await import('../../src/mcp/server.js');
+    await assert.rejects(
+      executeTool('x_schedule_add', { name: 'mcp-no-command', cron: '0 7 * * *' }),
+      /needs `command`/,
+    );
+    assert.ok(!savedJobs().some((j) => j.name === 'mcp-no-command'));
   });
 
   it('x_schedule_list returns the persisted jobs', async () => {
@@ -109,6 +196,25 @@ describe('x_schedule_add (MCP)', () => {
     const jobs = await executeTool('x_schedule_list', {});
     const names = jobs.map((j) => j.name);
     assert.ok(names.includes('mcp-cmd'));
-    assert.ok(names.includes('mcp-default'));
+    assert.ok(names.includes('mcp-command'));
+  });
+});
+
+describe('x_schedule_remove (MCP)', () => {
+  it('removes a job that exists', async () => {
+    const { executeTool } = await import('../../src/mcp/server.js');
+    const result = await executeTool('x_schedule_remove', { name: 'mcp-command' });
+    assert.equal(result.status, 'removed');
+    assert.ok(!savedJobs().some((j) => j.name === 'mcp-command'));
+  });
+
+  it('fails the call for a job that does not exist', async () => {
+    // removeJob answers { error } for a missing job. Returned as a normal
+    // result, an agent read it as a successful removal.
+    const { executeTool } = await import('../../src/mcp/server.js');
+    await assert.rejects(
+      executeTool('x_schedule_remove', { name: 'never-added' }),
+      /Job "never-added" not found/,
+    );
   });
 });

@@ -36,9 +36,32 @@ npm run dev          # the API server on http://localhost:3001
 npm run cli -- profile nasa   # or drive the CLI straight from the source tree
 ```
 
-XActions needs Node.js 22.19 or newer (`engines.node` is `>=22.19`, the floor
-undici 8 sets). CI runs the test suite on 22 and 24, so either is a safe
-local choice.
+XActions needs Node.js 22.20 or newer on the 22 line, or 24.5 or newer
+(`engines.node` is `^22.20.0 || >=24.5.0`). CI runs the test suite on 22 and 24,
+so either is a safe local choice.
+
+### Develop in a container
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/nirholas/XActions?quickstart=1)
+
+Open the repository in GitHub Codespaces, or in VS Code with the Dev Containers
+extension (**Reopen in Container**), and the setup above is already done: Node
+22, the dependencies, Chromium for Puppeteer, the GitHub CLI, and the `xactions`
+command on the path, linked to your checkout. Two configurations:
+
+- **XActions** (the default): the library, the CLI, the MCP server and the
+  tests. Pick this one unless you are changing the API server.
+- **XActions (full: API, PostgreSQL, Redis)**: adds both services, sets
+  `DATABASE_URL` and the Redis variables, runs `prisma migrate deploy`, and
+  forwards port 3001, so `npm run dev` serves the API and the dashboard.
+
+Nothing has to be configured. Public reads work logged out. For logged-in
+features in Codespaces, add a Codespaces secret named `XACTIONS_SESSION_COOKIE`
+(GitHub > Settings > Codespaces > Secrets) holding the `auth_token` cookie of a
+**dedicated X account, not your main one**: automation can get an account
+limited, and any code running in the codespace can read the secret. In a local
+container, run `xactions login` inside it instead. What each file does:
+[.devcontainer/README.md](.devcontainer/README.md).
 
 ## ✅ Before you open a PR
 
@@ -92,14 +115,16 @@ npm run check:endpoints   # are X's GraphQL query IDs still current?
 Query IDs that need a session are reported as unchecked rather than as
 failures; set `X_AUTH_TOKEN` and `X_CSRF_TOKEN` to cover those too.
 
-If you touched anything that calls an LLM through OpenRouter, also run:
+XActions uses free LLMs only. Code that needs a model calls `freeChat()` from
+`src/ai/freeLLM.js`, which runs the free lane chain in `src/ask/lanes.js`;
+`tests/ai/freeLLM.test.js` fails if another file calls an LLM endpoint. If you
+touched anything that names a model, also run:
 
 ```bash
-npm run check:models      # does OpenRouter still serve every model id in the code?
+npm run check:models      # is every OpenRouter model id in the code live and free?
 ```
 
-Put new defaults in `src/ai/models.js`, and use `OPENROUTER_FREE_MODEL`
-(`openrouter/free`) instead of a single `:free` id, which OpenRouter retires
+Use `openrouter/free` rather than a single `:free` id, which OpenRouter retires
 without notice.
 
 ## 📝 Contribution Guidelines
@@ -140,7 +165,7 @@ without notice.
 ```
 xactions/
 ├── src/              # Node library, CLI, MCP server
-│   └── automation/   # Automation features
+│   └── automation/   # Browser console scripts (paste core.js first)
 ├── browser/          # Browser console scripts (paste into DevTools on x.com)
 ├── api/              # Backend API routes
 ├── dashboard/        # Frontend UI
@@ -158,13 +183,14 @@ mistakes that have cost people time here. Read it before your first PR.
 
 ## 🐛 Reporting Issues
 
-When filing an issue, please include:
+Run `xactions doctor --issue`. It prints a redacted report of your install
+(version, how it was installed, Node, OS, optional packages, session and
+cache state) and a link that opens the bug form with it filled in. The form
+then asks for the command you ran, what happened and what you expected.
 
-- **Clear title** describing the problem
-- **Steps to reproduce** the issue
-- **Expected vs actual** behavior
-- **Screenshots** if applicable
-- **Environment** (browser, Node version, etc.)
+A browser console script that stopped working on x.com has its own form,
+which asks for the script, the page and the console output. Questions go to
+[Discussions](https://github.com/nirholas/XActions/discussions).
 
 ## Releasing
 

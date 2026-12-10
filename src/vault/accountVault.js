@@ -14,13 +14,23 @@
  * (`masto`). `threads` is rejected up front — its scraper is anonymous by
  * design, so there are no credentials to store.
  *
+ * Encryption at rest: when `XACTIONS_VAULT_KEY` (or, failing that,
+ * `XACTIONS_ORG_KEY`, so one passphrase can cover org sessions too) is set,
+ * each row's credentials are sealed with AES-256-GCM under a scrypt key with
+ * a per-row salt, using the same `sealSession`/`openSession` as
+ * `src/orgs/sessions.js`. Without a key the row is plain JSON protected only
+ * by the owner-only file mode, and `add`/`list` report `encrypted: false`.
+ * A sealed row refuses to open without the key rather than falling back.
+ *
  * Masking contract: `list`/`get`/`add`/`remove`/`use` results carry platform,
- * name, proxy *host* and timestamps only. Raw credentials never appear in a
+ * name, proxy *host*, whether the row is encrypted, and timestamps only. Raw credentials never appear in a
  * return value; `test` returns `{ ok, reason }` where `reason` is a status
  * line, never a token.
  *
  * `use` is the only bridge back to a live session, and only for twitter:
- * it backs up the current `cookies.json` to `cookies.json.bak` and writes
+ * it backs up the current `cookies.json` to a timestamped
+ * `cookies.json.bak-<time>` (so repeated switches never overwrite the
+ * session you started with) and writes
  * the stored jar (mode 0600) into both session directories — `~/.xactions/`
  * (the hardcoded path the CLI reads, `src/cli/index.js` CONFIG_DIR) and
  * `resolveCacheDir()` when that differs (the `$XACTIONS_HOME` readers in
@@ -39,9 +49,63 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { resolveCacheDir } from '../scrapers/twitter/http/queryIds.js';
 import { parseCookieInput } from '../client/auth/cookieImport.js';
+import { openSession, sealSession } from '../orgs/sessions.js';
+
+/**
+ * The slice of better-sqlite3 the vault uses (the package ships no types).
+ * @typedef {object} VaultStatement
+ * @property {(...params: unknown[]) => unknown} get
+ * @property {(...params: unknown[]) => unknown[]} all
+ * @property {(...params: unknown[]) => unknown} run
+ *
+ * @typedef {object} VaultDb
+ * @property {(sql: string) => VaultStatement} prepare
+ * @property {(sql: string) => void} exec
+ * @property {(source: string) => unknown} pragma
+ * @property {() => void} close
+ */
+
+/**
+ * One `vault_accounts` row as SQLite returns it.
+ * @typedef {object} VaultRow
+ * @property {string} platform
+ * @property {string} name
+ * @property {string} credentials - plain JSON, or a sealed envelope as JSON
+ * @property {string|null} proxy
+ * @property {number} locked
+ * @property {number} added_at
+ * @property {number|null} last_used
+ */
+
+/**
+ * A cookie as `cookies.json` stores it; extra fields (domain, path, ...) ride along.
+ * @typedef {{name: string, value: string} & Record<string, unknown>} Cookie
+ */
+
+/**
+ * Platform-shaped credential fields: `{ cookies }` for twitter,
+ * `{ identifier, password, service? }` for bluesky,
+ * `{ instance, accessToken }` for mastodon.
+ * @typedef {Record<string, any>} Credentials
+ */
+
+/**
+ * Which account a call means. `platform` may be omitted when the name is
+ * unique across platforms.
+ * @typedef {{platform?: string, name?: string}} AccountRef
+ */
+
+const SqliteDatabase = /** @type {new (filename: string) => VaultDb} */ (/** @type {unknown} */ (Database));
 
 const DB_FILENAME = 'accounts.db';
-const DEFAULT_BSKY_SERVICE = 'https://public.api.bsky.app';
+// Login (com.atproto.server.createSession) is served by a PDS through the
+// bsky.social entryway. public.api.bsky.app is the read-only AppView and
+// answers createSession with HTTP 405.
+const DEFAULT_BSKY_SERVICE = 'https://bsky.social';
+
+/** Passphrase variables, in the order they are tried. */
+export const VAULT_KEY_ENVS = Object.freeze(['XACTIONS_VAULT_KEY', 'XACTIONS_ORG_KEY']);
+const SEALED_FORMAT = 'aes-256-gcm/scrypt';
 const TEST_TIMEOUT_MS = 20_000;
 
 /** Platforms the vault stores credentials for, in display order. */
@@ -99,12 +163,27 @@ export function normalizePlatform(input) {
  * string through `parseCookieInput`, an array of `{name, value}` objects,
  * or a `{ auth_token, ct0, ... }` map.
  *
- * @param {string|Array<object>|Record<string,string>} input
- * @returns {Array<object>}
+ * @param {unknown} input
+ * @returns {Cookie[]}
  */
 function cookieArray(input) {
-  if (typeof input === 'string') return parseCookieInput(input);
+  if (typeof input === 'string') {
+    try {
+      return parseCookieInput(input);
+    } catch (error) {
+      // A JSON.parse failure quotes the start of the text, which may be a
+      // file the caller pointed at. Keep only the parser's own messages.
+      if (error instanceof SyntaxError) {
+        throw new AccountVaultError(
+          'Twitter cookies look like JSON but do not parse. Export them again as cookies.txt, ' +
+            'Cookie-Editor JSON, Playwright storageState, or "auth_token=...; ct0=...".',
+        );
+      }
+      throw new AccountVaultError(error.message);
+    }
+  }
 
+  /** @type {Cookie[]} */
   let cookies;
   if (Array.isArray(input)) {
     cookies = input
@@ -129,14 +208,14 @@ function cookieArray(input) {
   // header (parseCookieInput already enforces this for string input).
   for (const cookie of cookies) {
     if (/[;=\s]/.test(cookie.name)) {
-      throw new AccountVaultError(
-        `Cookie name "${cookie.name}" contains separator or whitespace characters and was rejected.`,
-      );
+      // The name is not quoted back: it may come from a file the caller
+      // pointed at, and the error reaches the agent.
+      throw new AccountVaultError('A cookie name contains separator or whitespace characters and was rejected.');
     }
     // eslint-disable-next-line no-control-regex
     if (/[;\u0000-\u001f\u007f]/.test(cookie.value)) {
       throw new AccountVaultError(
-        `Cookie "${cookie.name}" has a value containing ';' or control characters and was rejected.`,
+        'A cookie value contains \';\' or control characters and was rejected.',
       );
     }
   }
@@ -147,9 +226,9 @@ function cookieArray(input) {
  * Validate and shape the credentials blob for one platform. Returns the
  * object stored as JSON in `vault_accounts.credentials`.
  *
- * @param {'twitter'|'bluesky'|'mastodon'} platform
- * @param {object} credentials
- * @returns {object}
+ * @param {string} platform - a normalized platform name
+ * @param {Credentials} credentials
+ * @returns {Credentials}
  */
 function normalizeCredentials(platform, credentials = {}) {
   if (platform === 'twitter') {
@@ -177,6 +256,7 @@ function normalizeCredentials(platform, credentials = {}) {
     if (missing.length > 0) {
       throw new AccountVaultError(`Bluesky credentials are missing: ${missing.join(', ')}.`);
     }
+    /** @type {Credentials} */
     const out = { identifier, password };
     if (credentials.service) {
       out.service = normalizeHttpsUrl(credentials.service, 'Bluesky service');
@@ -311,21 +391,12 @@ function sessionDir() {
 }
 
 /**
- * Mirror auth_token/ct0 into config.json — the fallback session path
- * `loadSavedSession` reads when the jar is missing. Mirrors
- * `saveImportedSession` in src/cli/index.js: other config keys are
- * preserved, modes stay owner-only.
- *
- * Runs BEFORE the jar write in `use` — a mirror failure must abort the
- * activation, not leave a half-applied session.
- *
- * @param {string} dir
- * @param {Array<object>} cookies
- */
-/**
  * Read and validate a session `config.json`. Missing file → `{}`. Anything
  * that is not a JSON object (scalar, array, corrupt) is a clean
  * AccountVaultError — never a TypeError on property write.
+ *
+ * @param {string} configPath
+ * @returns {Record<string, unknown>}
  */
 function readSessionConfig(configPath) {
   let raw = null;
@@ -352,6 +423,17 @@ function readSessionConfig(configPath) {
   return parsed;
 }
 
+/**
+ * Mirror auth_token/ct0 into config.json, the fallback session path
+ * `loadSavedSession` reads when the jar is missing. Mirrors
+ * `saveImportedSession` in src/cli/index.js: other config keys are
+ * preserved, modes stay owner-only. `use` validates every config.json with
+ * `readSessionConfig` before it writes anything, so a corrupt one aborts
+ * the activation instead of leaving a half-applied session.
+ *
+ * @param {string} dir
+ * @param {Cookie[]} cookies
+ */
 function mirrorSessionTokens(dir, cookies) {
   const authToken = cookies.find((c) => c.name === 'auth_token')?.value;
   const csrfToken = cookies.find((c) => c.name === 'ct0')?.value;
@@ -363,6 +445,31 @@ function mirrorSessionTokens(dir, cookies) {
   else delete config.csrfToken;
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2), { mode: 0o600 });
   fs.chmodSync(configPath, 0o600);
+}
+
+/**
+ * Back up the jar `use` is about to replace, under a name no later switch
+ * reuses. Skipped when the live jar already is the one being written, so
+ * re-activating the current account does not pile up copies.
+ *
+ * @param {string} cookiePath
+ * @param {string} nextJar - the serialized jar about to be written
+ * @returns {string|null} the backup path, or null when none was needed
+ */
+function backupLiveJar(cookiePath, nextJar) {
+  let current;
+  try {
+    current = fs.readFileSync(cookiePath, 'utf8');
+  } catch {
+    return null;
+  }
+  if (current === nextJar) return null;
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  let backupPath = `${cookiePath}.bak-${stamp}`;
+  for (let n = 2; fs.existsSync(backupPath); n += 1) backupPath = `${cookiePath}.bak-${stamp}-${n}`;
+  fs.writeFileSync(backupPath, current, { mode: 0o600 });
+  fs.chmodSync(backupPath, 0o600);
+  return backupPath;
 }
 
 /**
@@ -411,7 +518,7 @@ async function defaultTwitterTest(cookieHeader, proxy) {
  * `fetchWithDispatcher` — the same mechanism the HTTP client uses — so a
  * stored per-account proxy is honoured for this check too.
  *
- * @param {object} creds `{ identifier, password, service? }`
+ * @param {Credentials} creds `{ identifier, password, service? }`
  * @param {typeof fetch} fetchImpl
  * @param {string|null} proxy
  * @returns {Promise<{ok: boolean, reason: string}>}
@@ -457,7 +564,7 @@ async function blueskyTest(creds, fetchImpl, proxy) {
  * Mastodon: `verify_credentials` is the endpoint built for exactly this.
  * Honours the stored proxy the same way blueskyTest does.
  *
- * @param {object} creds `{ instance, accessToken }`
+ * @param {Credentials} creds `{ instance, accessToken }`
  * @param {typeof fetch} fetchImpl
  * @param {string|null} proxy
  * @returns {Promise<{ok: boolean, reason: string}>}
@@ -492,9 +599,13 @@ async function mastodonTest(creds, fetchImpl, proxy) {
 // Vault
 // ---------------------------------------------------------------------------
 
+/**
+ * @param {string} dbPath
+ * @returns {VaultDb}
+ */
 function openVaultDb(dbPath) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true, mode: 0o700 });
-  const db = new Database(dbPath);
+  const db = new SqliteDatabase(dbPath);
   db.pragma('journal_mode = WAL');
   db.pragma('busy_timeout = 5000');
   db.exec(`
@@ -550,6 +661,9 @@ function tightenDbSidecarModes(dbPath) {
  *   credential checks; injectable for tests.
  * @param {(cookieHeader: string, proxy: string|null) => Promise<{ok: boolean, reason: string}>} [options.twitterTest]
  *   The twitter credential check; injectable for tests.
+ * @param {NodeJS.ProcessEnv} [options.env] - where the passphrase is read
+ *   from (`XACTIONS_VAULT_KEY`, then `XACTIONS_ORG_KEY`). Defaults to
+ *   `process.env`.
  */
 export function createAccountVault(options = {}) {
   const dbPath = options.dbPath || path.join(resolveCacheDir(), DB_FILENAME);
@@ -558,6 +672,9 @@ export function createAccountVault(options = {}) {
   }
   const fetchImpl = options.fetchImpl || fetch;
   const twitterTest = options.twitterTest || defaultTwitterTest;
+  const env = options.env || process.env;
+  const keyEnv = VAULT_KEY_ENVS.find((name) => env[name]);
+  const passphrase = keyEnv ? env[keyEnv] : null;
 
   const db = openVaultDb(dbPath);
 
@@ -599,28 +716,66 @@ export function createAccountVault(options = {}) {
    * Parse stored credentials JSON. A corrupt row gets a clean error instead
    * of a raw SyntaxError with the whole blob.
    *
-   * @param {object} row
-   * @returns {object}
+   * @param {VaultRow} row
+   * @returns {Credentials}
    */
   function parseStoredCredentials(row) {
+    let stored;
     try {
-      return JSON.parse(row.credentials);
+      stored = JSON.parse(row.credentials);
     } catch {
       throw new AccountVaultError(
         `Stored credentials for ${row.platform}/"${row.name}" are corrupt — remove and re-add the account.`,
       );
     }
+    if (stored?.encryption !== SEALED_FORMAT) return stored;
+    if (!passphrase) {
+      throw new AccountVaultError(
+        `The credentials for ${row.platform}/"${row.name}" are encrypted. ` +
+          `Set ${VAULT_KEY_ENVS.join(' or ')} to the passphrase they were saved with.`,
+      );
+    }
+    try {
+      return /** @type {Credentials} */ (openSession(stored, passphrase));
+    } catch {
+      throw new AccountVaultError(
+        `Could not decrypt ${row.platform}/"${row.name}": ${keyEnv} is not the passphrase it was saved with.`,
+      );
+    }
+  }
+
+  /**
+   * The text stored in `vault_accounts.credentials`: a sealed envelope when
+   * a passphrase is set, plain JSON otherwise.
+   *
+   * @param {Credentials} credentials
+   * @returns {string}
+   */
+  function serializeCredentials(credentials) {
+    // sealSession/openSession JSON-encode whatever they are given; their
+    // JSDoc names a cookie jar because that is what orgs stores.
+    return JSON.stringify(passphrase ? sealSession(/** @type {any} */ (credentials), passphrase) : credentials);
+  }
+
+  /** @param {VaultRow} row */
+  function isEncryptedRow(row) {
+    try {
+      return JSON.parse(row.credentials)?.encryption === SEALED_FORMAT;
+    } catch {
+      return false;
+    }
   }
 
   /**
    * Masked public shape of a row — the only shape that leaves the vault.
-   * @param {object} row
+   * @param {VaultRow} row
    */
   function maskRow(row) {
     return {
       platform: row.platform,
       name: row.name,
       proxy: proxyHost(row.proxy),
+      encrypted: isEncryptedRow(row),
       addedAt: new Date(row.added_at).toISOString(),
       lastUsedAt: row.last_used ? new Date(row.last_used).toISOString() : null,
       // `locked` stays in the schema for pool compatibility but is never
@@ -631,15 +786,16 @@ export function createAccountVault(options = {}) {
   /**
    * Find a row without throwing on a miss. Throws only when `name` alone
    * matches rows on several platforms.
-   * @returns {object|null}
+   * @param {AccountRef} [ref]
+   * @returns {VaultRow|null}
    */
   function findEntry({ platform, name } = {}) {
     const accountName = normalizeName(name);
 
     if (platform) {
-      return stmts.get.get(normalizePlatform(platform), accountName) || null;
+      return /** @type {VaultRow|undefined} */ (stmts.get.get(normalizePlatform(platform), accountName)) || null;
     }
-    const rows = stmts.byName.all(accountName);
+    const rows = /** @type {VaultRow[]} */ (stmts.byName.all(accountName));
     if (rows.length > 1) {
       throw new AccountVaultError(
         `"${accountName}" exists on multiple platforms (${rows.map((r) => r.platform).join(', ')}) — pass platform to disambiguate.`,
@@ -648,7 +804,11 @@ export function createAccountVault(options = {}) {
     return rows[0] || null;
   }
 
-  /** findEntry that turns a miss into a clear error. */
+  /**
+   * findEntry that turns a miss into a clear error.
+   * @param {AccountRef} [ref]
+   * @returns {VaultRow}
+   */
   function resolveEntry({ platform, name } = {}) {
     const row = findEntry({ platform, name });
     if (!row) {
@@ -660,39 +820,47 @@ export function createAccountVault(options = {}) {
 
   return {
     /**
-     * Upsert an account. Re-adding the same `(platform, name)` replaces its
-     * credentials and proxy but keeps the original `added_at`.
+     * Store an account. An existing `(platform, name)` is only overwritten
+     * when `replace` is true; the replacement keeps the original `added_at`.
      *
-     * @param {object} input
-     * @param {string} input.platform - twitter|x, bluesky|bsky, mastodon|masto
-     * @param {string} input.name
-     * @param {object} input.credentials - platform-shaped credential fields
+     * @param {object} [input]
+     * @param {string} [input.platform] - twitter|x, bluesky|bsky, mastodon|masto
+     * @param {string} [input.name]
+     * @param {Credentials} [input.credentials] - platform-shaped credential fields
      * @param {string} [input.proxy]
-     * @returns {Promise<object>} masked summary with `replaced`
+     * @param {boolean} [input.replace] - overwrite an existing account
+     * @returns {Promise<{platform: string, name: string, proxy: string|null, replaced: boolean, encrypted: boolean}>}
      */
-    async add({ platform: rawPlatform, name, credentials, proxy } = {}) {
+    async add({ platform: rawPlatform, name, credentials, proxy, replace = false } = {}) {
       const platform = normalizePlatform(rawPlatform);
       const accountName = normalizeName(name);
 
       const normalized = normalizeCredentials(platform, credentials);
       const proxyValue = normalizeProxy(proxy);
       const replaced = Boolean(stmts.get.get(platform, accountName));
+      if (replaced && replace !== true) {
+        throw new AccountVaultError(
+          `A ${platform} account named "${accountName}" already exists. ` +
+            'Pass replace (CLI: --replace) to overwrite its credentials, or choose another name.',
+        );
+      }
 
       stmts.upsert.run({
         platform,
         name: accountName,
-        credentials: JSON.stringify(normalized),
+        credentials: serializeCredentials(normalized),
         proxy: proxyValue,
         added_at: Date.now(),
       });
       tightenDbSidecarModes(dbPath);
 
-      return { platform, name: accountName, proxy: proxyHost(proxyValue), replaced };
+      return { platform, name: accountName, proxy: proxyHost(proxyValue), replaced, encrypted: Boolean(passphrase) };
     },
 
     /**
      * One masked entry, or null when nothing matches. Throws on an
      * ambiguous name (same name on several platforms, no platform given).
+     * @param {AccountRef} [ref]
      */
     async get({ platform, name } = {}) {
       const row = findEntry({ platform, name });
@@ -702,18 +870,18 @@ export function createAccountVault(options = {}) {
     /**
      * Masked entries, optionally filtered to one platform.
      * @param {{platform?: string}} [filter]
-     * @returns {Promise<object[]>}
      */
     async list({ platform } = {}) {
-      const rows = platform
+      const rows = /** @type {VaultRow[]} */ (platform
         ? stmts.listByPlatform.all(normalizePlatform(platform))
-        : stmts.listAll.all();
+        : stmts.listAll.all());
       return rows.map(maskRow);
     },
 
     /**
      * Delete an account. Throws when nothing matches.
-     * @returns {Promise<object>}
+     * @param {AccountRef} [ref]
+     * @returns {Promise<{removed: true, platform: string, name: string}>}
      */
     async remove({ platform, name } = {}) {
       const row = resolveEntry({ platform, name });
@@ -726,12 +894,14 @@ export function createAccountVault(options = {}) {
      * Activate a stored twitter account as the live X session. The jar is
      * written atomically (tmp+rename, mode 0600) to BOTH session dirs —
      * `~/.xactions/` (the CLI's hardcoded path) and `resolveCacheDir()`
-     * when it differs — with each existing `cookies.json` backed up to
-     * `cookies.json.bak` (0600). `config.json` token mirrors are written
+     * when it differs — with each existing `cookies.json` backed up to a
+     * timestamped `cookies.json.bak-<time>` (0600), skipped when it already
+     * holds the jar being written. `config.json` token mirrors are written
      * FIRST, so a mirror failure aborts before any jar is touched. Other
      * platforms throw — they have no live-session concept yet.
      *
-     * @returns {Promise<object>}
+     * @param {AccountRef} [ref]
+     * @returns {Promise<{activated: string, platform: 'twitter', cookies: number, backups: string[]}>}
      */
     async use({ platform, name } = {}) {
       const row = resolveEntry({ platform, name });
@@ -740,13 +910,14 @@ export function createAccountVault(options = {}) {
           `Only twitter accounts can be activated as the live X session — "${row.name}" is a ${row.platform} account (stored credentials only).`,
         );
       }
-      const cookies = parseStoredCredentials(row).cookies;
+      const cookies = /** @type {Cookie[]} */ (parseStoredCredentials(row).cookies);
       // Two readers, two directories: the CLI hardcodes ~/.xactions
       // (src/cli/index.js CONFIG_DIR), while $XACTIONS_HOME readers
       // (src/utils/savedSession.js sessionDir) follow the vault's cache
       // dir. Write the session to both so `use` activates everywhere.
       // Dedup on realpath so a symlink-aliased dir cannot make the `.bak`
       // of the second pass capture the jar the first pass just wrote.
+      /** @type {string[]} */
       const dirs = [];
       const seenDirs = new Set();
       const candidates = [sessionDir()];
@@ -776,14 +947,12 @@ export function createAccountVault(options = {}) {
       // Jar first: config.json tokens are only a fallback mirror, so a
       // mirror write failure still leaves a working session via the jar.
       const jar = JSON.stringify(cookies, null, 2);
-      let backup = false;
+      /** @type {string[]} */
+      const backups = [];
       for (const dir of dirs) {
         const cookiePath = path.join(dir, 'cookies.json');
-        if (fs.existsSync(cookiePath)) {
-          fs.copyFileSync(cookiePath, `${cookiePath}.bak`);
-          fs.chmodSync(`${cookiePath}.bak`, 0o600);
-          backup = true;
-        }
+        const backupPath = backupLiveJar(cookiePath, jar);
+        if (backupPath) backups.push(backupPath);
         // tmp+rename: a crash mid-write must never leave a truncated jar.
         const tmpPath = `${cookiePath}.tmp-${process.pid}`;
         fs.writeFileSync(tmpPath, jar, { mode: 0o600 });
@@ -794,7 +963,7 @@ export function createAccountVault(options = {}) {
 
       stmts.touch.run(Date.now(), row.platform, row.name);
       tightenDbSidecarModes(dbPath);
-      return { activated: row.name, platform: 'twitter', cookies: cookies.length, backup };
+      return { activated: row.name, platform: 'twitter', cookies: cookies.length, backups };
     },
 
     /**
@@ -802,16 +971,18 @@ export function createAccountVault(options = {}) {
      * `{ ok, reason }` only, and a failed check does not lock or remove the
      * row (the vault never locks; that is the pool's job).
      *
+     * @param {AccountRef} [ref]
      * @returns {Promise<{platform: string, name: string, ok: boolean, reason: string}>}
      */
     async test({ platform, name } = {}) {
       const row = resolveEntry({ platform, name });
       const creds = parseStoredCredentials(row);
 
+      /** @type {{ok: boolean, reason: string}} */
       let result;
       try {
         if (row.platform === 'twitter') {
-          const header = (creds.cookies || []).map((c) => `${c.name}=${c.value}`).join('; ');
+          const header = /** @type {Cookie[]} */ (creds.cookies || []).map((c) => `${c.name}=${c.value}`).join('; ');
           result = await twitterTest(header, row.proxy);
         } else if (row.platform === 'bluesky') {
           result = await blueskyTest(creds, fetchImpl, row.proxy);

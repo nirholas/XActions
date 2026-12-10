@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -354,15 +360,7 @@ const agent = new ThoughtLeaderAgent({
     avoid: [&#39;politics&#39;, &#39;crypto shilling&#39;],
     exampleTweets: [&#39;The gap between open and closed models shrinks every month...&#39;],
   },
-  llm: {
-    provider: &#39;openrouter&#39;,
-    apiKey: process.env.OPENROUTER_API_KEY,
-    models: {
-      fast: &#39;deepseek/deepseek-chat&#39;,
-      mid: &#39;anthropic/claude-3.5-haiku&#39;,
-      smart: &#39;anthropic/claude-sonnet-4&#39;,
-    },
-  },
+  llm: { provider: &#39;free&#39; }, // free models only; &#39;ollama&#39; runs a local model instead
   schedule: { timezone: &#39;America/New_York&#39;, sleepHours: [23, 6] },
   limits: { dailyLikes: 150, dailyFollows: 80, dailyComments: 25, dailyPosts: 5 },
   browser: { headless: true, sessionPath: &#39;data/session.json&#39; },
@@ -404,13 +402,7 @@ await agent.stop();
     }
   },
   &quot;llm&quot;: {
-    &quot;provider&quot;: &quot;openrouter&quot;,
-    &quot;apiKey&quot;: &quot;sk-...&quot;,
-    &quot;models&quot;: {
-      &quot;fast&quot;: &quot;deepseek/deepseek-chat&quot;,
-      &quot;mid&quot;: &quot;anthropic/claude-3.5-haiku&quot;,
-      &quot;smart&quot;: &quot;anthropic/claude-sonnet-4&quot;
-    }
+    &quot;provider&quot;: &quot;free&quot;
   },
   &quot;schedule&quot;: {
     &quot;timezone&quot;: &quot;America/New_York&quot;,
@@ -479,15 +471,9 @@ await agent.stop();
 <p>Tiered LLM client that uses the right model for each task.</p>
 <pre><code class="language-javascript">import { LLMBrain } from &#39;xactions/src/agents/llmBrain.js&#39;;
 
-const llm = new LLMBrain({
-  provider: &#39;openrouter&#39;,
-  apiKey: process.env.OPENROUTER_API_KEY,
-  models: {
-    fast: &#39;deepseek/deepseek-chat&#39;,
-    mid: &#39;anthropic/claude-3.5-haiku&#39;,
-    smart: &#39;anthropic/claude-sonnet-4&#39;,
-  },
-});
+// Free models only (src/ai/freeLLM.js). For a local model instead:
+// new LLMBrain({ provider: &#39;ollama&#39;, models: { fast: &#39;llama3.2:3b&#39;, mid: &#39;llama3.2:3b&#39;, smart: &#39;llama3.1:8b&#39; } })
+const llm = new LLMBrain({ provider: &#39;free&#39; });
 </code></pre>
 <h4 id="tier-assignment">Tier Assignment</h4>
 <table>
@@ -961,31 +947,7 @@ const cost = db.getLLMCost(7); // Last 7 days total cost
 </tr>
 </tbody></table>
 <h4 id="llm-cost-tracking">LLM Cost Tracking</h4>
-<table>
-<thead>
-<tr>
-<th>Model</th>
-<th>Input $/M tokens</th>
-<th>Output $/M tokens</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>deepseek/deepseek-chat</code></td>
-<td>$0.14</td>
-<td>$0.28</td>
-</tr>
-<tr>
-<td><code>anthropic/claude-3.5-haiku</code></td>
-<td>$0.80</td>
-<td>$4.00</td>
-</tr>
-<tr>
-<td><code>anthropic/claude-sonnet-4</code></td>
-<td>$3.00</td>
-<td>$15.00</td>
-</tr>
-</tbody></table>
-<p>Typical daily cost at Normal intensity: ~$0.50-2.00</p>
+<p>The agent uses free models only, so every call is recorded at $0. <code>llm_usage</code> still counts calls per lane and model (for example <code>groq:openai/gpt-oss-120b</code>), which shows which free lanes are carrying the load.</p>
 <hr>
 <h3 id="persona">Persona</h3>
 <p>Voice definition and content validation.</p>

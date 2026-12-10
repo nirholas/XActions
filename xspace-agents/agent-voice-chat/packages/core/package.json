@@ -34,5 +34,8 @@
   },
   "sideEffects": false,
   "license": "UNLICENSED",
-  "keywords": ["voice-chat", "ai", "core", "socket.io", "audio"]
+  "keywords": ["voice-chat", "ai", "core", "socket.io", "audio"],
+  "overrides": {
+    "ws": "^8.23.0"
+  }
 }

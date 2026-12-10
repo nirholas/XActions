@@ -163,3 +163,36 @@ describe('listDmGroups', () => {
     expect(groups.map((g) => g.id)).toEqual(['g1']);
   });
 });
+
+describe('loading without a database', () => {
+  // The scrapers, the CLI and every job that is handed a cookie never touch
+  // PostgreSQL, so importing this module must not load the Prisma client. A
+  // child process blocks @prisma/client at resolution, which reproduces a fresh
+  // clone where `prisma generate` has not run, whether or not it has run here.
+  it('imports and builds a cookie header without resolving @prisma/client', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const { fileURLToPath } = await import('node:url');
+    const moduleUrl = new URL('../../api/services/xSession.js', import.meta.url).href;
+    const script = `
+      import { registerHooks } from 'node:module';
+      registerHooks({
+        resolve(specifier, context, next) {
+          if (specifier === '@prisma/client' || specifier.startsWith('.prisma/')) {
+            throw new Error('database client loaded: ' + specifier);
+          }
+          return next(specifier, context);
+        },
+      });
+      const { sessionCookieHeader } = await import(${JSON.stringify(moduleUrl)});
+      process.stdout.write(await sessionCookieHeader('auth_token=tok; ct0=csrf'));
+    `;
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: fileURLToPath(new URL('../..', import.meta.url)),
+      encoding: 'utf8',
+      env: { ...process.env, DATABASE_URL: '' },
+    });
+    expect(child.stderr).not.toMatch(/database client loaded/);
+    expect(child.status).toBe(0);
+    expect(child.stdout).toBe('auth_token=tok; ct0=csrf');
+  });
+});

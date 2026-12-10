@@ -15,10 +15,22 @@
 
 import { Scraper } from '../../src/client/index.js';
 import { sessionUserAgent } from '../../src/client/auth/userAgent.js';
-import { getDecryptedSessionCookie } from '../routes/session-auth.js';
 
 /** Upper bound on conversations scanned to find groups, so one call stays bounded. */
 const MAX_CONVERSATIONS_SCANNED = 500;
+
+/**
+ * A user's saved session, decrypted. The session store needs the database, so
+ * it is loaded on first use: callers that pass a cookie (the scrapers, the CLI,
+ * jobs with a session in their config) never load the Prisma client.
+ *
+ * @param {string} userId
+ * @returns {Promise<string|null>}
+ */
+async function storedSession(userId) {
+  const { getDecryptedSessionCookie } = await import('../routes/session-auth.js');
+  return getDecryptedSessionCookie(userId);
+}
 
 export class XSessionError extends Error {
   /**
@@ -112,7 +124,7 @@ export async function sessionCookieHeader(stored, fetchImpl = globalThis.fetch) 
  * @returns {Promise<Scraper>}
  */
 export async function clientForUser(userId, options = {}) {
-  const stored = await getDecryptedSessionCookie(userId);
+  const stored = await storedSession(userId);
   if (!stored) {
     throw new XSessionError(
       'NO_SESSION',
@@ -175,7 +187,7 @@ export async function listDmGroups(scraper, limit) {
  */
 export async function authTokenForUser(userId) {
   if (!userId) return undefined;
-  const stored = await getDecryptedSessionCookie(userId);
+  const stored = await storedSession(userId);
   if (!stored) return undefined;
   const { authTokenOf } = await import('./processors/context.js');
   return authTokenOf(stored) || undefined;

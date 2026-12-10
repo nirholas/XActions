@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -280,6 +286,7 @@
 <h2 id="30-second-quickstart">30-Second Quickstart</h2>
 <pre><code class="language-bash"># Add to your AI client config, then restart the client
 npx xactions-mcp
+npx xactions-mcp --preset research   # or start it for one job (see Presets)
 </code></pre>
 <p>That&#39;s it. XActions will auto-install and start the MCP server.</p>
 <hr>
@@ -321,7 +328,7 @@ npx xactions-mcp
 <h3 id="auto-generate-config">Auto-generate config</h3>
 <pre><code class="language-bash">npx xactions mcp-config
 </code></pre>
-<p>This detects your OS and outputs the correct config snippet. Use <code>--write</code> to write it directly.</p>
+<p>This detects your OS and outputs the correct config snippet. Use <code>--write</code> to write it directly, and <code>--preset &lt;name&gt;</code> to start the server for one job (<a href="#presets-start-for-a-job">Presets</a>). Run in a terminal with no <code>--preset</code>, it asks which preset to use and shows what each one costs; piped or in a script, it asks nothing.</p>
 <hr>
 <h2 id="cursor">Cursor</h2>
 <p>Add to your <strong>Cursor Settings</strong> → <strong>MCP Servers</strong>:</p>
@@ -388,6 +395,50 @@ npx xactions-mcp
 }
 </code></pre>
 <hr>
+<h2 id="docker-no-node-on-the-machine">Docker (no Node on the machine)</h2>
+<p>The <code>ghcr.io/nirholas/xactions-cli</code> image carries the server and its runtime.
+Print a config for your client, from the image itself if XActions is not
+installed:</p>
+<pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker
+docker run --rm ghcr.io/nirholas/xactions-cli mcp-config --docker --client cursor
+xactions mcp-config --docker --write          # with XActions installed: write it into Claude Desktop&#39;s config
+</code></pre>
+<p>It prints this (Claude Desktop shape):</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;xactions&quot;: {
+      &quot;command&quot;: &quot;docker&quot;,
+      &quot;args&quot;: [&quot;run&quot;, &quot;-i&quot;, &quot;--rm&quot;, &quot;-v&quot;, &quot;xactions:/data&quot;, &quot;-e&quot;, &quot;XACTIONS_SESSION_COOKIE&quot;, &quot;ghcr.io/nirholas/xactions-cli:latest&quot;, &quot;mcp&quot;],
+      &quot;env&quot;: { &quot;XACTIONS_SESSION_COOKIE&quot;: &quot;your_auth_token_here&quot; }
+    }
+  }
+}
+</code></pre>
+<ul>
+<li><code>-i</code> keeps stdin open, which stdio MCP needs. <code>--rm</code> removes the container when
+the client disconnects.</li>
+<li><code>-v xactions:/data</code> keeps the session, the query-ID cache, held drafts and the
+daily action ledger between runs, so the write caps hold across restarts.</li>
+<li><code>-e XACTIONS_SESSION_COOKIE</code> with no value forwards the variable from <code>env</code>, so
+the cookie never appears on the docker command line. Delete <code>env</code> to use a
+session saved in the volume instead:
+<code>docker run -i --rm -v xactions:/data ghcr.io/nirholas/xactions-cli login --cookies-file - &lt; cookies.txt</code>.</li>
+<li>Add server flags after <code>mcp</code>, for example <code>&quot;mcp&quot;, &quot;--tools&quot;, &quot;read,analytics&quot;</code>
+or <code>&quot;mcp&quot;, &quot;--require-approval&quot;</code>. Environment variables go in as more
+<code>&quot;-e&quot;, &quot;NAME&quot;</code> pairs plus the value in <code>env</code>.</li>
+<li>The write tools drive a browser. Use <code>--image ghcr.io/nirholas/xactions-cli:browser</code>
+(or that tag in <code>args</code>) when the agent will post, follow or like; the default
+tag has none.</li>
+</ul>
+<p>Streamable HTTP from the same image listens on port 3000:</p>
+<pre><code class="language-bash">docker run -d --name xactions-mcp -p 3000:3000 \
+  -e XACTIONS_MCP_TOKEN=change-me -v xactions:/data \
+  ghcr.io/nirholas/xactions-cli mcp --http
+</code></pre>
+<p>Point the client at <code>http://localhost:3000/mcp</code> with
+<code>Authorization: Bearer change-me</code>, as in <a href="#http-transport">HTTP transport</a> below.
+More on the image: <a href="/docs/guides/docker">docker.md</a>.</p>
+<hr>
 <h2 id="environment-variables">Environment Variables</h2>
 <table>
 <thead>
@@ -403,9 +454,9 @@ npx xactions-mcp
 <td>Your X/Twitter <code>auth_token</code> cookie</td>
 </tr>
 <tr>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>For AI tools</td>
-<td>Free key from <a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai">openrouter.ai</a></td>
+<td><code>GROQ_API_KEY</code>, <code>NVIDIA_API_KEY</code>, <code>OPENROUTER_API_KEY</code></td>
+<td>No</td>
+<td>AI tools use free models and work with no key; these free-tier keys add capacity. Image analysis needs <code>OPENROUTER_API_KEY</code> or <code>NVIDIA_API_KEY</code>. See <a href="/docs/guides/ask#free-llm-lanes">Free LLM lanes</a></td>
 </tr>
 <tr>
 <td><code>XACTIONS_MODE</code></td>
@@ -413,19 +464,34 @@ npx xactions-mcp
 <td><code>local</code> (default, free) or <code>remote</code></td>
 </tr>
 <tr>
+<td><code>X_BEARER_TOKEN</code></td>
+<td>For the <code>xapi</code> tools</td>
+<td>App-only token from your X developer app. Reads public data through the official X API v2 (see <a href="#official-x-api-v2-tools">Official X API v2 tools</a>)</td>
+</tr>
+<tr>
+<td><code>X_API_KEY</code>, <code>X_API_SECRET</code>, <code>X_ACCESS_TOKEN</code>, <code>X_ACCESS_TOKEN_SECRET</code></td>
+<td>For <code>x_api_write</code></td>
+<td>OAuth 1.0a user context for official X API writes. An OAuth 2.0 user token saved by <code>xactions xapi auth login</code> (or <code>X_OAUTH2_ACCESS_TOKEN</code>) works too</td>
+</tr>
+<tr>
+<td><code>XACTIONS_MCP_PRESET</code></td>
+<td>No</td>
+<td>Start for a job by name (see <a href="#presets-start-for-a-job">Presets</a>)</td>
+</tr>
+<tr>
 <td><code>XACTIONS_MCP_TOOLS</code></td>
 <td>No</td>
-<td>Allowlist of tool or group names to expose (see <a href="#tool-filtering">Tool filtering</a>)</td>
+<td>Allowlist of tool or group names to expose (see <a href="#tool-filtering">Tool filtering</a>); with a preset, added to it</td>
 </tr>
 <tr>
 <td><code>XACTIONS_MCP_EXCLUDE</code></td>
 <td>No</td>
-<td>Denylist of tool or group names to hide; wins over the allowlist</td>
+<td>Denylist of tool or group names to hide; applied last, wins over everything</td>
 </tr>
 <tr>
 <td><code>XACTIONS_MCP_REQUIRE_APPROVAL</code></td>
 <td>No</td>
-<td><code>1</code> holds every write tool as a draft until approved (see <a href="#approval-mode-draft-before-you-post">Approval mode</a>)</td>
+<td><code>1</code> holds every write tool as a draft until approved, <code>0</code> never does (see <a href="#approval-mode-draft-before-you-post">Approval mode</a>). Unset, a preset with writes turns it on</td>
 </tr>
 <tr>
 <td><code>XACTIONS_MCP_TOKEN</code></td>
@@ -449,8 +515,112 @@ npx xactions-mcp
 </tr>
 </tbody></table>
 <hr>
+<h2 id="presets-start-for-a-job">Presets: start for a job</h2>
+<p>A preset is a named selection of groups and tools for one job, so you do not
+have to learn the group names below before your first session:</p>
+<pre><code class="language-bash">npx xactions-mcp --preset research
+XACTIONS_MCP_PRESET=research npx xactions-mcp
+npx xactions-mcp --list-presets      # the table below, from the running code
+</code></pre>
+<!-- mcp-presets:start (generated by scripts/sync-mcp-presets.mjs) -->
+<table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>For</th>
+<th>Selects</th>
+<th>Tools listed</th>
+<th>Schema</th>
+<th>Approval default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>research</code></td>
+<td>Reading accounts, posts, threads and search results, and analysing them. Nothing is posted.</td>
+<td><code>read</code>, <code>analytics</code></td>
+<td>56</td>
+<td>26 KB (33%)</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>monitor</code></td>
+<td>Watching accounts, keywords and followers over time, with alerts and reports.</td>
+<td><code>read</code>, <code>monitoring</code>, <code>analytics</code></td>
+<td>70</td>
+<td>32 KB (41%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>community-manager</code></td>
+<td>Running an account day to day: replies, posts, DMs and lists, every write held for approval.</td>
+<td><code>read</code>, <code>write</code>, <code>dm</code>, <code>lists</code>, <code>drafts</code>, <code>x_detect_unfollowers</code>, <code>x_analyze_sentiment</code></td>
+<td>58</td>
+<td>25 KB (32%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>growth</code></td>
+<td>Growing an account: posting, engagement automation and personas, with timing data.</td>
+<td><code>read</code>, <code>write</code>, <code>automation</code>, <code>persona</code>, <code>drafts</code>, <code>x_best_time_to_post</code>, <code>x_growth_rate</code></td>
+<td>69</td>
+<td>35 KB (45%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>Exporting, converting and analysing account data and follower graphs.</td>
+<td><code>read</code>, <code>data</code>, <code>graph</code></td>
+<td>49</td>
+<td>20 KB (26%)</td>
+<td>on</td>
+</tr>
+<tr>
+<td><code>read-only</code></td>
+<td>Every tool without a side effect on the account, across all groups.</td>
+<td>everything minus <code>writes</code></td>
+<td>129</td>
+<td>56 KB (72%)</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Every tool. The largest context cost; writes are held for approval by default.</td>
+<td>everything</td>
+<td>164</td>
+<td>77 KB (99%)</td>
+<td>on</td>
+</tr>
+</tbody></table>
+<!-- mcp-presets:end --><p>&quot;Tools listed&quot; is what <code>tools/list</code> returns, the four draft tools included
+(three in approval mode, which hides <code>x_approve_draft</code> from the agent).
+&quot;Schema&quot; is the size of that JSON and its share of the full list.</p>
+<p><strong>Composition, in this order:</strong></p>
+<ol>
+<li>The preset resolves to its tools: what it selects (everything, for
+<code>read-only</code> and <code>full</code>), minus what it excludes.</li>
+<li><code>--tools</code> / <code>XACTIONS_MCP_TOOLS</code> adds to that. It can add back a tool the
+preset leaves out: <code>--preset read-only --tools x_post_tweet</code>.</li>
+<li><code>--exclude</code> / <code>XACTIONS_MCP_EXCLUDE</code> removes from the result and always
+wins: <code>--preset growth --exclude writes</code> keeps the persona and read tools
+and drops every write.</li>
+<li>The draft tools stay available whatever the selection.</li>
+</ol>
+<p>The flag beats the variable for each layer (<code>--preset</code> over
+<code>XACTIONS_MCP_PRESET</code>, <code>--tools</code> over <code>XACTIONS_MCP_TOOLS</code>), as before.</p>
+<p><strong>Approval default.</strong> A preset that includes any write tool turns
+<code>XACTIONS_MCP_REQUIRE_APPROVAL</code> on, so writes are held as drafts for a person
+to approve. That includes <code>monitor</code> (<code>x_notify_send</code>) and <code>data</code>
+(<code>x_migrate_account</code>). Choosing explicitly wins: <code>--no-require-approval</code>, or
+<code>XACTIONS_MCP_REQUIRE_APPROVAL=0</code>, runs writes directly under any preset.</p>
+<p><strong>No preset, no filter:</strong> the server serves every tool with approval off,
+exactly as it did before presets existed.</p>
+<p>The presets are data in <a href="https://github.com/nirholas/XActions/blob/main/src/mcp/presets.js"><code>src/mcp/presets.js</code></a>. After a
+change to a preset or to the tool list, <code>node scripts/sync-mcp-presets.mjs</code>
+rewrites this table and the copies in the README, AGENTS.md and CLAUDE.md; the
+test suite fails while a copy is stale.</p>
+<hr>
 <h2 id="tool-filtering">Tool filtering</h2>
-<p>The server ships 160 tools. Most sessions need a handful, and a smaller tool list means a cheaper, more accurate model. Filter with an allowlist, a denylist, or both. Each accepts a comma-separated mix of:</p>
+<p>The server ships 165 tools. Most sessions need a handful, and a smaller tool list means a cheaper, more accurate model. Filter with an allowlist, a denylist, or both. Each accepts a comma-separated mix of:</p>
 <ul>
 <li><strong>tool names</strong> such as <code>x_get_profile</code></li>
 <li><strong>group names</strong> such as <code>read</code> or <code>analytics</code></li>
@@ -521,6 +691,14 @@ npx xactions-mcp
 <td>Account export and migration, datasets, CRM, teams, format conversion</td>
 </tr>
 <tr>
+<td><code>orgs</code></td>
+<td>Organisation accounts: the shared queue, the content calendar, and drafts for review</td>
+</tr>
+<tr>
+<td><code>xapi</code></td>
+<td>The official X API v2: search the catalog, describe an operation, call reads, sample a stream, and run writes</td>
+</tr>
+<tr>
 <td><code>auth</code></td>
 <td><code>x_login</code></td>
 </tr>
@@ -561,6 +739,72 @@ npx xactions-mcp
 }
 </code></pre>
 <p>Unknown names are reported on stderr at startup and otherwise ignored, so a typo hides nothing silently.</p>
+<hr>
+<h2 id="official-x-api-v2-tools">Official X API v2 tools</h2>
+<p>Every other tool drives x.com the way a browser does, with your session cookie. The <code>xapi</code> group is the other lane: it calls the official X API v2 with your own developer app&#39;s credentials, so it follows X&#39;s published rate limits and terms, and it works on servers where a browser session would be fragile. Both lanes can be loaded at once.</p>
+<ul>
+<li><code>x_api_list_operations</code> searches the catalog of all 274 operations by keyword, tag, or accepted credential. No keys needed.</li>
+<li><code>x_api_describe</code> returns one operation&#39;s parameters, body, accepted credentials and OAuth 2.0 scopes, published rate limits, and the link to the official reference page. No keys needed.</li>
+<li><code>x_api_get</code> calls any read operation. Parameters are checked against the catalog before a request is sent, and <code>all: true</code> follows pagination.</li>
+<li><code>x_api_stream_sample</code> opens a streaming operation, returns the first messages, and closes it, bounded by a message count and a time limit.</li>
+<li><code>x_api_write</code> calls any operation that changes state. It is a write tool: approval mode holds it as a draft, and each call counts against the daily action caps for what it does (posting, liking, following, and so on). <code>dryRun: true</code> shows the request without sending it.</li>
+</ul>
+<p>Load only this lane with <code>--tools xapi</code>, or add it to an existing allowlist such as <code>read,xapi</code>. Set <code>X_BEARER_TOKEN</code> for reads; writes need user context, either the four OAuth 1.0a variables or an OAuth 2.0 token from <code>npx xactions xapi auth login</code>. The full guide, including the CLI and the JavaScript client, is <a href="/docs/x-api/readme">docs/x-api</a>.</p>
+<h2 id="prompts-and-resources">Prompts and resources</h2>
+<p>Besides tools, the server offers the <a href="/docs/guides/skills">skills</a> as <strong>MCP prompts</strong>
+and serves files and status as <strong>MCP resources</strong>, so a client that does not
+install skill directories still gets the skills.</p>
+<p><strong>Prompts.</strong> One per skill. In Claude Code each one is a slash command, for
+example <code>/mcp__xactions__competitor-intelligence</code>; other clients show them in
+a prompt menu.</p>
+<ul>
+<li>Name and description come from the skill&#39;s <code>SKILL.md</code> frontmatter.</li>
+<li>A skill that works on a target takes an optional <code>account</code> or <code>topic</code>
+argument (declared as <code>metadata.arguments</code> in its frontmatter). A value goes
+at the top of the prompt as <code>Target account: @name</code> or <code>Topic: ...</code>.</li>
+<li>The body is the skill itself, read from <code>skills/</code> when the server starts.
+A skill with reference files ends with their resource URIs.</li>
+<li>A prompt is listed only when every MCP tool its skill names is loaded under
+the current preset and filter, so a client is never handed instructions
+for tools it cannot call. Under <code>research</code>, for example, the
+<code>engagement-interaction</code> prompt (which uses <code>x_engage</code>) is not listed;
+asking for it anyway is refused with the missing tool names.</li>
+</ul>
+<p><strong>Resources.</strong></p>
+<table>
+<thead>
+<tr>
+<th>URI</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>xactions://skills/&lt;id&gt;/SKILL.md</code></td>
+<td>Each skill, and each file under its <code>references/</code> at <code>xactions://skills/&lt;id&gt;/references/&lt;file&gt;</code></td>
+</tr>
+<tr>
+<td><code>xactions://skills/index.json</code></td>
+<td>The skills index</td>
+</tr>
+<tr>
+<td><code>xactions://browser-scripts/index.json</code></td>
+<td>The browser script manifest, listed only when <code>browser/index.json</code> exists (a git checkout; the npm package has no <code>browser/</code>)</td>
+</tr>
+<tr>
+<td><code>xactions://status</code></td>
+<td><code>xactions doctor --offline --json</code> plus this server&#39;s preset, tool count, approval mode and whether a session cookie is configured. Local checks only, instant</td>
+</tr>
+<tr>
+<td><code>xactions://status/live</code></td>
+<td>The same with the checks that call x.com: a guest read, a timeline read, and whether the saved session still signs in</td>
+</tr>
+</tbody></table>
+<p>Cookie values never appear in either status resource. A URI is looked up
+exactly in the list the server built at start-up, so nothing outside the
+skills directory can be read through it; an unknown URI is refused with
+Invalid Params (<code>-32602</code>), as the current MCP specification asks.</p>
+<p>The server declares the <code>prompts</code> and <code>resources</code> capabilities only when it
+has something to list.</p>
 <hr>
 <h2 id="http-transport">HTTP transport</h2>
 <p>Stdio is the default and is what Claude Desktop, Cursor, Windsurf, and VS Code speak. For a remote client, a shared team server, or a container, run the <a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http">Streamable HTTP</a> transport instead:</p>
@@ -891,7 +1135,9 @@ gate cannot be used to spend past a cap.</p>
 <td>Send a direct message</td>
 </tr>
 </tbody></table>
-<h3 id="ai-tools-require-openrouter_api_key">AI Tools (require OPENROUTER_API_KEY)</h3>
+<h4 id="posting-with-media">Posting with media</h4>
+<p><code>x_post_tweet</code>, <code>x_post_thread</code>, <code>x_reply</code>, <code>x_quote_tweet</code> and <code>x_schedule_post</code> take <code>mediaPath</code> (one file path, or up to four; image, GIF or video) and <code>altText</code> (applied to each file). With <code>mediaPath</code> set, the files are uploaded over HTTP and the post goes out with the media ids, which needs a saved session with a CSRF token (<code>xactions login</code>, <code>xactions connect</code>, or <code>XACTIONS_SESSION_COOKIE</code> plus <code>XACTIONS_CSRF_TOKEN</code>). Text-only calls keep using the browser. In <code>x_post_thread</code> an entry can be <code>{ &quot;text&quot;: &quot;...&quot;, &quot;mediaPath&quot;: &quot;...&quot;, &quot;altText&quot;: &quot;...&quot; }</code>; each post replies to the one before. <code>x_reply</code> and <code>x_quote_tweet</code> take a <code>tweetId</code> when you have no URL. Files, session and thread items are all checked before the first upload, and a thread that fails partway reports which posts are live. <code>mediaPath</code> is refused in remote mode (<code>XACTIONS_MODE=remote</code>), because the remote server cannot read files on your machine.</p>
+<h3 id="ai-tools-free-models-no-key-needed">AI Tools (free models, no key needed)</h3>
 <table>
 <thead>
 <tr>
@@ -967,8 +1213,8 @@ xactions-mcp
 </ol>
 <h3 id="could-not-followunfollowpost">&quot;Could not follow/unfollow/post&quot;</h3>
 <p>Auth is required for action tools. Make sure <code>XACTIONS_SESSION_COOKIE</code> is set in your MCP config <code>env</code>.</p>
-<h3 id="openrouter_api_key-required">&quot;OPENROUTER_API_KEY required&quot;</h3>
-<p>AI tools (voice analysis, tweet generation, thread summarization) need an OpenRouter API key. Get a free one at <a target="_blank" rel="noopener noreferrer" href="https://openrouter.ai">openrouter.ai</a>.</p>
+<h3 id="every-llm-lane-failed">&quot;every LLM lane failed&quot;</h3>
+<p>AI tools run on free models. Their keyless lanes are rate limited per IP, so at busy times all of them can be. Add a free-tier key (<code>GROQ_API_KEY</code> is quickest; <code>NVIDIA_API_KEY</code> and <code>OPENROUTER_API_KEY</code> also work) to get a lane of your own. Image analysis has no keyless lane and needs <code>OPENROUTER_API_KEY</code> or <code>NVIDIA_API_KEY</code>.</p>
 <h3 id="server-wont-start">Server won&#39;t start</h3>
 <pre><code class="language-bash"># Test manually
 node node_modules/xactions/src/mcp/server.js
@@ -983,9 +1229,9 @@ npx puppeteer browsers install chrome
 </code></pre>
 <hr>
 <h2 id="two-ways-in-and-when-not-to-use-this-server">Two ways in, and when not to use this server</h2>
-<p>A 150-tool server is a lot to hand a client that only needs to read one
+<p>A 165-tool server is a lot to hand a client that only needs to read one
 profile. Every tool ships its JSON schema on connect, so the <code>tools/list</code>
-payload is about 60 KB before any work happens. That is a fair price for a
+payload is about 75 KB before any work happens. That is a fair price for a
 long session or for writes, and a poor one for a single lookup.</p>
 <p>XActions offers both lanes from the same install, which is unusual: the CLI
 runs the same code as the MCP tools, so nothing is lost by choosing it.</p>
@@ -1008,7 +1254,8 @@ read-only session, narrow it first with
 <p>Instead of editing a JSON config by hand, download <code>xactions-&lt;version&gt;.mcpb</code>
 from the <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/releases">releases page</a> and
 drag it onto <strong>Claude Desktop &gt; Settings &gt; Extensions</strong>.</p>
-<p>The bundle carries the server and its production dependencies, so there is no
+<p>The bundle carries the server, its production dependencies and the skills it
+serves as prompts, so there is no
 npm install and no absolute path to type. Its manifest declares the settings it
 needs, and Claude Desktop collects them at install time:</p>
 <table>
@@ -1023,16 +1270,20 @@ needs, and Claude Desktop collects them at install time:</p>
 <td><code>XACTIONS_SESSION_COOKIE</code>, stored by the host as a secret. Leave it empty to run the guest tier</td>
 </tr>
 <tr>
+<td>Preset</td>
+<td><code>XACTIONS_MCP_PRESET</code>. The field lists each preset with its tool count. Leave it empty to use the group fields alone</td>
+</tr>
+<tr>
 <td>Tool groups to expose</td>
-<td><code>XACTIONS_MCP_TOOLS</code>, for example <code>read,analytics</code></td>
+<td><code>XACTIONS_MCP_TOOLS</code>, for example <code>read,analytics</code>; with a preset, added to it</td>
 </tr>
 <tr>
 <td>Tool groups to hide</td>
-<td><code>XACTIONS_MCP_EXCLUDE</code>, for example <code>write,dm</code></td>
+<td><code>XACTIONS_MCP_EXCLUDE</code>, for example <code>write,dm</code>, applied last</td>
 </tr>
 <tr>
 <td>Hold writes for approval</td>
-<td><code>XACTIONS_MCP_REQUIRE_APPROVAL</code></td>
+<td><code>XACTIONS_MCP_REQUIRE_APPROVAL</code>. Left untouched, the preset decides (on when it includes writes); set it either way to choose</td>
 </tr>
 </tbody></table>
 <p>Browser-driven tools download Chromium into your own puppeteer cache the first
@@ -1059,7 +1310,7 @@ at build time rather than on someone&#39;s desktop.</p>
     </article>
 
     <div class="page-meta">
-      <span>12 min read</span>
+      <span>20 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/mcp-setup.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20MCP%20Server%20Setup%20Guide" target="_blank" rel="noopener">Report a problem</a>
     </div>

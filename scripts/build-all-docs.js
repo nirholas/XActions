@@ -64,6 +64,14 @@ const SOURCES = [
     priority: 0.8,
   },
   {
+    dir: 'docs/x-api',
+    scanPattern: '*.md',
+    outSubdir: 'x-api',
+    section: 'Official X API',
+    icon: '🔌',
+    priority: 0.6,
+  },
+  {
     dir: 'docs/agents',
     scanPattern: '*.md',
     outSubdir: 'guides/developer',

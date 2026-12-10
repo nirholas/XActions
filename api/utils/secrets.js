@@ -36,6 +36,19 @@ export function requireJwtSecret() {
   );
 }
 
+/** Fewest characters accepted for a 256-bit HMAC signing secret (`openssl rand -hex 32` gives 64). */
+export const MIN_JWT_SECRET_LENGTH = 32;
+
+/**
+ * Whether a JWT secret carries enough entropy for HS256 (at least 32 characters).
+ *
+ * @param {string | undefined} secret
+ * @returns {boolean}
+ */
+export function isStrongJwtSecret(secret) {
+  return typeof secret === 'string' && secret.length >= MIN_JWT_SECRET_LENGTH;
+}
+
 /**
  * Whether a signing secret is available, for callers that want to degrade a feature
  * rather than fail a request.

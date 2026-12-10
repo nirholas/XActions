@@ -107,6 +107,7 @@
       <a class="sidebar__link" href="/docs/guides/dashboard">Dashboard</a>
       <a class="sidebar__link" href="/docs/guides/database">Database Schema</a>
       <a class="sidebar__link" href="/docs/guides/deployment">Deployment Guide</a>
+      <a class="sidebar__link" href="/docs/guides/docker">Docker: the CLI and the MCP server with no Node install</a>
       <a class="sidebar__link" href="/docs/guides/engagement-booster">Engagement Booster — Smart Tweet Engagement</a>
       <a class="sidebar__link" href="/docs/guides/engage">Engagement sweeps: like, repost, and reply across a whole feed</a>
       <a class="sidebar__link" href="/docs/guides/evergreen-recycler">Evergreen Content Recycler</a>
@@ -177,6 +178,11 @@
       <a class="sidebar__link" href="/docs/learn/everything-is-json">06: Everything is JSON</a>
       <a class="sidebar__link" href="/docs/learn/your-x-archive">07: Read your own X archive</a>
       <a class="sidebar__link" href="/docs/learn/readme">Tutorials</a>
+    </div>
+    <div class="sidebar__group">
+      <div class="sidebar__heading">Official X API</div>
+      <a class="sidebar__link" href="/docs/x-api/readme">The official X API in XActions</a>
+      <a class="sidebar__link" href="/docs/x-api/endpoints">X API v2 endpoint reference</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Developer Guides</div>
@@ -367,6 +373,7 @@ xactions ask &quot;post a thread&quot; --provider groq --key gsk_...  # answer w
 </tbody></table>
 <p>61 scripts exist in both <code>browser/</code> and <code>scripts/</code>; the catalog keeps whichever copy the generated page was built from, so the source quoted beside a link always matches the page it links to.</p>
 <h2 id="free-llm-lanes">Free LLM lanes</h2>
+<p>XActions uses free LLMs only, and these lanes are how. Ask and Chat use them directly; every other feature that writes, summarizes, scores or describes with a model goes through them as well, via <code>freeChat()</code> in <a href="https://github.com/nirholas/XActions/blob/main/src/ai/freeLLM.js"><code>src/ai/freeLLM.js</code></a>.</p>
 <p>Every lane is an OpenAI-compatible chat endpoint reached with <code>fetch</code>, so the same file runs in Node, in the Cloudflare Worker, and in the browser. Lanes are tried in order; a <code>402</code>, <code>429</code>, <code>5xx</code>, or network error moves on to the next one.</p>
 <table>
 <thead>
@@ -381,13 +388,13 @@ xactions ask &quot;post a thread&quot; --provider groq --key gsk_...  # answer w
 <td>1</td>
 <td>Your key (BYOK, from the model picker)</td>
 <td>user-supplied</td>
-<td>provider default</td>
+<td>provider default (<code>openrouter/free</code> for OpenRouter)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Groq</td>
 <td><code>GROQ_API_KEY</code></td>
-<td>llama-3.3-70b-versatile</td>
+<td><code>openai/gpt-oss-120b</code> (<code>GROQ_MODEL</code> to change)</td>
 </tr>
 <tr>
 <td>3</td>
@@ -397,15 +404,15 @@ xactions ask &quot;post a thread&quot; --provider groq --key gsk_...  # answer w
 </tr>
 <tr>
 <td>4</td>
-<td>OpenRouter free tier</td>
-<td><code>OPENROUTER_API_KEY</code></td>
-<td>first live <code>:free</code> model (read from <code>/models</code>, never hardcoded)</td>
+<td>NVIDIA NIM</td>
+<td><code>NVIDIA_API_KEY</code></td>
+<td><code>nvidia/nemotron-3.5-lightning-30b-a3b</code> (<code>NVIDIA_MODEL</code>)</td>
 </tr>
 <tr>
 <td>5</td>
-<td>xAI</td>
-<td><code>XAI_API_KEY</code></td>
-<td>grok-4.1-fast</td>
+<td>OpenRouter free tier, one lane per key</td>
+<td><code>OPENROUTER_API_KEY</code>, <code>OPENROUTER_API_KEYS</code></td>
+<td><code>openrouter/free</code>, OpenRouter&#39;s router over its live free models</td>
 </tr>
 <tr>
 <td>6</td>
@@ -429,7 +436,7 @@ xactions ask &quot;post a thread&quot; --provider groq --key gsk_...  # answer w
 <td>9</td>
 <td>LLM7</td>
 <td>nothing</td>
-<td>gemini-3.1-flash-lite</td>
+<td><code>default</code> (LLM7&#39;s alias for a live model)</td>
 </tr>
 <tr>
 <td>10</td>
@@ -444,6 +451,11 @@ xactions ask &quot;post a thread&quot; --provider groq --key gsk_...  # answer w
 <td>Meta-Llama-3.3-70B</td>
 </tr>
 </tbody></table>
+<p>Only free tiers get a lane from the server&#39;s environment. A paid provider key in the environment (<code>XAI_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>) is not used. <code>OPENROUTER_FREE_MODEL</code> can pin a specific <code>:free</code> model; a paid id there is ignored.</p>
+<p>Each OpenRouter key has its own daily free quota, so <code>OPENROUTER_API_KEYS</code> (comma- or space-separated) adds a lane per key. Reasoning models would otherwise spend <code>max_tokens</code> thinking and stop mid-answer, so the OpenRouter, NVIDIA and Groq gpt-oss lanes ask for reasoning off or low.</p>
+<p>Describing images uses a separate vision chain: OpenRouter&#39;s free router (one lane per key) and <code>nvidia/nemotron-3.5-super-vl-120b-a12b</code>. No keyless lane takes images, so image features need <code>OPENROUTER_API_KEY</code> or <code>NVIDIA_API_KEY</code>.</p>
+<p>Set <code>XACTIONS_LLM=off</code> to turn every LLM call off; features fall back to their rule-based paths. The test suite runs that way.</p>
+<p>Model ids get retired; <code>npm run check:models</code> reports any OpenRouter id in the code that is retired or not free.</p>
 <p>Lanes 9 to 11 need no key, so a deployment with an empty environment still answers. Add any of the keyed free tiers to get a stronger model and a separate quota pool. <code>GITHUB_TOKEN</code> is optional and only raises the GitHub search rate limit and enables code search.</p>
 <p>Two facts about the keyless tier worth knowing before you rely on it:</p>
 <ul>

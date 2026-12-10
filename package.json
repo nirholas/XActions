@@ -33,6 +33,10 @@
     "./mcp": "./src/mcp/server.js",
     "./cli": "./src/cli/index.js",
     "./client": "./src/client/index.js",
+    "./xapi": {
+      "types": "./types/xapi.d.ts",
+      "default": "./src/xapi/index.js"
+    },
     "./spaces": "./src/spaces/agent.js",
     "./portability": "./src/portability/index.js",
     "./media": "./src/media/index.js",
@@ -74,7 +78,9 @@
     "audit:verbose": "node scripts/audit-console-errors.js --verbose",
     "docs:audit": "node scripts/audit-docs.mjs",
     "docs:scripts": "node scripts/build-browser-scripts-doc.mjs",
-    "docs:check": "node scripts/build-browser-scripts-doc.mjs --check && node scripts/sync-registry.mjs --check && node scripts/build-ask-index.mjs --check && node scripts/audit-docs.mjs && node scripts/check-x402-routes.mjs && node scripts/check-site.mjs",
+    "docs:check": "node scripts/build-browser-scripts-doc.mjs --check && node scripts/build-script-manifest.mjs --check && node scripts/build-userscripts.mjs --check && node scripts/sync-registry.mjs --check && node scripts/build-ask-index.mjs --check && node scripts/audit-docs.mjs && node scripts/check-x402-routes.mjs && node scripts/check-site.mjs",
+    "build:manifest": "node scripts/build-script-manifest.mjs",
+    "build:userscripts": "node scripts/build-script-manifest.mjs && node scripts/build-userscripts.mjs",
     "check:licenses": "node scripts/normalize-license-headers.mjs && node scripts/add-license-notices.mjs",
     "ask:index": "node scripts/build-ask-index.mjs",
     "ask:index:check": "node scripts/build-ask-index.mjs --check",
@@ -84,6 +90,8 @@
     "sync:endpoints:check": "node scripts/sync-x-endpoints.mjs --check",
     "sync:user-agents": "node scripts/sync-user-agents.mjs",
     "sync:user-agents:check": "node scripts/sync-user-agents.mjs --check",
+    "sync:xapi": "node scripts/sync-x-api.mjs",
+    "sync:xapi:check": "node scripts/sync-x-api.mjs --check",
     "deploy": "bash scripts/deploy.sh",
     "deploy:railway": "bash scripts/deploy.sh railway",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
@@ -123,19 +131,19 @@
     "chalk": "^6.0.1",
     "commander": "^15.0.0",
     "express": "^5.3.0",
-    "inquirer": "^14.2.2",
+    "inquirer": "^15.0.0",
     "node-cron": "^4.6.0",
     "ora": "^10.0.0",
     "undici": "^8.12.3",
     "yauzl": "^3.4.0"
   },
   "optionalDependencies": {
-    "@atproto/api": "^0.32.0",
+    "@atproto/api": "^0.33.1",
     "@x402/core": "^2.8.0",
     "@x402/evm": "^2.8.0",
     "@x402/express": "^2.8.0",
     "ioredis": "^6.0.0",
-    "puppeteer": "^25.11.0",
+    "puppeteer": "^26.0.0",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2",
     "viem": "^2.0.0"
@@ -147,12 +155,14 @@
     "@remotion/player": "^4.0.428",
     "@remotion/renderer": "^4.0.428",
     "@types/express": "^5.0.6",
-    "@types/node": "^22.20.5",
+    "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.0.2",
+    "acorn": "^8.19.0",
     "archiver": "^8.0.0",
     "deepmerge": "file:vendor/deepmerge",
     "eslint": "^10.9.1",
     "globals": "^17.11.0",
+    "js-yaml": "^5.5.1",
     "jsdom": "^31.0.1",
     "marked": "^18.0.13",
     "nodemon": "^3.0.2",
@@ -213,7 +223,7 @@
     "x-algorithm"
   ],
   "engines": {
-    "node": ">=22.19"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "files": [
     "src",
@@ -230,7 +240,10 @@
     "uuid": "^11.1.1",
     "zod": "^4.6.7",
     "deepmerge": "$deepmerge",
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "effect": "^3.22.1",
+    "glob": "^14.0.6",
+    "ws@>=8.0.0 <8.23.0": "^8.23.0"
   },
   "peerDependencies": {
     "bull": "^4.12.0",

@@ -28,7 +28,7 @@ export const GROUPS = [
   {
     title: 'Start here',
     hint: 'Set up and verify the install',
-    commands: ['quickstart', 'doctor', 'connect', 'login', 'logout', 'mcp-config', 'skills', 'drafts', 'accounts', 'info'],
+    commands: ['quickstart', 'doctor', 'connect', 'login', 'logout', 'mcp', 'mcp-config', 'skills', 'drafts', 'accounts', 'info'],
   },
   {
     title: 'Read an account',
@@ -73,8 +73,8 @@ export const GROUPS = [
   },
   {
     title: 'Low level',
-    hint: 'The raw HTTP client',
-    commands: ['client'],
+    hint: 'The raw HTTP client, and the official X API with your own keys',
+    commands: ['client', 'xapi'],
   },
 ];
 

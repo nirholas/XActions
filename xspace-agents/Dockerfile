@@ -1,7 +1,7 @@
 # ============================================================
 # Stage 1: Install dependencies
 # ============================================================
-FROM node:20-slim AS deps
+FROM node:24-trixie-slim AS deps
 
 WORKDIR /app
 
@@ -13,6 +13,8 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
 # Copy package files for dependency installation (layer caching)
 COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# pnpm applies patchedDependencies during install, so the patch files must be present
+COPY patches/ patches/
 COPY packages/core/package.json packages/core/
 COPY packages/server/package.json packages/server/
 COPY packages/cli/package.json packages/cli/
@@ -43,7 +45,7 @@ RUN pnpm prune --prod
 # ============================================================
 # Stage 3: Production runtime
 # ============================================================
-FROM node:20-slim AS runtime
+FROM node:24-trixie-slim AS runtime
 
 # Install Chromium dependencies for Puppeteer + dumb-init for signal handling
 RUN apt-get update && apt-get install -y --no-install-recommends \

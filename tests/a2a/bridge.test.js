@@ -81,6 +81,45 @@ describe('execute (remote mode)', () => {
   });
 });
 
+describe('getToolResult (remote mode, local media)', () => {
+  // The remote API cannot read files on the caller's machine, so a mediaPath
+  // must be refused before the request leaves, as the MCP server refuses it.
+  let fetchSpy;
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), { status: 200 }),
+    );
+  });
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('refuses mediaPath without calling the remote API', async () => {
+    const bridge = createBridge({ mode: 'remote', apiUrl: 'https://api.example.test' });
+    await expect(
+      bridge.getToolResult('x_post_tweet', { text: 'hi', mediaPath: '/home/me/cat.png' }),
+    ).rejects.toThrow(/x_post_tweet cannot attach mediaPath in remote mode/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('refuses structured thread items without calling the remote API', async () => {
+    const bridge = createBridge({ mode: 'remote', apiUrl: 'https://api.example.test' });
+    await expect(
+      bridge.getToolResult('x_post_thread', { tweets: ['one', { text: 'two', mediaPath: 'a.png' }] }),
+    ).rejects.toThrow(/x_post_thread takes \{text, mediaPath\} items only in local mode/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('still forwards a text-only post', async () => {
+    const bridge = createBridge({ mode: 'remote', apiUrl: 'https://api.example.test' });
+    await expect(bridge.getToolResult('x_post_tweet', { text: 'hi' })).resolves.toEqual({ ok: true });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'https://api.example.test/api/tools/x_post_tweet',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+});
+
 describe('batchExecute', () => {
   it('executes multiple tasks sequentially', async () => {
     const bridge = createBridge({ mode: 'local' });

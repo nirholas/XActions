@@ -800,6 +800,9 @@ async function fetchArticles(ctx, client, limit) {
         title: article?.title ?? summarize(post.text, 80),
         preview: article?.preview_text ?? null,
         url: article?.rest_id ? `${X_WEB}/i/article/${article.rest_id}` : `${X_WEB}/${me.username}/status/${post.id}`,
+        // The post that carries the Article. The Article link above holds the
+        // article's own id, which scrapeArticle and `xactions article` refuse.
+        postUrl: `${X_WEB}/${me.username}/status/${post.id}`,
         publishedAt: post.createdAt ?? null,
         metrics: post.metrics,
       });

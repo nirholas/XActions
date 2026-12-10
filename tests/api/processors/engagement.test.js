@@ -317,7 +317,7 @@ describe('single actions', () => {
     const x = xcom({ CreateTweet: (call) => created(call.variables.reply ? '901' : '900') });
     const quoted = await run('quoteTweet', { tweetId: '555', text: 'worth reading' }, x);
     expect(quoted).toMatchObject({ success: true, quoteId: '900', tweetId: '555' });
-    expect(x.of('CreateTweet')[0].variables.attachment_url).toBe('https://x.com/i/web/status/555');
+    expect(x.of('CreateTweet')[0].variables.attachment_url).toBe('https://x.com/i/status/555');
     const replied = await run('replyToTweet', { tweetId: '555', text: 'agreed' }, x);
     expect(replied).toMatchObject({ success: true, replyId: '901' });
     expect(x.of('CreateTweet')[1].variables.reply.in_reply_to_tweet_id).toBe('555');

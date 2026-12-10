@@ -123,7 +123,7 @@ describe('postTweet', () => {
     await postTweet(client, 'my take', { quoteTweetId: '555' });
 
     const variables = client.graphql.mock.calls[0][2];
-    expect(variables.attachment_url).toBe('https://x.com/i/web/status/555');
+    expect(variables.attachment_url).toBe('https://x.com/i/status/555');
   });
 
   it('should attach media entities when mediaIds provided', async () => {
@@ -324,6 +324,49 @@ describe('postThread', () => {
   it('should reject non-array input', async () => {
     await expect(postThread(client, 'not an array')).rejects.toThrow(TwitterApiError);
   });
+
+  it('a failure mid-thread reports the posts that are already live and where it stopped', async () => {
+    client.graphql
+      .mockReset()
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: { rest_id: 't1' } } } } })
+      .mockRejectedValueOnce(new Error('network down'));
+
+    const error = await postThread(client, [{ text: 'A' }, { text: 'B' }, { text: 'C' }]).catch((e) => e);
+
+    expect(error.message).toMatch(/network down/);
+    expect(error.failedIndex).toBe(1);
+    expect(error.partialResults).toEqual([{ rest_id: 't1' }]);
+    // The third post is never attempted.
+    expect(client.graphql).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops when a post comes back without an id instead of posting the rest as unrelated root posts', async () => {
+    client.graphql
+      .mockReset()
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: { rest_id: 't1' } } } } })
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: {} } } } })
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: { rest_id: 't3' } } } } });
+
+    const error = await postThread(client, [{ text: 'A' }, { text: 'B' }, { text: 'C' }]).catch((e) => e);
+
+    expect(error).toBeInstanceOf(TwitterApiError);
+    expect(error.missingId).toBe(true);
+    expect(error.failedIndex).toBe(1);
+    // What X returned for the id-less post stays in the list.
+    expect(error.partialResults).toHaveLength(2);
+    // Before: a third CreateTweet went out with no `reply`, a root post.
+    expect(client.graphql).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns normally when only the last post lacks an id, since nothing is left to chain', async () => {
+    client.graphql
+      .mockReset()
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: { rest_id: 't1' } } } } })
+      .mockResolvedValueOnce({ data: { create_tweet: { tweet_results: { result: {} } } } });
+
+    const results = await postThread(client, [{ text: 'A' }, { text: 'B' }]);
+    expect(results).toHaveLength(2);
+  });
 });
 
 // ============================================================================
@@ -411,7 +454,7 @@ describe('quoteTweet', () => {
     await quoteTweet(client, '555', 'my take');
 
     const variables = client.graphql.mock.calls[0][2];
-    expect(variables.attachment_url).toBe('https://x.com/i/web/status/555');
+    expect(variables.attachment_url).toBe('https://x.com/i/status/555');
     expect(variables.tweet_text).toBe('my take');
   });
 
@@ -420,7 +463,7 @@ describe('quoteTweet', () => {
 
     const variables = client.graphql.mock.calls[0][2];
     expect(variables.media.media_entities).toHaveLength(1);
-    expect(variables.attachment_url).toBe('https://x.com/i/web/status/555');
+    expect(variables.attachment_url).toBe('https://x.com/i/status/555');
   });
 });
 
