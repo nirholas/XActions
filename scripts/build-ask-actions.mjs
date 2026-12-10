@@ -170,22 +170,26 @@ function collectCli() {
   return actions;
 }
 
-/** MCP tools, read from the tool definitions the server advertises. */
-function collectMcp() {
+/**
+ * MCP tools, read from the tool definitions the server advertises.
+ * @param {Array<{name: string, inputSchema?: {required?: string[]}}>} tools - the server's TOOLS export
+ */
+function collectMcp(tools) {
   const text = read('src/mcp/server.js');
+  // Required params make the tool call copy-pasteable rather than a guess.
+  // They come from the schema itself: scanning the source text after a tool's
+  // name reads a nested object's list, or runs into the next tool's.
+  const requiredByName = new Map(tools.map((tool) => [tool.name, tool.inputSchema?.required || []]));
   const actions = [];
   const pattern = /name:\s*'(x_[\w]+)',\s*\n\s*description:\s*'((?:[^'\\]|\\.)*)'/g;
   for (const m of text.matchAll(pattern)) {
     const [, name, description] = m;
-    // Required params make the tool call copy-pasteable rather than a guess.
-    const after = text.slice(m.index, m.index + 2600);
-    const required = after.match(/required:\s*\[([^\]]*)\]/)?.[1] || '';
     actions.push({
       kind: 'mcp',
       id: name,
       title: name,
       description: description.replace(/\\'/g, "'").trim(),
-      required: required.split(',').map((s) => s.trim().replace(/'/g, '')).filter(Boolean),
+      required: [...(requiredByName.get(name) || [])],
       path: 'src/mcp/server.js',
     });
   }
@@ -210,7 +214,9 @@ function dedupeScripts(list) {
   return [...bySlug.values()];
 }
 
-const actions = [...dedupeScripts(collectScripts()), ...collectCli(), ...collectMcp()];
+// Importing the server does not start it (see isEntryPoint in server.js).
+const { TOOLS } = await import('../src/mcp/server.js');
+const actions = [...dedupeScripts(collectScripts()), ...collectCli(), ...collectMcp(TOOLS)];
 actions.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
 
 const counts = actions.reduce((acc, a) => ({ ...acc, [a.kind]: (acc[a.kind] || 0) + 1 }), {});

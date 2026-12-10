@@ -46,6 +46,14 @@ describe('ask actions: the catalog stays true to the repo', () => {
     }
   });
 
+  it('every MCP tool lists exactly the params its schema requires', async () => {
+    const { TOOLS } = await import('../../src/mcp/server.js');
+    const schemas = new Map(TOOLS.map((tool) => [tool.name, tool.inputSchema?.required || []]));
+    for (const action of catalog.actions.filter((a) => a.kind === 'mcp')) {
+      expect(action.required, action.id).toEqual(schemas.get(action.id));
+    }
+  });
+
   it('never tells anyone to run a script on the author\'s profile', () => {
     for (const action of catalog.actions) {
       expect(action.runOn || '').not.toMatch(/x\.com\/(nichxbt|nirholas)$/);
