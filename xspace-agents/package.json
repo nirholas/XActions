@@ -87,7 +87,8 @@
       "cross-spawn@^6": "^6.0.8",
       "minimatch@^11": "^11.0.8",
       "glob": "^14.0.6",
-      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0",
+      "css-what@<8.1.0": "^8.1.0"
     },
     "patchedDependencies": {
       "artillery@2.0.34": "patches/artillery@2.0.34.patch"
@@ -214,6 +215,7 @@
     "zod@>=4.0.0 <4.6.6": "^4.6.6",
     "deepmerge": "$deepmerge",
     "glob": "^14.0.6",
-    "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
+    "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0",
+    "css-what@<8.1.0": "^8.1.0"
   }
 }
