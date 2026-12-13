@@ -48,6 +48,22 @@ const BEST_FOR = 16;
 const READ_INTENT = /\b(save|saving|scrape|scraping|scraper|export|exporting|download|downloading|archive|archiving|back ?up|collect|extract|grab|csv|json|spreadsheet|keep a copy)\b/i;
 /** Wanting to change the account. Either of these in a question keeps writes in play. */
 const WRITE_INTENT = /\b(like|unlike|follow|unfollow|block|unblock|mute|unmute|delete|remove|reply|repost|retweet|send|dm|bookmark|clean|clear|engage|boost|pin|unpin|join|leave|publish|schedule)\b/i;
+/**
+ * Wanting to be told when something happens, which a watcher answers (the
+ * scripts whose id ends in -watch). The recommended scraper does not lead then:
+ * "watch <link> for rug signals" wants Project Risk Watch, not a one-off export.
+ */
+const WATCH_INTENT = /\b(watch|watching|monitor|monitoring|alert|alerts|notify|notified|ping|tell me when|let me know when|as soon as|the moment)\b/i;
+/** A watcher that matched at all gets this when the asker wants to be alerted. */
+const WATCH_HIT = 12;
+/** Each word a watcher shares with the question beyond the ones every watcher uses. */
+const WATCH_SPECIFIC = 4;
+/**
+ * Words every watcher's description carries ("watch X accounts and alert when
+ * one posts"): they say a watcher fits, not which one. Tokenized on first use.
+ */
+const WATCH_GENERIC_WORDS = 'watch watches watching alert alerts notify monitor tell know moment soon post posts account accounts tweet tweets user someone one new get when';
+
 /** A request about a timeline of posts, where the recommended timeline scraper applies. */
 const TIMELINE_ASK = /\b(search|searches|profile|timeline|list|bookmarks|likes|hashtag|posts?|tweets?|thread|account|user|someone)\b/i;
 /**
@@ -115,8 +131,10 @@ export function createActionMatcher(catalog) {
     const perKind = opts.perKind ?? 2;
     const slotsFor = (kind) => (link && kind === 'script' && opts.perKind === undefined ? perKind + 1 : perKind);
     const timelineAsk = wantsCopy && TIMELINE_ASK.test(text);
-    // "Like every post on <link>" wants the page acted on, not scraped.
-    const recommend = !wantsWrite;
+    // "Like every post on <link>" wants the page acted on, not scraped, and
+    // "watch <link>" wants a watcher.
+    const wantsWatch = WATCH_INTENT.test(text);
+    const recommend = !wantsWrite && !wantsWatch;
 
     // Every path and title the retrieved passages point at.
     const sourcePaths = new Set();
@@ -156,12 +174,20 @@ export function createActionMatcher(catalog) {
 
       // One incidental word in common is not a match. Without this floor,
       // "unfollow all users" surfaces Edit Profile for sharing the word "user".
-      const eligible = namedBySource || titleHits > 0 || textHits >= 2 || onPage || best;
+      const watcher = wantsWatch && entry.action.kind === 'script' && /-watch$/.test(entry.action.id);
+      let specificHits = 0;
+      if (watcher) {
+        const generic = new Set(tokenize(WATCH_GENERIC_WORDS));
+        for (const term of entry.terms) if (queryTerms.has(term) && !generic.has(term) && !common.has(term)) specificHits++;
+      }
+      const eligible = namedBySource || titleHits > 0 || textHits >= 2 || onPage || best || (watcher && specificHits >= 1);
       if (!eligible) continue;
 
       let score = (namedBySource ? SOURCE_HIT : 0) + titleHits * TITLE_HIT + textHits * TEXT_HIT
-        + (onPage ? PAGE_HIT : 0) + (best ? BEST_FOR : 0);
+        + (onPage ? PAGE_HIT : 0) + (best ? BEST_FOR : 0)
+        + (watcher && specificHits ? WATCH_HIT + specificHits * WATCH_SPECIFIC : 0);
       if (best) why.push(link ? `recommended for ${link.label}` : 'recommended for saving posts');
+      else if (watcher && specificHits) why.push('alerts you when it happens');
       else if (onPage) why.push(`runs on ${link.label}`);
       else if (namedBySource) why.push('named by a cited source');
       else if (titleHits) why.push('matches what you asked for');

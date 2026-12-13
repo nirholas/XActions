@@ -66,7 +66,9 @@ const SYNONYMS = {
 };
 
 function stem(w) {
-  if (w.length <= 3) return w;
+  // "address", "access", "less": a double s is part of the word, so "address"
+  // and "addresses" both come out as "address".
+  if (w.length <= 3 || w.endsWith('ss')) return w;
   return w.replace(/(ing|ers|ies|ed|es|s)$/, (m) => (m === 'ies' ? 'y' : m === 'ers' ? 'er' : ''));
 }
 

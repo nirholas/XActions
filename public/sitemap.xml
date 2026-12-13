@@ -3277,6 +3277,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/community-notes-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/competitor-analysis</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -3373,6 +3379,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/deleted-post-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/demetricator</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -3457,6 +3469,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/edit-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/encrypted-dm</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -3500,6 +3518,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/export-to-csv</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/fake-ca-reply-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3571,6 +3595,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/follow-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/follower-growth-tracker</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -3584,6 +3614,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/follower-tools</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/follower-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3626,6 +3662,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/growth-suite</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/handle-change-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3674,6 +3716,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/impersonator-finder</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/impersonator-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -3740,6 +3788,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/keyword-monitor</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/kol-convergence-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4051,6 +4105,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/poll-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/post-advanced</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -4082,6 +4142,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/post-tweet</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/post-velocity-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4129,6 +4195,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/profile-change-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/profile-manager</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -4136,6 +4208,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/profile-stats</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/project-risk-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -4453,6 +4531,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/search-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/send-direct-message</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -4501,6 +4585,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/space-live-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/spaces-manager</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -4543,6 +4633,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xactions.app/scripts/ticker-velocity-watch</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xactions.app/scripts/timeline-bingo</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
@@ -4568,6 +4664,12 @@
   </url>
   <url>
     <loc>https://xactions.app/scripts/topic-manager</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xactions.app/scripts/trend-history-watch</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

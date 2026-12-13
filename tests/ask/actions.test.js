@@ -191,6 +191,25 @@ describe('ask actions: matching', () => {
     expect(actions[0].writes).toBe(true);
   });
 
+  it('answers "tell me when" questions with the watcher for that event', () => {
+    const firstScript = (q) => ask(q).find((a) => a.kind === 'script')?.id;
+    const scripts = (q) => ask(q).filter((a) => a.kind === 'script').map((a) => a.id);
+    expect(scripts('alert me when a crypto account posts a contract address')).toContain('ca-watch');
+    expect(firstScript('tell me when KOLs post the same token')).toBe('kol-convergence-watch');
+    expect(firstScript('alert me when someone deletes a post')).toBe('deleted-post-watch');
+    expect(firstScript('tell me when an account I watch follows someone new')).toBe('follow-watch');
+    expect(firstScript('watch https://x.com/someproject for rug signals')).toBe('project-risk-watch');
+    // A watcher only answers when it shares a word that tells it apart: "post"
+    // and "account" are in every watcher's description.
+    expect(scripts('alert me when someone deletes a post')).not.toContain('ca-watch');
+  });
+
+  it('never marks a watcher as changing the account', () => {
+    for (const q of ['alert me when someone deletes a post', 'watch accounts for deleted posts']) {
+      for (const action of ask(q)) if (/-watch$/.test(action.id)) expect(action.writes, action.id).toBe(false);
+    }
+  });
+
   it('only links a run destination that is a real URL, never a placeholder', () => {
     for (const q of ['unfollow everyone', 'download a video', 'read my dms', 'block bots']) {
       for (const action of ask(q)) {

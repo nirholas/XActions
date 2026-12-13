@@ -146,7 +146,8 @@ const CLI_WRITES = new Set([
  * source scan (detectWrites) cannot see. The name is a second opinion, never
  * a reason to call a script harmless.
  */
-const WRITE_NAME = /^(clear-all|unlike|unfollow|unblock|unmute|unretweet|unrepost|mass-|bulk-|delete|remove|publish|auto-(like|reply|repost|retweet|follow|comment|plug|dm))/;
+// `delete(?!d)`: deleted-post-watch reports deletions, it does not delete.
+const WRITE_NAME = /^(clear-all|unlike|unfollow|unblock|unmute|unretweet|unrepost|mass-|bulk-|delete(?!d)|remove|publish|auto-(like|reply|repost|retweet|follow|comment|plug|dm))/;
 
 /** The page kind a "run on" destination names, or none for a bare x.com. */
 function pagesFor(runOn) {

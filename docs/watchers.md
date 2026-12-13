@@ -88,6 +88,23 @@ address, including impersonators replying under a real project's posts).
 |---|---|
 | [Account Watch](https://xactions.app/scripts/account-watch) (`browser/accountWatch.js`) | New posts, replies, reposts and quotes; pinned post, name, bio, photo, banner, link and location changes; follower jumps; verification and protection changes; renamed handles; suspended, deactivated and restored accounts; deleted posts; contract addresses in posts, bios, names and links |
 | [CA Watch](https://xactions.app/scripts/ca-watch) (`browser/caWatch.js`) | Every new contract address posted by the accounts and live searches you watch: Solana (validated), EVM, and pump.fun, DexScreener, Birdeye, GMGN, Photon, Jupiter and explorer links, with copy and lookup buttons |
+| [KOL Convergence Watch](https://xactions.app/scripts/kol-convergence-watch) (`browser/kolConvergenceWatch.js`) | K of N watched accounts mentioning the same contract address, $TICKER or link within T minutes, with who posted first |
+| [Fake CA Reply Watch](https://xactions.app/scripts/fake-ca-reply-watch) (`browser/fakeCaReplyWatch.js`) | Replies and posts around a project that carry a contract address other than the official one, and look-alike accounts posting addresses. Never hides or reports |
+| [Project Risk Watch](https://xactions.app/scripts/project-risk-watch) (`browser/projectRiskWatch.js`) | Rug-style signals per project account (website or bio address removed, renamed, went private, deletion spree, pinned post changed, followers or following dropping, silence, replies limited) rolled into a risk score |
+| [Follow Watch](https://xactions.app/scripts/follow-watch) (`browser/followWatch.js`) | Who watched accounts newly follow or unfollow, and "smart money" alerts when two or more of them follow the same account |
+| [Follower Watch](https://xactions.app/scripts/follower-watch) (`browser/followerWatch.js`) | Notable new followers (big, verified, or on your VIP list) and follower spikes or drops |
+| [Profile Change Watch](https://xactions.app/scripts/profile-change-watch) (`browser/profileChangeWatch.js`) | A full history of every name, bio, location, link, photo and banner, with word-level diffs and addresses appearing in profiles |
+| [Deleted Post Watch](https://xactions.app/scripts/deleted-post-watch) (`browser/deletedPostWatch.js`) | Deleted posts, with the archived copy, and deletion sprees |
+| [Edit Watch](https://xactions.app/scripts/edit-watch) (`browser/editWatch.js`) | Every version of edited posts, urgent when an edit changes an address or link |
+| [Handle Change Watch](https://xactions.app/scripts/handle-change-watch) (`browser/handleChangeWatch.js`) | Accounts (by user id) that switch handle or name, including handles reused by another account |
+| [Space Live Watch](https://xactions.app/scripts/space-live-watch) (`browser/spaceLiveWatch.js`) | Spaces that watched accounts schedule, start, end or cancel |
+| [Ticker Velocity Watch](https://xactions.app/scripts/ticker-velocity-watch) (`browser/tickerVelocityWatch.js`) | Mention spikes and first appearances of cashtags, keywords or addresses in Latest search |
+| [Search Watch](https://xactions.app/scripts/search-watch) (`browser/searchWatch.js`) | Every new match of saved searches, each with its own rules and severity |
+| [Impersonator Watch](https://xactions.app/scripts/impersonator-watch) (`browser/impersonatorWatch.js`) | New look-alike accounts for a project or person, scored with reasons. Never reports |
+| [Community Notes Watch](https://xactions.app/scripts/community-notes-watch) (`browser/communityNotesWatch.js`) | Community Notes added, changed or removed on watched accounts' posts or posts you paste |
+| [Post Velocity Watch](https://xactions.app/scripts/post-velocity-watch) (`browser/postVelocityWatch.js`) | A post's likes, reposts, replies and views over time, with milestone, surge and stall alerts |
+| [Poll Watch](https://xactions.app/scripts/poll-watch) (`browser/pollWatch.js`) | Poll shares over time, lead changes and the final result |
+| [Trend History Watch](https://xactions.app/scripts/trend-history-watch) (`browser/trendHistoryWatch.js`) | A history of Explore trends, and alerts when your keywords, cashtags or project names trend or rise fast |
 
 ## Limits
 

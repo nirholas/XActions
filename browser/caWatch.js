@@ -5,7 +5,7 @@
  * ============================================================
  *
  * @name        caWatch.js
- * @description Watch X accounts and live searches for new token contract addresses and
+ * @description Watch X accounts and live searches for new crypto token contract addresses and
  *              alert the moment a new one is posted, with the author, chain and a copy button.
  * @author      nichxbt (https://x.com/nichxbt)
  * @version     1.0.0
