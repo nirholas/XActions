@@ -297,7 +297,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/browser-scripts.md",
-    "minutes": 30
+    "minutes": 46
   },
   {
     "slug": "bulk-operations",
@@ -910,6 +910,18 @@
     "priority": 0.8,
     "sourcePath": "docs/video.md",
     "minutes": 2
+  },
+  {
+    "slug": "watchers",
+    "title": "Watchers: get alerted the moment an account changes",
+    "description": "A watcher is a browser script you leave running in one x.com tab.",
+    "section": "Guides & Reference",
+    "icon": "📖",
+    "urlPath": "/docs/guides/watchers",
+    "outSubdir": "guides",
+    "priority": 0.8,
+    "sourcePath": "docs/watchers.md",
+    "minutes": 3
   },
   {
     "slug": "workflows",
