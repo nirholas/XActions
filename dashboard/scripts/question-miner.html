@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Question Miner — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, question, miner, growth">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Question Miner — XActions">
+  <meta property="og:description" content="Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content…">
+  <meta property="og:url" content="https://xactions.app/scripts/question-miner">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Question Miner — XActions">
+  <meta name="twitter:description" content="Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/question-miner">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Question Miner — Free X/Twitter Script | XActions",
+    "description": "Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content…",
+    "url": "https://xactions.app/scripts/question-miner",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Growth",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, question, miner, growth"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Growth", "item": "https://xactions.app/scripts#growth" },
+      { "@type": "ListItem", "position": 4, "name": "Question Miner", "item": "https://xactions.app/scripts/question-miner" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🌱 Question Miner</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#growth">Growth</a> › Question Miner
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Growth</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>724 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content ideas.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>query</code></td><td><code>''</code></td><td>e.g. 'notion templates' (empty = current search)</td></tr>
+<tr><td><code>searchTab</code></td><td><code>'live'</code></td><td>'live' | 'top'</td></tr>
+<tr><td><code>maxPosts</code></td><td><code>600</code></td><td>posts to scan</td></tr>
+<tr><td><code>maxScrolls</code></td><td><code>150</code></td><td>hard cap</td></tr>
+<tr><td><code>stallLimit</code></td><td><code>4</code></td><td>scrolls with nothing new</td></tr>
+<tr><td><code>scrollDelayMs</code></td><td><code>1800</code></td><td>ms between scrolls</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>true</code></td><td>mine replies too</td></tr>
+<tr><td><code>requirePhrase</code></td><td><code>false</code></td><td>&quot;?&quot; alone is not enough when true</td></tr>
+<tr><td><code>extraPhrases</code></td><td><code>[]</code></td><td>e.g. ['looking for', 'recommend me']</td></tr>
+<tr><td><code>minChars</code></td><td><code>20</code></td><td>ignore very short posts</td></tr>
+<tr><td><code>excludeHandles</code></td><td><code>[]</code></td><td>accounts to skip</td></tr>
+<tr><td><code>minSharedKeywords</code></td><td><code>2</code></td><td>shared keywords to join a cluster</td></tr>
+<tr><td><code>topKeywordsPerCluster</code></td><td><code>8</code></td><td>keywords that describe a cluster</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    query: '',                 // e.g. 'notion templates' (empty = current search)
+    searchTab: 'live',         // 'live' | 'top'
+    maxPosts: 600,             // posts to scan
+    maxScrolls: 150,           // hard cap
+    stallLimit: 4,             // scrolls with nothing new
+    scrollDelayMs: 1800,       // ms between scrolls
+    includeReplies: true,      // mine replies too
+    requirePhrase: false,      // &quot;?&quot; alone is not enough when true
+    extraPhrases: [],          // e.g. ['looking for', 'recommend me']
+    minChars: 20,              // ignore very short posts
+    excludeHandles: [],        // accounts to skip
+    minSharedKeywords: 2,      // shared keywords to join a cluster
+    topKeywordsPerCluster: 8   // keywords that describe a cluster
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * ❓ Question Miner
+ * ============================================================
+ *
+ * @name        questionMiner.js
+ * @description Pull the questions people ask in your niche out of a search, group them by shared
+ *              keywords, and rank the groups by engagement so you can export them as content ideas.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/search with your niche query open (or set CONFIG.query)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Type your niche query in the panel (or keep the current search) and
+ *    press &quot;Mine questions&quot;. The page scrolls the results by itself.
+ * 5. Review the clusters, then export Markdown (content ideas), CSV or JSON.
+ *
+ * WHAT COUNTS AS A QUESTION
+ * A post that uses a question phrase (&quot;how do&quot;, &quot;anyone know&quot;, &quot;what's the
+ * best&quot;, &quot;any recommendations&quot;, &quot;is it worth&quot;, ...) or has a sentence ending
+ * in &quot;?&quot;. Add your own phrases in CONFIG.extraPhrases.
+ *
+ * The script only reads search results. It never posts or replies.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * query               search to run; empty = use the search already open
+ * searchTab           'live' (Latest) or 'top'
+ * maxPosts            stop after this many posts scanned
+ * maxScrolls          hard cap on scrolls
+ * stallLimit          stop after this many scrolls with nothing new
+ * scrollDelayMs       wait between scrolls
+ * includeReplies      also mine questions asked in replies
+ * requirePhrase       true = needs a question phrase, a &quot;?&quot; alone is not enough
+ * extraPhrases        more question phrases to look for (plain text, case ignored)
+ * minChars            ignore posts shorter than this
+ * excludeHandles      never include posts from these accounts (yourself, brands)
+ * minSharedKeywords   keywords two questions must share to land in one cluster
+ * topKeywordsPerCluster  keywords used to label and match a cluster
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'questionMiner';
+  const LS = 'xactions.questionMiner.';
+
+  const CONFIG = {
+    query: '',                 // e.g. 'notion templates' (empty = current search)
+    searchTab: 'live',         // 'live' | 'top'
+    maxPosts: 600,             // posts to scan
+    maxScrolls: 150,           // hard cap
+    stallLimit: 4,             // scrolls with nothing new
+    scrollDelayMs: 1800,       // ms between scrolls
+    includeReplies: true,      // mine replies too
+    requirePhrase: false,      // &quot;?&quot; alone is not enough when true
+    extraPhrases: [],          // e.g. ['looking for', 'recommend me']
+    minChars: 20,              // ignore very short posts
+    excludeHandles: [],        // accounts to skip
+    minSharedKeywords: 2,      // shared keywords to join a cluster
+    topKeywordsPerCluster: 8   // keywords that describe a cluster
+  };
+
+  if (window.XActions &amp;&amp; window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch { /* old instance already gone */ }
+  }
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * ms * 0.6);
+  const nowIso = () =&gt; new Date().toISOString();
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const lower = (s) =&gt; String(s || '').toLowerCase().replace(/^@/, '');
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    // Formula injection guard; plain numbers like -12 stay numbers
+    if (/^[=+\-@]/.test(s) &amp;&amp; !/^[+-]?\d+(\.\d+)?$/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function toCsv(rows, cols) {
+    return [cols.map(csvCell).join(',')]
+      .concat(rows.map((r) =&gt; cols.map((c) =&gt; csvCell(r[c])).join(',')))
+      .join('\r\n');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(LS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(`⚠️ ${ID}: could not save to localStorage (${e &amp;&amp; e.name})`);
+      return false;
+    }
+  }
+
+  // The X web app downloads timelines from /i/api/graphql/&lt;hash&gt;/&lt;Operation&gt;.
+  // fetch and XHR are wrapped to read a clone of each response; X's own
+  // handling is never blocked or altered, and no request is made by hand.
+  const GQL = /\/i\/api\/graphql\/[^/]+\/([A-Za-z0-9_]+)/;
+  const tap = { win: null, origFetch: null, origOpen: null, origSend: null, listeners: new Set(), rateLimitedAt: 0 };
+
+  function emit(op, body, url, status) {
+    if (status === 429 || /rate limit/i.test(JSON.stringify((body &amp;&amp; body.errors) || ''))) tap.rateLimitedAt = Date.now();
+    for (const fn of tap.listeners) { try { fn(op, body, url, status); } catch { /* one bad listener never breaks the rest */ } }
+  }
+
+  function installTap(win = window) {
+    if (tap.win) return;
+    tap.win = win;
+    tap.origFetch = win.fetch;
+    tap.origOpen = win.XMLHttpRequest.prototype.open;
+    tap.origSend = win.XMLHttpRequest.prototype.send;
+    win.fetch = async function xaFetch(...args) {
+      const res = await tap.origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        const m = String(url).match(GQL);
+        if (m) {
+          const status = res.status;
+          res.clone().json().then((body) =&gt; emit(m[1], body, url, status)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch { /* never break X's own fetch */ }
+      return res;
+    };
+    win.XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return tap.origOpen.call(this, method, url, ...rest);
+    };
+    win.XMLHttpRequest.prototype.send = function xaSend(...args) {
+      const m = this.__xaUrl &amp;&amp; this.__xaUrl.match(GQL);
+      if (m) {
+        const url = this.__xaUrl;
+        this.addEventListener('load', () =&gt; {
+          try { emit(m[1], JSON.parse(this.responseText), url, this.status); } catch { /* not JSON */ }
+        });
+      }
+      return tap.origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.win) return;
+    try {
+      tap.win.fetch = tap.origFetch;
+      tap.win.XMLHttpRequest.prototype.open = tap.origOpen;
+      tap.win.XMLHttpRequest.prototype.send = tap.origSend;
+    } catch { /* frame already gone */ }
+    tap.win = null;
+  }
+
+  function waitForOp(ops, timeoutMs, pred) {
+    const set = new Set([].concat(ops));
+    return new Promise((resolve) =&gt; {
+      const fn = (op, body, url, status) =&gt; {
+        if (!set.has(op) || (pred &amp;&amp; !pred(body, url))) return;
+        clearTimeout(timer);
+        tap.listeners.delete(fn);
+        resolve({ op, body, url, status });
+      };
+      const timer = setTimeout(() =&gt; { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+      tap.listeners.add(fn);
+    });
+  }
+
+  /** Change the route inside X's single-page app, as clicking a link does. */
+  function spaNavigate(path, win = window) {
+    win.history.pushState({}, '', path);
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: {} }));
+  }
+
+  /** Navigate in-app and wait for one of the operations. Leaves first when already there, so X fetches fresh data. */
+  async function visit(path, ops, timeoutMs = 15000, pred, win = window) {
+    if (win.location.pathname + win.location.search === path) {
+      spaNavigate('/explore', win);
+      await sleep(1500);
+    }
+    const wait = waitForOp(ops, timeoutMs, pred);
+    spaNavigate(path, win);
+    return wait;
+  }
+
+  function rateLimitVisible(doc = document) {
+    if (Date.now() - tap.rateLimitedAt &lt; 60000) return true;
+    const toast = doc.querySelector('[data-testid=&quot;toast&quot;]');
+    return !!(toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || ''));
+  }
+
+  function findRetry(doc = document) {
+    return Array.from(doc.querySelectorAll('main button, main [role=&quot;button&quot;]'))
+      .find((b) =&gt; /^(retry|try again)$/i.test((b.textContent || '').trim())) || null;
+  }
+
+  /**
+   * Scroll the timeline until `count()` stops growing, a limit is hit, or
+   * `opts.done()` says so. Waits out rate limits with a growing pause.
+   */
+  async function scrollCollect(count, opts) {
+    const o = { maxScrolls: 200, stallLimit: 4, delayMs: 1800, limit: 0, done: () =&gt; false, shouldStop: () =&gt; false, onTick: null, ...opts };
+    let stalls = 0;
+    let last = count();
+    let backoff = 30000;
+    for (let i = 0; i &lt; o.maxScrolls; i++) {
+      if (o.shouldStop()) return 'stopped';
+      if (o.limit &amp;&amp; count() &gt;= o.limit) return 'limit';
+      if (o.done()) return 'done';
+      window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+      await sleep(jitter(o.delayMs));
+      if (rateLimitVisible() || findRetry()) {
+        if (o.onTick) o.onTick(count(), `X is rate limiting. Waiting ${Math.round(backoff / 1000)}s.`);
+        await sleep(backoff);
+        backoff = Math.min(backoff * 2, 600000);
+        const retryEl = findRetry();
+        if (retryEl) retryEl.click();
+        continue;
+      }
+      const c = count();
+      if (o.onTick) o.onTick(c);
+      if (c &gt; last) { last = c; stalls = 0; } else if (++stalls &gt;= o.stallLimit) return 'end';
+    }
+    return 'maxScrolls';
+  }
+
+  const num = (...v) =&gt; { for (const x of v) if (typeof x === 'number' &amp;&amp; Number.isFinite(x)) return x; return null; };
+  const bool = (...v) =&gt; { for (const x of v) if (typeof x === 'boolean') return x; return null; };
+
+  /** User fields from a GraphQL user result; X sends both the `legacy` and the newer `core` shape. */
+  function parseUser(userResult) {
+    const u = userResult &amp;&amp; (userResult.result || userResult);
+    if (!u || !u.rest_id || u.__typename === 'UserUnavailable') return null;
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const rel = u.relationship_perspectives || {};
+    const counts = u.relationship_counts || {};
+    const created = core.created_at || legacy.created_at;
+    const createdMs = created ? Date.parse(created) : NaN;
+    return {
+      id: String(u.rest_id),
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      bio: (u.profile_bio &amp;&amp; u.profile_bio.description) || legacy.description || '',
+      createdAt: Number.isFinite(createdMs) ? new Date(createdMs).toISOString() : null,
+      followers: num(legacy.followers_count, counts.followers),
+      following: num(legacy.friends_count, counts.following),
+      posts: num(legacy.statuses_count),
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      followsYou: bool(rel.followed_by, legacy.followed_by),
+      youFollow: bool(rel.following, legacy.following)
+    };
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  /** A compact post record. Long posts keep their full text from note_tweet. */
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const author = parseUser(raw.core &amp;&amp; raw.core.user_results) || { id: '', handle: '', name: '', followers: null };
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const text = (note &amp;&amp; note.text) || legacy.full_text || '';
+    const mediaList = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    const q = raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result;
+    const qn = q &amp;&amp; (q.__typename === 'TweetWithVisibilityResults' ? q.tweet : q);
+    const id = String(raw.rest_id);
+    return {
+      id,
+      url: author.handle ? `https://x.com/${author.handle}/status/${id}` : `https://x.com/i/status/${id}`,
+      author,
+      text,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      conversationId: legacy.conversation_id_str || '',
+      inReplyToId: legacy.in_reply_to_status_id_str || '',
+      inReplyToHandle: legacy.in_reply_to_screen_name || '',
+      quotedId: (qn &amp;&amp; qn.rest_id) || legacy.quoted_status_id_str || '',
+      isRetweet: !!legacy.retweeted_status_result,
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        reposts: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        bookmarks: legacy.bookmark_count || 0,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) || 0 : 0
+      },
+      media: mediaList.map((m) =&gt; m.type),
+      hashtags: ((legacy.entities &amp;&amp; legacy.entities.hashtags) || []).map((x) =&gt; x.text),
+      urls: ((legacy.entities &amp;&amp; legacy.entities.urls) || []).map((x) =&gt; x.expanded_url || x.url).filter(Boolean)
+    };
+  }
+
+  const BASE_CSS = `
+    :host { all: initial; }
+    .p { position: fixed; top: 64px; right: 16px; width: 440px; max-height: 86vh; display: flex; flex-direction: column;
+      background: #0f1419; color: #e7e9ea; font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+      border: 1px solid #2f3336; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); z-index: 2147483647; }
+    .hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid #2f3336; }
+    .hd b { flex: 1; }
+    .bd { padding: 10px 12px; overflow: auto; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+    label { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+    input[type=number] { width: 60px; } input[type=text] { width: 200px; }
+    input, textarea, select { background: #16181c; color: #e7e9ea; border: 1px solid #2f3336; border-radius: 6px; padding: 3px 5px; font: inherit; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 48px; }
+    button { background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    button.s { background: #2f3336; } button:disabled { opacity: .45; cursor: default; }
+    .st { color: #8b98a5; font-size: 12px; margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    td, th { text-align: left; padding: 3px 4px; border-bottom: 1px solid #22272b; vertical-align: top; }
+    th { color: #8b98a5; font-weight: 600; }
+    a { color: #1d9bf0; text-decoration: none; }
+    .tbl { max-height: 340px; overflow: auto; margin-top: 6px; }
+    .ok { color: #00ba7c; } .no { color: #f4212e; } .hi { color: #ffd400; font-weight: 700; }
+    .bar { display: inline-block; height: 8px; background: #1d9bf0; border-radius: 4px; vertical-align: middle; }
+    h4 { margin: 10px 0 4px; font-size: 13px; }
+  `;
+
+  /** Build an element; strings become text nodes, so page data is never parsed as HTML. */
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else if (k in node) node[k] = v;
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid !== null &amp;&amp; kid !== undefined &amp;&amp; kid !== false) node.append(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    return node;
+  }
+
+  /** A draggable, collapsible panel in a Shadow DOM root. Returns { host, body, panel }. */
+  function makePanel(title, extraCss, onClose) {
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: BASE_CSS + (extraCss || '') }));
+    const panel = h('div', { class: 'p' });
+    const body = h('div', { class: 'bd' });
+    const head = h('div', { class: 'hd' }, h('b', { text: title }),
+      h('button', { class: 's', text: '-', title: 'Collapse', onclick: () =&gt; { body.style.display = body.style.display === 'none' ? '' : 'none'; } }),
+      h('button', { class: 's', text: '×', title: 'Close', onclick: onClose }));
+    panel.append(head, body);
+    root.append(panel);
+    document.body.append(host);
+    let sx = 0; let sy = 0; let ox = 0; let oy = 0; let dragging = false;
+    head.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      const r = panel.getBoundingClientRect(); ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    const onMove = (e) =&gt; {
+      if (!dragging) return;
+      panel.style.left = Math.max(0, ox + e.clientX - sx) + 'px';
+      panel.style.top = Math.max(0, oy + e.clientY - sy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () =&gt; { dragging = false; };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    const cleanup = () =&gt; { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); host.remove(); };
+    return { host, body, panel, cleanup };
+  }
+
+  // ==========================================
+  // QUESTION DETECTION
+  // ==========================================
+
+  const PHRASES = [
+    /\bhow (do|does|did|can|could|would|should|to|much|many|long|often) /i,
+    /\bany\s?(one|body) (know|knows|tried|use|using|have|got|else|recommend)\b/i,
+    /\bdoes any\s?(one|body)\b/i,
+    /\bwhat('?s| is| are) (the )?(best|easiest|fastest|cheapest|right|go-to)\b/i,
+    /\bwhat (do|does|should|would) (you|i|people)\b/i,
+    /\b(any|got) (recommendations?|suggestions?|tips|advice|ideas)\b/i,
+    /\b(recommend|suggest) (me|a|an|some)\b/i,
+    /\bwhich (one|is better|should|tool|app|is the)\b/i,
+    /\bis (it|there) (worth|a way|any|an? (good|easy))\b/i,
+    /\bwhy (do|does|is|are|can'?t|won'?t|doesn'?t|isn'?t)\b/i,
+    /\bshould i\b/i,
+    /\bwhere (can|do|should|to) (i|you|we)\b/i,
+    /\bcan (someone|anyone|somebody) (help|explain|tell|recommend)\b/i,
+    /\b(help me|need help|i'?m stuck|struggling with)\b/i,
+    /\bis it (just me|normal|possible|safe|true)\b/i
+  ];
+
+  function cleanText(text) {
+    return String(text || '')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/^(@\w+\s+)+/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /** Returns the matched reason, or '' when the post is not a question. */
+  function questionReason(text) {
+    const t = cleanText(text);
+    if (t.length &lt; CONFIG.minChars) return '';
+    for (const re of PHRASES) {
+      const m = t.match(re);
+      if (m) return 'phrase: ' + m[0].trim().toLowerCase();
+    }
+    for (const p of CONFIG.extraPhrases) {
+      if (p &amp;&amp; t.toLowerCase().includes(String(p).toLowerCase())) return 'phrase: ' + String(p).toLowerCase();
+    }
+    if (!CONFIG.requirePhrase) {
+      // A sentence ending in &quot;?&quot; (trailing hashtags, mentions and emoji ignored)
+      const stripped = t.replace(/(\s+[#@]\w+)+\s*$/, '').replace(/[\s\p{Extended_Pictographic}\u{FE0F}]+$/u, '');
+      if (/\?\s*$/.test(stripped) || /\?\s+[A-Z]/.test(t)) return 'ends with ?';
+    }
+    return '';
+  }
+
+  // ==========================================
+  // KEYWORDS AND CLUSTERS
+  // ==========================================
+
+  const STOP = new Set(('a about above after again against all almost also am an and any anyone anybody are aren as at be because been before being below between both but by can cant could couldnt did didnt do does doesnt doing dont down during each else even ever every few for from further get gets getting got had has have having he her here hers herself him himself his how i if im in into is isnt it its itself ive just know like lol make me more most much must my myself need no nor not now of off on once one only or other our ours out over own people please pretty really same say see she should so some someone something still such than thank thanks that thats the their theirs them then there these they thing things think this those through to too try trying under until up us use used using very want was wasnt way we well were what whats when where which while who whom why will with without wont would yall yeah yes yet you your youre yours yourself best good better anyone know recommend recommendations suggestions tips advice help question questions guys').split(' '));
+
+  // Crude stemming so &quot;price&quot;, &quot;prices&quot; and &quot;pricing&quot; match; labels use the most common real word.
+  const surface = new Map();
+
+  function stem(w) {
+    let s = w;
+    if (s.length &gt; 5 &amp;&amp; s.endsWith('ies')) s = s.slice(0, -3) + 'y';
+    else if (s.length &gt; 4 &amp;&amp; s.endsWith('s') &amp;&amp; !s.endsWith('ss')) s = s.slice(0, -1);
+    if (s.length &gt; 6 &amp;&amp; s.endsWith('ing')) s = s.slice(0, -3);
+    else if (s.length &gt; 5 &amp;&amp; s.endsWith('ed')) s = s.slice(0, -2);
+    if (s.length &gt; 4 &amp;&amp; s.endsWith('e')) s = s.slice(0, -1);
+    if (s.length &gt; 4 &amp;&amp; /([b-df-hj-np-tv-z])\1$/.test(s)) s = s.slice(0, -1);
+    const forms = surface.get(s) || new Map();
+    forms.set(w, (forms.get(w) || 0) + 1);
+    surface.set(s, forms);
+    return s;
+  }
+
+  function display(stemmed) {
+    const forms = surface.get(stemmed);
+    if (!forms) return stemmed;
+    return Array.from(forms.entries()).sort((a, b) =&gt; b[1] - a[1] || a[0].length - b[0].length)[0][0];
+  }
+
+  function keywordsOf(text, queryWords) {
+    const words = cleanText(text).toLowerCase()
+      .replace(/@\w+/g, ' ')
+      .replace(/[’']/g, '')
+      .split(/[^\p{L}\p{N}#+]+/u)
+      .map((w) =&gt; w.replace(/^#/, ''))
+      .filter((w) =&gt; w.length &gt;= 3 &amp;&amp; !/^\d+$/.test(w) &amp;&amp; !STOP.has(w))
+      .map(stem)
+      .filter((w) =&gt; !queryWords.has(w));
+    return Array.from(new Set(words));
+  }
+
+  function engagement(m) {
+    return m.likes + m.reposts + m.replies + m.quotes + m.bookmarks;
+  }
+
+  function buildClusters(questions) {
+    const queryWords = new Set(keywordsOf(activeQuery(), new Set()));
+    const docs = questions.map((q) =&gt; ({ ...q, keywords: keywordsOf(q.text, queryWords) }));
+    // Keywords in more than half the questions say nothing about a topic
+    const df = new Map();
+    for (const d of docs) for (const k of d.keywords) df.set(k, (df.get(k) || 0) + 1);
+    const tooCommon = new Set(Array.from(df.entries()).filter(([, n]) =&gt; docs.length &gt;= 6 &amp;&amp; n &gt; docs.length / 2).map(([k]) =&gt; k));
+    for (const d of docs) d.keywords = d.keywords.filter((k) =&gt; !tooCommon.has(k) &amp;&amp; (df.get(k) || 0) &gt;= 1);
+
+    const clusters = [];
+    const sorted = docs.slice().sort((a, b) =&gt; b.engagement - a.engagement);
+    for (const d of sorted) {
+      let best = null;
+      let bestShared = 0;
+      for (const c of clusters) {
+        const top = topKeywords(c, CONFIG.topKeywordsPerCluster);
+        const shared = d.keywords.filter((k) =&gt; top.includes(k)).length;
+        if (shared &gt; bestShared) { best = c; bestShared = shared; }
+      }
+      // Short questions have few keywords, so they need fewer in common
+      const need = Math.max(1, Math.min(CONFIG.minSharedKeywords, Math.floor(d.keywords.length / 3)));
+      if (best &amp;&amp; bestShared &gt;= need) {
+        best.items.push(d);
+        for (const k of d.keywords) best.counts.set(k, (best.counts.get(k) || 0) + 1);
+      } else {
+        const c = { items: [d], counts: new Map() };
+        for (const k of d.keywords) c.counts.set(k, 1);
+        clusters.push(c);
+      }
+    }
+    return clusters.map((c) =&gt; {
+      const top = topKeywords(c, CONFIG.topKeywordsPerCluster).map(display);
+      const total = c.items.reduce((s, x) =&gt; s + x.engagement, 0);
+      return {
+        label: top.slice(0, 3).join(' / ') || 'misc',
+        keywords: top,
+        size: c.items.length,
+        totalEngagement: total,
+        score: total + c.items.length * 5,
+        questions: c.items.sort((a, b) =&gt; b.engagement - a.engagement).map((q) =&gt; ({ ...q, keywords: q.keywords.map(display) }))
+      };
+    }).sort((a, b) =&gt; b.score - a.score || b.size - a.size);
+  }
+
+  function topKeywords(c, n) {
+    return Array.from(c.counts.entries()).sort((a, b) =&gt; b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([k]) =&gt; k);
+  }
+
+  // ==========================================
+  // COLLECTION
+  // ==========================================
+
+  const state = { running: false, stop: false, destroyed: false, scanned: new Map(), questions: new Map(), clusters: [] };
+
+  function activeQuery() {
+    if (CONFIG.query) return CONFIG.query;
+    try { return new URL(location.href).searchParams.get('q') || ''; } catch { return ''; }
+  }
+
+  function ingest(op, body) {
+    if (op !== 'SearchTimeline') return;
+    const nodes = [];
+    try { collectTweetNodes(body, nodes); } catch { return; }
+    const skip = new Set(CONFIG.excludeHandles.map(lower));
+    for (const n of nodes) {
+      let t;
+      try { t = parseTweet(n); } catch { continue; }
+      if (state.scanned.has(t.id)) continue;
+      state.scanned.set(t.id, true);
+      if (t.isRetweet || skip.has(lower(t.author.handle))) continue;
+      if (!CONFIG.includeReplies &amp;&amp; t.inReplyToId) continue;
+      const reason = questionReason(t.text);
+      if (!reason) continue;
+      state.questions.set(t.id, {
+        id: t.id, url: t.url, handle: t.author.handle, name: t.author.name, followers: t.author.followers,
+        createdAt: t.createdAt, text: t.text, isReply: !!t.inReplyToId, reason,
+        likes: t.metrics.likes, reposts: t.metrics.reposts, replies: t.metrics.replies, views: t.metrics.views,
+        engagement: engagement(t.metrics)
+      });
+    }
+  }
+
+  async function mine() {
+    if (state.running) return;
+    readForm();
+    const q = activeQuery();
+    if (!q) { setStatus('Type a search query first.'); return; }
+    state.running = true;
+    state.stop = false;
+    state.scanned.clear();
+    state.questions.clear();
+    render();
+    tap.listeners.add(ingest);
+    try {
+      const path = `/search?q=${encodeURIComponent(q)}&amp;src=typed_query${CONFIG.searchTab === 'live' ? '&amp;f=live' : ''}`;
+      setStatus(`Searching &quot;${q}&quot;...`);
+      const got = await visit(path, 'SearchTimeline', 20000);
+      if (!got) setStatus('No search response yet; scrolling anyway.');
+      window.scrollTo(0, 0);
+      await sleep(1000);
+      const why = await scrollCollect(() =&gt; state.scanned.size, {
+        maxScrolls: CONFIG.maxScrolls,
+        stallLimit: CONFIG.stallLimit,
+        delayMs: CONFIG.scrollDelayMs,
+        limit: CONFIG.maxPosts,
+        shouldStop: () =&gt; state.stop || state.destroyed,
+        onTick: (n, msg) =&gt; setStatus(msg || `Scanned ${n} posts, ${state.questions.size} questions.`)
+      });
+      console.log(`❓ Scan ended (${why}): ${state.scanned.size} posts, ${state.questions.size} questions.`);
+    } finally {
+      tap.listeners.delete(ingest);
+      state.running = false;
+      recluster();
+      lsSet('last', { query: q, at: nowIso(), questions: Array.from(state.questions.values()).slice(0, 400) });
+      setStatus(`Done: ${state.scanned.size} posts scanned, ${state.questions.size} questions in ${state.clusters.length} clusters.`);
+    }
+  }
+
+  function recluster() {
+    state.clusters = buildClusters(Array.from(state.questions.values()));
+    render();
+  }
+
+  // ==========================================
+  // EXPORTS
+  // ==========================================
+
+  function exportJson() {
+    download(JSON.stringify({ query: activeQuery(), exportedAt: nowIso(), scanned: state.scanned.size, clusters: state.clusters }, null, 2), 'json', 'application/json');
+  }
+
+  function exportCsv() {
+    const rows = [];
+    state.clusters.forEach((c, i) =&gt; c.questions.forEach((q) =&gt; rows.push({ cluster: i + 1, clusterLabel: c.label, ...q, keywords: q.keywords.join(' ') })));
+    download(toCsv(rows, ['cluster', 'clusterLabel', 'id', 'url', 'handle', 'followers', 'createdAt', 'engagement', 'likes', 'reposts', 'replies', 'views', 'isReply', 'reason', 'keywords', 'text']), 'csv', 'text/csv');
+  }
+
+  function mdText(s) {
+    return String(s || '').replace(/\s+/g, ' ').replace(/([\\`*_[\]&lt;&gt;|])/g, '\\$1').trim();
+  }
+
+  function buildMarkdown() {
+    const lines = [`# Content ideas from questions about &quot;${mdText(activeQuery())}&quot;`, '',
+      `Generated ${nowIso()} from ${state.scanned.size} posts (${state.questions.size} questions).`, ''];
+    state.clusters.forEach((c, i) =&gt; {
+      lines.push(`## ${i + 1}. ${mdText(c.label)}`, '',
+        `${c.size} question${c.size === 1 ? '' : 's'}, ${c.totalEngagement} total engagement. Keywords: ${mdText(c.keywords.join(', '))}`, '',
+        `Idea: answer &quot;${mdText(c.questions[0].text).slice(0, 140)}&quot; in a post or thread.`, '');
+      for (const q of c.questions.slice(0, 6)) lines.push(`- ${mdText(q.text).slice(0, 220)} ([@${q.handle}](${q.url}), ${q.engagement} engagement)`);
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function exportMarkdown() {
+    download(buildMarkdown(), 'md', 'text/markdown');
+  }
+
+  // ==========================================
+  // PANEL
+  // ==========================================
+
+  const ui = {};
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function readForm() {
+    if (!ui.query) return;
+    CONFIG.query = ui.query.value.trim();
+    CONFIG.searchTab = ui.top.checked ? 'top' : 'live';
+    CONFIG.includeReplies = ui.replies.checked;
+  }
+
+  function buildPanel() {
+    const p = makePanel('❓ Question Miner', `
+      .cl { border: 1px solid #2f3336; border-radius: 10px; padding: 8px; margin: 6px 0; }
+      .q { margin: 4px 0 4px 6px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+    `, () =&gt; destroy());
+    ui.cleanup = p.cleanup;
+    ui.query = h('input', { type: 'text', placeholder: 'niche search, e.g. &quot;notion templates&quot;', value: CONFIG.query || activeQuery() });
+    ui.top = h('input', { type: 'checkbox', checked: CONFIG.searchTab === 'top' });
+    ui.replies = h('input', { type: 'checkbox', checked: CONFIG.includeReplies });
+    ui.btnMine = h('button', { text: 'Mine questions', onclick: () =&gt; mine() });
+    ui.btnStop = h('button', { class: 's', text: 'Stop', onclick: () =&gt; { state.stop = true; } });
+    ui.status = h('div', { class: 'st', text: 'Type a query and press Mine questions.' });
+    ui.list = h('div', { class: 'tbl' });
+    p.body.append(
+      h('div', { class: 'row' }, ui.query),
+      h('div', { class: 'row' }, h('label', {}, ui.top, 'Top tab (default Latest)'), h('label', {}, ui.replies, 'include replies')),
+      h('div', { class: 'row' }, ui.btnMine, ui.btnStop,
+        h('button', { class: 's', text: 'Markdown', onclick: () =&gt; exportMarkdown() }),
+        h('button', { class: 's', text: 'CSV', onclick: () =&gt; exportCsv() }),
+        h('button', { class: 's', text: 'JSON', onclick: () =&gt; exportJson() })),
+      ui.status, ui.list);
+  }
+
+  function render() {
+    if (!ui.list) return;
+    ui.btnMine.disabled = state.running;
+    ui.btnStop.disabled = !state.running;
+    ui.list.textContent = '';
+    state.clusters.slice(0, 40).forEach((c, i) =&gt; {
+      const box = h('div', { class: 'cl' },
+        h('div', {}, h('b', { text: `${i + 1}. ${c.label}` }), h('span', { class: 'st', text: `  ${c.size} questions · ${c.totalEngagement} engagement` })));
+      for (const q of c.questions.slice(0, 4)) {
+        box.append(h('div', { class: 'q' }, h('a', { href: q.url, target: '_blank', rel: 'noopener', text: `@${q.handle}` }),
+          ` (${q.engagement}) `, q.text.length &gt; 200 ? q.text.slice(0, 200) + '...' : q.text));
+      }
+      ui.list.append(box);
+    });
+  }
+
+  function destroy() {
+    state.stop = true;
+    state.destroyed = true;
+    tap.listeners.clear();
+    removeTap();
+    if (ui.cleanup) ui.cleanup();
+  }
+
+  // ==========================================
+  // START
+  // ==========================================
+
+  installTap();
+  buildPanel();
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    start: mine,
+    stop: () =&gt; { state.stop = true; },
+    recluster,
+    isQuestion: questionReason,
+    config: CONFIG,
+    data: () =&gt; ({ query: activeQuery(), clusters: state.clusters }),
+    export: exportJson,
+    exportCsv,
+    exportMarkdown,
+    markdown: buildMarkdown,
+    destroy
+  };
+  console.log('❓ Question Miner ready. Console: XActions.questionMiner');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🌱 Growth</h3>
+        <a href="/scripts/algorithm-builder">🧠 Algorithm Builder</a>
+<a href="/scripts/algorithm-trainer">🧠 Algorithm Trainer</a>
+<a href="/scripts/collab-finder">🌱 Collab Finder</a>
+<a href="/scripts/early-reply-radar">🌱 Early Reply Radar</a>
+<a href="/scripts/follow-list">📋 Follow &amp; Manage Lists</a>
+<a href="/scripts/follow-account">➕ Follow Accounts</a>
+<a href="/scripts/follow-back">🔗 Follow Back</a>
+<a href="/scripts/follow-target-users">🎯 Follow Followers/Following of Target Users</a>
+<a href="/scripts/follow-engagers">🎯 Follow Likers &amp; Commenters</a>
+<a href="/scripts/follower-loss-by-post">🌱 Follower Loss by Post</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

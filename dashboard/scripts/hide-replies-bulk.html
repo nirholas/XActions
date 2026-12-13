@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hide Replies in Bulk — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's &quot;Hide reply&quot;…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, hide, replies, bulk, safety &amp; privacy">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hide Replies in Bulk — XActions">
+  <meta property="og:description" content="On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's &quot;Hide reply&quot;…">
+  <meta property="og:url" content="https://xactions.app/scripts/hide-replies-bulk">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Hide Replies in Bulk — XActions">
+  <meta name="twitter:description" content="On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's &quot;Hide reply&quot;…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/hide-replies-bulk">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Hide Replies in Bulk — Free X/Twitter Script | XActions",
+    "description": "On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's \"Hide reply\"…",
+    "url": "https://xactions.app/scripts/hide-replies-bulk",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Safety & Privacy",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, hide, replies, bulk, safety & privacy"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Safety & Privacy", "item": "https://xactions.app/scripts#safety-privacy" },
+      { "@type": "ListItem", "position": 4, "name": "Hide Replies in Bulk", "item": "https://xactions.app/scripts/hide-replies-bulk" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🛡️ Hide Replies in Bulk</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#safety-privacy">Safety &amp; Privacy</a> › Hide Replies in Bulk
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Safety &amp; Privacy</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>583 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's &quot;Hide reply&quot; menu item. Dry run by default.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>dryRun</code></td><td><code>true</code></td><td>true = list only, false = hide</td></tr>
+<tr><td><code>keywords</code></td><td><code>[]</code></td><td>hide replies containing any of these</td></tr>
+<tr><td><code>regexes</code></td><td><code>[]</code></td><td>patterns as strings, e.g. 't\\.me/'</td></tr>
+<tr><td><code>notFollowed</code></td><td><code>false</code></td><td>rule: author is not someone you follow</td></tr>
+<tr><td><code>maxAccountAgeDays</code></td><td><code>0</code></td><td>rule: author account younger than this many days (0 = off)</td></tr>
+<tr><td><code>likelyBots</code></td><td><code>true</code></td><td>rule: simple bot heuristics</td></tr>
+<tr><td><code>botMinScore</code></td><td><code>3</code></td><td>bot signals needed for the bot rule</td></tr>
+<tr><td><code>matchMode</code></td><td><code>'any'</code></td><td>'any' or 'all' enabled rules</td></tr>
+<tr><td><code>whitelist</code></td><td><code>[]</code></td><td>handles never hidden (without @)</td></tr>
+<tr><td><code>protectFollowed</code></td><td><code>true</code></td><td>never hide accounts you follow</td></tr>
+<tr><td><code>protectVerified</code></td><td><code>false</code></td><td>never hide verified accounts</td></tr>
+<tr><td><code>maxActions</code></td><td><code>30</code></td><td>most replies to hide per run</td></tr>
+<tr><td><code>maxReplies</code></td><td><code>2000</code></td><td>stop reading after this many replies</td></tr>
+<tr><td><code>minDelay</code></td><td><code>2500</code></td><td>ms, shortest wait between hides</td></tr>
+<tr><td><code>maxDelay</code></td><td><code>6000</code></td><td>ms, longest wait between hides</td></tr>
+<tr><td><code>username</code></td><td><code>''</code></td><td>your handle without @, empty = read it from the sidebar</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    dryRun: true,            // true = list only, false = hide
+    keywords: [],            // hide replies containing any of these
+    regexes: [],             // patterns as strings, e.g. 't\\.me/'
+    notFollowed: false,      // rule: author is not someone you follow
+    maxAccountAgeDays: 0,    // rule: author account younger than this many days (0 = off)
+    likelyBots: true,        // rule: simple bot heuristics
+    botMinScore: 3,          // bot signals needed for the bot rule
+    matchMode: 'any',        // 'any' or 'all' enabled rules
+    whitelist: [],           // handles never hidden (without @)
+    protectFollowed: true,   // never hide accounts you follow
+    protectVerified: false,  // never hide verified accounts
+    maxActions: 30,          // most replies to hide per run
+    maxReplies: 2000,        // stop reading after this many replies
+    minDelay: 2500,          // ms, shortest wait between hides
+    maxDelay: 6000,          // ms, longest wait between hides
+    username: '',            // your handle without @, empty = read it from the sidebar
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🙈 Hide Replies in Bulk
+ * ============================================================
+ *
+ * @name        hideRepliesBulk.js
+ * @description On one of your own posts, hide the replies that match your rules (keywords, regex,
+ *              accounts you don't follow, new accounts, likely bots) with X's &quot;Hide reply&quot; menu item. Dry run by default.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME/status/POST_ID (one of your own posts)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Set the rules in CONFIG below
+ * 4. Paste this entire script and press Enter, then click &quot;Start&quot;
+ * 5. The script reloads the post in the app, scrolls through the replies, opens
+ *    &quot;Show more replies&quot; / &quot;Show probable spam&quot; sections, and lists the replies that
+ *    match with the reasons. The first run is a dry run and hides nothing.
+ * 6. To hide them, set `dryRun: false`, paste again and click &quot;Start&quot;.
+ *
+ * Console API: window.XActions.hideRepliesBulk.start() / .stop() / .data() / .export('csv')
+ *
+ * Hidden replies stay reachable behind the &quot;hidden replies&quot; icon on your post, and you
+ * can unhide each one from the same menu. Account age, follow state and bot signals
+ * come from X's own data for each reply author. Accounts you follow and accounts in
+ * `whitelist` are never hidden. Stops at the first sign of a rate limit.
+ * Menu labels are matched in English.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * dryRun             true = only list what would be hidden. Set false to hide.
+ * keywords           Hide replies containing any of these words or phrases.
+ * regexes            Hide replies matching any of these patterns (strings, case-insensitive).
+ * notFollowed        Rule: the author is an account you don't follow.
+ * maxAccountAgeDays  Rule: the author's account is younger than this (0 = off).
+ * likelyBots         Rule: the author scores at least `botMinScore` on simple bot signals.
+ * botMinScore        Bot signals needed (default avatar, digits handle, new, no bio,
+ *                    few posts, follows many but few follow back, link-only reply).
+ * matchMode          'any' = one enabled rule is enough, 'all' = every enabled rule must match.
+ * whitelist          Handles that are never hidden (without @).
+ * protectFollowed    Never hide replies from accounts you follow.
+ * protectVerified    Never hide replies from verified accounts.
+ * maxActions         Most replies to hide in one run.
+ * maxReplies         Stop reading after this many replies.
+ * minDelay           Shortest wait between two hides, in ms.
+ * maxDelay           Longest wait between two hides, in ms.
+ * username           Your handle without @. Empty = read it from the sidebar.
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    dryRun: true,            // true = list only, false = hide
+    keywords: [],            // hide replies containing any of these
+    regexes: [],             // patterns as strings, e.g. 't\\.me/'
+    notFollowed: false,      // rule: author is not someone you follow
+    maxAccountAgeDays: 0,    // rule: author account younger than this many days (0 = off)
+    likelyBots: true,        // rule: simple bot heuristics
+    botMinScore: 3,          // bot signals needed for the bot rule
+    matchMode: 'any',        // 'any' or 'all' enabled rules
+    whitelist: [],           // handles never hidden (without @)
+    protectFollowed: true,   // never hide accounts you follow
+    protectVerified: false,  // never hide verified accounts
+    maxActions: 30,          // most replies to hide per run
+    maxReplies: 2000,        // stop reading after this many replies
+    minDelay: 2500,          // ms, shortest wait between hides
+    maxDelay: 6000,          // ms, longest wait between hides
+    username: '',            // your handle without @, empty = read it from the sidebar
+  };
+
+  const ID = 'hideRepliesBulk';
+  const TAG = '🙈 [hideRepliesBulk]';
+
+  if (window.XActions &amp;&amp; window.XActions[ID] &amp;&amp; window.XActions[ID].running) {
+    console.warn(TAG, 'Already running. Call window.XActions.hideRepliesBulk.stop() first.');
+    return;
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (a, b) =&gt; Math.floor(a + Math.random() * Math.max(0, b - a));
+  const HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
+  const toIso = (v) =&gt; { const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? new Date(t).toISOString() : ''; };
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const boolOf = (...v) =&gt; { for (const x of v) if (typeof x === 'boolean') return x; return null; };
+  const numOf = (...v) =&gt; { for (const x of v) if (typeof x === 'number' &amp;&amp; Number.isFinite(x)) return x; return null; };
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function toCsv(headers, rows) {
+    return [headers.map(csvCell).join(','), ...rows.map((r) =&gt; headers.map((h) =&gt; csvCell(r[h])).join(','))].join('\r\n');
+  }
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+  function myHandle() {
+    if (CONFIG.username) return CONFIG.username.replace(/^@/, '');
+    const a = document.querySelector('[data-testid=&quot;AppTabBar_Profile_Link&quot;]');
+    const m = a &amp;&amp; (a.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]{1,15})$/);
+    return m ? m[1] : '';
+  }
+  async function waitFor(fn, timeout = 4000, step = 150) {
+    const end = Date.now() + timeout;
+    while (Date.now() &lt; end) {
+      const v = fn();
+      if (v) return v;
+      await sleep(step);
+    }
+    return null;
+  }
+  function pressEscape() {
+    const t = document.activeElement || document.body;
+    t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+  }
+
+  // ---------------------------------------------------------------- rules
+  const REGEXES = CONFIG.regexes.map((r) =&gt; { try { return new RegExp(String(r), 'iu'); } catch (e) { console.warn(TAG, 'Bad regex skipped:', r); return null; } }).filter(Boolean);
+  const WHITE = new Set(CONFIG.whitelist.map((h) =&gt; String(h).replace(/^@/, '').toLowerCase()));
+
+  /** Simple bot signals for one reply. Returns {score, signals}. */
+  function botSignals(r, now = Date.now()) {
+    const u = r.author;
+    const s = [];
+    if (u.defaultAvatar) s.push('default avatar');
+    if (/\d{6,}$/.test(u.handle)) s.push('handle ends in many digits');
+    const age = u.createdAt ? (now - Date.parse(u.createdAt)) / 86400000 : NaN;
+    if (age &lt; 30) s.push('account under 30 days');
+    if (!u.bio) s.push('no bio');
+    if (u.statuses !== null &amp;&amp; u.statuses &lt; 20) s.push('under 20 posts');
+    if (u.followers !== null &amp;&amp; u.followingCount !== null &amp;&amp; u.followers &lt; 10 &amp;&amp; u.followingCount &gt; 300) s.push('follows many, few followers');
+    const words = r.text.replace(/@\w+/g, '').replace(/https?:\/\/\S+/g, '').trim();
+    if (r.hasLink &amp;&amp; words.length &lt; 15) s.push('link with almost no text');
+    return { score: s.length, signals: s };
+  }
+
+  /** Reasons a reply matches, or null when it does not (or is protected). */
+  function evaluate(r, now = Date.now()) {
+    const u = r.author;
+    if (WHITE.has(u.handle.toLowerCase())) return null;
+    if (CONFIG.protectFollowed &amp;&amp; u.iFollow) return null;
+    if (CONFIG.protectVerified &amp;&amp; u.verified) return null;
+    const checks = [];
+    const text = r.text.toLowerCase();
+    if (CONFIG.keywords.length) {
+      const k = CONFIG.keywords.find((w) =&gt; text.includes(String(w).toLowerCase()));
+      checks.push(k ? `keyword &quot;${k}&quot;` : false);
+    }
+    if (REGEXES.length) {
+      const re = REGEXES.find((x) =&gt; x.test(r.text));
+      checks.push(re ? `regex ${re}` : false);
+    }
+    if (CONFIG.notFollowed) checks.push(u.iFollow === false ? 'not followed' : false);
+    if (CONFIG.maxAccountAgeDays &gt; 0) {
+      const age = u.createdAt ? (now - Date.parse(u.createdAt)) / 86400000 : NaN;
+      checks.push(age &lt; CONFIG.maxAccountAgeDays ? `account ${Math.floor(age)} days old` : false);
+    }
+    if (CONFIG.likelyBots) {
+      const b = botSignals(r, now);
+      checks.push(b.score &gt;= CONFIG.botMinScore ? `bot signals: ${b.signals.join(', ')}` : false);
+    }
+    if (!checks.length) return null;
+    const hits = checks.filter(Boolean);
+    if (CONFIG.matchMode === 'all' ? hits.length !== checks.length : hits.length === 0) return null;
+    return hits;
+  }
+
+  // ---------------------------------------------------------------- state
+  const state = {
+    running: false,
+    stop: false,
+    saw429: false,
+    lastOpAt: {},
+    me: '',
+    postId: '',
+    replies: new Map(),    // id -&gt; reply
+    candidates: new Map(), // id -&gt; row
+    actions: 0,
+  };
+
+  // ---------------------------------------------------------------- GraphQL tap
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  let tapped = false;
+
+  function installTap() {
+    if (tapped) return;
+    tapped = true;
+    window.fetch = async function xaFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = String((args[0] &amp;&amp; args[0].url) || args[0] || '');
+        const m = url.match(GQL);
+        if (m) {
+          if (res.status === 429) state.saw429 = true;
+          res.clone().json().then((p) =&gt; handlePayload(m[1], p)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break the page */ }
+      return res;
+    };
+    XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xaSend(...args) {
+      const m = this.__xaUrl &amp;&amp; this.__xaUrl.match(GQL);
+      if (m) {
+        this.addEventListener('load', () =&gt; {
+          if (this.status === 429) state.saw429 = true;
+          try { handlePayload(m[1], JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+  function removeTap() {
+    if (!tapped) return;
+    if (window.fetch.name === 'xaFetch') window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+    tapped = false;
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const n of node) collectTweetNodes(n, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const k of Object.keys(node)) collectTweetNodes(node[k], out);
+  }
+  function parseUser(res) {
+    const u = res &amp;&amp; (res.result || res);
+    if (!u || !u.rest_id) return null;
+    const L = u.legacy || {};
+    const C = u.core || {};
+    const rp = u.relationship_perspectives || {};
+    const rc = u.relationship_counts || {};
+    return {
+      id: String(u.rest_id),
+      handle: C.screen_name || L.screen_name || '',
+      name: C.name || L.name || '',
+      createdAt: toIso(C.created_at || L.created_at),
+      bio: (u.profile_bio &amp;&amp; u.profile_bio.description) || L.description || '',
+      defaultAvatar: !!L.default_profile_image || /default_profile_images/.test((u.avatar &amp;&amp; u.avatar.image_url) || L.profile_image_url_https || ''),
+      followers: numOf(L.followers_count, rc.followers),
+      followingCount: numOf(L.friends_count, rc.following),
+      statuses: numOf(L.statuses_count),
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || L.verified),
+      // X omits legacy.following / followed_by when false, so a full legacy object without them means false.
+      iFollow: boolOf(rp.following, L.following, Object.keys(L).length ? false : undefined),
+      followsMe: boolOf(rp.followed_by, L.followed_by, Object.keys(L).length ? false : undefined),
+    };
+  }
+  function parseTweet(raw) {
+    const L = raw.legacy || {};
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result &amp;&amp;
+      raw.note_tweet.note_tweet_results.result.text;
+    return {
+      id: String(raw.rest_id),
+      author: parseUser(raw.core &amp;&amp; raw.core.user_results),
+      text: note || L.full_text || '',
+      createdAt: toIso(L.created_at),
+      conversationId: L.conversation_id_str || '',
+      hasLink: ((L.entities &amp;&amp; L.entities.urls) || []).length &gt; 0,
+    };
+  }
+
+  function handlePayload(op, payload) {
+    state.lastOpAt[op] = Date.now();
+    if (!state.running || op !== 'TweetDetail') return;
+    const nodes = [];
+    try { collectTweetNodes(payload, nodes); } catch (e) { return; }
+    for (const raw of nodes) {
+      try { consider(parseTweet(raw)); } catch (e) { /* skip malformed node */ }
+    }
+  }
+
+  function consider(r) {
+    if (!r.author || r.conversationId !== state.postId || r.id === state.postId) return;
+    if (r.author.handle.toLowerCase() === state.me.toLowerCase()) return;
+    if (state.replies.has(r.id) || state.replies.size &gt;= CONFIG.maxReplies) return;
+    state.replies.set(r.id, r);
+    const reasons = evaluate(r);
+    if (reasons) {
+      const row = {
+        id: r.id,
+        url: `https://x.com/${r.author.handle}/status/${r.id}`,
+        handle: r.author.handle,
+        name: r.author.name,
+        accountCreated: r.author.createdAt,
+        reasons: reasons.join('; '),
+        text: r.text.replace(/\s+/g, ' ').slice(0, 200),
+        status: 'pending',
+      };
+      state.candidates.set(r.id, row);
+      ui.addRow(row);
+    }
+    ui.counts();
+  }
+
+  // ---------------------------------------------------------------- navigation
+  function goTo(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+  async function waitForOp(ops, since, timeout) {
+    const end = Date.now() + timeout;
+    while (Date.now() &lt; end &amp;&amp; !state.stop) {
+      if (ops.some((op) =&gt; (state.lastOpAt[op] || 0) &gt; since)) return true;
+      await sleep(250);
+    }
+    return false;
+  }
+  function rateLimited() {
+    if (state.saw429) return true;
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;], [role=&quot;alert&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later|too many requests/i.test(toast.textContent || '')) return true;
+    const col = document.querySelector('[data-testid=&quot;primaryColumn&quot;]');
+    return !!col &amp;&amp; [...col.querySelectorAll('button, [role=&quot;button&quot;]')].some((b) =&gt; /^\s*retry\s*$/i.test(b.textContent || ''));
+  }
+  /** &quot;Show more replies&quot;, &quot;Show probable spam&quot;, &quot;Show additional replies&quot;: expand, never act. */
+  function expandSections() {
+    const col = document.querySelector('[data-testid=&quot;primaryColumn&quot;]');
+    if (!col) return 0;
+    let n = 0;
+    for (const b of col.querySelectorAll('button, [role=&quot;button&quot;]')) {
+      const t = (b.textContent || '').trim();
+      if (/^show (more|additional) replies|^show probable spam|^show replies$/i.test(t) &amp;&amp; !b.dataset.xaExpanded) {
+        b.dataset.xaExpanded = '1';
+        b.click();
+        n++;
+      }
+    }
+    return n;
+  }
+
+  async function collect() {
+    const path = `/${state.me}/status/${state.postId}`;
+    goTo(`/${state.me}`);
+    await sleep(1500);
+    const t0 = Date.now();
+    goTo(path);
+    await waitForOp(['TweetDetail'], t0, 10000);
+    await sleep(1000);
+    let empty = 0;
+    while (!state.stop &amp;&amp; empty &lt; 4 &amp;&amp; state.replies.size &lt; CONFIG.maxReplies) {
+      if (rateLimited()) return false;
+      const before = state.replies.size;
+      const since = Date.now();
+      const expanded = expandSections();
+      window.scrollTo(0, document.body.scrollHeight);
+      await waitForOp(['TweetDetail'], since, expanded ? 8000 : 5000);
+      await sleep(jitter(1200, 2500));
+      empty = state.replies.size === before ? empty + 1 : 0;
+      ui.status(`Reading replies... ${state.replies.size} read, ${state.candidates.size} match`);
+    }
+    return !rateLimited();
+  }
+
+  // ---------------------------------------------------------------- action
+  function replyArticle(id) {
+    return [...document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')].find((a) =&gt; a.querySelector(`a[href$=&quot;/status/${id}&quot;] time`));
+  }
+  async function findOnPage(id) {
+    let art = replyArticle(id);
+    if (art) return art;
+    window.scrollTo(0, 0);
+    await sleep(800);
+    let lastY = -1;
+    for (let i = 0; i &lt; 60 &amp;&amp; !state.stop; i++) {
+      art = replyArticle(id);
+      if (art) return art;
+      expandSections();
+      window.scrollBy(0, Math.round(window.innerHeight * 0.8));
+      await sleep(jitter(500, 900));
+      if (window.scrollY === lastY) break;
+      lastY = window.scrollY;
+    }
+    return replyArticle(id);
+  }
+
+  async function hideOne(row) {
+    const art = await findOnPage(row.id);
+    if (!art) return 'reply not found on page';
+    art.scrollIntoView({ block: 'center' });
+    await sleep(jitter(300, 600));
+    const caret = art.querySelector('[data-testid=&quot;caret&quot;]');
+    if (!caret) return 'no menu button';
+    caret.click();
+    const item = await waitFor(() =&gt; [...document.querySelectorAll('[role=&quot;menuitem&quot;]')].find((m) =&gt; /^\s*hide reply/i.test(m.textContent || '')), 3000);
+    if (!item) {
+      const unhide = [...document.querySelectorAll('[role=&quot;menuitem&quot;]')].some((m) =&gt; /unhide reply/i.test(m.textContent || ''));
+      pressEscape();
+      return unhide ? 'already hidden' : 'menu has no &quot;Hide reply&quot;';
+    }
+    item.click();
+    await sleep(jitter(600, 1000));
+    const confirmBtn = document.querySelector('[data-testid=&quot;confirmationSheetConfirm&quot;]');
+    if (confirmBtn) { confirmBtn.click(); await sleep(jitter(400, 800)); }
+    // First hide on an account: X explains hidden replies in a sheet with one button.
+    const info = [...document.querySelectorAll('[role=&quot;dialog&quot;] [role=&quot;button&quot;], [role=&quot;dialog&quot;] button')].find((b) =&gt; /^(got it|ok|okay)$/i.test((b.textContent || '').trim()));
+    if (info) { info.click(); await sleep(400); }
+    if (rateLimited()) return 'rate limited';
+    return 'hidden';
+  }
+
+  // ---------------------------------------------------------------- run
+  async function start() {
+    if (state.running) return;
+    state.me = myHandle();
+    const m = location.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/);
+    if (!HANDLE_RE.test(state.me)) { ui.status('Could not find your handle. Set CONFIG.username and paste again.'); return; }
+    if (!m) { ui.status('Open one of your own posts (x.com/you/status/ID) first.'); return; }
+    if (m[1].toLowerCase() !== state.me.toLowerCase()) { ui.status(`This post is by @${m[1]}. You can only hide replies on your own posts.`); return; }
+    state.postId = m[2];
+    state.running = true;
+    state.stop = false;
+    state.saw429 = false;
+    api.running = true;
+    installTap();
+    console.log(TAG, `${CONFIG.dryRun ? 'DRY RUN' : 'LIVE'} on post ${state.postId}`);
+
+    const ok = await collect();
+    if (!ok) { finish('Rate limited while reading replies. Stopped.'); return; }
+    const list = [...state.candidates.values()];
+    if (CONFIG.dryRun) {
+      list.forEach((r) =&gt; { r.status = 'would hide'; });
+      ui.rerender();
+      finish(`Dry run: ${list.length} of ${state.replies.size} replies would be hidden (cap per real run: ${CONFIG.maxActions}).`);
+      return;
+    }
+    for (const row of list) {
+      if (state.stop || state.actions &gt;= CONFIG.maxActions) break;
+      if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+      ui.status(`Hiding ${state.actions + 1} of ${Math.min(list.length, CONFIG.maxActions)}...`);
+      let result;
+      try { result = await hideOne(row); } catch (e) { result = 'error: ' + e.message; }
+      row.status = result;
+      row.at = new Date().toISOString();
+      if (result === 'hidden') state.actions++;
+      ui.rerender();
+      console.log(TAG, result, '@' + row.handle, row.url);
+      if (result === 'rate limited') { finish('Rate limit seen. Stopped; try again later.'); return; }
+      await sleep(jitter(CONFIG.minDelay, CONFIG.maxDelay));
+    }
+    finish(`Done. Hid ${state.actions} replies.`);
+  }
+
+  function finish(msg) {
+    state.running = false;
+    api.running = false;
+    removeTap();
+    ui.status(msg);
+    console.log(TAG, msg);
+  }
+  function stop() { state.stop = true; ui.status('Stopping after the current step...'); }
+
+  function data() {
+    return { me: state.me, postId: state.postId, dryRun: CONFIG.dryRun, repliesRead: state.replies.size, replies: [...state.candidates.values()], generatedAt: new Date().toISOString() };
+  }
+  function exportData(fmt = 'json') {
+    if (fmt === 'csv') download(toCsv(['handle', 'name', 'url', 'reasons', 'status', 'at', 'accountCreated', 'text', 'id'], [...state.candidates.values()]), 'csv', 'text/csv');
+    else download(JSON.stringify(data(), null, 2), 'json', 'application/json');
+  }
+
+  // ---------------------------------------------------------------- panel (Shadow DOM, textContent only)
+  const ui = (() =&gt; {
+    const host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    host.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;';
+    const root = host.attachShadow({ mode: 'open' });
+    const css = document.createElement('style');
+    css.textContent = `
+      .box{width:380px;max-height:70vh;display:flex;flex-direction:column;background:#0f1419;color:#e7e9ea;
+        font:13px/1.4 system-ui,sans-serif;border:1px solid #2f3336;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+      .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #2f3336;cursor:move}
+      .hd b{font-size:14px}
+      .x{background:none;border:0;color:#71767b;font-size:16px;cursor:pointer}
+      .mode{margin:8px 12px 0;padding:4px 8px;border-radius:6px;font-weight:700;text-align:center}
+      .dry{background:#003a1f;color:#00ba7c}.live{background:#3a0008;color:#f4212e}
+      .st{padding:8px 12px;color:#71767b}
+      .ct{padding:0 12px 8px}
+      .bt{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+      button.b{background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+      button.s{background:#2f3336}
+      .ls{overflow:auto;border-top:1px solid #2f3336}
+      .row{padding:8px 12px;border-bottom:1px solid #16181c}
+      .row a{color:#1d9bf0;text-decoration:none}
+      .mt{color:#71767b;font-size:12px}
+      .rs{color:#ffd400;font-size:12px}
+      .tx{white-space:pre-wrap;word-break:break-word}`;
+    const box = document.createElement('div');
+    box.className = 'box';
+    const hd = document.createElement('div');
+    hd.className = 'hd';
+    const title = document.createElement('b');
+    title.textContent = '🙈 Hide Replies in Bulk';
+    const close = document.createElement('button');
+    close.className = 'x';
+    close.textContent = '✕';
+    hd.append(title, close);
+    const mode = document.createElement('div');
+    mode.className = 'mode ' + (CONFIG.dryRun ? 'dry' : 'live');
+    mode.textContent = CONFIG.dryRun ? 'DRY RUN: nothing will be hidden' : `LIVE: will hide up to ${CONFIG.maxActions} replies`;
+    const st = document.createElement('div');
+    st.className = 'st';
+    st.textContent = 'Ready. Click Start on one of your posts.';
+    const ct = document.createElement('div');
+    ct.className = 'ct';
+    const bt = document.createElement('div');
+    bt.className = 'bt';
+    const mk = (label, fn, cls = 'b') =&gt; { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.addEventListener('click', fn); bt.appendChild(b); };
+    mk('Start', () =&gt; start());
+    mk('Stop', () =&gt; stop(), 'b s');
+    mk('Export CSV', () =&gt; exportData('csv'), 'b s');
+    mk('Export JSON', () =&gt; exportData('json'), 'b s');
+    const ls = document.createElement('div');
+    ls.className = 'ls';
+    box.append(hd, mode, st, ct, bt, ls);
+    root.append(css, box);
+    document.body.appendChild(host);
+
+    close.addEventListener('click', () =&gt; { stop(); host.remove(); });
+    let drag = null;
+    hd.addEventListener('mousedown', (e) =&gt; { drag = { x: e.clientX - host.offsetLeft, y: e.clientY - host.offsetTop }; });
+    window.addEventListener('mousemove', (e) =&gt; { if (drag) { host.style.left = (e.clientX - drag.x) + 'px'; host.style.top = (e.clientY - drag.y) + 'px'; host.style.right = 'auto'; } });
+    window.addEventListener('mouseup', () =&gt; { drag = null; });
+
+    function rowEl(r) {
+      const d = document.createElement('div');
+      d.className = 'row';
+      const meta = document.createElement('div');
+      meta.className = 'mt';
+      meta.textContent = `@${r.handle} · ${r.status}`;
+      const rs = document.createElement('div');
+      rs.className = 'rs';
+      rs.textContent = r.reasons;
+      const tx = document.createElement('div');
+      tx.className = 'tx';
+      tx.textContent = r.text.slice(0, 140) || '(no text)';
+      const a = document.createElement('a');
+      a.href = r.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Open reply';
+      d.append(meta, rs, tx, a);
+      return d;
+    }
+    return {
+      status(s) { st.textContent = s; },
+      counts() { ct.textContent = `Replies read: ${state.replies.size} · Match: ${state.candidates.size} · Hidden: ${state.actions}`; },
+      addRow(r) { if (ls.childElementCount &lt; 300) ls.append(rowEl(r)); },
+      rerender() { ls.textContent = ''; [...state.candidates.values()].slice(0, 300).forEach((r) =&gt; ls.append(rowEl(r))); this.counts(); },
+    };
+  })();
+
+  const api = { running: false, start, stop, data, export: exportData, _evaluate: evaluate, _botSignals: botSignals };
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = api;
+  console.log(TAG, `Loaded (${CONFIG.dryRun ? 'dry run' : 'LIVE'}). Click Start in the panel, or run window.XActions.hideRepliesBulk.start().`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🛡️ Safety &amp; Privacy</h3>
+        <a href="/scripts/alt-text-audit">🛡️ Alt Text Audit</a>
+<a href="/scripts/blacklist">🚫 Blacklist Manager</a>
+<a href="/scripts/block-bots">🤖 Block Bot Accounts</a>
+<a href="/scripts/block-by-keywords">🚫 Block By Keywords</a>
+<a href="/scripts/block-by-ratio">🚫 Block By Ratio</a>
+<a href="/scripts/block-list-transfer">🧱 Block List Transfer</a>
+<a href="/scripts/bulk-who-can-reply">🛡️ Bulk Who Can Reply</a>
+<a href="/scripts/dm-requests-cleaner">🛡️ DM Requests Cleaner</a>
+<a href="/scripts/filter-manager">🔍 Filter Manager</a>
+<a href="/scripts/id-verification">🪪 ID Verification management</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

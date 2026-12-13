@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed Diet — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, feed, diet, feed control">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Feed Diet — XActions">
+  <meta property="og:description" content="See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV…">
+  <meta property="og:url" content="https://xactions.app/scripts/feed-diet">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Feed Diet — XActions">
+  <meta name="twitter:description" content="See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/feed-diet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Feed Diet — Free X/Twitter Script | XActions",
+    "description": "See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV…",
+    "url": "https://xactions.app/scripts/feed-diet",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Feed Control",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, feed, diet, feed control"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Feed Control", "item": "https://xactions.app/scripts#feed-control" },
+      { "@type": "ListItem", "position": 4, "name": "Feed Diet", "item": "https://xactions.app/scripts/feed-diet" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎛️ Feed Diet</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#feed-control">Feed Control</a> › Feed Diet
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Feed Control</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>434 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV or JSON.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>credit</code></td><td><code>'author'</code></td><td>'author' | 'reposter'</td></tr>
+<tr><td><code>minVisible</code></td><td><code>0.5</code></td><td>visible share needed to count time</td></tr>
+<tr><td><code>topN</code></td><td><code>12</code></td><td>leaderboard rows</td></tr>
+<tr><td><code>maxAccounts</code></td><td><code>2000</code></td><td>stored accounts cap</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>counting on or off</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    credit: 'author',     // 'author' | 'reposter'
+    minVisible: 0.5,      // visible share needed to count time
+    topN: 12,             // leaderboard rows
+    maxAccounts: 2000,    // stored accounts cap
+    enabled: true,        // counting on or off
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🥗 Feed Diet
+ * ============================================================
+ *
+ * @name        feedDiet.js
+ * @description See which accounts take up your X timelines: posts shown and seconds on screen per account,
+ *              as a live leaderboard with each account's share, exportable as CSV or JSON.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any timeline: home, lists, search, profiles)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Scroll as usual. A post counts as on screen while at least half of it is
+ *    visible (or it fills half the window) and the tab is in front.
+ * 5. The leaderboard (bottom right) sorts by time or by posts. &quot;CSV&quot;/&quot;JSON&quot; download it.
+ *
+ * Console:
+ *   XActions.feedDiet.leaderboard()     rows sorted by screen time
+ *   XActions.feedDiet.export('csv')     or export('json')
+ *   XActions.feedDiet.off() / on()      pause or resume counting
+ *   XActions.feedDiet.clear()           start over
+ *   XActions.feedDiet.destroy()
+ *
+ * Totals add up across page loads in this browser until you clear them. Only
+ * the tab you pasted it into is measured. Read-only: nothing is clicked.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * credit       &quot;author&quot; counts a repost for the original author, &quot;reposter&quot; for whoever reposted it
+ * minVisible   share of a post that must be visible to count as on screen (0.1 to 1)
+ * topN         rows on the leaderboard
+ * maxAccounts  accounts kept; the least-seen are dropped past this
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    credit: 'author',     // 'author' | 'reposter'
+    minVisible: 0.5,      // visible share needed to count time
+    topN: 12,             // leaderboard rows
+    maxAccounts: 2000,    // stored accounts cap
+    enabled: true,        // counting on or off
+  };
+
+  const W = window;
+  const ID = 'feedDiet';
+  const NS = 'xactions.' + ID + '.';
+  const TAG = '🥗 [feedDiet]';
+  const ATTR = 'data-xa-feeddiet';
+
+  W.XActions = W.XActions || {};
+  if (W.XActions[ID] &amp;&amp; typeof W.XActions[ID].destroy === 'function') {
+    try { W.XActions[ID].destroy(); } catch (e) { /* old copy already gone */ }
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(TAG, 'Could not save to localStorage:', e &amp;&amp; e.name);
+      return false;
+    }
+  }
+  function loadSettings() {
+    const out = JSON.parse(JSON.stringify(CONFIG));
+    const saved = lsGet('settings', null);
+    if (saved &amp;&amp; saved.values &amp;&amp; saved.base) {
+      for (const k of Object.keys(out)) {
+        if (Object.prototype.hasOwnProperty.call(saved.values, k) &amp;&amp;
+          JSON.stringify(saved.base[k]) === JSON.stringify(CONFIG[k])) out[k] = saved.values[k];
+      }
+    }
+    return out;
+  }
+  const S = loadSettings();
+  function saveSettings() { lsSet('settings', { base: CONFIG, values: S }); }
+
+  // accounts: handle(lowercase) -&gt; { handle, name, posts, ms, reposts, firstSeen, lastSeen }
+  let store = lsGet('data', null);
+  if (!store || typeof store !== 'object' || !store.accounts) store = { since: new Date().toISOString(), accounts: {}, totalMs: 0, totalPosts: 0 };
+  let seenIds = new Set(lsGet('seenIds', []));
+  let dirty = false;
+  function persist() {
+    if (!dirty) return;
+    dirty = false;
+    const keys = Object.keys(store.accounts);
+    const cap = Math.max(50, Number(S.maxAccounts) || 2000);
+    if (keys.length &gt; cap) {
+      keys.sort((a, b) =&gt; store.accounts[a].ms - store.accounts[b].ms);
+      for (const k of keys.slice(0, keys.length - cap)) delete store.accounts[k];
+    }
+    if (seenIds.size &gt; 20000) seenIds = new Set([...seenIds].slice(-10000));
+    lsSet('data', store);
+    lsSet('seenIds', [...seenIds]);
+  }
+
+  // ---------------------------------------------------------------- reading posts
+  function tweetIdOf(article) {
+    for (const a of article.querySelectorAll('a[href*=&quot;/status/&quot;]')) {
+      if (!a.querySelector('time')) continue;
+      const m = (a.getAttribute('href') || '').match(/\/status\/(\d+)/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  function authorOf(article) {
+    const un = article.querySelector('[data-testid=&quot;User-Name&quot;]');
+    if (!un) return null;
+    let handle = '';
+    for (const a of un.querySelectorAll('a[href^=&quot;/&quot;]')) {
+      const href = a.getAttribute('href') || '';
+      if (/^\/[A-Za-z0-9_]{1,15}$/.test(href)) { handle = href.slice(1); break; }
+    }
+    const nameEl = un.querySelector('a span');
+    return handle ? { handle, name: nameEl ? (nameEl.textContent || '').trim() : '' } : null;
+  }
+  function reposterOf(article) {
+    const ctx = article.querySelector('[data-testid=&quot;socialContext&quot;]');
+    if (!ctx) return null;
+    const a = ctx.closest('a[href^=&quot;/&quot;]') || ctx.querySelector('a[href^=&quot;/&quot;]') ||
+      (ctx.parentElement &amp;&amp; ctx.parentElement.querySelector('a[href^=&quot;/&quot;]'));
+    const href = a ? a.getAttribute('href') || '' : '';
+    if (!/^\/[A-Za-z0-9_]{1,15}$/.test(href)) return null;
+    return { handle: href.slice(1), name: (ctx.textContent || '').replace(/\s*(?:reposted|retweeted).*$/i, '').trim() };
+  }
+  function creditFor(article) {
+    const author = authorOf(article);
+    const reposter = reposterOf(article);
+    if (S.credit === 'reposter' &amp;&amp; reposter) return { who: reposter, isRepost: true };
+    return author ? { who: author, isRepost: !!reposter } : null;
+  }
+  function account(who) {
+    const key = who.handle.toLowerCase();
+    let a = store.accounts[key];
+    if (!a) {
+      a = { handle: who.handle, name: who.name || '', posts: 0, ms: 0, reposts: 0, firstSeen: new Date().toISOString(), lastSeen: '' };
+      store.accounts[key] = a;
+    }
+    if (who.name &amp;&amp; !a.name) a.name = who.name;
+    return a;
+  }
+
+  // ---------------------------------------------------------------- visibility
+  const visible = new Map(); // article -&gt; { key, id }
+  const meta = new WeakMap(); // article -&gt; { id, credit }
+  let io = null;
+  function ioCallback(entries) {
+    const vh = innerHeight || 800;
+    const need = Math.min(1, Math.max(0.1, Number(S.minVisible) || 0.5));
+    for (const e of entries) {
+      const el = e.target;
+      const m = meta.get(el);
+      if (!m) continue;
+      const on = e.isIntersecting &amp;&amp; (e.intersectionRatio &gt;= need || e.intersectionRect.height &gt;= vh * need);
+      if (on) visible.set(el, m);
+      else visible.delete(el);
+    }
+  }
+  function track(article) {
+    const id = tweetIdOf(article);
+    if (!id || article.getAttribute(ATTR) === id) return;
+    const credit = creditFor(article);
+    if (!credit) return;
+    article.setAttribute(ATTR, id);
+    meta.set(article, { id, credit });
+    if (!seenIds.has(id)) {
+      seenIds.add(id);
+      const a = account(credit.who);
+      a.posts++;
+      if (credit.isRepost) a.reposts++;
+      a.lastSeen = new Date().toISOString();
+      store.totalPosts++;
+      dirty = true;
+    }
+    io.observe(article);
+  }
+  function scan() {
+    if (!S.enabled) return;
+    for (const article of document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')) {
+      try { track(article); } catch (e) { /* skip odd posts */ }
+    }
+  }
+
+  let lastTick = Date.now();
+  let ticks = 0;
+  function tick() {
+    const now = Date.now();
+    const dt = Math.min(2000, now - lastTick);
+    lastTick = now;
+    if (!S.enabled) return;
+    if (document.visibilityState === 'visible' &amp;&amp; visible.size) {
+      for (const [el, m] of visible) {
+        if (!el.isConnected) { visible.delete(el); if (io) io.unobserve(el); continue; }
+        const a = account(m.credit.who);
+        a.ms += dt;
+        store.totalMs += dt;
+      }
+      dirty = true;
+    }
+    if (++ticks % 5 === 0) persist();
+    if (ticks % 2 === 0) render();
+  }
+
+  // ---------------------------------------------------------------- results
+  let sortBy = 'ms';
+  function leaderboard() {
+    const rows = Object.values(store.accounts).map((a) =&gt; ({
+      handle: a.handle,
+      name: a.name,
+      posts: a.posts,
+      reposts: a.reposts,
+      seconds: Math.round(a.ms / 1000),
+      postShare: store.totalPosts ? Math.round((a.posts / store.totalPosts) * 1000) / 10 : 0,
+      timeShare: store.totalMs ? Math.round((a.ms / store.totalMs) * 1000) / 10 : 0,
+      firstSeen: a.firstSeen,
+      lastSeen: a.lastSeen,
+    }));
+    rows.sort((x, y) =&gt; (sortBy === 'posts' ? y.posts - x.posts || y.seconds - x.seconds : y.seconds - x.seconds || y.posts - x.posts));
+    return rows;
+  }
+  function fmt(sec) {
+    const s = Math.round(sec);
+    if (s &lt; 60) return s + 's';
+    const m = Math.floor(s / 60);
+    if (m &lt; 60) return m + 'm ' + String(s % 60).padStart(2, '0') + 's';
+    return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+  }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function download(text, ext, mime) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+  }
+  const COLS = ['handle', 'name', 'posts', 'reposts', 'seconds', 'postShare', 'timeShare', 'firstSeen', 'lastSeen'];
+  function exportAs(format) {
+    persist();
+    const rows = leaderboard();
+    if (format === 'csv') {
+      download([COLS.map(csvCell).join(','), ...rows.map((r) =&gt; COLS.map((k) =&gt; csvCell(r[k])).join(','))].join('\r\n'), 'csv', 'text/csv;charset=utf-8');
+    } else {
+      download(JSON.stringify({ exportedAt: new Date().toISOString(), since: store.since, credit: S.credit, totalPosts: store.totalPosts, totalSeconds: Math.round(store.totalMs / 1000), accounts: rows }, null, 2), 'json', 'application/json');
+    }
+  }
+
+  // ---------------------------------------------------------------- panel
+  function h(tag, props, kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of [].concat(kids == null ? [] : kids)) if (kid != null) el.append(kid);
+    return el;
+  }
+  const CSS = `
+    :host { all: initial; }
+    .box { position: fixed; z-index: 2147483000; width: 290px; background: #15202b; color: #e7e9ea; border: 1px solid #38444d;
+      border-radius: 12px; font: 12px/1.4 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+    .head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; cursor: move; border-bottom: 1px solid #38444d; user-select: none; }
+    .head b { flex: 1; font-size: 13px; }
+    .head button { background: none; border: 0; color: #8b98a5; cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .body { padding: 8px 10px; }
+    .collapsed .body { display: none; }
+    .muted { color: #8b98a5; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; color: #8b98a5; font-weight: 500; cursor: pointer; }
+    td, th { padding: 2px 2px; white-space: nowrap; }
+    td.h { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    td.n, th.n { text-align: right; }
+    .share { display: inline-block; height: 4px; background: #1d9bf0; border-radius: 2px; vertical-align: middle; }
+    a { color: #e7e9ea; text-decoration: none; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    .row button, .row select { flex: 1; background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
+    .row .alt { background: #38444d; }
+  `;
+  const ui = {};
+  function buildPanel() {
+    const host = h('div', { id: 'xactions-' + ID });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: CSS }));
+    const pos = lsGet('panelPos', { right: 12, bottom: 12 });
+    const box = h('div', { class: 'box', style: `right:${Number(pos.right) || 12}px;bottom:${Number(pos.bottom) || 12}px;` });
+    if (lsGet('collapsed', false)) box.classList.add('collapsed');
+    const master = h('input', { type: 'checkbox', title: 'Counting' });
+    master.addEventListener('change', () =&gt; (master.checked ? api.on() : api.off()));
+    ui.master = master;
+    const head = h('div', { class: 'head' }, [
+      master, h('b', { text: '🥗 Feed Diet' }),
+      h('button', { title: 'Collapse', text: '▾', onclick: () =&gt; { box.classList.toggle('collapsed'); lsSet('collapsed', box.classList.contains('collapsed')); } }),
+      h('button', { title: 'Close (totals are kept)', text: '✕', onclick: () =&gt; api.destroy() }),
+    ]);
+    const credit = h('select', { class: 'alt', title: 'Who gets credit for a repost' }, [
+      h('option', { value: 'author', text: 'Repost: author' }),
+      h('option', { value: 'reposter', text: 'Repost: reposter' }),
+    ]);
+    credit.value = S.credit === 'reposter' ? 'reposter' : 'author';
+    credit.addEventListener('change', () =&gt; { S.credit = credit.value; saveSettings(); console.log(TAG, 'Reposts now credit the ' + S.credit + ' (applies to posts from now on).'); });
+    ui.sum = h('div', { class: 'muted' });
+    ui.table = h('table');
+    const body = h('div', { class: 'body' }, [
+      ui.sum, ui.table,
+      h('div', { class: 'row' }, [
+        h('button', { text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+        h('button', { text: 'JSON', onclick: () =&gt; exportAs('json') }),
+        h('button', { class: 'alt', text: 'Clear', onclick: () =&gt; { if (confirm('Clear all Feed Diet totals?')) api.clear(); } }),
+      ]),
+      h('div', { class: 'row' }, credit),
+    ]);
+    box.append(head, body);
+    root.append(box);
+    head.addEventListener('pointerdown', (e) =&gt; {
+      if (e.target.closest('button, input')) return;
+      const sx = e.clientX; const sy = e.clientY;
+      const r = box.getBoundingClientRect();
+      const move = (ev) =&gt; {
+        box.style.right = Math.max(0, innerWidth - r.right - (ev.clientX - sx)) + 'px';
+        box.style.bottom = Math.max(0, innerHeight - r.bottom - (ev.clientY - sy)) + 'px';
+      };
+      const up = () =&gt; {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        lsSet('panelPos', { right: parseInt(box.style.right, 10), bottom: parseInt(box.style.bottom, 10) });
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    });
+    ui.host = host;
+    document.body.appendChild(host);
+    render();
+  }
+  function render() {
+    if (!ui.table) return;
+    ui.master.checked = !!S.enabled;
+    const rows = leaderboard();
+    ui.sum.textContent = `${rows.length} accounts, ${store.totalPosts} posts, ${fmt(store.totalMs / 1000)} on screen since ${String(store.since).slice(0, 10)}.${S.enabled ? '' : ' Paused.'}`;
+    const sortHead = (label, key, cls) =&gt; h('th', { class: cls || '', title: 'Sort', text: label + (sortBy === key ? ' ▾' : ''), onclick: () =&gt; { sortBy = key; render(); } });
+    const max = rows.length ? Math.max(...rows.map((r) =&gt; (sortBy === 'posts' ? r.postShare : r.timeShare)), 1) : 1;
+    ui.table.replaceChildren(h('tr', {}, [h('th', { text: 'Account' }), sortHead('Posts', 'posts', 'n'), sortHead('Time', 'ms', 'n'), h('th', { class: 'n', text: 'Share' })]));
+    for (const r of rows.slice(0, Math.max(1, Number(S.topN) || 12))) {
+      const share = sortBy === 'posts' ? r.postShare : r.timeShare;
+      ui.table.append(h('tr', { title: r.name || '' }, [
+        h('td', { class: 'h' }, h('a', { href: 'https://x.com/' + encodeURIComponent(r.handle), target: '_blank', rel: 'noopener', text: '@' + r.handle })),
+        h('td', { class: 'n', text: String(r.posts) }),
+        h('td', { class: 'n', text: fmt(r.seconds) }),
+        h('td', { class: 'n' }, [h('span', { class: 'share', style: `width:${Math.round((share / max) * 30)}px` }), ' ' + share + '%']),
+      ]));
+    }
+  }
+
+  // ---------------------------------------------------------------- lifecycle
+  let timer = 0;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(() =&gt; { timer = 0; scan(); }, 150);
+  }
+  let observer = null;
+  let interval = 0;
+  function onVisibility() { lastTick = Date.now(); persist(); }
+
+  const api = {
+    on() { S.enabled = true; saveSettings(); lastTick = Date.now(); scan(); render(); console.log(TAG, 'Counting.'); },
+    off() { S.enabled = false; saveSettings(); persist(); render(); console.log(TAG, 'Paused.'); },
+    start() { api.on(); },
+    stop() { api.off(); },
+    settings(patch) {
+      if (patch &amp;&amp; typeof patch === 'object') {
+        for (const k of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(CONFIG, k)) S[k] = patch[k];
+        saveSettings(); render();
+      }
+      return JSON.parse(JSON.stringify(S));
+    },
+    leaderboard,
+    data() { persist(); return { since: store.since, totalPosts: store.totalPosts, totalSeconds: Math.round(store.totalMs / 1000), accounts: leaderboard() }; },
+    export(format) { exportAs(format === 'csv' ? 'csv' : 'json'); },
+    clear() {
+      store = { since: new Date().toISOString(), accounts: {}, totalMs: 0, totalPosts: 0 };
+      seenIds = new Set();
+      visible.clear();
+      for (const el of document.querySelectorAll('[' + ATTR + ']')) el.removeAttribute(ATTR);
+      dirty = true; persist(); scan(); render();
+    },
+    destroy() {
+      if (observer) observer.disconnect();
+      if (io) io.disconnect();
+      observer = null; io = null;
+      clearInterval(interval);
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      dirty = true; persist();
+      for (const el of document.querySelectorAll('[' + ATTR + ']')) el.removeAttribute(ATTR);
+      if (ui.host) ui.host.remove();
+      if (W.XActions[ID] === api) delete W.XActions[ID];
+      console.log(TAG, 'Removed. Totals are kept in localStorage.');
+    },
+  };
+  W.XActions[ID] = api;
+
+  io = new IntersectionObserver(ioCallback, { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+  observer = new MutationObserver(schedule);
+  observer.observe(document.body, { childList: true, subtree: true });
+  interval = setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', onVisibility);
+  buildPanel();
+  scan();
+  console.log(TAG, 'Measuring. Leaderboard bottom right, or XActions.feedDiet.leaderboard().');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎛️ Feed Control</h3>
+        <a href="/scripts/ad-collector">🎛️ Ad Collector</a>
+<a href="/scripts/always-following-tab">🎛️ Always Following Tab</a>
+<a href="/scripts/auto-expand">🎛️ Auto Expand</a>
+<a href="/scripts/demetricator">🎛️ Demetricator</a>
+<a href="/scripts/doomscroll-meter">🎛️ Doomscroll Meter</a>
+<a href="/scripts/feed-filter">🎛️ Feed Filter</a>
+<a href="/scripts/for-you-audit">🎛️ For You Audit</a>
+<a href="/scripts/promoted-hider">🎛️ Promoted Hider</a>
+<a href="/scripts/x-time-limit">🎛️ X Time Limit</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Mix — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, language, mix, research &amp; analysis">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Language Mix — XActions">
+  <meta property="og:description" content="Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.">
+  <meta property="og:url" content="https://xactions.app/scripts/language-mix">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Language Mix — XActions">
+  <meta name="twitter:description" content="Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/language-mix">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Language Mix — Free X/Twitter Script | XActions",
+    "description": "Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.",
+    "url": "https://xactions.app/scripts/language-mix",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Research & Analysis",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, language, mix, research & analysis"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Research & Analysis", "item": "https://xactions.app/scripts#research-analysis" },
+      { "@type": "ListItem", "position": 4, "name": "Language Mix", "item": "https://xactions.app/scripts/language-mix" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🔬 Language Mix</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#research-analysis">Research &amp; Analysis</a> › Language Mix
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Research &amp; Analysis</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>897 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>target</code></td><td><code>''</code></td><td>@handle or search query; empty = current page</td></tr>
+<tr><td><code>maxPosts</code></td><td><code>2000</code></td><td>stop after this many posts</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>false</code></td><td>count replies</td></tr>
+<tr><td><code>includeRetweets</code></td><td><code>false</code></td><td>count reposts (uses the reposted post)</td></tr>
+<tr><td><code>onlyAuthor</code></td><td><code>true</code></td><td>on a profile, drop posts by other accounts</td></tr>
+<tr><td><code>examplesPerLang</code></td><td><code>3</code></td><td>example posts kept per language</td></tr>
+<tr><td><code>scrollDelay</code></td><td><code>1600</code></td><td>ms after each scroll (plus jitter)</td></tr>
+<tr><td><code>stallScrolls</code></td><td><code>4</code></td><td>scrolls with nothing new = end</td></tr>
+<tr><td><code>navTimeoutMs</code></td><td><code>15000</code></td><td>wait for the first response</td></tr>
+<tr><td><code>backoffBaseMs</code></td><td><code>60000</code></td><td>first wait after a rate limit</td></tr>
+<tr><td><code>backoffMaxMs</code></td><td><code>900000</code></td><td>longest wait after a rate limit</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    target: '',             // @handle or search query; empty = current page
+    maxPosts: 2000,         // stop after this many posts
+    includeReplies: false,  // count replies
+    includeRetweets: false, // count reposts (uses the reposted post)
+    onlyAuthor: true,       // on a profile, drop posts by other accounts
+    examplesPerLang: 3,     // example posts kept per language
+    scrollDelay: 1600,      // ms after each scroll (plus jitter)
+    stallScrolls: 4,        // scrolls with nothing new = end
+    navTimeoutMs: 15000,    // wait for the first response
+    backoffBaseMs: 60000,   // first wait after a rate limit
+    backoffMaxMs: 900000,   // longest wait after a rate limit
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🌐 Language Mix
+ * ============================================================
+ *
+ * @name        languageMix.js
+ * @description Show the share of each language X detected in a timeline or a search, using the
+ *              lang code of every post, with example posts per language.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME or x.com/search
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. The panel fills in the @handle (or the search) from the page. Press Start.
+ *    It scrolls the timeline and reads the language code X assigns to each
+ *    post (en, es, ja, und for undetermined, zxx for no text, ...).
+ * 5. Shares update as posts come in. Export JSON or CSV.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * target            Profile (@handle) or search query. Empty = the current page.
+ * maxPosts          Stop after this many posts.
+ * includeReplies    Count replies (on a profile this opens the Replies tab).
+ * includeRetweets   Count reposts (their content is the reposted post).
+ * onlyAuthor        On a profile, keep only posts written by that account.
+ * examplesPerLang   Example posts kept per language.
+ * scrollDelay       ms to wait after each scroll (plus random jitter).
+ * stallScrolls      Scrolls with nothing new before the timeline counts as finished.
+ * navTimeoutMs      How long to wait for X to answer after opening the page.
+ * backoffBaseMs     First wait after a rate limit; doubles each time, up to backoffMaxMs.
+ * backoffMaxMs      Longest single wait after a rate limit.
+ */
+
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    target: '',             // @handle or search query; empty = current page
+    maxPosts: 2000,         // stop after this many posts
+    includeReplies: false,  // count replies
+    includeRetweets: false, // count reposts (uses the reposted post)
+    onlyAuthor: true,       // on a profile, drop posts by other accounts
+    examplesPerLang: 3,     // example posts kept per language
+    scrollDelay: 1600,      // ms after each scroll (plus jitter)
+    stallScrolls: 4,        // scrolls with nothing new = end
+    navTimeoutMs: 15000,    // wait for the first response
+    backoffBaseMs: 60000,   // first wait after a rate limit
+    backoffMaxMs: 900000,   // longest wait after a rate limit
+  };
+
+  const EXTRA_CSS = `
+    .ex { color: #8899a6; font-size: 11px; margin: 0 0 6px 8px; }
+  `;
+
+  const ID = 'languageMix';
+  const TITLE = '🌐 Language Mix';
+  const LS_POSTS = 'xactions.' + ID + '.posts';
+  const LS_UI = 'xactions.' + ID + '.ui';
+  const TIMELINE_OPS = new Set(['UserTweets', 'UserTweetsAndReplies', 'UserMedia', 'SearchTimeline', 'ListLatestTweetsTimeline',
+    'Likes', 'Bookmarks', 'HomeTimeline', 'HomeLatestTimeline', 'CommunityTweetsTimeline']);
+  const RESERVED = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'i', 'settings', 'compose', 'login', 'logout',
+    'signup', 'tos', 'privacy', 'hashtag', 'lists', 'communities', 'premium', 'jobs', 'bookmarks']);
+
+  const prev = window.XActions &amp;&amp; window.XActions[ID];
+  if (prev &amp;&amp; typeof prev.destroy === 'function') { try { prev.destroy(); } catch (e) { /* ignore */ } }
+
+  // ==========================================
+  // SMALL UTILITIES
+  // ==========================================
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * Math.max(200, ms * 0.3));
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const fmtInt = (n) =&gt; Number(n || 0).toLocaleString();
+  const pct = (part, whole) =&gt; (whole ? Math.round((part / whole) * 1000) / 10 : 0);
+
+  function fmtDuration(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    const m = Math.floor(s / 60);
+    return m &gt; 0 ? m + 'm ' + (s % 60) + 's' : s + 's';
+  }
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function csvTable(header, rows) {
+    return [header.map(csvCell).join(','), ...rows.map((r) =&gt; r.map(csvCell).join(','))].join('\r\n');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'xactions-' + ID + '-' + today() + '.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+
+  function snippet(text, n) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    return t.length &gt; n ? t.slice(0, n - 1) + '…' : t;
+  }
+
+  // ==========================================
+  // POST PARSING (from X's GraphQL JSON)
+  // ==========================================
+
+  function countOrNull(...values) {
+    for (const v of values) if (typeof v === 'number' &amp;&amp; Number.isFinite(v)) return v;
+    return null;
+  }
+
+  function userFromResult(userResult) {
+    const u = (userResult &amp;&amp; (userResult.result || userResult)) || null;
+    if (!u) return { id: '', handle: '', name: '', followers: null };
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const counts = u.relationship_counts || {};
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      followers: countOrNull(legacy.followers_count, counts.followers),
+    };
+  }
+
+  function tweetNode(result) {
+    if (!result) return null;
+    const node = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return node &amp;&amp; node.rest_id &amp;&amp; node.legacy ? node : null;
+  }
+
+  /** Tweet nodes of a payload; skips ads, stops at each tweet (quoted posts are not counted twice). */
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const candidate = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (candidate &amp;&amp; candidate.rest_id &amp;&amp; candidate.legacy &amp;&amp; typeof candidate.legacy.full_text === 'string') {
+      out.push(candidate);
+      return;
+    }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  /** A compact post record with the fields the analysis needs. */
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const author = userFromResult(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const rtRaw = tweetNode(legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result);
+    const entities = (note &amp;&amp; note.entity_set) || legacy.entities || {};
+    const urls = (entities.urls || (legacy.entities &amp;&amp; legacy.entities.urls) || []).map((u) =&gt; u.expanded_url || u.url).filter(Boolean);
+    const media = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    let original = null;
+    if (rtRaw) {
+      const o = parseTweet(rtRaw);
+      original = { id: o.id, url: o.url, handle: o.author.handle, text: o.text, lang: o.lang, urls: o.urls, hashtags: o.hashtags, mentions: o.mentions };
+    }
+    return {
+      id: raw.rest_id,
+      url: 'https://x.com/' + (author.handle || 'i') + '/status/' + raw.rest_id,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      author,
+      text: (note &amp;&amp; note.text) || legacy.full_text || '',
+      lang: legacy.lang || '',
+      urls,
+      hashtags: (entities.hashtags || (legacy.entities &amp;&amp; legacy.entities.hashtags) || []).map((h) =&gt; h.text).filter(Boolean),
+      mentions: (entities.user_mentions || (legacy.entities &amp;&amp; legacy.entities.user_mentions) || []).map((m) =&gt; m.screen_name).filter(Boolean),
+      mediaCount: media.length,
+      isReply: !!legacy.in_reply_to_status_id_str,
+      isQuote: !!legacy.is_quote_status,
+      isRetweet: !!rtRaw,
+      retweetOf: original,
+      likes: legacy.favorite_count || 0,
+      views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : null,
+      source: 'graphql',
+    };
+  }
+
+  /** Fallback for posts X renders from its cache without a new response: fewer fields, marked source &quot;dom&quot;. */
+  function parseArticle(article) {
+    const timeEl = article.querySelector('time');
+    const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+    const m = link &amp;&amp; link.getAttribute('href').match(/^\/([^/]+)\/status\/(\d+)/);
+    if (!m) return null;
+    const textEl = article.querySelector('[data-testid=&quot;tweetText&quot;]');
+    const text = textEl ? textEl.innerText : '';
+    const social = article.querySelector('[data-testid=&quot;socialContext&quot;]');
+    const isRetweet = !!social &amp;&amp; /repost|retweet/i.test(social.textContent || '');
+    const urls = [];
+    const hashtags = [];
+    if (textEl) {
+      for (const a of textEl.querySelectorAll('a[href]')) {
+        const href = a.getAttribute('href') || '';
+        if (href.startsWith('/hashtag/')) hashtags.push(decodeURIComponent(href.slice(9).split('?')[0]));
+        else if (/^https?:\/\/t\.co\//.test(href)) {
+          const shown = (a.textContent || '').replace(/…$/, '').trim();
+          if (shown) urls.push(/^https?:\/\//.test(shown) ? shown : 'https://' + shown);
+        }
+      }
+    }
+    return {
+      id: m[2],
+      url: 'https://x.com/' + m[1] + '/status/' + m[2],
+      createdAt: timeEl.getAttribute('datetime'),
+      author: { id: '', handle: m[1], name: '', followers: null },
+      text,
+      lang: (textEl &amp;&amp; textEl.getAttribute('lang')) || '',
+      urls,
+      hashtags,
+      mentions: (text.match(/@\w{1,15}/g) || []).map((s) =&gt; s.slice(1)),
+      mediaCount: article.querySelectorAll('[data-testid=&quot;tweetPhoto&quot;], [data-testid=&quot;videoPlayer&quot;]').length,
+      isReply: false,
+      isQuote: false,
+      isRetweet,
+      retweetOf: null,
+      likes: 0,
+      views: null,
+      source: 'dom',
+    };
+  }
+
+  // ==========================================
+  // STATE
+  // ==========================================
+
+  /** id -&gt; post record */
+  const store = new Map();
+  const rt = {
+    listening: false,
+    running: false,
+    stopRequested: false,
+    destroyed: false,
+    target: null,          // { kind: 'profile' | 'search' | 'page', value, path, label }
+    rateLimitedAt: 0,
+    backoffLevel: 0,
+    responses: 0,
+    startedAt: 0,
+    result: null,
+    dirty: false,
+  };
+
+  // ==========================================
+  // NETWORK TAP (reads X's own responses, never alters them)
+  // ==========================================
+
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+
+  function opName(url) {
+    const m = String(url || '').match(/\/i\/api\/graphql\/[^/]+\/([A-Za-z0-9_]+)/);
+    return m ? m[1] : '';
+  }
+
+  function readVariables(url, body) {
+    try {
+      const v = new URL(url, location.origin).searchParams.get('variables');
+      if (v) return JSON.parse(v);
+    } catch (e) { /* fall through */ }
+    try {
+      if (typeof body === 'string' &amp;&amp; body.startsWith('{')) return JSON.parse(body).variables || null;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function installTap() {
+    window.fetch = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const input = args[0];
+        const url = typeof input === 'string' ? input : (input &amp;&amp; input.url) || '';
+        const op = opName(url);
+        if (op) {
+          const body = args[1] &amp;&amp; typeof args[1].body === 'string' ? args[1].body : null;
+          const status = res.status;
+          res.clone().json().then((json) =&gt; onResponse(op, url, body, status, json)).catch(() =&gt; {
+            if (status === 429) onResponse(op, url, body, status, null);
+          });
+        }
+      } catch (e) { /* never break X's own fetch */ }
+      return res;
+    };
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      this.__xaUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function (body) {
+      const op = opName(this.__xaUrl);
+      if (op) {
+        const url = this.__xaUrl;
+        this.addEventListener('load', () =&gt; {
+          let json = null;
+          try { json = JSON.parse(this.responseText); } catch (e) { /* not JSON */ }
+          onResponse(op, url, typeof body === 'string' ? body : null, this.status, json);
+        });
+      }
+      return origSend.call(this, body);
+    };
+  }
+
+  function removeTap() {
+    window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+  }
+
+  const normQ = (q) =&gt; String(q || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  /** Should this post count for the current target? */
+  function keep(rec) {
+    const t = rt.target;
+    if (!rec || !rec.id) return false;
+    if (rec.isRetweet &amp;&amp; !CONFIG.includeRetweets) return false;
+    if (rec.isReply &amp;&amp; !CONFIG.includeReplies) return false;
+    if (t &amp;&amp; t.kind === 'profile' &amp;&amp; CONFIG.onlyAuthor &amp;&amp; rec.author.handle &amp;&amp;
+      rec.author.handle.toLowerCase() !== t.value.toLowerCase()) return false;
+    return true;
+  }
+
+  function addPost(rec) {
+    const existing = store.get(rec.id);
+    if (existing &amp;&amp; !(existing.source === 'dom' &amp;&amp; rec.source === 'graphql')) return false;
+    store.set(rec.id, rec);
+    rt.dirty = true;
+    return !existing;
+  }
+
+  function onResponse(op, url, body, status, json) {
+    if (rt.destroyed) return;
+    if (status === 429 || (json &amp;&amp; Array.isArray(json.errors) &amp;&amp; json.errors.some((e) =&gt; /rate limit/i.test(e &amp;&amp; e.message)))) {
+      rt.rateLimitedAt = Date.now();
+      return;
+    }
+    if (!rt.listening || !json || !TIMELINE_OPS.has(op)) return;
+    const t = rt.target;
+    if (t &amp;&amp; t.kind === 'search') {
+      if (op !== 'SearchTimeline') return;
+      const vars = readVariables(url, body);
+      if (vars &amp;&amp; vars.rawQuery &amp;&amp; normQ(vars.rawQuery) !== normQ(t.value)) return;
+    }
+    if (t &amp;&amp; t.kind === 'profile' &amp;&amp; !['UserTweets', 'UserTweetsAndReplies', 'UserMedia'].includes(op)) return;
+    const nodes = [];
+    try { collectTweetNodes(json, nodes); } catch (e) { return; }
+    rt.responses++;
+    let added = 0;
+    for (const node of nodes) {
+      try {
+        const rec = parseTweet(node);
+        if (keep(rec) &amp;&amp; addPost(rec)) added++;
+      } catch (e) { /* skip one malformed post */ }
+    }
+    rt.lastAdded = added;
+    scheduleRender();
+  }
+
+  function domSweep() {
+    let added = 0;
+    for (const article of document.querySelectorAll('[data-testid=&quot;primaryColumn&quot;] article[data-testid=&quot;tweet&quot;]')) {
+      try {
+        const rec = parseArticle(article);
+        if (rec &amp;&amp; !store.has(rec.id) &amp;&amp; keep(rec) &amp;&amp; addPost(rec)) added++;
+      } catch (e) { /* skip */ }
+    }
+    if (added) scheduleRender();
+    return added;
+  }
+
+  // ==========================================
+  // TARGET AND NAVIGATION
+  // ==========================================
+
+  function navigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  /** What the current page shows: a profile handle, a search query, or neither. */
+  function targetFromPage() {
+    if (location.pathname.startsWith('/search')) {
+      const q = new URLSearchParams(location.search).get('q') || '';
+      return q;
+    }
+    const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+    if (/^\w{1,15}$/.test(seg) &amp;&amp; !RESERVED.has(seg.toLowerCase())) return '@' + seg;
+    return '';
+  }
+
+  function resolveTarget(input) {
+    const value = String(input || '').trim();
+    if (!value) return null;
+    if (/^@?\w{1,15}$/.test(value) &amp;&amp; !RESERVED.has(value.replace(/^@/, '').toLowerCase())) {
+      const handle = value.replace(/^@/, '');
+      return { kind: 'profile', value: handle, path: '/' + handle + (CONFIG.includeReplies ? '/with_replies' : ''), label: '@' + handle };
+    }
+    return { kind: 'search', value, path: '/search?q=' + encodeURIComponent(value) + '&amp;src=typed_query&amp;f=live', label: value };
+  }
+
+  function pageShowsRateLimit() {
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || '')) return true;
+    const primary = document.querySelector('[data-testid=&quot;primaryColumn&quot;]');
+    if (!primary) return false;
+    return Array.from(primary.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .some((b) =&gt; /^(retry|try again)$/i.test((b.textContent || '').trim()));
+  }
+
+  async function waitFor(check, timeoutMs) {
+    const until = Date.now() + timeoutMs;
+    while (Date.now() &lt; until) {
+      if (rt.destroyed || rt.stopRequested) return false;
+      if (check()) return true;
+      await sleep(200);
+    }
+    return !!check();
+  }
+
+  async function rateLimitWait() {
+    const wait = Math.min(CONFIG.backoffMaxMs, CONFIG.backoffBaseMs * Math.pow(2, rt.backoffLevel));
+    rt.backoffLevel++;
+    log('⏳ X is rate limiting. Waiting ' + fmtDuration(wait) + ', then reopening the timeline.');
+    const until = Date.now() + wait;
+    while (Date.now() &lt; until) {
+      if (rt.destroyed || rt.stopRequested) return;
+      setStatus('rate limited, retry in ' + fmtDuration(until - Date.now()));
+      await sleep(1000);
+    }
+    rt.rateLimitedAt = 0;
+    // Leaving and reopening the page makes X load it again (no button is pressed)
+    navigate('/explore');
+    await sleep(1500);
+    navigate(rt.target.path);
+    await sleep(2500);
+  }
+
+  // ==========================================
+  // COLLECTION
+  // ==========================================
+
+  async function start(input) {
+    if (rt.running) { log('Already running.'); return; }
+    const raw = typeof input === 'string' ? input : (ui.target ? ui.target.value : '') || CONFIG.target || targetFromPage();
+    const target = resolveTarget(raw);
+    if (!target) { log('⚠️ Type a @handle or a search query first.'); return; }
+    const saved = lsGet(LS_POSTS, null);
+    if (store.size &amp;&amp; saved &amp;&amp; saved.target &amp;&amp; saved.target.path !== target.path) {
+      store.clear();
+      log('Started a new target, so the previous posts were cleared.');
+    }
+    rt.target = target;
+    rt.running = true;
+    rt.listening = true;
+    rt.stopRequested = false;
+    rt.startedAt = Date.now();
+    rt.backoffLevel = 0;
+    updateButtons();
+    log('▶️ Collecting ' + target.label + ' (up to ' + fmtInt(CONFIG.maxPosts) + ' posts).');
+
+    try {
+      const here = location.pathname + location.search;
+      const responsesBefore = rt.responses;
+      if (here !== target.path) navigate(target.path);
+      window.scrollTo(0, 0);
+      await waitFor(() =&gt; rt.responses &gt; responsesBefore, here === target.path ? 3000 : CONFIG.navTimeoutMs);
+      domSweep();
+
+      let stalls = 0;
+      while (!rt.stopRequested &amp;&amp; !rt.destroyed &amp;&amp; store.size &lt; CONFIG.maxPosts &amp;&amp; stalls &lt; CONFIG.stallScrolls) {
+        const sizeBefore = store.size;
+        const responses = rt.responses;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        await waitFor(() =&gt; rt.responses &gt; responses || rt.rateLimitedAt &gt; 0, jitter(CONFIG.scrollDelay) + 2500);
+        domSweep();
+        if (rt.rateLimitedAt &gt; 0 || pageShowsRateLimit()) {
+          await rateLimitWait();
+          stalls = 0;
+          continue;
+        }
+        if (store.size &gt; sizeBefore) { stalls = 0; rt.backoffLevel = 0; } else stalls++;
+        setStatus('collecting, ' + fmtInt(store.size) + ' posts, ' + fmtDuration(Date.now() - rt.startedAt));
+        persist();
+        await sleep(jitter(Math.round(CONFIG.scrollDelay / 3)));
+      }
+      const why = rt.stopRequested ? 'Stopped.' : store.size &gt;= CONFIG.maxPosts ? 'Reached maxPosts.' : 'End of timeline (nothing new after ' + CONFIG.stallScrolls + ' scrolls).';
+      log('🏁 ' + why + ' ' + fmtInt(store.size) + ' posts.');
+      setStatus('done, ' + fmtInt(store.size) + ' posts');
+    } finally {
+      rt.running = false;
+      persist(true);
+      render();
+      updateButtons();
+    }
+  }
+
+  function stop() {
+    rt.stopRequested = true;
+    rt.listening = false;
+    setStatus('stopping');
+  }
+
+  function clearData() {
+    store.clear();
+    rt.result = null;
+    try { localStorage.removeItem(LS_POSTS); } catch (e) { /* ignore */ }
+    log('🗑️ Cleared collected posts.');
+    render();
+  }
+
+  let lastPersist = 0;
+  let persistWarned = false;
+
+  function persist(force) {
+    if (!rt.dirty &amp;&amp; !force) return;
+    if (!force &amp;&amp; Date.now() - lastPersist &lt; 5000) return;
+    lastPersist = Date.now();
+    rt.dirty = false;
+    const posts = Array.from(store.values()).slice(-CONFIG.maxPosts);
+    const payload = { v: 1, savedAt: new Date().toISOString(), target: rt.target, posts };
+    if (lsSet(LS_POSTS, payload)) return;
+    // Too big for localStorage: keep a trimmed copy (shorter text) instead
+    const slim = posts.map((p) =&gt; Object.assign({}, p, { text: snippet(p.text, 400), retweetOf: p.retweetOf ? Object.assign({}, p.retweetOf, { text: snippet(p.retweetOf.text, 200) }) : null }));
+    if (!lsSet(LS_POSTS, Object.assign({}, payload, { posts: slim, trimmed: true })) &amp;&amp; !persistWarned) {
+      persistWarned = true;
+      log('⚠️ Browser storage is full: posts stay in memory only until you reload. Export before leaving.');
+    }
+  }
+
+  function restore() {
+    const saved = lsGet(LS_POSTS, null);
+    if (!saved || !Array.isArray(saved.posts)) return;
+    for (const p of saved.posts) if (p &amp;&amp; p.id) store.set(p.id, p);
+    rt.target = saved.target || null;
+    if (store.size) log('💾 Restored ' + fmtInt(store.size) + ' posts' + (rt.target ? ' for ' + rt.target.label : '') + (saved.trimmed ? ' (texts shortened to fit storage)' : '') + '. Press Start to add more, or Clear.');
+  }
+
+  function posts() {
+    return Array.from(store.values()).sort((a, b) =&gt; (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+  }
+
+  function exportMeta() {
+    return {
+      script: ID,
+      exportedAt: new Date().toISOString(),
+      target: rt.target ? { kind: rt.target.kind, value: rt.target.value } : null,
+      posts: store.size,
+      settings: { includeReplies: CONFIG.includeReplies, includeRetweets: CONFIG.includeRetweets, onlyAuthor: CONFIG.onlyAuthor },
+    };
+  }
+
+  function exportAs(fmt) {
+    if (!store.size) { log('Nothing to export yet.'); return; }
+    rt.result = analyze(posts());
+    const f = String(fmt || 'json').toLowerCase();
+    const exporter = EXPORTS.find((e) =&gt; e.ext === f || e.label.toLowerCase() === f) || EXPORTS[0];
+    download(exporter.build(rt.result), exporter.ext, exporter.mime);
+    log('💾 Exported ' + exporter.label + '.');
+  }
+
+  // ==========================================
+  // PANEL (Shadow DOM)
+  // ==========================================
+
+  let host = null;
+  const ui = {};
+  const cleanups = [];
+
+  function el(tag, props, children) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'text') node.textContent = v;
+        else if (k === 'class') node.className = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      }
+    }
+    for (const c of children || []) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    return node;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .panel { position: fixed; top: 70px; right: 20px; width: 400px; max-height: 88vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .head button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 22px; cursor: pointer; margin-left: 4px; }
+    .body { padding: 10px 12px; overflow-y: auto; }
+    .panel.min .body { display: none; }
+    label { display: block; color: #8899a6; font-size: 11px; margin: 6px 0 2px; }
+    input, select { width: 100%; box-sizing: border-box; background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    button.b { flex: 1 1 auto; border: 0; border-radius: 9px; padding: 7px 10px; font-weight: 700; cursor: pointer; color: #fff; background: #38444d; font-size: 12px; }
+    button.b:disabled { opacity: .4; cursor: default; }
+    button.go { background: #00ba7c; color: #04120c; }
+    button.red { background: #f4212e; }
+    .line { color: #8899a6; font-size: 12px; margin: 3px 0; word-break: break-word; }
+    .line b { color: #e7e9ea; font-weight: 600; }
+    .results { margin-top: 8px; }
+    .results h4 { margin: 10px 0 4px; font-size: 12px; color: #e7e9ea; }
+    .list { margin: 0; padding: 0; list-style: none; }
+    .list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid #22303c; font-size: 12px; }
+    .list li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list li span:last-child { color: #8899a6; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+    .bar { height: 6px; background: #1d9bf0; border-radius: 3px; margin: 1px 0 4px; }
+    .muted { color: #8899a6; font-size: 11px; }
+    a { color: #1d9bf0; text-decoration: none; }
+    .log { background: #0d1319; border-radius: 9px; padding: 6px 8px; font: 11px/1.45 ui-monospace, Menlo, monospace; color: #8899a6;
+      max-height: 110px; overflow-y: auto; margin-top: 8px; white-space: pre-wrap; }
+  ` + EXTRA_CSS;
+
+  function buildPanel() {
+    host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    const root = host.attachShadow({ mode: 'open' });
+    root.appendChild(el('style', { text: CSS }));
+    ui.target = el('input', { type: 'text', placeholder: '@handle or a search like from:someone' });
+    ui.target.value = CONFIG.target || targetFromPage() || (rt.target ? (rt.target.kind === 'profile' ? '@' : '') + rt.target.value : '');
+    ui.start = el('button', { class: 'b go', text: 'Start', onclick: () =&gt; start() });
+    ui.stop = el('button', { class: 'b red', text: 'Stop', onclick: () =&gt; stop() });
+    ui.status = el('b', { text: 'idle' });
+    ui.count = el('b', { text: '0' });
+    ui.results = el('div', { class: 'results' });
+    ui.log = el('div', { class: 'log' });
+    const exportBtns = EXPORTS.map((e) =&gt; el('button', { class: 'b', text: e.label, onclick: () =&gt; exportAs(e.ext) }));
+    const panel = el('div', { class: 'panel' }, [
+      el('div', { class: 'head' }, [
+        el('span', { text: TITLE }),
+        el('span', null, [
+          el('button', { title: 'Minimize', text: '_', onclick: () =&gt; panel.classList.toggle('min') }),
+          el('button', { title: 'Close', text: 'x', onclick: () =&gt; destroy() }),
+        ]),
+      ]),
+      el('div', { class: 'body' }, [
+        el('label', { text: 'Profile (@handle) or search query' }), ui.target,
+        el('div', { class: 'btns' }, [ui.start, ui.stop, el('button', { class: 'b', text: 'Clear', onclick: () =&gt; clearData() })]),
+        el('div', { class: 'line' }, ['Status: ', ui.status]),
+        el('div', { class: 'line' }, ['Posts: ', ui.count]),
+        el('div', { class: 'btns' }, exportBtns),
+        ui.results,
+        ui.log,
+        el('div', { class: 'muted', text: 'Read only: this script opens pages and scrolls. It never clicks like, follow or any other action.' }),
+      ]),
+    ]);
+    root.appendChild(panel);
+    document.body.appendChild(host);
+    makeDraggable(panel, panel.firstChild);
+  }
+
+  function makeDraggable(panel, handle) {
+    const pos = lsGet(LS_UI, null);
+    if (pos &amp;&amp; Number.isFinite(pos.left) &amp;&amp; Number.isFinite(pos.top)) {
+      panel.style.left = Math.max(0, Math.min(window.innerWidth - 100, pos.left)) + 'px';
+      panel.style.top = Math.max(0, Math.min(window.innerHeight - 40, pos.top)) + 'px';
+      panel.style.right = 'auto';
+    }
+    let drag = null;
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      const r = panel.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      e.preventDefault();
+    });
+    const onMove = (e) =&gt; {
+      if (!drag) return;
+      panel.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      panel.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () =&gt; {
+      if (!drag) return;
+      drag = null;
+      const r = panel.getBoundingClientRect();
+      lsSet(LS_UI, { left: Math.round(r.left), top: Math.round(r.top) });
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    cleanups.push(() =&gt; { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); });
+  }
+
+  /** A ranked list: [[label, count, href?], ...] with optional bars. */
+  function rankedList(rows, opts) {
+    const o = opts || {};
+    const max = rows.reduce((m, r) =&gt; Math.max(m, r[1]), 0) || 1;
+    const ul = el('ul', { class: 'list' });
+    for (const r of rows) {
+      const name = r[2] ? el('a', { href: r[2], target: '_blank', rel: 'noopener', text: r[0] }) : el('span', { text: r[0] });
+      const li = el('li', null, [r[2] ? el('span', null, [name]) : name, el('span', { text: r[3] !== undefined ? r[3] : fmtInt(r[1]) })]);
+      ul.appendChild(li);
+      if (o.bars) {
+        const bar = el('div', { class: 'bar' });
+        bar.style.width = Math.max(2, Math.round((r[1] / max) * 100)) + '%';
+        ul.appendChild(bar);
+      }
+    }
+    return ul;
+  }
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function log(msg) {
+    console.log('[XActions ' + ID + '] ' + msg);
+    if (!ui.log) return;
+    ui.log.insertBefore(document.createTextNode(new Date().toISOString().slice(11, 19) + ' ' + msg + '\n'), ui.log.firstChild);
+    while (ui.log.childNodes.length &gt; 200) ui.log.removeChild(ui.log.lastChild);
+  }
+
+  let renderTimer = null;
+
+  function scheduleRender() {
+    if (renderTimer) return;
+    renderTimer = setTimeout(() =&gt; { renderTimer = null; render(); }, 1200);
+  }
+
+  function render() {
+    if (!ui.count || rt.destroyed) return;
+    ui.count.textContent = fmtInt(store.size) + (rt.target ? ' from ' + rt.target.label : '');
+    ui.results.textContent = '';
+    if (!store.size) { ui.results.appendChild(el('div', { class: 'muted', text: 'No posts yet. Press Start.' })); return; }
+    rt.result = analyze(posts());
+    try { renderResults(ui.results, rt.result); } catch (e) { ui.results.appendChild(el('div', { class: 'muted', text: 'Could not draw results: ' + e.message })); }
+  }
+
+  function updateButtons() {
+    if (!ui.start) return;
+    ui.start.disabled = rt.running;
+    ui.stop.disabled = !rt.running;
+  }
+
+  function destroy() {
+    rt.destroyed = true;
+    rt.stopRequested = true;
+    rt.listening = false;
+    persist(true);
+    removeTap();
+    if (renderTimer) clearTimeout(renderTimer);
+    for (const fn of cleanups.splice(0)) { try { fn(); } catch (e) { /* ignore */ } }
+    if (host) host.remove();
+    console.log('[XActions ' + ID + '] Closed.');
+  }
+
+  // ==========================================
+  // ANALYSIS: language shares
+  // ==========================================
+
+  // Codes X uses that are not real languages
+  const SPECIAL_LANGS = {
+    und: 'Undetermined',
+    zxx: 'No text (media or links only)',
+    qme: 'Media links only',
+    qht: 'Hashtags only',
+    qam: 'Mentions only',
+    qct: 'Cashtags only',
+    qst: 'Very short text',
+    art: 'Artificial or emoji only',
+    unknown: 'Not reported (read from the page)',
+  };
+
+  let displayNames = null;
+  try { displayNames = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (e) { /* older browser */ }
+
+  function langName(code) {
+    if (SPECIAL_LANGS[code]) return SPECIAL_LANGS[code];
+    const fixed = code === 'in' ? 'id' : code === 'iw' ? 'he' : code;
+    try { const n = displayNames &amp;&amp; displayNames.of(fixed); if (n &amp;&amp; n !== fixed) return n; } catch (e) { /* invalid tag */ }
+    return code;
+  }
+
+  const contentOf = (p) =&gt; (p.isRetweet &amp;&amp; p.retweetOf ? p.retweetOf : p);
+
+  function analyze(list) {
+    const langs = new Map();
+    const months = new Map();
+    for (const p of list) {
+      const c = contentOf(p);
+      const code = String(c.lang || p.lang || 'unknown').toLowerCase();
+      let l = langs.get(code);
+      if (!l) { l = { code, count: 0, examples: [] }; langs.set(code, l); }
+      l.count++;
+      if (l.examples.length &lt; CONFIG.examplesPerLang) {
+        l.examples.push({ url: p.url, author: p.author.handle, createdAt: p.createdAt, text: snippet(c.text, 140) });
+      }
+      const month = (p.createdAt || '').slice(0, 7);
+      if (month) {
+        if (!months.has(month)) months.set(month, new Map());
+        const mm = months.get(month);
+        mm.set(code, (mm.get(code) || 0) + 1);
+      }
+    }
+    const total = list.length;
+    const rows = Array.from(langs.values()).map((l) =&gt; ({
+      code: l.code,
+      name: langName(l.code),
+      count: l.count,
+      share: pct(l.count, total),
+      examples: l.examples,
+    })).sort((a, b) =&gt; b.count - a.count || a.code.localeCompare(b.code));
+    const real = rows.filter((r) =&gt; !SPECIAL_LANGS[r.code]);
+    return {
+      posts: total,
+      languages: rows.length,
+      realLanguages: real.length,
+      main: real[0] ? { code: real[0].code, name: real[0].name, share: real[0].share } : null,
+      shares: rows,
+      byMonth: Array.from(months.entries()).sort((a, b) =&gt; a[0].localeCompare(b[0])).map(([month, mm]) =&gt; ({
+        month,
+        total: Array.from(mm.values()).reduce((x, y) =&gt; x + y, 0),
+        langs: Object.fromEntries(Array.from(mm.entries()).sort((x, y) =&gt; y[1] - x[1])),
+      })),
+    };
+  }
+
+  function renderResults(box, r) {
+    if (r.main) box.appendChild(el('div', { class: 'line' }, ['Main language: ', el('b', { text: r.main.name + ' (' + r.main.code + ', ' + r.main.share + '%)' })]));
+    box.appendChild(el('div', { class: 'line' }, ['Languages seen: ', el('b', { text: String(r.realLanguages) + (r.languages &gt; r.realLanguages ? ' plus ' + (r.languages - r.realLanguages) + ' special codes' : '') })]));
+    box.appendChild(el('h4', { text: 'Share of posts' }));
+    const ul = el('ul', { class: 'list' });
+    const max = r.shares.length ? r.shares[0].count : 1;
+    r.shares.forEach((s, i) =&gt; {
+      ul.appendChild(el('li', null, [el('span', { text: s.name + ' (' + s.code + ')' }), el('span', { text: s.share + '%, ' + fmtInt(s.count) })]));
+      const bar = el('div', { class: 'bar' });
+      bar.style.width = Math.max(2, Math.round((s.count / max) * 100)) + '%';
+      ul.appendChild(bar);
+      if (i &lt; 6) {
+        for (const ex of s.examples.slice(0, 2)) {
+          ul.appendChild(el('div', { class: 'ex' }, [el('a', { href: ex.url, target: '_blank', rel: 'noopener', text: '@' + ex.author }), ': ' + (ex.text || '(no text)')]));
+        }
+      }
+    });
+    box.appendChild(ul);
+    if (r.byMonth.length &gt; 1) {
+      box.appendChild(el('h4', { text: 'By month (main language)' }));
+      box.appendChild(rankedList(r.byMonth.slice(-12).reverse().map((m) =&gt; {
+        const [code, n] = Object.entries(m.langs)[0];
+        return [m.month + ': ' + code + ' ' + pct(n, m.total) + '%', m.total, null, fmtInt(m.total) + ' posts'];
+      })));
+    }
+  }
+
+  const EXPORTS = [
+    { label: 'JSON', ext: 'json', mime: 'application/json', build: (r) =&gt; JSON.stringify(Object.assign(exportMeta(), { languages: r }), null, 2) },
+    {
+      label: 'CSV', ext: 'csv', mime: 'text/csv;charset=utf-8',
+      build: (r) =&gt; csvTable(['code', 'name', 'posts', 'sharePercent', 'example1', 'example2', 'example3'],
+        r.shares.map((s) =&gt; [s.code, s.name, s.count, s.share, ...[0, 1, 2].map((i) =&gt; (s.examples[i] ? s.examples[i].url : ''))])),
+    },
+  ];
+
+  // ==========================================
+  // START
+  // ==========================================
+
+  installTap();
+  restore();
+  buildPanel();
+  updateButtons();
+  render();
+  log('Ready. Check the profile or query, then press Start.' + (store.size ? ' ' + fmtInt(store.size) + ' saved posts are loaded.' : ''));
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    start,
+    stop,
+    clear: clearData,
+    export: exportAs,
+    data: () =&gt; posts(),
+    result: () =&gt; analyze(posts()),
+    destroy,
+    config: CONFIG,
+  };
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🔬 Research &amp; Analysis</h3>
+        <a href="/scripts/advanced-search-builder">🔬 Advanced Search Builder</a>
+<a href="/scripts/conversation-tree">🔬 Conversation Tree</a>
+<a href="/scripts/earliest-followers">🔬 Earliest Followers</a>
+<a href="/scripts/engagement-bait-detector">🔬 Engagement Bait Detector</a>
+<a href="/scripts/hashtag-network">🔬 Hashtag Network</a>
+<a href="/scripts/hook-analyzer">🔬 Hook Analyzer</a>
+<a href="/scripts/inner-circle-map">🔬 Inner Circle Map</a>
+<a href="/scripts/link-domain-report">🔬 Link Domain Report</a>
+<a href="/scripts/meme-template-finder">🔬 Meme Template Finder</a>
+<a href="/scripts/n-way-audience-overlap">🔬 N-Way Audience Overlap</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

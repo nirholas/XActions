@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookmarks to Obsidian — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, bookmarks, obsidian, archive &amp; history">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Bookmarks to Obsidian — XActions">
+  <meta property="og:description" content="Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown…">
+  <meta property="og:url" content="https://xactions.app/scripts/bookmarks-to-obsidian">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Bookmarks to Obsidian — XActions">
+  <meta name="twitter:description" content="Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/bookmarks-to-obsidian">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Bookmarks to Obsidian — Free X/Twitter Script | XActions",
+    "description": "Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown…",
+    "url": "https://xactions.app/scripts/bookmarks-to-obsidian",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Archive & History",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, bookmarks, obsidian, archive & history"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Archive & History", "item": "https://xactions.app/scripts#archive-history" },
+      { "@type": "ListItem", "position": 4, "name": "Bookmarks to Obsidian", "item": "https://xactions.app/scripts/bookmarks-to-obsidian" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🗄️ Bookmarks to Obsidian</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#archive-history">Archive &amp; History</a> › Bookmarks to Obsidian
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Archive &amp; History</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>758 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown and JSON option.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>folderName</code></td><td><code>'X Bookmarks'</code></td><td>folder inside the ZIP</td></tr>
+<tr><td><code>baseTags</code></td><td><code>['x-bookmark']</code></td><td>tags on every note</td></tr>
+<tr><td><code>embedImages</code></td><td><code>true</code></td><td>![](url) for photos</td></tr>
+<tr><td><code>maxBookmarks</code></td><td><code>0</code></td><td>0 = all</td></tr>
+<tr><td><code>scrollDelayMs</code></td><td><code>1800</code></td><td>ms between scrolls</td></tr>
+<tr><td><code>stallScrolls</code></td><td><code>4</code></td><td>empty scrolls before stopping</td></tr>
+<tr><td><code>maxScrolls</code></td><td><code>1000</code></td><td>hard cap</td></tr>
+<tr><td><code>responseTimeoutMs</code></td><td><code>15000</code></td><td>wait for X's answer</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    folderName: 'X Bookmarks',  // folder inside the ZIP
+    baseTags: ['x-bookmark'],   // tags on every note
+    embedImages: true,          // ![](url) for photos
+    maxBookmarks: 0,            // 0 = all
+    scrollDelayMs: 1800,        // ms between scrolls
+    stallScrolls: 4,            // empty scrolls before stopping
+    maxScrolls: 1000,           // hard cap
+    responseTimeoutMs: 15000,   // wait for X's answer
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🗂️ Bookmarks to Obsidian
+ * ============================================================
+ *
+ * @name        bookmarksToObsidian.js
+ * @description Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark,
+ *              YAML frontmatter, full text and media links, plus a single-file Markdown and JSON option.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/i/bookmarks
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press &quot;Start&quot;. The script reopens Bookmarks inside the page (no full reload) and
+ *    scrolls to the end, reading X's own Bookmarks responses, so long posts are complete
+ *    and counts are exact.
+ * 5. Press &quot;ZIP for Obsidian&quot; and unzip the file into your vault. You get a folder
+ *    &quot;X Bookmarks&quot; with one note per bookmark (frontmatter: author, date, url, tags
+ *    from hashtags), an index note linking them all, and bookmarks.json.
+ *    &quot;One .md&quot; gives every note in a single file separated by `---`; &quot;JSON&quot; gives raw data.
+ *
+ * The ZIP is written in the page by a small built-in writer (stored, no compression),
+ * so nothing is sent anywhere.
+ *
+ * Console API: window.XActions.bookmarksToObsidian.start() / .stop() / .data() / .export('zip'|'markdown'|'json')
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * folderName       Folder inside the ZIP (and the vault).
+ * baseTags         Tags added to every note, besides the post's hashtags.
+ * embedImages      Write photos as ![](url) embeds (Obsidian shows them while online). false = plain links.
+ * maxBookmarks     Stop after this many bookmarks (0 = all).
+ * scrollDelayMs    Wait between scrolls.
+ * stallScrolls     Stop after this many scrolls bring nothing new.
+ * maxScrolls       Hard cap on scrolls.
+ * responseTimeoutMs  How long to wait for X to answer.
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'bookmarksToObsidian';
+  const TAG = '🗂️ [XActions bookmarksToObsidian]';
+
+  const CONFIG = {
+    folderName: 'X Bookmarks',  // folder inside the ZIP
+    baseTags: ['x-bookmark'],   // tags on every note
+    embedImages: true,          // ![](url) for photos
+    maxBookmarks: 0,            // 0 = all
+    scrollDelayMs: 1800,        // ms between scrolls
+    stallScrolls: 4,            // empty scrolls before stopping
+    maxScrolls: 1000,           // hard cap
+    responseTimeoutMs: 15000,   // wait for X's answer
+  };
+
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { console.warn(TAG, 'old instance', e); }
+  }
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (base, spread) =&gt; base + Math.floor(Math.random() * spread);
+  const todayStamp = () =&gt; new Date().toISOString().slice(0, 10);
+  const log = (...args) =&gt; { console.log(TAG, ...args); uiLog(args.join(' ')); };
+  const fmtInt = (n) =&gt; Number(n || 0).toLocaleString('en-US');
+
+  function decodeEntities(s) {
+    return String(s || '').replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;').replace(/&amp;amp;/g, '&amp;');
+  }
+
+  function download(content, ext, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${todayStamp()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+
+  function saveLocal(key, value) {
+    try {
+      const json = JSON.stringify(value);
+      if (json.length &gt; 2000000) return false;
+      localStorage.setItem(`xactions.${ID}.${key}`, json);
+      return true;
+    } catch (e) {
+      return false; // QuotaExceededError or storage blocked
+    }
+  }
+
+  function loadLocal(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`xactions.${ID}.${key}`);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // GraphQL tap: read the responses X's own page downloads
+  // ---------------------------------------------------------------
+  const OP_RE = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { active: false, listeners: new Set(), last429: 0 };
+
+  function tapEmit(url, status, json) {
+    const m = String(url || '').match(OP_RE);
+    const op = m ? m[1] : '';
+    if (status === 429) tap.last429 = Date.now();
+    for (const fn of Array.from(tap.listeners)) {
+      try { fn({ op, url: String(url), status, json }); } catch (e) { console.warn(TAG, 'listener error', e); }
+    }
+  }
+
+  function installTap() {
+    if (tap.active) return;
+    tap.active = true;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.origFetch = origFetch;
+    tap.origOpen = origOpen;
+    tap.origSend = origSend;
+    tap.fetchWrapper = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        if (tap.active &amp;&amp; OP_RE.test(url)) {
+          const status = res.status;
+          res.clone().json().then((json) =&gt; tapEmit(url, status, json), () =&gt; tapEmit(url, status, null));
+        }
+      } catch (e) { /* never break X's own request */ }
+      return res;
+    };
+    tap.openWrapper = function (method, url, ...rest) {
+      this.__xactionsUrl = url;
+      return origOpen.call(this, method, url, ...rest);
+    };
+    tap.sendWrapper = function (...args) {
+      const url = String(this.__xactionsUrl || '');
+      if (tap.active &amp;&amp; OP_RE.test(url)) {
+        this.addEventListener('load', () =&gt; {
+          let json;
+          try { json = this.responseType === 'json' ? this.response : JSON.parse(this.responseText); } catch (e) { json = null; }
+          tapEmit(url, this.status, json);
+        });
+      }
+      return origSend.apply(this, args);
+    };
+    window.fetch = tap.fetchWrapper;
+    XMLHttpRequest.prototype.open = tap.openWrapper;
+    XMLHttpRequest.prototype.send = tap.sendWrapper;
+  }
+
+  function removeTap() {
+    tap.active = false;
+    if (window.fetch === tap.fetchWrapper) window.fetch = tap.origFetch;
+    if (XMLHttpRequest.prototype.open === tap.openWrapper) XMLHttpRequest.prototype.open = tap.origOpen;
+    if (XMLHttpRequest.prototype.send === tap.sendWrapper) XMLHttpRequest.prototype.send = tap.origSend;
+    tap.listeners.clear();
+  }
+
+  function waitForOp(ops, timeoutMs) {
+    const wanted = new Set([].concat(ops));
+    return new Promise((resolve) =&gt; {
+      let timer = null;
+      const fn = (r) =&gt; {
+        if (!wanted.has(r.op)) return;
+        tap.listeners.delete(fn);
+        clearTimeout(timer);
+        resolve(r);
+      };
+      tap.listeners.add(fn);
+      timer = setTimeout(() =&gt; { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+    });
+  }
+
+  function spaNavigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  function retryButtonVisible() {
+    return Array.from(document.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .some((b) =&gt; /^(retry|try again)$/i.test((b.textContent || '').trim()));
+  }
+
+  // ---------------------------------------------------------------
+  // Parsers for X's GraphQL tweet objects
+  // ---------------------------------------------------------------
+  function unwrapTweet(result) {
+    if (!result) return null;
+    const node = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return node &amp;&amp; node.rest_id &amp;&amp; node.legacy ? node : null;
+  }
+
+  function collectTweets(node, out) {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) { for (const item of node) collectTweets(item, out); return out; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return out;
+    const candidate = unwrapTweet(node);
+    if (candidate &amp;&amp; typeof candidate.legacy.full_text === 'string') { out.push(candidate); return out; }
+    for (const key of Object.keys(node)) collectTweets(node[key], out);
+    return out;
+  }
+
+  function parseUser(userResults) {
+    const u = (userResults &amp;&amp; (userResults.result || userResults)) || {};
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      followers: typeof legacy.followers_count === 'number' ? legacy.followers_count : null,
+    };
+  }
+
+  function parseMedia(legacy) {
+    const list = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    return list.map((m) =&gt; {
+      const item = { type: m.type, url: m.media_url_https || '', alt: m.ext_alt_text || '' };
+      if (m.video_info &amp;&amp; Array.isArray(m.video_info.variants)) {
+        const best = m.video_info.variants.filter((v) =&gt; v.content_type === 'video/mp4')
+          .sort((a, b) =&gt; (b.bitrate || 0) - (a.bitrate || 0))[0];
+        if (best) item.videoUrl = best.url;
+      }
+      return item;
+    });
+  }
+
+  function parseTweet(raw, nested) {
+    const legacy = raw.legacy || {};
+    const author = parseUser(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const ents = legacy.entities || {};
+    const noteEnts = (note &amp;&amp; note.entity_set) || {};
+    const urlEnts = [].concat(ents.urls || [], noteEnts.urls || []);
+    let text = (note &amp;&amp; note.text) || legacy.full_text || '';
+    for (const u of urlEnts) if (u.url &amp;&amp; u.expanded_url) text = text.split(u.url).join(u.expanded_url);
+    for (const m of (ents.media || [])) if (m.url) text = text.split(m.url).join('');
+    text = decodeEntities(text).trim();
+    // Mentions before display_text_range[0] are the automatic &quot;@who&quot; prefix of a reply
+    const displayStart = Array.isArray(legacy.display_text_range) ? legacy.display_text_range[0] : 0;
+    const seenMentions = new Set();
+    const mentions = [];
+    for (const m of [].concat(ents.user_mentions || [], noteEnts.user_mentions || [])) {
+      if (!m.screen_name) continue;
+      const replyPrefix = !note &amp;&amp; Array.isArray(m.indices) &amp;&amp; m.indices[0] &lt; displayStart;
+      const key = m.screen_name.toLowerCase() + (replyPrefix ? ':p' : '');
+      if (seenMentions.has(key)) continue;
+      seenMentions.add(key);
+      mentions.push({ handle: m.screen_name, replyPrefix });
+    }
+    const rt = !nested &amp;&amp; unwrapTweet(legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result);
+    const qt = !nested &amp;&amp; unwrapTweet(raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result);
+    return {
+      id: raw.rest_id,
+      url: `https://x.com/${author.handle || 'i'}/status/${raw.rest_id}`,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      author,
+      text,
+      lang: legacy.lang || '',
+      conversationId: legacy.conversation_id_str || '',
+      inReplyTo: legacy.in_reply_to_status_id_str
+        ? { id: legacy.in_reply_to_status_id_str, handle: legacy.in_reply_to_screen_name || '', userId: legacy.in_reply_to_user_id_str || '' }
+        : null,
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        reposts: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        bookmarks: legacy.bookmark_count || 0,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : 0,
+      },
+      media: parseMedia(legacy),
+      hashtags: [].concat(ents.hashtags || [], noteEnts.hashtags || []).map((x) =&gt; x.text).filter(Boolean),
+      mentions,
+      urls: urlEnts.map((u) =&gt; u.expanded_url || u.url).filter(Boolean),
+      isRetweet: !!rt,
+      isQuote: !!legacy.is_quote_status,
+      retweetOf: rt ? parseTweet(rt, true) : null,
+      quoted: qt ? parseTweet(qt, true) : null,
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // Tiny ZIP writer: STORE method (no compression), CRC32, UTF-8 names
+  // ---------------------------------------------------------------
+  const CRC_TABLE = (() =&gt; {
+    const table = new Uint32Array(256);
+    for (let n = 0; n &lt; 256; n++) {
+      let c = n;
+      for (let k = 0; k &lt; 8; k++) c = c &amp; 1 ? 0xEDB88320 ^ (c &gt;&gt;&gt; 1) : c &gt;&gt;&gt; 1;
+      table[n] = c &gt;&gt;&gt; 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i &lt; bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) &amp; 0xFF] ^ (c &gt;&gt;&gt; 8);
+    return (c ^ 0xFFFFFFFF) &gt;&gt;&gt; 0;
+  }
+
+  /**
+   * @param {Array&lt;{name: string, data: string|Uint8Array}&gt;} files
+   * @param {Date} [when]
+   * @returns {Uint8Array} the whole archive
+   */
+  function buildZip(files, when = new Date()) {
+    const enc = new TextEncoder();
+    const dosTime = (when.getHours() &lt;&lt; 11) | (when.getMinutes() &lt;&lt; 5) | (Math.floor(when.getSeconds() / 2));
+    const dosDate = ((Math.max(1980, when.getFullYear()) - 1980) &lt;&lt; 9) | ((when.getMonth() + 1) &lt;&lt; 5) | when.getDate();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name);
+      const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + name.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 10, true);        // version needed
+      lv.setUint16(6, 0x0800, true);    // flag: UTF-8 names
+      lv.setUint16(8, 0, true);         // method: store
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(name, 30);
+      const central = new Uint8Array(46 + name.length);
+      const cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);        // made by
+      cv.setUint16(6, 10, true);        // version needed
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);        // extra length
+      cv.setUint16(32, 0, true);        // comment length
+      cv.setUint16(34, 0, true);        // disk number
+      cv.setUint16(36, 0, true);        // internal attributes
+      cv.setUint32(38, 0, true);        // external attributes
+      cv.setUint32(42, offset, true);   // local header offset
+      central.set(name, 46);
+      locals.push(local, data);
+      centrals.push(central);
+      offset += local.length + data.length;
+    }
+    const centralSize = centrals.reduce((n, c) =&gt; n + c.length, 0);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    const out = new Uint8Array(offset + centralSize + end.length);
+    let pos = 0;
+    for (const part of [...locals, ...centrals, end]) { out.set(part, pos); pos += part.length; }
+    return out;
+  }
+
+  // ---------------------------------------------------------------
+  // Notes
+  // ---------------------------------------------------------------
+  /** A YAML scalar: JSON strings are valid YAML double-quoted scalars. */
+  const yaml = (v) =&gt; JSON.stringify(v == null ? '' : v);
+
+  function tagName(s) {
+    return String(s || '').replace(/^#/, '').replace(/[^\p{L}\p{N}_/-]/gu, '').replace(/^\d+$/, '');
+  }
+
+  function fileSafe(s) {
+    return String(s || '').replace(/[\\/:*?&quot;&lt;&gt;|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  }
+
+  function noteFileName(b) {
+    const date = b.createdAt ? b.createdAt.slice(0, 10) : 'undated';
+    return fileSafe(`${date} @${b.author.handle} ${b.id}`) + '.md';
+  }
+
+  function photoUrl(m) {
+    const u = String(m.url || '');
+    const ext = (u.match(/\.(jpg|jpeg|png|webp|gif)$/i) || [])[1];
+    return ext ? `${u.replace(/\.[a-z]+$/i, '')}?format=${ext.toLowerCase()}&amp;name=large` : u;
+  }
+
+  function noteFor(b) {
+    const tags = Array.from(new Set([...CONFIG.baseTags.map(tagName), ...(b.hashtags || []).map(tagName)].filter(Boolean)));
+    const firstLine = String(b.text || '').split('\n')[0].slice(0, 80) || '(media only)';
+    const fm = ['---',
+      `id: ${yaml(b.id)}`,
+      `author: ${yaml('@' + b.author.handle)}`,
+      `author_name: ${yaml(b.author.name)}`,
+      `date: ${yaml(b.createdAt || '')}`,
+      `url: ${yaml(b.url)}`,
+      `tags: [${tags.map(yaml).join(', ')}]`,
+      `likes: ${b.metrics.likes}`,
+      `reposts: ${b.metrics.reposts}`,
+      `views: ${b.metrics.views}`,
+      `lang: ${yaml(b.lang)}`,
+      `media: [${(b.media || []).map((m) =&gt; yaml(m.videoUrl || photoUrl(m))).join(', ')}]`,
+      `links: [${(b.urls || []).map(yaml).join(', ')}]`,
+      `saved_with: ${yaml('XActions ' + ID)}`,
+      '---', ''];
+    const body = [`# @${b.author.handle}: ${firstLine.replace(/[#[\]]/g, '')}`, '', b.text || '', ''];
+    for (const m of b.media || []) {
+      if (m.type === 'photo') body.push(CONFIG.embedImages ? `![${(m.alt || 'image').replace(/[[\]\n]/g, ' ')}](${photoUrl(m)})` : `- [image](${photoUrl(m)})`);
+      else body.push(`- [${m.type === 'animated_gif' ? 'GIF' : 'Video'}](${m.videoUrl || m.url})${m.videoUrl ? ` (poster: ${m.url})` : ''}`);
+    }
+    if ((b.media || []).length) body.push('');
+    if (b.quoted) {
+      body.push(`&gt; [!quote] Quoting @${b.quoted.author.handle}`);
+      for (const line of String(b.quoted.text || '').split('\n')) body.push(`&gt; ${line}`);
+      body.push(`&gt; ${b.quoted.url}`, '');
+    }
+    if (b.inReplyTo) body.push(`Reply to @${b.inReplyTo.handle}: https://x.com/i/status/${b.inReplyTo.id}`, '');
+    body.push(`[Open on X](${b.url})`, '');
+    return fm.join('\n') + body.join('\n');
+  }
+
+  function indexNote(list, names) {
+    const lines = ['---', `title: ${yaml('X Bookmarks')}`, `exported: ${yaml(new Date().toISOString())}`, `count: ${list.length}`, '---', '',
+      '# X Bookmarks', '', `${list.length} bookmarks exported ${new Date().toISOString().slice(0, 10)}.`, ''];
+    list.forEach((b, i) =&gt; {
+      const preview = String(b.text || '').replace(/\s+/g, ' ').slice(0, 90).replace(/[[\]|]/g, ' ');
+      lines.push(`- [[${names[i].replace(/\.md$/, '')}]] ${preview}`);
+    });
+    return lines.join('\n') + '\n';
+  }
+
+  // ---------------------------------------------------------------
+  // State and run
+  // ---------------------------------------------------------------
+  const state = { running: false, token: 0, startPath: '', items: new Map(), order: 0 };
+
+  const saved = loadLocal('last', null);
+  if (saved &amp;&amp; Array.isArray(saved.items)) for (const b of saved.items) state.items.set(b.id, b);
+
+  function persist() {
+    const list = sortedItems();
+    if (!saveLocal('last', { items: list })) {
+      if (!saveLocal('last', { items: list.slice(0, 1500) })) log('Could not save to localStorage. Export before closing the tab.');
+    }
+  }
+
+  function sortedItems() {
+    // Bookmarks come newest-saved first; keep that order (X does not send the save date).
+    return Array.from(state.items.values()).sort((a, b) =&gt; (a.order || 0) - (b.order || 0));
+  }
+
+  function onResponse(r) {
+    if (!state.running || !r.json || !/^Bookmark/.test(r.op)) return;
+    let added = 0;
+    for (const node of collectTweets(r.json, [])) {
+      let rec;
+      try { rec = parseTweet(node, false); } catch (e) { continue; }
+      const existing = state.items.get(rec.id);
+      if (existing &amp;&amp; existing.source !== 'dom') continue;
+      rec.order = existing ? existing.order : ++state.order;
+      rec.source = 'graphql';
+      state.items.set(rec.id, rec);
+      if (!existing) added++;
+    }
+    if (added) updateView();
+  }
+
+  /** Bookmarks already on screen when X answers from its cache (approximate; replaced by response data when seen). */
+  function domSweep() {
+    let added = 0;
+    for (const art of document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')) {
+      try {
+        const timeEl = art.querySelector('time');
+        const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+        const m = link &amp;&amp; link.getAttribute('href').match(/^\/([^/]+)\/status\/(\d+)/);
+        if (!m || state.items.has(m[2])) continue;
+        const textEl = art.querySelector('[data-testid=&quot;tweetText&quot;]');
+        const text = textEl ? textEl.innerText : '';
+        state.items.set(m[2], {
+          id: m[2], url: `https://x.com/${m[1]}/status/${m[2]}`, createdAt: timeEl.getAttribute('datetime'),
+          author: { id: '', handle: m[1], name: '' }, text, lang: '', inReplyTo: null,
+          metrics: { likes: 0, reposts: 0, replies: 0, quotes: 0, bookmarks: 0, views: 0 },
+          media: Array.from(art.querySelectorAll('img[src*=&quot;pbs.twimg.com/media/&quot;]')).map((img) =&gt; ({ type: 'photo', url: img.src.replace(/\?.*$/, '.jpg'), alt: img.alt || '' })),
+          hashtags: (text.match(/#[\p{L}\p{N}_]+/gu) || []).map((t) =&gt; t.slice(1)), urls: [], quoted: null,
+          order: ++state.order, source: 'dom',
+        });
+        added++;
+      } catch (e) { /* skip this article */ }
+    }
+    if (added) updateView();
+  }
+
+  async function rateLimitPause(token, attempt = 1) {
+    const ms = 60000 * attempt;
+    log(`Rate limited by X. Waiting ${ms / 1000}s before trying again.`);
+    const until = Date.now() + ms;
+    while (Date.now() &lt; until &amp;&amp; token === state.token) await sleep(1000);
+  }
+
+  async function start() {
+    if (state.running) return;
+    if (!/^\/i\/bookmarks/.test(location.pathname)) { log('Open x.com/i/bookmarks first.'); return; }
+    state.running = true;
+    state.startPath = location.pathname + location.search;
+    state.items.clear();
+    state.order = 0;
+    const token = ++state.token;
+    installTap();
+    tap.listeners.add(onResponse);
+    setStatus('Reopening Bookmarks so X sends the first page again...');
+    const away = waitForOp(['HomeTimeline', 'HomeLatestTimeline'], 8000);
+    spaNavigate('/home');
+    await away;
+    await sleep(jitter(1000, 800));
+    const back = waitForOp(['Bookmarks', 'BookmarkFolderTimeline', 'BookmarkSearchTimeline'], CONFIG.responseTimeoutMs);
+    spaNavigate(state.startPath);
+    if (!(await back)) log('X served Bookmarks from its cache; the posts on screen are read from the page.');
+    await sleep(1500);
+    domSweep();
+    window.scrollTo(0, 0);
+
+    let stalls = 0;
+    let backoffs = 0;
+    for (let i = 0; i &lt; CONFIG.maxScrolls &amp;&amp; stalls &lt; CONFIG.stallScrolls; i++) {
+      if (token !== state.token) return;
+      if (CONFIG.maxBookmarks &gt; 0 &amp;&amp; state.items.size &gt;= CONFIG.maxBookmarks) { log(`Reached ${CONFIG.maxBookmarks} bookmarks.`); break; }
+      const before = state.items.size;
+      const next = waitForOp(['Bookmarks', 'BookmarkFolderTimeline', 'BookmarkSearchTimeline'], CONFIG.scrollDelayMs + 3000);
+      window.scrollBy(0, Math.max(900, window.innerHeight * 2));
+      const got = await next;
+      await sleep(jitter(CONFIG.scrollDelayMs, 600));
+      domSweep();
+      if ((got &amp;&amp; got.status === 429) || retryButtonVisible()) {
+        if (backoffs &gt;= 3) { log('X keeps refusing (rate limit). Stopping; export what you have or try later.'); break; }
+        backoffs++;
+        await rateLimitPause(token, backoffs);
+        continue;
+      }
+      if (!got &amp;&amp; state.items.size === before) stalls++;
+      else stalls = 0;
+      setStatus(`Collected ${state.items.size} bookmark(s)...`);
+    }
+    if (token === state.token) finish('Done.');
+  }
+
+  function finish(msg) {
+    state.running = false;
+    tap.listeners.delete(onResponse);
+    persist();
+    const approx = sortedItems().filter((b) =&gt; b.source === 'dom').length;
+    setStatus(`${msg} ${state.items.size} bookmark(s)${approx ? `, ${approx} read from the page only` : ''}.`);
+    log(msg, `${state.items.size} bookmark(s).`);
+    updateView();
+  }
+
+  function stop() {
+    if (!state.running) return;
+    state.token++;
+    finish('Stopped.');
+  }
+
+  // ---------------------------------------------------------------
+  // Export
+  // ---------------------------------------------------------------
+  function uniqueNames(list) {
+    const used = new Set();
+    return list.map((b) =&gt; {
+      let name = noteFileName(b);
+      for (let n = 2; used.has(name.toLowerCase()); n++) name = noteFileName(b).replace(/\.md$/, ` ${n}.md`);
+      used.add(name.toLowerCase());
+      return name;
+    });
+  }
+
+  function buildZipFiles() {
+    const list = sortedItems();
+    const names = uniqueNames(list);
+    const folder = fileSafe(CONFIG.folderName) || 'X Bookmarks';
+    const files = list.map((b, i) =&gt; ({ name: `${folder}/${names[i]}`, data: noteFor(b) }));
+    files.push({ name: `${folder}/_index.md`, data: indexNote(list, names) });
+    files.push({ name: `${folder}/bookmarks.json`, data: JSON.stringify({ script: ID, exportedAt: new Date().toISOString(), bookmarks: list }, null, 2) });
+    return files;
+  }
+
+  function exportAs(format) {
+    if (!state.items.size) { log('Nothing to export yet.'); return; }
+    if (format === 'zip') {
+      download(new Blob([buildZip(buildZipFiles())], { type: 'application/zip' }), 'zip', 'application/zip');
+    } else if (format === 'markdown' || format === 'md') {
+      download(sortedItems().map(noteFor).join('\n\n'), 'md', 'text/markdown');
+    } else {
+      download(JSON.stringify({ script: ID, exportedAt: new Date().toISOString(), bookmarks: sortedItems() }, null, 2), 'json', 'application/json');
+    }
+  }
+
+  function clearData() {
+    state.items.clear();
+    try { localStorage.removeItem(`xactions.${ID}.last`); } catch (e) { /* storage blocked */ }
+    updateView();
+  }
+
+  // ---------------------------------------------------------------
+  // Panel
+  // ---------------------------------------------------------------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on') &amp;&amp; typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v !== false &amp;&amp; v != null) el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) if (kid != null &amp;&amp; kid !== false) el.append(kid);
+    return el;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .wrap { position: fixed; top: 72px; right: 16px; width: 360px; max-height: 82vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .hd { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .hd button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; margin-left: 4px; }
+    .bd { padding: 10px 12px; overflow-y: auto; }
+    .min .bd { display: none; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn { background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 9px; padding: 6px 10px; cursor: pointer; font: inherit; }
+    .btn.go { background: #00ba7c; color: #04120c; border-color: #00ba7c; font-weight: 700; }
+    .btn.stop { background: #f4212e; border-color: #f4212e; color: #fff; }
+    .status { color: #8899a6; margin-bottom: 8px; }
+    .log { background: #0d1319; border-radius: 9px; padding: 6px 8px; font: 11px ui-monospace, Menlo, monospace; color: #8899a6; max-height: 90px; overflow-y: auto; margin-top: 8px; }
+
+    .big { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .preview { background: #192734; border-radius: 9px; padding: 7px 9px; white-space: pre-wrap; word-break: break-word; color: #8899a6; max-height: 110px; overflow: hidden; }
+  `;
+
+  const ui = {};
+
+  function buildPanel() {
+    const old = document.getElementById(`xactions-${ID}`);
+    if (old) old.remove();
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    ui.status = h('div', { class: 'status', text: 'Idle. Press Start.' });
+    ui.count = h('div', { class: 'big', text: '0 bookmarks' });
+    ui.preview = h('div', { class: 'preview', text: 'Nothing collected yet.' });
+    ui.log = h('div', { class: 'log' });
+    ui.wrap = h('div', { class: 'wrap' },
+      h('div', { class: 'hd' }, h('span', { text: '🗂️ Bookmarks to Obsidian' }), h('span', {},
+        h('button', { title: 'Minimize', text: '_', onclick: () =&gt; ui.wrap.classList.toggle('min') }),
+        h('button', { title: 'Close (data stays saved)', text: 'x', onclick: () =&gt; destroy() }))),
+      h('div', { class: 'bd' },
+        ui.status,
+        ui.count,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn go', text: 'Start', onclick: () =&gt; start() }),
+          h('button', { class: 'btn stop', text: 'Stop', onclick: () =&gt; stop() }),
+          h('button', { class: 'btn', text: 'Clear', onclick: () =&gt; clearData() })),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn go', text: 'ZIP for Obsidian', onclick: () =&gt; exportAs('zip') }),
+          h('button', { class: 'btn', text: 'One .md', onclick: () =&gt; exportAs('markdown') }),
+          h('button', { class: 'btn', text: 'JSON', onclick: () =&gt; exportAs('json') })),
+        ui.preview,
+        ui.log));
+    root.append(style, ui.wrap);
+    document.body.appendChild(host);
+    ui.host = host;
+    makeDraggable(ui.wrap, ui.wrap.querySelector('.hd'));
+  }
+
+  function makeDraggable(box, handleEl) {
+    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    handleEl.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true;
+      const r = box.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', ui.onMove = (e) =&gt; {
+      if (!dragging) return;
+      box.style.left = `${Math.max(0, ox + e.clientX - sx)}px`;
+      box.style.top = `${Math.max(0, oy + e.clientY - sy)}px`;
+      box.style.right = 'auto';
+    });
+    window.addEventListener('mouseup', ui.onUp = () =&gt; { dragging = false; });
+  }
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function uiLog(text) {
+    if (!ui.log) return;
+    ui.log.prepend(h('div', { text: `${new Date().toTimeString().slice(0, 8)} ${text}` }));
+    while (ui.log.children.length &gt; 50) ui.log.lastChild.remove();
+  }
+
+  function updateView() {
+    if (!ui.count) return;
+    ui.count.textContent = `${fmtInt(state.items.size)} bookmark${state.items.size === 1 ? '' : 's'}`;
+    const list = sortedItems();
+    const last = list[list.length - 1];
+    if (last) ui.preview.textContent = `@${last.author.handle}: ${String(last.text || '(media only)').slice(0, 220)}`;
+  }
+
+  function destroy() {
+    state.token++;
+    state.running = false;
+    removeTap();
+    if (ui.onMove) window.removeEventListener('mousemove', ui.onMove);
+    if (ui.onUp) window.removeEventListener('mouseup', ui.onUp);
+    if (ui.host) ui.host.remove();
+  }
+
+  buildPanel();
+  updateView();
+
+  window.XActions[ID] = {
+    start,
+    stop,
+    destroy,
+    clear: clearData,
+    data: sortedItems,
+    export: exportAs,
+    config: CONFIG,
+  };
+  console.log(`${TAG} Ready. Press Start in the panel, or run window.XActions.${ID}.start()`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🗄️ Archive &amp; History</h3>
+        <a href="/scripts/account-to-ebook">🗄️ Account to Ebook</a>
+<a href="/scripts/drafts-exporter">🗄️ Drafts Exporter</a>
+<a href="/scripts/grok-history-export">🗄️ Grok History Export</a>
+<a href="/scripts/likes-gallery">🗄️ Likes Gallery</a>
+<a href="/scripts/mentions-archive">🗄️ Mentions Archive</a>
+<a href="/scripts/my-replies-archive">🗄️ My Replies Archive</a>
+<a href="/scripts/on-this-day">🗄️ On This Day</a>
+<a href="/scripts/quote-archive">🗄️ Quote Archive</a>
+<a href="/scripts/x-wrapped">🗄️ X Wrapped</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

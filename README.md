@@ -104,7 +104,7 @@ npx xactions search "your brand" --limit 50               # what people are sayi
 ### 🧭 Pick your lane
 
 - **Hosted, no install**: run scripts from [xactions.app](https://xactions.app) in your browser. [Don't Want to Code?](#-dont-want-to-code)
-- **Paste a browser script**: into the DevTools console on x.com. [Quick Start Examples](#-quick-start-examples), or [all 95 scripts](docs/browser-scripts.md). Not sure which one? Paste the x.com link you are looking at into [xactions.app/ask](https://xactions.app/ask) and it lists the scripts for that page.
+- **Paste a browser script**: into the DevTools console on x.com. [Quick Start Examples](#-quick-start-examples), or [all 95 scripts](docs/browser-scripts.md). Not sure which one? Paste the x.com link you are looking at into [xactions.app/ask](https://xactions.app/ask) and it lists the scripts for that page. To be alerted when accounts post, change their profile or drop a contract address, run a [watcher](docs/watchers.md).
 - **CLI**: `npx xactions` in any terminal. [CLI Reference](#-cli-reference)
 - **MCP for agents**: Claude, Cursor, Windsurf, VS Code. [MCP Server](#-mcp-server-ai-agents)
 - **Node library**: `npm install xactions`. [Node.js API](#-nodejs-api)

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inactive Unfollow — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, inactive, unfollow, safety &amp; privacy">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Inactive Unfollow — XActions">
+  <meta property="og:description" content="Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's…">
+  <meta property="og:url" content="https://xactions.app/scripts/inactive-unfollow">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Inactive Unfollow — XActions">
+  <meta name="twitter:description" content="Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/inactive-unfollow">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Inactive Unfollow — Free X/Twitter Script | XActions",
+    "description": "Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's…",
+    "url": "https://xactions.app/scripts/inactive-unfollow",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Safety & Privacy",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, inactive, unfollow, safety & privacy"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Safety & Privacy", "item": "https://xactions.app/scripts#safety-privacy" },
+      { "@type": "ListItem", "position": 4, "name": "Inactive Unfollow", "item": "https://xactions.app/scripts/inactive-unfollow" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🛡️ Inactive Unfollow</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#safety-privacy">Safety &amp; Privacy</a> › Inactive Unfollow
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Safety &amp; Privacy</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>568 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's follow button. Dry run by default.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>dryRun</code></td><td><code>true</code></td><td>true = list only, false = unfollow</td></tr>
+<tr><td><code>minDays</code></td><td><code>180</code></td><td>inactive if newest post/reply is at least this old</td></tr>
+<tr><td><code>whitelist</code></td><td><code>[]</code></td><td>handles never unfollowed (without @)</td></tr>
+<tr><td><code>protectMutuals</code></td><td><code>true</code></td><td>never unfollow accounts that follow you</td></tr>
+<tr><td><code>protectVerified</code></td><td><code>false</code></td><td>never unfollow verified accounts</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>true</code></td><td>count replies as activity</td></tr>
+<tr><td><code>maxActions</code></td><td><code>25</code></td><td>most unfollows per run</td></tr>
+<tr><td><code>maxProfileChecks</code></td><td><code>150</code></td><td>most profile visits per run</td></tr>
+<tr><td><code>maxFollowing</code></td><td><code>5000</code></td><td>stop reading the Following list after this many</td></tr>
+<tr><td><code>checkOrder</code></td><td><code>'oldestFirst'</code></td><td>'oldestFirst' or 'newestFirst'</td></tr>
+<tr><td><code>cacheDays</code></td><td><code>7</code></td><td>reuse cached activity dates this long</td></tr>
+<tr><td><code>visitDelayMin</code></td><td><code>4000</code></td><td>ms, shortest wait between profile visits</td></tr>
+<tr><td><code>visitDelayMax</code></td><td><code>9000</code></td><td>ms, longest wait between profile visits</td></tr>
+<tr><td><code>username</code></td><td><code>''</code></td><td>your handle without @, empty = read it from the sidebar</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    dryRun: true,              // true = list only, false = unfollow
+    minDays: 180,              // inactive if newest post/reply is at least this old
+    whitelist: [],             // handles never unfollowed (without @)
+    protectMutuals: true,      // never unfollow accounts that follow you
+    protectVerified: false,    // never unfollow verified accounts
+    includeReplies: true,      // count replies as activity
+    maxActions: 25,            // most unfollows per run
+    maxProfileChecks: 150,     // most profile visits per run
+    maxFollowing: 5000,        // stop reading the Following list after this many
+    checkOrder: 'oldestFirst', // 'oldestFirst' or 'newestFirst'
+    cacheDays: 7,              // reuse cached activity dates this long
+    visitDelayMin: 4000,       // ms, shortest wait between profile visits
+    visitDelayMax: 9000,       // ms, longest wait between profile visits
+    username: '',              // your handle without @, empty = read it from the sidebar
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 💤 Inactive Unfollow
+ * ============================================================
+ *
+ * @name        inactiveUnfollow.js
+ * @description Find the accounts you follow whose newest post or reply is older than N days, with a
+ *              whitelist and mutual protection, and unfollow them with the profile's follow button. Dry run by default.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME/following (your own Following list)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter, then click &quot;Start&quot;
+ * 4. It scrolls your Following list and reads it from X's own responses. Then it
+ *    visits each account's &quot;Replies&quot; tab inside the app, one at a time with a pause,
+ *    and reads the date of their newest post or reply.
+ * 5. The first run is a dry run: it lists the inactive accounts and unfollows nobody.
+ * 6. To unfollow, set `dryRun: false`, paste again and click &quot;Start&quot;. On each inactive
+ *    profile it clicks &quot;Following&quot;, then &quot;Unfollow&quot; in the confirm sheet.
+ *
+ * Console API: window.XActions.inactiveUnfollow.start() / .stop() / .data() / .export('csv')
+ *
+ * Last-activity dates are cached in localStorage for `cacheDays`, so a second run
+ * (for example after a dry run) does not visit every profile again. Accounts with
+ * no readable posts (empty response, protected) are skipped, not unfollowed, unless
+ * X reports they never posted at all. Stops at the first sign of a rate limit.
+ * Checking profiles is slow on purpose: about one every 4 to 9 seconds.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * dryRun            true = only list inactive accounts. Set false to unfollow.
+ * minDays           Inactive means the newest post or reply is at least this many days old.
+ * whitelist         Handles never unfollowed (without @).
+ * protectMutuals    Never unfollow accounts that follow you back.
+ * protectVerified   Never unfollow verified accounts.
+ * includeReplies    Count replies as activity (reads the Replies tab, recommended).
+ * maxActions        Most accounts to unfollow in one run.
+ * maxProfileChecks  Most profiles to visit in one run (cached ones do not count).
+ * maxFollowing      Stop reading the Following list after this many accounts.
+ * checkOrder        'oldestFirst' (accounts you followed longest ago) or 'newestFirst'.
+ * cacheDays         Reuse a cached last-activity date for this many days.
+ * visitDelayMin     Shortest wait between profile visits, in ms.
+ * visitDelayMax     Longest wait between profile visits, in ms.
+ * username          Your handle without @. Empty = read it from the sidebar.
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    dryRun: true,              // true = list only, false = unfollow
+    minDays: 180,              // inactive if newest post/reply is at least this old
+    whitelist: [],             // handles never unfollowed (without @)
+    protectMutuals: true,      // never unfollow accounts that follow you
+    protectVerified: false,    // never unfollow verified accounts
+    includeReplies: true,      // count replies as activity
+    maxActions: 25,            // most unfollows per run
+    maxProfileChecks: 150,     // most profile visits per run
+    maxFollowing: 5000,        // stop reading the Following list after this many
+    checkOrder: 'oldestFirst', // 'oldestFirst' or 'newestFirst'
+    cacheDays: 7,              // reuse cached activity dates this long
+    visitDelayMin: 4000,       // ms, shortest wait between profile visits
+    visitDelayMax: 9000,       // ms, longest wait between profile visits
+    username: '',              // your handle without @, empty = read it from the sidebar
+  };
+
+  const ID = 'inactiveUnfollow';
+  const TAG = '💤 [inactiveUnfollow]';
+  const LS_CACHE = `xactions.${ID}.activity`;
+  const DAY = 86400000;
+
+  if (window.XActions &amp;&amp; window.XActions[ID] &amp;&amp; window.XActions[ID].running) {
+    console.warn(TAG, 'Already running. Call window.XActions.inactiveUnfollow.stop() first.');
+    return;
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (a, b) =&gt; Math.floor(a + Math.random() * Math.max(0, b - a));
+  const HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const boolOf = (...v) =&gt; { for (const x of v) if (typeof x === 'boolean') return x; return null; };
+  const numOf = (...v) =&gt; { for (const x of v) if (typeof x === 'number' &amp;&amp; Number.isFinite(x)) return x; return null; };
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function toCsv(headers, rows) {
+    return [headers.map(csvCell).join(','), ...rows.map((r) =&gt; headers.map((h) =&gt; csvCell(r[h])).join(','))].join('\r\n');
+  }
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+  function myHandle() {
+    if (CONFIG.username) return CONFIG.username.replace(/^@/, '');
+    const a = document.querySelector('[data-testid=&quot;AppTabBar_Profile_Link&quot;]');
+    const m = a &amp;&amp; (a.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]{1,15})$/);
+    return m ? m[1] : '';
+  }
+  async function waitFor(fn, timeout = 4000, step = 150) {
+    const end = Date.now() + timeout;
+    while (Date.now() &lt; end) {
+      const v = fn();
+      if (v) return v;
+      await sleep(step);
+    }
+    return null;
+  }
+  function loadCache() {
+    try { const v = JSON.parse(localStorage.getItem(LS_CACHE) || '{}'); return v &amp;&amp; typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+  }
+  function saveCache(c) {
+    const entries = Object.entries(c).sort((a, b) =&gt; (b[1].checkedAt || '').localeCompare(a[1].checkedAt || '')).slice(0, 8000);
+    try { localStorage.setItem(LS_CACHE, JSON.stringify(Object.fromEntries(entries))); } catch (e) { /* quota: not fatal */ }
+  }
+
+  // ---------------------------------------------------------------- state
+  const state = {
+    running: false,
+    stop: false,
+    saw429: false,
+    lastOpAt: {},
+    me: '',
+    following: new Map(), // handle(lower) -&gt; user, in list order
+    visit: null,          // { handle, since, last, tweets, user }
+    rows: new Map(),      // handle(lower) -&gt; result row
+    checks: 0,
+    actions: 0,
+    cache: loadCache(),
+  };
+
+  // ---------------------------------------------------------------- GraphQL tap
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  let tapped = false;
+
+  function installTap() {
+    if (tapped) return;
+    tapped = true;
+    window.fetch = async function xaFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = String((args[0] &amp;&amp; args[0].url) || args[0] || '');
+        const m = url.match(GQL);
+        if (m) {
+          if (res.status === 429) state.saw429 = true;
+          res.clone().json().then((p) =&gt; handlePayload(m[1], p)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break the page */ }
+      return res;
+    };
+    XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xaSend(...args) {
+      const m = this.__xaUrl &amp;&amp; this.__xaUrl.match(GQL);
+      if (m) {
+        this.addEventListener('load', () =&gt; {
+          if (this.status === 429) state.saw429 = true;
+          try { handlePayload(m[1], JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+  function removeTap() {
+    if (!tapped) return;
+    if (window.fetch.name === 'xaFetch') window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+    tapped = false;
+  }
+
+  function parseUser(res) {
+    const u = res &amp;&amp; (res.result || res);
+    if (!u || !u.rest_id) return null;
+    const L = u.legacy || {};
+    const C = u.core || {};
+    const rp = u.relationship_perspectives || {};
+    return {
+      id: String(u.rest_id),
+      handle: C.screen_name || L.screen_name || '',
+      name: C.name || L.name || '',
+      statuses: numOf(L.statuses_count),
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || L.verified),
+      protected: !!((u.privacy &amp;&amp; u.privacy.protected) || L.protected),
+      // X omits followed_by when false; a full legacy object without it means false.
+      followsMe: boolOf(rp.followed_by, L.followed_by, Object.keys(L).length ? false : undefined),
+    };
+  }
+  /** Users in a Following response, in order. */
+  function collectUsers(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const n of node) collectUsers(n, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    if (node.user_results &amp;&amp; node.user_results.result) {
+      const u = parseUser(node.user_results);
+      if (u &amp;&amp; u.handle) out.push(u);
+      return;
+    }
+    for (const k of Object.keys(node)) collectUsers(node[k], out);
+  }
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const n of node) collectTweetNodes(n, out); return; }
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const k of Object.keys(node)) collectTweetNodes(node[k], out);
+  }
+  /** User from a UserByScreenName answer. */
+  function findUser(node) {
+    const r = node &amp;&amp; node.data &amp;&amp; node.data.user;
+    return r ? parseUser(r) : null;
+  }
+
+  function handlePayload(op, payload) {
+    state.lastOpAt[op] = Date.now();
+    if (!state.running) return;
+    if (op === 'Following') {
+      const users = [];
+      try { collectUsers(payload, users); } catch (e) { return; }
+      for (const u of users) {
+        const k = u.handle.toLowerCase();
+        if (!state.following.has(k) &amp;&amp; state.following.size &lt; CONFIG.maxFollowing) state.following.set(k, u);
+      }
+      ui.counts();
+      return;
+    }
+    const v = state.visit;
+    if (!v) return;
+    if (op === 'UserByScreenName') {
+      const u = findUser(payload);
+      if (u &amp;&amp; u.handle.toLowerCase() === v.handle.toLowerCase()) v.user = u;
+      return;
+    }
+    if (op === 'UserTweets' || op === 'UserTweetsAndReplies') {
+      const n = newestBy(payload, v.handle);
+      v.responses++;
+      v.tweets += n.tweets;
+      if (n.last &gt; v.last) v.last = n.last;
+    }
+  }
+
+  /** Newest created_at (ms) among posts, replies and reposts by `handle` in a payload. */
+  function newestBy(payload, handle) {
+    const nodes = [];
+    try { collectTweetNodes(payload, nodes); } catch (e) { return { last: 0, tweets: 0 }; }
+    let last = 0;
+    let tweets = 0;
+    for (const raw of nodes) {
+      const u = raw.core &amp;&amp; raw.core.user_results &amp;&amp; raw.core.user_results.result;
+      const h = u &amp;&amp; ((u.core &amp;&amp; u.core.screen_name) || (u.legacy &amp;&amp; u.legacy.screen_name));
+      if (!h || h.toLowerCase() !== handle.toLowerCase()) continue;
+      const t = Date.parse((raw.legacy &amp;&amp; raw.legacy.created_at) || '');
+      if (Number.isFinite(t)) { tweets++; if (t &gt; last) last = t; }
+    }
+    return { last, tweets };
+  }
+
+  // ---------------------------------------------------------------- navigation
+  function goTo(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+  async function waitForOp(ops, since, timeout) {
+    const end = Date.now() + timeout;
+    while (Date.now() &lt; end &amp;&amp; !state.stop) {
+      if (ops.some((op) =&gt; (state.lastOpAt[op] || 0) &gt; since)) return true;
+      await sleep(250);
+    }
+    return false;
+  }
+  function rateLimited() {
+    if (state.saw429) return true;
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;], [role=&quot;alert&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later|too many requests/i.test(toast.textContent || '')) return true;
+    const col = document.querySelector('[data-testid=&quot;primaryColumn&quot;]');
+    return !!col &amp;&amp; [...col.querySelectorAll('button, [role=&quot;button&quot;]')].some((b) =&gt; /^\s*retry\s*$/i.test(b.textContent || ''));
+  }
+
+  async function readFollowing() {
+    const path = `/${state.me}/following`;
+    if (location.pathname !== path) {
+      const t0 = Date.now();
+      goTo(path);
+      await waitForOp(['Following'], t0, 10000);
+    } else {
+      // Already here: the first page was loaded before the tap. Leave and come back so X asks again.
+      goTo(`/${state.me}`);
+      await sleep(1500);
+      const t0 = Date.now();
+      goTo(path);
+      await waitForOp(['Following'], t0, 10000);
+    }
+    let empty = 0;
+    while (!state.stop &amp;&amp; empty &lt; 4 &amp;&amp; state.following.size &lt; CONFIG.maxFollowing) {
+      if (rateLimited()) return false;
+      const before = state.following.size;
+      const since = Date.now();
+      window.scrollTo(0, document.body.scrollHeight);
+      await waitForOp(['Following'], since, 8000);
+      await sleep(jitter(1500, 3000));
+      empty = state.following.size === before ? empty + 1 : 0;
+      ui.status(`Reading your Following list... ${state.following.size}`);
+    }
+    return !rateLimited();
+  }
+
+  /** Visit one profile and return {last, tweets, user} or null on timeout. */
+  async function visitProfile(handle) {
+    const op = CONFIG.includeReplies ? 'UserTweetsAndReplies' : 'UserTweets';
+    state.visit = { handle, last: 0, tweets: 0, responses: 0, user: null };
+    const t0 = Date.now();
+    goTo(CONFIG.includeReplies ? `/${handle}/with_replies` : `/${handle}`);
+    const got = await waitForOp([op], t0, 12000);
+    await sleep(1200); // let a second page or the header settle
+    const v = state.visit;
+    state.visit = null;
+    return got ? v : null;
+  }
+
+  async function unfollowHere(handle) {
+    const btn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;placementTracking&quot;] [data-testid$=&quot;-unfollow&quot;]'), 6000);
+    if (!btn) return 'unfollow button not found';
+    if (CONFIG.protectMutuals &amp;&amp; document.querySelector('[data-testid=&quot;userFollowIndicator&quot;]')) return 'skipped: follows you';
+    btn.click();
+    const confirmBtn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;confirmationSheetConfirm&quot;]'), 4000);
+    if (confirmBtn) confirmBtn.click();
+    const done = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;placementTracking&quot;] [data-testid$=&quot;-follow&quot;]'), 5000);
+    if (rateLimited()) return 'rate limited';
+    if (!done) return 'not confirmed';
+    console.log(TAG, `Unfollowed @${handle}`);
+    return 'unfollowed';
+  }
+
+  // ---------------------------------------------------------------- run
+  function isProtected(u) {
+    if (WHITE.has(u.handle.toLowerCase())) return 'whitelist';
+    if (CONFIG.protectMutuals &amp;&amp; u.followsMe) return 'mutual';
+    if (CONFIG.protectVerified &amp;&amp; u.verified) return 'verified';
+    return '';
+  }
+  const WHITE = new Set(CONFIG.whitelist.map((h) =&gt; String(h).replace(/^@/, '').toLowerCase()));
+
+  function record(u, last, note) {
+    const days = last ? Math.floor((Date.now() - last) / DAY) : null;
+    const row = {
+      handle: u.handle,
+      name: u.name,
+      lastActive: last ? new Date(last).toISOString() : '',
+      daysInactive: days,
+      inactive: note === 'never posted' || (days !== null &amp;&amp; days &gt;= CONFIG.minDays),
+      note,
+      status: '',
+      url: `https://x.com/${u.handle}`,
+    };
+    state.rows.set(u.handle.toLowerCase(), row);
+    return row;
+  }
+
+  async function start() {
+    if (state.running) return;
+    state.me = myHandle();
+    if (!HANDLE_RE.test(state.me)) { ui.status('Could not find your handle. Set CONFIG.username and paste again.'); return; }
+    state.running = true;
+    state.stop = false;
+    state.saw429 = false;
+    api.running = true;
+    installTap();
+    console.log(TAG, `${CONFIG.dryRun ? 'DRY RUN' : 'LIVE'}: min ${CONFIG.minDays} days inactive`);
+
+    if (!(await readFollowing())) { finish('Rate limited while reading the Following list. Stopped.'); return; }
+    let list = [...state.following.values()];
+    if (CONFIG.checkOrder === 'oldestFirst') list = list.reverse();
+    ui.status(`Following: ${list.length}. Checking activity...`);
+
+    for (const u of list) {
+      if (state.stop) break;
+      if (state.actions &gt;= CONFIG.maxActions &amp;&amp; !CONFIG.dryRun) break;
+      const why = isProtected(u);
+      if (why) continue;
+      const key = u.handle.toLowerCase();
+      const cached = state.cache[key];
+      let row;
+      if (cached &amp;&amp; cached.checkedAt &amp;&amp; Date.now() - Date.parse(cached.checkedAt) &lt; CONFIG.cacheDays * DAY) {
+        row = record(u, cached.last ? Date.parse(cached.last) : 0, cached.note || 'cached');
+      } else {
+        if (state.checks &gt;= CONFIG.maxProfileChecks) { console.log(TAG, 'Reached maxProfileChecks.'); break; }
+        if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+        state.checks++;
+        ui.status(`Checking @${u.handle} (${state.checks}/${Math.min(CONFIG.maxProfileChecks, list.length)})...`);
+        const v = await visitProfile(u.handle);
+        if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+        let note = '';
+        let last = 0;
+        if (!v) note = 'no answer';
+        else if (v.tweets) last = v.last;
+        else if ((v.user &amp;&amp; v.user.statuses === 0) || u.statuses === 0) note = 'never posted';
+        else note = 'no readable posts';
+        row = record(u, last, note);
+        if (note !== 'no answer') {
+          state.cache[key] = { last: row.lastActive, note, checkedAt: new Date().toISOString() };
+          saveCache(state.cache);
+        }
+        // Live run: we are already on the profile, so act now.
+        if (row.inactive &amp;&amp; !CONFIG.dryRun &amp;&amp; state.actions &lt; CONFIG.maxActions) {
+          row.status = await unfollowHere(u.handle);
+          if (row.status === 'unfollowed') state.actions++;
+          if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
+        }
+        await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
+      }
+      if (row.inactive) {
+        if (CONFIG.dryRun) row.status = 'would unfollow';
+        else if (!row.status) {
+          // Cached as inactive: open the profile to unfollow.
+          if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+          const t0 = Date.now();
+          goTo(`/${u.handle}`);
+          await waitForOp(['UserByScreenName', 'UserTweets'], t0, 10000);
+          row.status = await unfollowHere(u.handle);
+          if (row.status === 'unfollowed') state.actions++;
+          if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
+          await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
+        }
+        ui.addRow(row);
+      }
+      ui.counts();
+    }
+    goTo(`/${state.me}/following`);
+    const inactive = [...state.rows.values()].filter((r) =&gt; r.inactive).length;
+    finish(CONFIG.dryRun
+      ? `Dry run done. ${inactive} inactive of ${state.rows.size} checked. Set dryRun: false to unfollow (cap ${CONFIG.maxActions}).`
+      : `Done. Unfollowed ${state.actions}. ${inactive} inactive of ${state.rows.size} checked.`);
+  }
+
+  function finish(msg) {
+    state.running = false;
+    api.running = false;
+    state.visit = null;
+    removeTap();
+    ui.status(msg);
+    ui.counts();
+    console.log(TAG, msg);
+  }
+  function stop() { state.stop = true; ui.status('Stopping after the current profile...'); }
+
+  function data() {
+    return { me: state.me, dryRun: CONFIG.dryRun, minDays: CONFIG.minDays, following: state.following.size, checked: [...state.rows.values()], generatedAt: new Date().toISOString() };
+  }
+  function exportData(fmt = 'json') {
+    if (fmt === 'csv') download(toCsv(['handle', 'name', 'lastActive', 'daysInactive', 'inactive', 'note', 'status', 'url'], [...state.rows.values()]), 'csv', 'text/csv');
+    else download(JSON.stringify(data(), null, 2), 'json', 'application/json');
+  }
+  function clearCache() { state.cache = {}; saveCache({}); console.log(TAG, 'Activity cache cleared.'); }
+
+  // ---------------------------------------------------------------- panel (Shadow DOM, textContent only)
+  const ui = (() =&gt; {
+    const host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    host.style.cssText = 'position:fixed;top:12px;right:12px;z-index:2147483647;';
+    const root = host.attachShadow({ mode: 'open' });
+    const css = document.createElement('style');
+    css.textContent = `
+      .box{width:360px;max-height:70vh;display:flex;flex-direction:column;background:#0f1419;color:#e7e9ea;
+        font:13px/1.4 system-ui,sans-serif;border:1px solid #2f3336;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+      .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #2f3336;cursor:move}
+      .hd b{font-size:14px}
+      .x{background:none;border:0;color:#71767b;font-size:16px;cursor:pointer}
+      .mode{margin:8px 12px 0;padding:4px 8px;border-radius:6px;font-weight:700;text-align:center}
+      .dry{background:#003a1f;color:#00ba7c}.live{background:#3a0008;color:#f4212e}
+      .st{padding:8px 12px;color:#71767b}
+      .ct{padding:0 12px 8px}
+      .bt{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+      button.b{background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+      button.s{background:#2f3336}
+      .ls{overflow:auto;border-top:1px solid #2f3336}
+      .row{padding:8px 12px;border-bottom:1px solid #16181c}
+      .row a{color:#1d9bf0;text-decoration:none}
+      .mt{color:#71767b;font-size:12px}`;
+    const box = document.createElement('div');
+    box.className = 'box';
+    const hd = document.createElement('div');
+    hd.className = 'hd';
+    const title = document.createElement('b');
+    title.textContent = '💤 Inactive Unfollow';
+    const close = document.createElement('button');
+    close.className = 'x';
+    close.textContent = '✕';
+    hd.append(title, close);
+    const mode = document.createElement('div');
+    mode.className = 'mode ' + (CONFIG.dryRun ? 'dry' : 'live');
+    mode.textContent = CONFIG.dryRun ? 'DRY RUN: nobody will be unfollowed' : `LIVE: will unfollow up to ${CONFIG.maxActions}`;
+    const st = document.createElement('div');
+    st.className = 'st';
+    st.textContent = `Ready. Inactive = ${CONFIG.minDays}+ days. Click Start.`;
+    const ct = document.createElement('div');
+    ct.className = 'ct';
+    const bt = document.createElement('div');
+    bt.className = 'bt';
+    const mk = (label, fn, cls = 'b') =&gt; { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.addEventListener('click', fn); bt.appendChild(b); };
+    mk('Start', () =&gt; start());
+    mk('Stop', () =&gt; stop(), 'b s');
+    mk('Export CSV', () =&gt; exportData('csv'), 'b s');
+    mk('Export JSON', () =&gt; exportData('json'), 'b s');
+    const ls = document.createElement('div');
+    ls.className = 'ls';
+    box.append(hd, mode, st, ct, bt, ls);
+    root.append(css, box);
+    document.body.appendChild(host);
+
+    close.addEventListener('click', () =&gt; { stop(); host.remove(); });
+    let drag = null;
+    hd.addEventListener('mousedown', (e) =&gt; { drag = { x: e.clientX - host.offsetLeft, y: e.clientY - host.offsetTop }; });
+    window.addEventListener('mousemove', (e) =&gt; { if (drag) { host.style.left = (e.clientX - drag.x) + 'px'; host.style.top = (e.clientY - drag.y) + 'px'; host.style.right = 'auto'; } });
+    window.addEventListener('mouseup', () =&gt; { drag = null; });
+
+    return {
+      status(s) { st.textContent = s; },
+      counts() {
+        const inactive = [...state.rows.values()].filter((r) =&gt; r.inactive).length;
+        ct.textContent = `Following read: ${state.following.size} · Checked: ${state.rows.size} · Inactive: ${inactive} · Unfollowed: ${state.actions}`;
+      },
+      addRow(r) {
+        if (ls.childElementCount &gt;= 400) return;
+        const d = document.createElement('div');
+        d.className = 'row';
+        const a = document.createElement('a');
+        a.href = r.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = '@' + r.handle;
+        const meta = document.createElement('div');
+        meta.className = 'mt';
+        meta.textContent = `${r.lastActive ? 'last active ' + r.lastActive.slice(0, 10) + ` (${r.daysInactive} days)` : r.note} · ${r.status}`;
+        d.append(a, meta);
+        ls.append(d);
+      },
+    };
+  })();
+
+  const api = { running: false, start, stop, data, export: exportData, clearCache, _newestBy: newestBy, _collectUsers: (p) =&gt; { const o = []; collectUsers(p, o); return o; } };
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = api;
+  console.log(TAG, `Loaded (${CONFIG.dryRun ? 'dry run' : 'LIVE'}). Click Start in the panel, or run window.XActions.inactiveUnfollow.start().`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🛡️ Safety &amp; Privacy</h3>
+        <a href="/scripts/alt-text-audit">🛡️ Alt Text Audit</a>
+<a href="/scripts/blacklist">🚫 Blacklist Manager</a>
+<a href="/scripts/block-bots">🤖 Block Bot Accounts</a>
+<a href="/scripts/block-by-keywords">🚫 Block By Keywords</a>
+<a href="/scripts/block-by-ratio">🚫 Block By Ratio</a>
+<a href="/scripts/block-list-transfer">🧱 Block List Transfer</a>
+<a href="/scripts/bulk-who-can-reply">🛡️ Bulk Who Can Reply</a>
+<a href="/scripts/dm-requests-cleaner">🛡️ DM Requests Cleaner</a>
+<a href="/scripts/filter-manager">🔍 Filter Manager</a>
+<a href="/scripts/hide-replies-bulk">🛡️ Hide Replies in Bulk</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

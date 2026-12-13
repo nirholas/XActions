@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reply Bot Audit — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, reply, bot, audit, research &amp; analysis">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Reply Bot Audit — XActions">
+  <meta property="og:description" content="Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each…">
+  <meta property="og:url" content="https://xactions.app/scripts/reply-bot-audit">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Reply Bot Audit — XActions">
+  <meta name="twitter:description" content="Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/reply-bot-audit">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Reply Bot Audit — Free X/Twitter Script | XActions",
+    "description": "Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each…",
+    "url": "https://xactions.app/scripts/reply-bot-audit",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Research & Analysis",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, reply, bot, audit, research & analysis"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Research & Analysis", "item": "https://xactions.app/scripts#research-analysis" },
+      { "@type": "ListItem", "position": 4, "name": "Reply Bot Audit", "item": "https://xactions.app/scripts/reply-bot-audit" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🔬 Reply Bot Audit</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#research-analysis">Research &amp; Analysis</a> › Reply Bot Audit
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Research &amp; Analysis</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>720 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each account.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>directOnly</code></td><td><code>true</code></td><td>only direct replies to the post</td></tr>
+<tr><td><code>newAccountDays</code></td><td><code>60</code></td><td>younger than this = new account</td></tr>
+<tr><td><code>handleDigitRun</code></td><td><code>5</code></td><td>this many digits in a row in the handle</td></tr>
+<tr><td><code>lowFollowers</code></td><td><code>10</code></td><td>fewer followers than this</td></tr>
+<tr><td><code>followRatio</code></td><td><code>0.1</code></td><td>followers/following below this, with 200+ following</td></tr>
+<tr><td><code>maxPostsPerDay</code></td><td><code>50</code></td><td>lifetime posts per day above this</td></tr>
+<tr><td><code>likelyBotAt</code></td><td><code>4</code></td><td>score for &quot;likely bot&quot;</td></tr>
+<tr><td><code>suspiciousAt</code></td><td><code>2.5</code></td><td>score for &quot;suspicious&quot;</td></tr>
+<tr><td><code>autoScroll</code></td><td><code>true</code></td><td>scroll the replies after Start</td></tr>
+<tr><td><code>maxScrolls</code></td><td><code>60</code></td><td>hard cap on scrolls per run</td></tr>
+<tr><td><code>scrollDelay</code></td><td><code>2000</code></td><td>ms between scrolls, plus random jitter</td></tr>
+<tr><td><code>stallLimit</code></td><td><code>4</code></td><td>stop after N scrolls with nothing new</td></tr>
+<tr><td><code>showTop</code></td><td><code>60</code></td><td>accounts listed in the panel</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    directOnly: true,       // only direct replies to the post
+    newAccountDays: 60,     // younger than this = new account
+    handleDigitRun: 5,      // this many digits in a row in the handle
+    lowFollowers: 10,       // fewer followers than this
+    followRatio: 0.1,       // followers/following below this, with 200+ following
+    maxPostsPerDay: 50,     // lifetime posts per day above this
+    likelyBotAt: 4,         // score for &quot;likely bot&quot;
+    suspiciousAt: 2.5,      // score for &quot;suspicious&quot;
+    weights: {
+      newAccount: 2,
+      defaultAvatar: 2,
+      digitHandle: 1.5,
+      lowFollowers: 1,
+      followRatio: 1.5,
+      postsPerDay: 1.5,
+      genericText: 1,
+      repeatedAcross: 2,
+      repeatedSelf: 1,
+      noBio: 0.5,
+    },
+    autoScroll: true,       // scroll the replies after Start
+    maxScrolls: 60,         // hard cap on scrolls per run
+    scrollDelay: 2000,      // ms between scrolls, plus random jitter
+    stallLimit: 4,          // stop after N scrolls with nothing new
+    showTop: 60,            // accounts listed in the panel
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🧪 Reply Bot Audit
+ * ============================================================
+ *
+ * @name        replyBotAudit.js
+ * @description Score every account replying under a post for bot-likeness from what X's own
+ *              responses show, and report the share of likely bots with the reasons for each account.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME/status/POST_ID (the post whose replies you want to audit)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press Start. The page scrolls through the replies; each replier gets a
+ *    score and a list of the signals behind it.
+ * 5. X hides some replies behind &quot;Show probable spam&quot; or &quot;Show additional
+ *    replies&quot;. Click those yourself if you want them included: the script
+ *    picks them up as they load (it does not click anything itself).
+ * 6. Export JSON or CSV, or use the console:
+ *    XActions.replyBotAudit.report(), .export('csv')
+ *
+ * SIGNALS (points add up; edit the weights in CONFIG)
+ *  - account younger than newAccountDays                       +2
+ *  - default profile photo                                     +2
+ *  - handle with a long run of digits (e.g. jane84736251)      +1.5
+ *  - very few followers                                        +1
+ *  - follows many, followed by few (followers/following low)   +1.5
+ *  - more posts per day than maxPostsPerDay, over its lifetime +1.5
+ *  - generic reply text (&quot;great project&quot;, &quot;nice&quot;, only emoji)  +1
+ *  - same reply text as other accounts in this thread          +2
+ *  - same text posted several times by this account here       +1
+ *  - no bio                                                    +0.5
+ * Score &gt;= likelyBotAt is &quot;likely bot&quot;, &gt;= suspiciousAt is &quot;suspicious&quot;.
+ *
+ * This is a heuristic, not a verdict: real people have default photos and
+ * new accounts too. Read the reasons before acting on any account.
+ * Read-only: it never follows, mutes, blocks or reports anyone.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * directOnly        only audit direct replies to the post (false = the whole thread under it)
+ * newAccountDays    accounts younger than this many days score the &quot;new account&quot; points
+ * handleDigitRun    a run of this many digits in the handle scores points
+ * lowFollowers      fewer followers than this scores points
+ * followRatio       followers/following below this (with 200+ following) scores points
+ * maxPostsPerDay    lifetime posts per day above this scores points
+ * likelyBotAt       score at which an account is a likely bot
+ * suspiciousAt      score at which an account is suspicious
+ * weights           points per signal
+ * autoScroll        scroll the replies after Start
+ * maxScrolls        hard cap on scrolls per run
+ * scrollDelay       ms between scrolls (a random 0 to 40% is added)
+ * stallLimit        stop after this many scrolls bring nothing new
+ * showTop           how many accounts the panel lists
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'replyBotAudit';
+  const TITLE = 'Reply Bot Audit';
+
+  const CONFIG = {
+    directOnly: true,       // only direct replies to the post
+    newAccountDays: 60,     // younger than this = new account
+    handleDigitRun: 5,      // this many digits in a row in the handle
+    lowFollowers: 10,       // fewer followers than this
+    followRatio: 0.1,       // followers/following below this, with 200+ following
+    maxPostsPerDay: 50,     // lifetime posts per day above this
+    likelyBotAt: 4,         // score for &quot;likely bot&quot;
+    suspiciousAt: 2.5,      // score for &quot;suspicious&quot;
+    weights: {
+      newAccount: 2,
+      defaultAvatar: 2,
+      digitHandle: 1.5,
+      lowFollowers: 1,
+      followRatio: 1.5,
+      postsPerDay: 1.5,
+      genericText: 1,
+      repeatedAcross: 2,
+      repeatedSelf: 1,
+      noBio: 0.5,
+    },
+    autoScroll: true,       // scroll the replies after Start
+    maxScrolls: 60,         // hard cap on scrolls per run
+    scrollDelay: 2000,      // ms between scrolls, plus random jitter
+    stallLimit: 4,          // stop after N scrolls with nothing new
+    showTop: 60,            // accounts listed in the panel
+  };
+
+  window.XActions = window.XActions || {};
+  const previous = window.XActions[ID];
+  if (previous &amp;&amp; typeof previous.destroy === 'function') {
+    try { previous.destroy(); } catch (e) { /* the old instance is already gone */ }
+  }
+
+  const LS_REPORT = `xactions.${ID}.lastReport`;
+  const state = { running: false, destroyed: false, added: 0, rateLimited: '', status: 'Ready. Press Start.' };
+  const focalId = (location.pathname.match(/\/status\/(\d+)/) || [])[1] || '';
+  const posts = new Map(); // id -&gt; post record (focal post, ancestors, replies)
+
+  // Replies that say nothing specific. Compared after lowercasing and stripping
+  // punctuation, mentions, links and digits.
+  const GENERIC = new Set([
+    'nice', 'nice one', 'great', 'great post', 'great project', 'great job', 'good job', 'good project',
+    'amazing', 'amazing project', 'awesome', 'wow', 'cool', 'so true', 'true', 'agreed', 'interesting',
+    'well said', 'thanks for sharing', 'thank you for sharing', 'love it', 'love this', 'nice post',
+    'good', 'perfect', 'excellent', 'bullish', 'lfg', 'to the moon', 'gm', 'gn', 'hi', 'hello', 'yes',
+    'great work', 'keep it up', 'keep going', 'big', 'huge', 'facts', 'exactly', 'this', 'based',
+    'good luck', 'congrats', 'congratulations', 'nice project', 'very good', 'very nice', 'wonderful',
+    'beautiful', 'impressive', 'incredible', 'informative', 'very informative', 'great content',
+    'great update', 'good news', 'great news', 'nice update', 'lets go', 'let s go', 'wagmi', 'ser',
+  ]);
+
+  // ==========================================
+  // SMALL HELPERS
+  // ==========================================
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * ms * 0.4);
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const log = (...args) =&gt; console.log(`🧪 [XActions ${TITLE}]`, ...args);
+  const fmt = (n) =&gt; Number(n || 0).toLocaleString('en-US');
+  const clip = (s, n) =&gt; { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length &gt; n ? t.slice(0, n - 1) + '…' : t; };
+
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    // Formula guard for text; numbers we computed (like -2.5) stay numeric.
+    if (typeof v !== 'number' &amp;&amp; /^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function toCsv(rows, columns) {
+    const lines = [columns.map(csvCell).join(',')];
+    for (const r of rows) lines.push(columns.map((c) =&gt; csvCell(r[c])).join(','));
+    return lines.join('\r\n');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);
+  }
+
+  function safeUrl(u) {
+    const s = String(u || '');
+    return /^https:\/\/(x\.com|pbs\.twimg\.com)\//.test(s) ? s : 'https://x.com/';
+  }
+
+  // ==========================================
+  // GRAPHQL TAP (reads what X already downloads, never alters it)
+  // ==========================================
+
+  const GQL_URL = /\/i\/api\/graphql\//;
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  let patchedFetch = null;
+
+  function installTap() {
+    if (patchedFetch) return;
+    patchedFetch = async function xactionsFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        if (GQL_URL.test(url)) {
+          if (res.status === 429) markRateLimit('X answered HTTP 429 (rate limited)');
+          res.clone().json().then((body) =&gt; onGraphql(body)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break X's own fetch */ }
+      return res;
+    };
+    window.fetch = patchedFetch;
+    XMLHttpRequest.prototype.open = function xactionsOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsSend(...args) {
+      if (this.__xactionsUrl &amp;&amp; GQL_URL.test(this.__xactionsUrl)) {
+        this.addEventListener('load', () =&gt; {
+          if (this.status === 429) markRateLimit('X answered HTTP 429 (rate limited)');
+          try { onGraphql(JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!patchedFetch) return;
+    if (window.fetch === patchedFetch) window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+    patchedFetch = null;
+  }
+
+  function markRateLimit(reason) {
+    if (!state.rateLimited) state.rateLimited = reason;
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const candidate = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (candidate &amp;&amp; candidate.rest_id &amp;&amp; candidate.legacy &amp;&amp; typeof candidate.legacy.full_text === 'string') {
+      out.push(candidate);
+      return;
+    }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  const num = (...vals) =&gt; { for (const v of vals) if (typeof v === 'number' &amp;&amp; Number.isFinite(v)) return v; return null; };
+
+  /** Profile fields from a user result. X sends either the legacy or the newer core/avatar shape. */
+  function userFromResult(userResult) {
+    const u = (userResult &amp;&amp; (userResult.result || userResult)) || {};
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const counts = u.relationship_counts || {};
+    const avatarUrl = (u.avatar &amp;&amp; u.avatar.image_url) || legacy.profile_image_url_https || '';
+    const created = core.created_at || legacy.created_at || '';
+    const bio = u.profile_bio &amp;&amp; typeof u.profile_bio.description === 'string' ? u.profile_bio.description
+      : (typeof legacy.description === 'string' ? legacy.description : null);
+    const defaultAvatar = legacy.default_profile_image === true || /default_profile_images/.test(avatarUrl)
+      ? true : (avatarUrl || typeof legacy.default_profile_image === 'boolean' ? false : null);
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      createdAt: created ? new Date(created).toISOString() : null,
+      followers: num(legacy.followers_count, counts.followers),
+      following: num(legacy.friends_count, counts.following),
+      posts: num(legacy.statuses_count),
+      defaultAvatar,
+      bio,
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      hasProfileData: !!created,
+    };
+  }
+
+  function normalizeTweet(raw) {
+    const legacy = raw.legacy || {};
+    const author = userFromResult(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp;
+      raw.note_tweet.note_tweet_results.result &amp;&amp; raw.note_tweet.note_tweet_results.result.text;
+    return {
+      id: raw.rest_id,
+      url: `https://x.com/${author.handle || 'i'}/status/${raw.rest_id}`,
+      author,
+      text: (note || legacy.full_text || '').replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;').replace(/&amp;amp;/g, '&amp;'),
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      conversationId: legacy.conversation_id_str || '',
+      inReplyToId: legacy.in_reply_to_status_id_str || '',
+      hasMedia: !!(legacy.extended_entities &amp;&amp; legacy.extended_entities.media &amp;&amp; legacy.extended_entities.media.length),
+      approx: false,
+    };
+  }
+
+  function onGraphql(body) {
+    if (state.destroyed || !body) return;
+    const nodes = [];
+    try { collectTweetNodes(body, nodes); } catch (e) { return; }
+    let added = 0;
+    for (const node of nodes) {
+      try {
+        if (addPost(normalizeTweet(node))) added++;
+      } catch (e) { /* one odd node never stops the batch */ }
+    }
+    if (added) render();
+  }
+
+  function addPost(rec) {
+    if (!rec || !rec.id) return false;
+    const existing = posts.get(rec.id);
+    if (existing &amp;&amp; !existing.approx) return false;
+    posts.set(rec.id, rec);
+    if (!existing) state.added++;
+    return true;
+  }
+
+  // ==========================================
+  // DOM FALLBACK (replies rendered before the script was pasted: text only, no profile data)
+  // ==========================================
+
+  function domSweep() {
+    const arts = Array.from(document.querySelectorAll('article[data-testid=&quot;tweet&quot;]'));
+    const focalIndex = arts.findIndex((art) =&gt; !!art.querySelector(`a[href*=&quot;/status/${focalId}&quot;] time`));
+    arts.forEach((art, index) =&gt; {
+      try {
+        const timeEl = art.querySelector('time');
+        const anchor = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+        const m = anchor &amp;&amp; anchor.getAttribute('href').match(/\/([^/]+)\/status\/(\d+)/);
+        if (!m || posts.has(m[2])) return;
+        const textEl = art.querySelector('[data-testid=&quot;tweetText&quot;]');
+        const avatar = art.querySelector('[data-testid=&quot;Tweet-User-Avatar&quot;] img');
+        const isFocal = m[2] === focalId;
+        addPost({
+          id: m[2],
+          url: `https://x.com/${m[1]}/status/${m[2]}`,
+          author: {
+            id: '', handle: m[1], name: m[1], createdAt: null, followers: null, following: null, posts: null,
+            defaultAvatar: avatar ? /default_profile_images/.test(avatar.getAttribute('src') || '') : null,
+            bio: null, verified: !!art.querySelector('[data-testid=&quot;icon-verified&quot;]'), hasProfileData: false,
+          },
+          text: textEl ? textEl.innerText : '',
+          createdAt: timeEl.getAttribute('datetime'),
+          conversationId: '',
+          // Rendered below the focal post on its page: treat as a reply to it.
+          inReplyToId: !isFocal &amp;&amp; focalIndex &gt;= 0 &amp;&amp; index &gt; focalIndex ? focalId : '',
+          hasMedia: !!art.querySelector('[data-testid=&quot;tweetPhoto&quot;]'),
+          approx: true,
+        });
+      } catch (e) { /* skip an article that is still rendering */ }
+    });
+  }
+
+  // ==========================================
+  // SCROLL ENGINE
+  // ==========================================
+
+  function rateLimitSeen() {
+    if (state.rateLimited) return state.rateLimited;
+    const col = document.querySelector('[data-testid=&quot;primaryColumn&quot;]') || document.body;
+    const retry = Array.from(col.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .find((b) =&gt; /^\s*retry\s*$/i.test(b.textContent || ''));
+    if (retry) return 'X shows a &quot;Retry&quot; button: replies stopped loading';
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || '')) return 'X shows: ' + clip(toast.textContent, 80);
+    return '';
+  }
+
+  async function scrollCollect() {
+    let stalls = 0;
+    for (let i = 0; i &lt; CONFIG.maxScrolls; i++) {
+      if (!state.running) return 'stopped';
+      const before = state.added;
+      window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+      await sleep(jitter(CONFIG.scrollDelay));
+      domSweep();
+      const limited = rateLimitSeen();
+      if (limited) return 'rate limit: ' + limited + '. Wait a few minutes before running again.';
+      stalls = state.added === before ? stalls + 1 : 0;
+      if (stalls &gt;= CONFIG.stallLimit) return 'no new replies after ' + stalls + ' scrolls';
+      setStatus(`Scrolling ${i + 1}/${CONFIG.maxScrolls}, ${replies().length} replies read`);
+    }
+    return `reached maxScrolls (${CONFIG.maxScrolls})`;
+  }
+
+  // ==========================================
+  // SCORING
+  // ==========================================
+
+  function normText(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/(^|\s)@\w+/g, ' ')
+      .replace(/[0-9]+/g, ' ')
+      .replace(/[^\p{L}\p{Extended_Pictographic}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /** The reply text with emoji removed too, for the generic list. */
+  const plainText = (text) =&gt; normText(text).replace(/\p{Extended_Pictographic}/gu, ' ').replace(/\s+/g, ' ').trim();
+
+  const isEmojiOnly = (text) =&gt; {
+    const t = String(text || '').replace(/https?:\/\/\S+/g, '').replace(/(^|\s)@\w+/g, '').replace(/[\s\uFE0F\u200D]/g, '');
+    return t.length &gt; 0 &amp;&amp; /^[\p{Extended_Pictographic}\p{Emoji_Modifier}]+$/u.test(t);
+  };
+
+  function replies() {
+    const focal = posts.get(focalId);
+    return Array.from(posts.values()).filter((p) =&gt; {
+      if (p.id === focalId) return false;
+      if (CONFIG.directOnly || !focal || !focal.conversationId) return p.inReplyToId === focalId;
+      return p.conversationId === focal.conversationId &amp;&amp; p.inReplyToId &amp;&amp; p.createdAt &gt;= (focal.createdAt || '');
+    });
+  }
+
+  function scoreAccounts() {
+    const focal = posts.get(focalId);
+    const focalHandle = focal ? focal.author.handle.toLowerCase() : (location.pathname.split('/')[1] || '').toLowerCase();
+    const list = replies().filter((p) =&gt; p.author.handle.toLowerCase() !== focalHandle);
+    const W = CONFIG.weights;
+
+    // Which accounts used each reply text.
+    const textUsers = new Map();
+    for (const p of list) {
+      const t = normText(p.text);
+      if (t.length &lt; 2) continue;
+      if (!textUsers.has(t)) textUsers.set(t, new Set());
+      textUsers.get(t).add(p.author.handle.toLowerCase());
+    }
+
+    const byAccount = new Map();
+    for (const p of list) {
+      const key = p.author.handle.toLowerCase();
+      if (!byAccount.has(key)) byAccount.set(key, { user: p.author, replies: [] });
+      const acc = byAccount.get(key);
+      if (!acc.user.hasProfileData &amp;&amp; p.author.hasProfileData) acc.user = p.author;
+      acc.replies.push(p);
+    }
+
+    const now = Date.now();
+    const out = [];
+    for (const { user, replies: rs } of byAccount.values()) {
+      const reasons = [];
+      let score = 0;
+      const add = (pts, why) =&gt; { score += pts; reasons.push(`+${pts} ${why}`); };
+      const handle = user.handle;
+
+      let ageDays = null;
+      if (user.createdAt) {
+        ageDays = Math.max(1, (now - Date.parse(user.createdAt)) / 86400000);
+        if (ageDays &lt; CONFIG.newAccountDays) add(W.newAccount, `account is ${Math.floor(ageDays)} days old`);
+      }
+      if (user.defaultAvatar === true) add(W.defaultAvatar, 'default profile photo');
+      const digits = (handle.match(/\d+/g) || []).reduce((a, d) =&gt; Math.max(a, d.length), 0);
+      if (digits &gt;= CONFIG.handleDigitRun) add(W.digitHandle, `handle has a run of ${digits} digits`);
+      if (user.followers != null &amp;&amp; user.followers &lt; CONFIG.lowFollowers) add(W.lowFollowers, `${fmt(user.followers)} followers`);
+      if (user.followers != null &amp;&amp; user.following != null &amp;&amp; user.following &gt;= 200 &amp;&amp;
+        user.followers / user.following &lt; CONFIG.followRatio) {
+        add(W.followRatio, `follows ${fmt(user.following)}, followed by ${fmt(user.followers)}`);
+      }
+      let perDay = null;
+      if (ageDays &amp;&amp; user.posts != null) {
+        perDay = Math.round((user.posts / ageDays) * 10) / 10;
+        if (perDay &gt; CONFIG.maxPostsPerDay) add(W.postsPerDay, `${perDay} posts a day over the account's life`);
+      }
+      if (user.hasProfileData &amp;&amp; (user.bio == null || !user.bio.trim())) add(W.noBio, 'no bio');
+
+      const texts = rs.map((r) =&gt; normText(r.text)).filter(Boolean);
+      const generic = rs.find((r) =&gt; GENERIC.has(plainText(r.text)) || isEmojiOnly(r.text));
+      if (generic) add(W.genericText, `generic reply &quot;${clip(generic.text, 40)}&quot;`);
+      let sharedWith = 0;
+      let sharedText = '';
+      for (const t of new Set(texts)) {
+        const users = textUsers.get(t);
+        if (users &amp;&amp; users.size - 1 &gt; sharedWith) { sharedWith = users.size - 1; sharedText = t; }
+      }
+      if (sharedWith &gt; 0) {
+        // Short generic replies repeat naturally, so they earn less here.
+        const pts = GENERIC.has(plainText(sharedText)) || isEmojiOnly(sharedText) ? Math.round(W.repeatedAcross * 25) / 100 : W.repeatedAcross;
+        add(pts, `same text as ${sharedWith} other account${sharedWith &gt; 1 ? 's' : ''}: &quot;${clip(sharedText, 40)}&quot;`);
+      }
+      const dupSelf = texts.length - new Set(texts).size;
+      if (dupSelf &gt; 0) add(W.repeatedSelf, `posted the same reply ${dupSelf + 1} times here`);
+
+      score = Math.round(score * 100) / 100;
+      const verdict = score &gt;= CONFIG.likelyBotAt ? 'likely bot' : score &gt;= CONFIG.suspiciousAt ? 'suspicious' : 'looks human';
+      const notes = [];
+      if (!user.hasProfileData) notes.push('no profile data in the response (read from the page): scored on text and handle only');
+      if (user.verified) notes.push('has a checkmark (paid checks are not evidence either way)');
+      out.push({
+        handle,
+        name: user.name,
+        profileUrl: `https://x.com/${handle}`,
+        score,
+        verdict,
+        reasons,
+        notes,
+        replies: rs.length,
+        followers: user.followers,
+        following: user.following,
+        accountAgeDays: ageDays == null ? null : Math.floor(ageDays),
+        postsPerDay: perDay,
+        defaultAvatar: user.defaultAvatar,
+        sampleReply: rs[0] ? rs[0].text : '',
+        sampleUrl: rs[0] ? rs[0].url : '',
+      });
+    }
+    return out.sort((a, b) =&gt; b.score - a.score || b.replies - a.replies);
+  }
+
+  function report() {
+    const accounts = scoreAccounts();
+    const n = accounts.length;
+    const likely = accounts.filter((a) =&gt; a.verdict === 'likely bot').length;
+    const suspicious = accounts.filter((a) =&gt; a.verdict === 'suspicious').length;
+    const pct = (x) =&gt; (n ? Math.round((x / n) * 1000) / 10 : 0);
+    const replyCount = accounts.reduce((s, a) =&gt; s + a.replies, 0);
+    const botReplies = accounts.filter((a) =&gt; a.verdict === 'likely bot').reduce((s, a) =&gt; s + a.replies, 0);
+    return {
+      script: ID,
+      page: location.href,
+      postId: focalId,
+      generatedAt: new Date().toISOString(),
+      config: JSON.parse(JSON.stringify(CONFIG)),
+      repliers: n,
+      replies: replyCount,
+      likelyBots: likely,
+      suspicious,
+      likelyBotShare: pct(likely),
+      suspiciousShare: pct(suspicious),
+      likelyBotReplyShare: replyCount ? Math.round((botReplies / replyCount) * 1000) / 10 : 0,
+      withoutProfileData: accounts.filter((a) =&gt; a.notes.some((x) =&gt; x.startsWith('no profile data'))).length,
+      accounts,
+    };
+  }
+
+  function saveReport(r) {
+    try {
+      localStorage.setItem(LS_REPORT, JSON.stringify({ ...r, accounts: r.accounts.slice(0, 300) }));
+    } catch (e) { /* storage full or blocked: the export still works */ }
+  }
+
+  function exportAs(kind) {
+    const r = report();
+    saveReport(r);
+    if (kind === 'csv') {
+      const rows = r.accounts.map((a) =&gt; ({ ...a, reasons: a.reasons.join('; '), notes: a.notes.join('; ') }));
+      const cols = ['handle', 'verdict', 'score', 'reasons', 'notes', 'replies', 'followers', 'following', 'accountAgeDays',
+        'postsPerDay', 'defaultAvatar', 'profileUrl', 'sampleUrl', 'sampleReply'];
+      download(toCsv(rows, cols), 'csv', 'text/csv;charset=utf-8');
+    } else {
+      download(JSON.stringify(r, null, 2), 'json', 'application/json');
+    }
+    log(`Exported ${r.repliers} scored accounts as ${kind === 'csv' ? 'CSV' : 'JSON'}.`);
+  }
+
+  // ==========================================
+  // PANEL (Shadow DOM, all data rendered as text)
+  // ==========================================
+
+  const CSS = `
+    :host{all:initial}
+    .panel{font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;color:#e7e9ea;background:#15202b;border:1px solid #38444d;border-radius:12px;width:420px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+    .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:move;border-bottom:1px solid #38444d;user-select:none}
+    .hd .t{font-weight:700;flex:1}
+    .hd button{background:none;border:0;color:#8b98a5;cursor:pointer;font-size:15px}
+    .bd{padding:10px 12px;overflow:auto}
+    .collapsed .bd{display:none}
+    .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+    button.b{background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+    button.b.sec{background:#273340}
+    button.b:disabled{opacity:.5;cursor:default}
+    .st{color:#8b98a5;font-size:12px;margin:4px 0}
+    .note{background:#1e2a36;border-radius:8px;padding:6px 8px;color:#c4cfd6;font-size:12px;margin:6px 0}
+    .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+    .kpi div{background:#1e2a36;border-radius:8px;padding:6px;text-align:center;color:#8b98a5;font-size:11px}
+    .kpi b{display:block;font-size:16px;color:#e7e9ea}
+    .item{border-top:1px solid #2f3b47;padding:8px 0}
+    .item a{color:#1d9bf0;text-decoration:none}
+    .tag{display:inline-block;border-radius:999px;padding:0 8px;margin-right:6px;font-size:11px;font-weight:700}
+    .bot{background:#f4212e;color:#fff}
+    .sus{background:#ffd400;color:#000}
+    .ok{background:#00ba7c;color:#fff}
+    .why{color:#ffd400;font-size:12px}
+    .dim{color:#8b98a5;font-size:12px}
+    .txt{color:#c4cfd6;font-size:12px;white-space:pre-wrap;word-break:break-word}
+  `;
+
+  const ui = {};
+
+  function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      n.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+
+  function buildPanel() {
+    const host = h('div', { id: `xactions-${ID}-host` });
+    host.style.cssText = 'position:fixed;top:72px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.appendChild(h('style', { text: CSS }));
+
+    ui.start = h('button', { class: 'b', text: 'Start', onclick: () =&gt; start() });
+    ui.stopBtn = h('button', { class: 'b sec', text: 'Stop', onclick: () =&gt; stop() });
+    ui.status = h('div', { class: 'st' });
+    ui.kpi = h('div', { class: 'kpi' });
+    ui.extra = h('div', { class: 'st' });
+    ui.list = h('div', {});
+    const collapse = h('button', { text: '−', title: 'Collapse' });
+    const close = h('button', { text: '✕', title: 'Close and stop' });
+    const header = h('div', { class: 'hd' }, h('span', { class: 't', text: '🧪 ' + TITLE }), collapse, close);
+    const panel = h('div', { class: 'panel' }, header, h('div', { class: 'bd' },
+      h('div', { class: 'row' }, ui.start, ui.stopBtn,
+        h('button', { class: 'b sec', text: 'JSON', onclick: () =&gt; exportAs('json') }),
+        h('button', { class: 'b sec', text: 'CSV', onclick: () =&gt; exportAs('csv') })),
+      ui.status,
+      focalId ? null : h('div', { class: 'note', text: 'Open a single post (x.com/USER/status/ID) and paste again.' }),
+      ui.kpi, ui.extra,
+      h('div', { class: 'note', text: 'Heuristic, not proof. Click &quot;Show probable spam&quot; or &quot;Show additional replies&quot; yourself to include hidden replies. Nothing is blocked or reported.' }),
+      ui.list));
+    root.appendChild(panel);
+
+    collapse.addEventListener('click', () =&gt; panel.classList.toggle('collapsed'));
+    close.addEventListener('click', () =&gt; destroy());
+    let drag = null;
+    header.addEventListener('pointerdown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      const r = host.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      header.setPointerCapture(e.pointerId);
+    });
+    header.addEventListener('pointermove', (e) =&gt; {
+      if (!drag) return;
+      host.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      host.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      host.style.right = 'auto';
+    });
+    header.addEventListener('pointerup', () =&gt; { drag = null; });
+    document.body.appendChild(host);
+    ui.host = host;
+  }
+
+  function setStatus(text) {
+    state.status = text;
+    if (ui.status) ui.status.textContent = text;
+  }
+
+  let renderQueued = false;
+  function render() {
+    if (renderQueued || !ui.list) return;
+    renderQueued = true;
+    requestAnimationFrame(() =&gt; {
+      renderQueued = false;
+      const r = report();
+      ui.start.disabled = state.running;
+      ui.stopBtn.disabled = !state.running;
+      ui.status.textContent = state.status;
+      ui.kpi.replaceChildren(
+        h('div', {}, h('b', { text: fmt(r.repliers) }), 'repliers'),
+        h('div', {}, h('b', { text: r.likelyBotShare + '%' }), `likely bots (${r.likelyBots})`),
+        h('div', {}, h('b', { text: r.suspiciousShare + '%' }), `suspicious (${r.suspicious})`));
+      ui.extra.textContent = `${fmt(r.replies)} replies read; ${r.likelyBotReplyShare}% of them from likely bots.` +
+        (r.withoutProfileData ? ` ${r.withoutProfileData} accounts had no profile data (read from the page before Start).` : '');
+      ui.list.replaceChildren(...r.accounts.slice(0, CONFIG.showTop).map((a) =&gt; h('div', { class: 'item' },
+        h('div', {},
+          h('span', { class: 'tag ' + (a.verdict === 'likely bot' ? 'bot' : a.verdict === 'suspicious' ? 'sus' : 'ok'), text: `${a.score} ${a.verdict}` }),
+          h('a', { href: safeUrl(a.profileUrl), target: '_blank', rel: 'noopener', text: '@' + a.handle }),
+          h('span', { class: 'dim', text: a.replies &gt; 1 ? ` · ${a.replies} replies` : '' })),
+        h('div', { class: 'why', text: a.reasons.join(' · ') || 'no signals' }),
+        a.notes.length ? h('div', { class: 'dim', text: a.notes.join(' · ') }) : null,
+        h('div', { class: 'txt', text: clip(a.sampleReply, 160) }))));
+      if (!r.accounts.length) ui.list.appendChild(h('div', { class: 'st', text: 'No replies read yet.' }));
+    });
+  }
+
+  // ==========================================
+  // CONTROL
+  // ==========================================
+
+  async function start() {
+    if (state.running || state.destroyed) return;
+    state.running = true;
+    state.rateLimited = '';
+    installTap();
+    domSweep();
+    setStatus('Reading replies...');
+    render();
+    let why = 'done';
+    if (CONFIG.autoScroll) why = await scrollCollect();
+    state.running = false;
+    const r = report();
+    saveReport(r);
+    setStatus(`Finished (${why}). ${r.repliers} repliers scored, ${r.likelyBotShare}% likely bots.`);
+    log(`${r.likelyBots} of ${r.repliers} repliers look like bots (${r.likelyBotShare}%).`, r.accounts.slice(0, 10));
+    render();
+  }
+
+  function stop() {
+    state.running = false;
+    setStatus('Stopped. The tap keeps reading replies while you scroll by hand.');
+    render();
+  }
+
+  function destroy() {
+    state.running = false;
+    state.destroyed = true;
+    removeTap();
+    if (ui.host) ui.host.remove();
+    if (window.XActions[ID] === api) delete window.XActions[ID];
+  }
+
+  const api = {
+    config: CONFIG,
+    start,
+    stop,
+    destroy,
+    report,
+    accounts: scoreAccounts,
+    data: () =&gt; Array.from(posts.values()),
+    export: (kind) =&gt; exportAs(kind === 'csv' ? 'csv' : 'json'),
+    lastReport: () =&gt; { try { return JSON.parse(localStorage.getItem(LS_REPORT) || 'null'); } catch (e) { return null; } },
+  };
+  window.XActions[ID] = api;
+
+  buildPanel();
+  installTap();
+  domSweep();
+  render();
+  log(focalId ? `Ready to audit replies to post ${focalId}. Press Start.` : 'Open a single post first, then paste again.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🔬 Research &amp; Analysis</h3>
+        <a href="/scripts/advanced-search-builder">🔬 Advanced Search Builder</a>
+<a href="/scripts/conversation-tree">🔬 Conversation Tree</a>
+<a href="/scripts/earliest-followers">🔬 Earliest Followers</a>
+<a href="/scripts/engagement-bait-detector">🔬 Engagement Bait Detector</a>
+<a href="/scripts/hashtag-network">🔬 Hashtag Network</a>
+<a href="/scripts/hook-analyzer">🔬 Hook Analyzer</a>
+<a href="/scripts/inner-circle-map">🔬 Inner Circle Map</a>
+<a href="/scripts/language-mix">🔬 Language Mix</a>
+<a href="/scripts/link-domain-report">🔬 Link Domain Report</a>
+<a href="/scripts/meme-template-finder">🔬 Meme Template Finder</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

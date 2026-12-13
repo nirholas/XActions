@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ad Collector — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, collector, feed control">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Ad Collector — XActions">
+  <meta property="og:description" content="Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.">
+  <meta property="og:url" content="https://xactions.app/scripts/ad-collector">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Ad Collector — XActions">
+  <meta name="twitter:description" content="Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/ad-collector">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Ad Collector — Free X/Twitter Script | XActions",
+    "description": "Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.",
+    "url": "https://xactions.app/scripts/ad-collector",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Feed Control",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, collector, feed control"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Feed Control", "item": "https://xactions.app/scripts#feed-control" },
+      { "@type": "ListItem", "position": 4, "name": "Ad Collector", "item": "https://xactions.app/scripts/ad-collector" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎛️ Ad Collector</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#feed-control">Feed Control</a> › Ad Collector
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Feed Control</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>548 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>maxRecords</code></td><td><code>3000</code></td><td>cap on stored ads</td></tr>
+<tr><td><code>textLimit</code></td><td><code>400</code></td><td>characters of text kept per ad</td></tr>
+<tr><td><code>repeatAfterSec</code></td><td><code>60</code></td><td>seconds before the same ad counts again</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>logging on or off</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    maxRecords: 3000,            // cap on stored ads
+    adLabels: ['Ad', 'Promoted'], // ad label text for the DOM fallback
+    textLimit: 400,              // characters of text kept per ad
+    repeatAfterSec: 60,          // seconds before the same ad counts again
+    enabled: true,               // logging on or off
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🗂️ Ad Collector
+ * ============================================================
+ *
+ * @name        adCollector.js
+ * @description Log every promoted post X shows you (advertiser, text, link domain, time, timeline)
+ *              with stats by advertiser and CSV or JSON export, without clicking any ad.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page with a timeline: home, search, profiles, post replies)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Browse as usual. Each ad that appears on screen is logged once, with a
+ *    count of how many times it came back. The panel shows the top advertisers.
+ * 5. Click &quot;CSV&quot; or &quot;JSON&quot; to download the log.
+ *
+ * Console:
+ *   XActions.adCollector.data()        every logged ad
+ *   XActions.adCollector.advertisers() totals per advertiser
+ *   XActions.adCollector.export('csv') or export('json')
+ *   XActions.adCollector.off() / on()  pause or resume logging
+ *   XActions.adCollector.clear()       forget the log
+ *   XActions.adCollector.destroy()
+ *
+ * How ads are found: the timeline JSON X downloads marks ads with
+ * promotedMetadata (advertiser, impression id); the script reads that copy and
+ * never sends anything. Ads already on screen before you pasted the script are
+ * found by their &quot;Ad&quot; label instead (less detail: no advertiser id, domain from
+ * the card text). The log stays in this browser's localStorage.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * maxRecords   oldest ads are dropped past this many
+ * adLabels     the small label X puts on ads (for the fallback)
+ * textLimit    characters of ad text kept per record
+ * repeatAfterSec  a returning ad counts as a new impression after this many seconds
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    maxRecords: 3000,            // cap on stored ads
+    adLabels: ['Ad', 'Promoted'], // ad label text for the DOM fallback
+    textLimit: 400,              // characters of text kept per ad
+    repeatAfterSec: 60,          // seconds before the same ad counts again
+    enabled: true,               // logging on or off
+  };
+
+  const W = window;
+  const ID = 'adCollector';
+  const NS = 'xactions.' + ID + '.';
+  const TAG = '🗂️ [adCollector]';
+  const ATTR = 'data-xa-adcollector';
+
+  W.XActions = W.XActions || {};
+  if (W.XActions[ID] &amp;&amp; typeof W.XActions[ID].destroy === 'function') {
+    try { W.XActions[ID].destroy(); } catch (e) { /* old copy already gone */ }
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(TAG, 'Could not save to localStorage:', e &amp;&amp; e.name);
+      return false;
+    }
+  }
+  function loadSettings() {
+    const out = JSON.parse(JSON.stringify(CONFIG));
+    const saved = lsGet('settings', null);
+    if (saved &amp;&amp; saved.values &amp;&amp; saved.base) {
+      for (const k of Object.keys(out)) {
+        if (Object.prototype.hasOwnProperty.call(saved.values, k) &amp;&amp;
+          JSON.stringify(saved.base[k]) === JSON.stringify(CONFIG[k])) out[k] = saved.values[k];
+      }
+    }
+    return out;
+  }
+  const S = loadSettings();
+  function saveSettings() { lsSet('settings', { base: CONFIG, values: S }); }
+
+  /** @type {Array&lt;object&gt;} */
+  let log = lsGet('log', []);
+  if (!Array.isArray(log)) log = [];
+  const byId = new Map(log.map((r) =&gt; [r.id, r]));
+  let saveTimer = 0;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() =&gt; {
+      while (log.length &gt; Math.max(10, Number(S.maxRecords) || 3000)) byId.delete(log.shift().id);
+      if (!lsSet('log', log) &amp;&amp; log.length &gt; 100) {
+        // Storage full: drop the oldest quarter and try once more.
+        for (const r of log.splice(0, Math.floor(log.length / 4))) byId.delete(r.id);
+        lsSet('log', log);
+      }
+    }, 500);
+  }
+
+  // ---------------------------------------------------------------- GraphQL tap
+  const GQL = /\/i\/api\/graphql\//;
+  const tapped = new Map(); // tweet id -&gt; ad facts from the response
+  const tap = { active: true };
+
+  function unwrap(r) {
+    if (!r) return null;
+    const t = r.__typename === 'TweetWithVisibilityResults' ? r.tweet : r;
+    return t &amp;&amp; t.rest_id &amp;&amp; t.legacy ? t : null;
+  }
+  function userOf(ur) {
+    const u = (ur &amp;&amp; (ur.result || ur)) || {};
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    return { id: u.rest_id || '', handle: core.screen_name || legacy.screen_name || '', name: core.name || legacy.name || '' };
+  }
+  function hostOf(url) {
+    try {
+      const h = new URL(url).hostname.replace(/^www\./, '');
+      return h === 't.co' ? '' : h;
+    } catch (e) { return ''; }
+  }
+  function collectUrls(obj, out, depth) {
+    if (!obj || depth &gt; 12) return;
+    if (typeof obj === 'string') { if (/^https?:\/\//.test(obj)) out.push(obj); return; }
+    if (typeof obj !== 'object') return;
+    for (const k in obj) collectUrls(obj[k], out, depth + 1);
+  }
+  /** Destination link and domain from the post's card and entities. */
+  function linkOf(t) {
+    const urls = [];
+    const card = t.card &amp;&amp; (t.card.legacy || t.card);
+    const values = {};
+    for (const b of (card &amp;&amp; card.binding_values) || []) {
+      if (b &amp;&amp; b.key &amp;&amp; b.value) values[b.key] = b.value.string_value || '';
+    }
+    if (values.unified_card) {
+      try {
+        const uc = JSON.parse(values.unified_card);
+        collectUrls(uc.destination_objects, urls, 0);
+      } catch (e) { /* not JSON */ }
+    }
+    for (const key of ['website_dest_url', 'website_url', 'card_url']) if (values[key]) urls.push(values[key]);
+    for (const u of (t.legacy.entities &amp;&amp; t.legacy.entities.urls) || []) if (u.expanded_url) urls.push(u.expanded_url);
+    const url = urls.find((u) =&gt; hostOf(u)) || '';
+    return { url, domain: hostOf(url) || String(values.vanity_url || values.domain || '').replace(/^www\./, '') };
+  }
+  function walk(node, entryId, out, depth) {
+    if (!node || typeof node !== 'object' || depth &gt; 40) return;
+    if (Array.isArray(node)) { for (const n of node) walk(n, entryId, out, depth + 1); return; }
+    if (typeof node.entryId === 'string') entryId = node.entryId;
+    if (node.tweet_results &amp;&amp; node.tweet_results.result) { out.push({ entryId, item: node }); return; }
+    for (const k in node) {
+      const v = node[k];
+      if (v &amp;&amp; typeof v === 'object') walk(v, entryId, out, depth + 1);
+    }
+  }
+  function operationName(url) {
+    const m = String(url || '').match(/\/graphql\/[^/]+\/([A-Za-z0-9_]+)/);
+    return m ? m[1] : '';
+  }
+  function ingest(payload, url) {
+    if (!tap.active) return;
+    const items = [];
+    try { walk(payload, '', items, 0); } catch (e) { return; }
+    const operation = operationName(url);
+    for (const { entryId, item } of items) {
+      try {
+        const pm = item.promotedMetadata;
+        if (!pm &amp;&amp; !/promoted/i.test(entryId || '')) continue;
+        const t = unwrap(item.tweet_results.result);
+        if (!t) continue;
+        const author = userOf(t.core &amp;&amp; t.core.user_results);
+        const adv = pm &amp;&amp; pm.advertiser_results ? userOf(pm.advertiser_results) : author;
+        const note = t.note_tweet &amp;&amp; t.note_tweet.note_tweet_results &amp;&amp; t.note_tweet.note_tweet_results.result;
+        const link = linkOf(t);
+        tapped.set(t.rest_id, {
+          advertiserId: adv.id || author.id,
+          advertiserHandle: adv.handle || author.handle,
+          advertiserName: adv.name || author.name,
+          authorHandle: author.handle,
+          text: (note &amp;&amp; note.text) || t.legacy.full_text || '',
+          linkUrl: link.url,
+          linkDomain: link.domain,
+          disclosure: (pm &amp;&amp; pm.disclosureType) || '',
+          impressionId: (pm &amp;&amp; pm.impressionId) || '',
+          operation,
+        });
+        if (tapped.size &gt; 2000) tapped.delete(tapped.keys().next().value);
+        const known = byId.get(t.rest_id);
+        if (known &amp;&amp; known.source === 'dom') { upgrade(known, tapped.get(t.rest_id)); persist(); renderStats(); }
+      } catch (e) { /* skip odd items */ }
+    }
+    schedule();
+  }
+  function installTap() {
+    tap.origFetch = W.fetch;
+    tap.fetch = function (...args) {
+      const p = tap.origFetch.apply(this, args);
+      try {
+        const req = args[0];
+        const url = typeof req === 'string' ? req : (req &amp;&amp; req.url) || '';
+        if (tap.active &amp;&amp; GQL.test(url)) p.then((res) =&gt; res.clone().json()).then((j) =&gt; ingest(j, url)).catch(() =&gt; { /* not JSON */ });
+      } catch (e) { /* never break the page's own fetch */ }
+      return p;
+    };
+    W.fetch = tap.fetch;
+    const XP = W.XMLHttpRequest &amp;&amp; W.XMLHttpRequest.prototype;
+    if (!XP) return;
+    tap.origOpen = XP.open;
+    tap.origSend = XP.send;
+    tap.xhrOpen = function (method, url, ...rest) {
+      this.__xaAdCollectorUrl = String(url || '');
+      return tap.origOpen.call(this, method, url, ...rest);
+    };
+    tap.xhrSend = function (...args) {
+      const url = this.__xaAdCollectorUrl || '';
+      if (tap.active &amp;&amp; GQL.test(url)) {
+        this.addEventListener('load', () =&gt; {
+          try { ingest(JSON.parse(this.responseText), url); } catch (e) { /* not JSON */ }
+        });
+      }
+      return tap.origSend.apply(this, args);
+    };
+    XP.open = tap.xhrOpen;
+    XP.send = tap.xhrSend;
+  }
+  function removeTap() {
+    tap.active = false;
+    if (W.fetch === tap.fetch) W.fetch = tap.origFetch;
+    const XP = W.XMLHttpRequest &amp;&amp; W.XMLHttpRequest.prototype;
+    if (XP &amp;&amp; XP.open === tap.xhrOpen) XP.open = tap.origOpen;
+    if (XP &amp;&amp; XP.send === tap.xhrSend) XP.send = tap.origSend;
+  }
+
+  // ---------------------------------------------------------------- DOM
+  const norm = (s) =&gt; String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  function tweetIdOf(article) {
+    for (const a of article.querySelectorAll('a[href*=&quot;/status/&quot;]')) {
+      if (!a.querySelector('time')) continue;
+      const m = (a.getAttribute('href') || '').match(/\/status\/(\d+)/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+  function hasAdLabel(article) {
+    const labels = (S.adLabels || []).map(norm).filter(Boolean);
+    for (const el of article.querySelectorAll('span')) {
+      if (el.childElementCount || el.closest('[data-testid=&quot;tweetText&quot;], div[role=&quot;link&quot;], a')) continue;
+      if (labels.includes(norm(el.textContent))) return true;
+    }
+    return false;
+  }
+  function domFacts(article) {
+    const un = article.querySelector('[data-testid=&quot;User-Name&quot;]');
+    let handle = '';
+    let name = '';
+    if (un) {
+      for (const a of un.querySelectorAll('a[href^=&quot;/&quot;]')) {
+        const href = a.getAttribute('href') || '';
+        if (/^\/[A-Za-z0-9_]{1,15}$/.test(href)) { handle = href.slice(1); break; }
+      }
+      const first = un.querySelector('a span');
+      name = first ? (first.textContent || '').trim() : '';
+    }
+    const textEl = article.querySelector('[data-testid=&quot;tweetText&quot;]');
+    let domain = '';
+    const card = article.querySelector('[data-testid=&quot;card.wrapper&quot;]');
+    if (card) {
+      for (const el of card.querySelectorAll('span, div')) {
+        if (el.childElementCount) continue;
+        const m = (el.textContent || '').trim().match(/^(?:From\s+)?((?:[a-z0-9-]+\.)+[a-z]{2,})$/i);
+        if (m) { domain = m[1].toLowerCase().replace(/^www\./, ''); break; }
+      }
+    }
+    return { advertiserId: '', advertiserHandle: handle, advertiserName: name, authorHandle: handle, text: textEl ? textEl.textContent || '' : '', linkUrl: '', linkDomain: domain, disclosure: '', impressionId: '', operation: '' };
+  }
+  function pageTimeline() {
+    const p = location.pathname;
+    if (p === '/home') {
+      const tab = document.querySelector('[data-testid=&quot;primaryColumn&quot;] [role=&quot;tab&quot;][aria-selected=&quot;true&quot;]');
+      return 'home: ' + (tab ? (tab.textContent || '').trim() : 'unknown tab');
+    }
+    if (p.startsWith('/search')) return 'search';
+    if (/\/status\/\d+/.test(p)) return 'post replies';
+    if (p.startsWith('/i/') || p.startsWith('/explore')) return p.split('/').slice(0, 3).join('/');
+    return 'profile';
+  }
+  const OP_LABEL = {
+    HomeTimeline: 'home: For you', HomeLatestTimeline: 'home: Following', SearchTimeline: 'search',
+    TweetDetail: 'post replies', UserTweets: 'profile', UserTweetsAndReplies: 'profile replies', UserMedia: 'profile media',
+    ListLatestTweetsTimeline: 'list', ExplorePage: 'explore', GenericTimelineById: 'explore',
+  };
+
+  // Replace a label-only record's guesses with the response's details.
+  function upgrade(r, facts) {
+    Object.assign(r, {
+      advertiserId: facts.advertiserId, advertiserHandle: facts.advertiserHandle, advertiserName: facts.advertiserName,
+      linkUrl: facts.linkUrl, linkDomain: facts.linkDomain || r.linkDomain, disclosure: facts.disclosure, source: 'graphql',
+      text: String(facts.text || r.text).slice(0, Number(S.textLimit) || 400),
+    });
+  }
+
+  const lastImpression = new Map();
+  function record(id, facts, source) {
+    const now = new Date();
+    const iso = now.toISOString();
+    const last = lastImpression.get(id) || 0;
+    if (now.getTime() - last &lt; (Number(S.repeatAfterSec) || 60) * 1000) return;
+    lastImpression.set(id, now.getTime());
+    const timeline = (facts.operation &amp;&amp; OP_LABEL[facts.operation]) || pageTimeline();
+    let r = byId.get(id);
+    if (!r) {
+      r = {
+        id,
+        url: `https://x.com/${facts.authorHandle || 'i'}/status/${id}`,
+        firstSeen: iso,
+        lastSeen: iso,
+        impressions: 0,
+        advertiserId: facts.advertiserId,
+        advertiserHandle: facts.advertiserHandle,
+        advertiserName: facts.advertiserName,
+        text: String(facts.text || '').slice(0, Number(S.textLimit) || 400),
+        linkUrl: facts.linkUrl,
+        linkDomain: facts.linkDomain,
+        disclosure: facts.disclosure,
+        timelines: [],
+        source,
+      };
+      log.push(r);
+      byId.set(id, r);
+    } else if (source === 'graphql' &amp;&amp; r.source === 'dom') {
+      upgrade(r, facts);
+    }
+    r.impressions++;
+    r.lastSeen = iso;
+    if (!r.timelines.includes(timeline)) r.timelines.push(timeline);
+    persist();
+    renderStats();
+  }
+
+  function scan() {
+    if (!S.enabled) return;
+    for (const article of document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')) {
+      try {
+        const id = tweetIdOf(article);
+        if (!id || article.getAttribute(ATTR) === id) continue;
+        const t = tapped.get(id);
+        if (t) { article.setAttribute(ATTR, id); record(id, t, 'graphql'); continue; }
+        if (hasAdLabel(article)) { article.setAttribute(ATTR, id); record(id, domFacts(article), 'dom'); }
+      } catch (e) { /* skip odd posts */ }
+    }
+  }
+  let timer = 0;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(() =&gt; { timer = 0; scan(); }, 150);
+  }
+  let observer = null;
+  function observe() {
+    if (observer) return;
+    observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // ---------------------------------------------------------------- stats + export
+  function advertisers() {
+    const map = new Map();
+    for (const r of log) {
+      const key = (r.advertiserHandle || r.advertiserName || 'unknown').toLowerCase();
+      const a = map.get(key) || { handle: r.advertiserHandle, name: r.advertiserName, ads: 0, impressions: 0, domains: [] };
+      a.ads++;
+      a.impressions += r.impressions || 0;
+      if (r.linkDomain &amp;&amp; !a.domains.includes(r.linkDomain)) a.domains.push(r.linkDomain);
+      map.set(key, a);
+    }
+    return [...map.values()].sort((x, y) =&gt; y.impressions - x.impressions || y.ads - x.ads);
+  }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function csvCell(v) {
+    let s = v == null ? '' : Array.isArray(v) ? v.join('; ') : String(v);
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function toCSV(rows, cols) {
+    return [cols.map(csvCell).join(','), ...rows.map((r) =&gt; cols.map((c) =&gt; csvCell(r[c])).join(','))].join('\r\n');
+  }
+  function download(text, ext, mime) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+  }
+  const COLS = ['firstSeen', 'lastSeen', 'impressions', 'advertiserHandle', 'advertiserName', 'advertiserId', 'text', 'linkDomain', 'linkUrl', 'timelines', 'disclosure', 'url', 'id', 'source'];
+  function exportAs(format) {
+    if (format === 'csv') download(toCSV(log, COLS), 'csv', 'text/csv;charset=utf-8');
+    else download(JSON.stringify({ exportedAt: new Date().toISOString(), ads: log, advertisers: advertisers() }, null, 2), 'json', 'application/json');
+  }
+
+  // ---------------------------------------------------------------- panel
+  function h(tag, props, kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of [].concat(kids == null ? [] : kids)) if (kid != null) el.append(kid);
+    return el;
+  }
+  const CSS = `
+    :host { all: initial; }
+    .box { position: fixed; z-index: 2147483000; width: 300px; background: #15202b; color: #e7e9ea; border: 1px solid #38444d;
+      border-radius: 12px; font: 12px/1.4 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+    .head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; cursor: move; border-bottom: 1px solid #38444d; user-select: none; }
+    .head b { flex: 1; font-size: 13px; }
+    .head button { background: none; border: 0; color: #8b98a5; cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .body { padding: 8px 10px; }
+    .collapsed .body { display: none; }
+    .sum { color: #8b98a5; margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+    td.n { text-align: right; color: #8b98a5; width: 46px; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    .row button { flex: 1; background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
+    .row button.alt { background: #38444d; }
+    a { color: #1d9bf0; text-decoration: none; }
+  `;
+  const ui = {};
+  function buildPanel() {
+    const host = h('div', { id: 'xactions-' + ID });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: CSS }));
+    const pos = lsGet('panelPos', { left: 12, bottom: 12 });
+    const box = h('div', { class: 'box', style: `left:${Number(pos.left) || 12}px;bottom:${Number(pos.bottom) || 12}px;` });
+    if (lsGet('collapsed', false)) box.classList.add('collapsed');
+    const master = h('input', { type: 'checkbox', title: 'Logging' });
+    master.addEventListener('change', () =&gt; (master.checked ? api.on() : api.off()));
+    ui.master = master;
+    const head = h('div', { class: 'head' }, [
+      master, h('b', { text: '🗂️ Ad Collector' }),
+      h('button', { title: 'Collapse', text: '▾', onclick: () =&gt; { box.classList.toggle('collapsed'); lsSet('collapsed', box.classList.contains('collapsed')); } }),
+      h('button', { title: 'Close (the log is kept)', text: '✕', onclick: () =&gt; api.destroy() }),
+    ]);
+    ui.sum = h('div', { class: 'sum' });
+    ui.table = h('table');
+    const body = h('div', { class: 'body' }, [
+      ui.sum, ui.table,
+      h('div', { class: 'row' }, [
+        h('button', { text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+        h('button', { text: 'JSON', onclick: () =&gt; exportAs('json') }),
+        h('button', { class: 'alt', text: 'Clear', onclick: () =&gt; { if (confirm('Forget all logged ads?')) api.clear(); } }),
+      ]),
+    ]);
+    box.append(head, body);
+    root.append(box);
+    head.addEventListener('pointerdown', (e) =&gt; {
+      if (e.target.closest('button, input')) return;
+      const sx = e.clientX; const sy = e.clientY;
+      const r = box.getBoundingClientRect();
+      const move = (ev) =&gt; {
+        box.style.left = Math.max(0, r.left + ev.clientX - sx) + 'px';
+        box.style.bottom = Math.max(0, innerHeight - r.bottom - (ev.clientY - sy)) + 'px';
+      };
+      const up = () =&gt; {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        lsSet('panelPos', { left: parseInt(box.style.left, 10), bottom: parseInt(box.style.bottom, 10) });
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    });
+    ui.host = host;
+    document.body.appendChild(host);
+    renderStats();
+  }
+  function renderStats() {
+    if (!ui.table) return;
+    ui.master.checked = !!S.enabled;
+    const advs = advertisers();
+    const imps = log.reduce((s, r) =&gt; s + (r.impressions || 0), 0);
+    ui.sum.textContent = `${log.length} ads, ${imps} impressions, ${advs.length} advertisers.${S.enabled ? '' : ' Paused.'}`;
+    ui.table.replaceChildren(h('tr', {}, [h('td', { text: 'Top advertisers' }), h('td', { class: 'n', text: 'ads' }), h('td', { class: 'n', text: 'seen' })]));
+    for (const a of advs.slice(0, 8)) {
+      const who = a.handle
+        ? h('a', { href: 'https://x.com/' + encodeURIComponent(a.handle), target: '_blank', rel: 'noopener', text: '@' + a.handle })
+        : document.createTextNode(a.name || 'unknown');
+      ui.table.append(h('tr', { title: (a.name || '') + (a.domains.length ? ' | ' + a.domains.join(', ') : '') }, [
+        h('td', {}, who), h('td', { class: 'n', text: String(a.ads) }), h('td', { class: 'n', text: String(a.impressions) }),
+      ]));
+    }
+  }
+
+  const api = {
+    on() { S.enabled = true; saveSettings(); renderStats(); scan(); console.log(TAG, 'Logging ads.'); },
+    off() { S.enabled = false; saveSettings(); renderStats(); console.log(TAG, 'Paused.'); },
+    start() { api.on(); },
+    stop() { api.off(); },
+    settings(patch) {
+      if (patch &amp;&amp; typeof patch === 'object') {
+        for (const k of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(CONFIG, k)) S[k] = patch[k];
+        saveSettings(); renderStats();
+      }
+      return JSON.parse(JSON.stringify(S));
+    },
+    data() { return JSON.parse(JSON.stringify(log)); },
+    advertisers,
+    export(format) { exportAs(format === 'csv' ? 'csv' : 'json'); },
+    clear() { log = []; byId.clear(); lastImpression.clear(); lsSet('log', log); renderStats(); console.log(TAG, 'Log cleared.'); },
+    destroy() {
+      if (observer) observer.disconnect();
+      observer = null;
+      clearTimeout(timer);
+      removeTap();
+      lsSet('log', log);
+      for (const el of document.querySelectorAll('[' + ATTR + ']')) el.removeAttribute(ATTR);
+      if (ui.host) ui.host.remove();
+      if (W.XActions[ID] === api) delete W.XActions[ID];
+      console.log(TAG, 'Removed. The log is kept in localStorage.');
+    },
+  };
+  W.XActions[ID] = api;
+
+  console.log(TAG, `Logging ads (${log.length} already saved). Panel bottom left, or XActions.adCollector.data().`);
+  installTap();
+  buildPanel();
+  observe();
+  scan();
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎛️ Feed Control</h3>
+        <a href="/scripts/always-following-tab">🎛️ Always Following Tab</a>
+<a href="/scripts/auto-expand">🎛️ Auto Expand</a>
+<a href="/scripts/demetricator">🎛️ Demetricator</a>
+<a href="/scripts/doomscroll-meter">🎛️ Doomscroll Meter</a>
+<a href="/scripts/feed-diet">🎛️ Feed Diet</a>
+<a href="/scripts/feed-filter">🎛️ Feed Filter</a>
+<a href="/scripts/for-you-audit">🎛️ For You Audit</a>
+<a href="/scripts/promoted-hider">🎛️ Promoted Hider</a>
+<a href="/scripts/x-time-limit">🎛️ X Time Limit</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -16,11 +16,35 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "account-to-ebook",
+    "title": "Account to Ebook",
+    "description": "Collect an account's threads (chains of self-replies), stitch each one in order, and export them as a single HTML book with a table of contents, plus Markdown and JSON.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "account-watch",
+    "title": "Account Watch",
+    "description": "Watch any number of X accounts from one tab and get an alert the moment one posts, replies, changes its bio, name, photo or link, or vanishes.",
+    "category": "Watchers & Alerts",
+    "icon": "🔭",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "ad-campaign-manager",
     "title": "Ad campaign management",
     "description": "",
     "category": "Other Tools",
     "icon": "⚡",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "ad-collector",
+    "title": "Ad Collector",
+    "description": "Log every promoted post X shows you (advertiser, text, link domain, time, timeline) with stats by advertiser and CSV or JSON export, without clicking any ad.",
+    "category": "Feed Control",
+    "icon": "🎛️",
     "sourceDir": "browser"
   },
   {
@@ -104,6 +128,14 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "advanced-search-builder",
+    "title": "Advanced Search Builder",
+    "description": "A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "advanced-settings",
     "title": "Advanced settings and privacy management",
     "description": "",
@@ -134,6 +166,22 @@
     "category": "Growth",
     "icon": "🧠",
     "sourceDir": "src/automation"
+  },
+  {
+    "slug": "alt-text-audit",
+    "title": "Alt Text Audit",
+    "description": "List your own posts with images that have no alt text, with links, so you can find and fix them. Read-only: it never clicks an action button.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "always-following-tab",
+    "title": "Always Following Tab",
+    "description": "Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the \"Recent\" sort when X offers it.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
   },
   {
     "slug": "article-publisher",
@@ -174,6 +222,14 @@
     "category": "Engagement",
     "icon": "💬",
     "sourceDir": "src/automation"
+  },
+  {
+    "slug": "auto-expand",
+    "title": "Auto Expand",
+    "description": "Open \"Show more\" on long X posts as you scroll, optionally run \"Translate post\" too, and expand \"Show additional replies\" on a post page only when you ask.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
   },
   {
     "slug": "auto-reply-dms",
@@ -312,6 +368,14 @@
     "sourceDir": "scripts"
   },
   {
+    "slug": "bookmarks-to-obsidian",
+    "title": "Bookmarks to Obsidian",
+    "description": "Export your X bookmarks as an Obsidian-ready ZIP with one Markdown note per bookmark, YAML frontmatter, full text and media links, plus a single-file Markdown and JSON option.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "auto-engage",
     "title": "Browser console script for automated engagement",
     "description": "Auto-like, auto-reply, bookmark management",
@@ -384,6 +448,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "bulk-who-can-reply",
+    "title": "Bulk Who Can Reply",
+    "description": "Change \"who can reply\" on many of your own posts at once, picked by age, keyword or media, using the post menu X already offers. Dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "ads-manager",
     "title": "Business Ads & Campaigns",
     "description": "Navigate to ads dashboard, create campaigns, boost posts, and view campaign analytics.",
@@ -406,6 +478,30 @@
     "category": "Business",
     "icon": "💼",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "ca-watch",
+    "title": "CA Watch",
+    "description": "Watch X accounts and live searches for new token contract addresses and alert the moment a new one is posted, with the author, chain and a copy button.",
+    "category": "Watchers & Alerts",
+    "icon": "🔭",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "callout-ledger",
+    "title": "Callout Ledger",
+    "description": "Keep a running ledger of the token calls chosen accounts make: every post with a contract address or $TICKER, saved in your browser and exported for grading.",
+    "category": "Crypto",
+    "icon": "🪙",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "cashtag-mood",
+    "title": "Cashtag Mood",
+    "description": "Read the live search for one or more cashtags and score each post bullish or bearish with a small editable crypto word list, shown as an hourly chart.",
+    "category": "Crypto",
+    "icon": "🪙",
+    "sourceDir": "browser"
   },
   {
     "slug": "clear-all-bookmarks",
@@ -440,6 +536,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "collab-finder",
+    "title": "Collab Finder",
+    "description": "Rank the accounts that engage with you often and that you follow back, by how often they engage, their audience size bracket, and how much their bio overlaps with yours.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "comment-by-hashtag",
     "title": "Comment By Hashtag",
     "description": "Search for tweets with specific hashtags and automatically comment on them with customizable messages",
@@ -467,8 +571,8 @@
     "slug": "community-notes",
     "title": "Community Notes",
     "description": "View and contribute to Community Notes on posts, rate existing notes, and browse noted tweets.",
-    "category": "Other Tools",
-    "icon": "⚡",
+    "category": "Watchers & Alerts",
+    "icon": "🔭",
     "sourceDir": "browser"
   },
   {
@@ -477,6 +581,14 @@
     "description": "Compare engagement, follower counts, and posting patterns of multiple accounts",
     "category": "Analytics",
     "icon": "🔍",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "complaint-triage",
+    "title": "Complaint Triage",
+    "description": "Sort brand mentions into bug, billing, account access, feature request, praise or other with keyword rules you can edit, score urgency, and export a CSV for your support queue.",
+    "category": "Business",
+    "icon": "📣",
     "sourceDir": "browser"
   },
   {
@@ -501,6 +613,22 @@
     "description": "Auto-refresh monitoring for followers/following changes",
     "category": "Follower Monitoring",
     "icon": "🔄",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "contract-address-scanner",
+    "title": "Contract Address Scanner",
+    "description": "Scroll any search, profile, list or timeline and collect every token contract address posted there (Solana and EVM), with first poster, mention count and authors.",
+    "category": "Crypto",
+    "icon": "🪙",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "conversation-tree",
+    "title": "Conversation Tree",
+    "description": "Collect a whole conversation under a post and rebuild the full reply tree from X's reply links, exported as nested JSON, a Markdown outline, GEXF and a CSV edge list.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
     "sourceDir": "browser"
   },
   {
@@ -560,6 +688,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "demetricator",
+    "title": "Demetricator",
+    "description": "Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with the buttons still working.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "detect-unfollowers",
     "title": "Detect Unfollowers",
     "description": "Find out who unfollowed you on X (Twitter)",
@@ -592,6 +728,14 @@
     "sourceDir": "scripts"
   },
   {
+    "slug": "dm-requests-cleaner",
+    "title": "DM Requests Cleaner",
+    "description": "Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-dms",
     "title": "DM Scraper",
     "description": "Export DM conversations (if accessible)",
@@ -608,6 +752,14 @@
     "sourceDir": "src/automation"
   },
   {
+    "slug": "doomscroll-meter",
+    "title": "Doomscroll Meter",
+    "description": "Count how much of X you consume: posts seen, distance scrolled in metres and time on X today, with per-day history kept in this browser and a small on-screen HUD.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "download-account-data",
     "title": "Download Account Data from X",
     "description": "Trigger Twitter's built-in data download and monitor progress",
@@ -621,6 +773,30 @@
     "description": "",
     "category": "Content Tools",
     "icon": "🎬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "drafts-exporter",
+    "title": "Drafts Exporter",
+    "description": "Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "earliest-followers",
+    "title": "Earliest Followers",
+    "description": "Scroll an account's followers list to the end and list the oldest followers X still shows, with how far down the list it could reach.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "early-reply-radar",
+    "title": "Early Reply Radar",
+    "description": "Watch the big accounts in your niche (or one list) and see their posts from the last few minutes, sorted by how fast they are gaining engagement, so you can reply early.",
+    "category": "Growth",
+    "icon": "🌱",
     "sourceDir": "browser"
   },
   {
@@ -656,6 +832,14 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "engagement-bait-detector",
+    "title": "Engagement Bait Detector",
+    "description": "Flag engagement bait on any timeline or search (\"like if\", \"RT to win\", \"comment YES\", follow-for-follow, giveaway-for-follow, \"tag 3 friends\") and show how much of the feed it is.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "engagement-booster",
     "title": "Engagement Booster v2",
     "description": "Systematically engage with tweets from target accounts to boost mutual engagement. Features a floating control panel, smart engagement scoring, retweet & bookmark support, drip scheduling, undo rollback, persistent session history, and speed presets. Works standalone or with core.js.",
@@ -686,6 +870,22 @@
     "category": "Scrapers",
     "icon": "📄",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "feed-diet",
+    "title": "Feed Diet",
+    "description": "See which accounts take up your X timelines: posts shown and seconds on screen per account, as a live leaderboard with each account's share, exportable as CSV or JSON.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "feed-filter",
+    "title": "Feed Filter",
+    "description": "Hide posts on any X timeline by keyword, regex, account, language, post type, link-only posts, engagement bait or crypto shilling, leaving a thin \"hidden: reason (show)\" stub.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
   },
   {
     "slug": "filter-manager",
@@ -768,6 +968,14 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "follower-loss-by-post",
+    "title": "Follower Loss by Post",
+    "description": "Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "followers-growth-tracker",
     "title": "Followers Growth Tracker",
     "description": "Track follower growth over time with historical data",
@@ -790,6 +998,30 @@
     "category": "Scrapers",
     "icon": "👥",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "for-you-audit",
+    "title": "For You Audit",
+    "description": "See what the For You tab actually shows you: accounts you follow versus not, replies, reposts, ads, topics and keywords, media types, verified share and top accounts, on a running dashboard you can export.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "giveaway-picker",
+    "title": "Giveaway Picker",
+    "description": "Collect giveaway entrants from the replies, quotes and reposts of one post, apply your rules, and draw winners with a published hash and a proof file anyone can check.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "grok-history-export",
+    "title": "Grok History Export",
+    "description": "Export your Grok conversation list and the messages of each conversation as Markdown and JSON, read from the responses the Grok page loads.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
   },
   {
     "slug": "group-dm",
@@ -816,12 +1048,44 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "hashtag-network",
+    "title": "Hashtag Network",
+    "description": "Map which hashtags are used together in a search or on a profile: hashtag counts and pair weights, top pairs in the panel, and GEXF or CSV files for Gephi.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-hashtag",
     "title": "Hashtag Scraper",
     "description": "Get tweets by hashtag",
     "category": "Scrapers",
     "icon": "#️⃣",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "hide-replies-bulk",
+    "title": "Hide Replies in Bulk",
+    "description": "On one of your own posts, hide the replies that match your rules (keywords, regex, accounts you don't follow, new accounts, likely bots) with X's \"Hide reply\" menu item. Dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "hiring-board",
+    "title": "Hiring Board",
+    "description": "Collect job posts from searches like #hiring or \"we're hiring\" plus a role, pull out the role, company, location or remote, salary and links, and export a CSV or HTML job board.",
+    "category": "Business",
+    "icon": "📣",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "hook-analyzer",
+    "title": "Hook Analyzer",
+    "description": "Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top posts.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
   },
   {
     "slug": "host-space",
@@ -837,6 +1101,30 @@
     "description": "",
     "category": "Safety & Privacy",
     "icon": "🪪",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "impersonator-finder",
+    "title": "Impersonator Finder",
+    "description": "Search People for your display name, your handle and look-alike handle variants, and list accounts that resemble yours with a similarity score so you can review and report them yourself.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "inactive-unfollow",
+    "title": "Inactive Unfollow",
+    "description": "Find the accounts you follow whose newest post or reply is older than N days, with a whitelist and mutual protection, and unfollow them with the profile's follow button. Dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "inner-circle-map",
+    "title": "Inner Circle Map",
+    "description": "Map who follows whom inside a set of X accounts, plus the outside accounts most of them follow, and export the graph for Gephi.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
     "sourceDir": "browser"
   },
   {
@@ -912,11 +1200,43 @@
     "sourceDir": "src/automation"
   },
   {
+    "slug": "language-flashcards",
+    "title": "Language Flashcards",
+    "description": "Turn real posts in a language you are learning into flashcards, using X's own \"Translate post\" result for the back, and export them for Anki as TSV or CSV.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "language-mix",
+    "title": "Language Mix",
+    "description": "Show the share of each language X detected in a timeline or a search, using the lang code of every post, with example posts per language.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "lead-finder",
+    "title": "Lead Finder",
+    "description": "Search X for buying-intent posts in your niche (\"can anyone recommend\", \"alternatives to\"), score how strong the intent is, drop duplicates and export a lead list.",
+    "category": "Business",
+    "icon": "📣",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "leave-all-communities",
     "title": "Leave All Communities",
     "description": "Leave all X Communities you've joined. Navigates into each community, clicks \"Leave\", and returns. Supports whitelist, rate-limit detection, pause/resume, and persistence across page reloads.",
     "category": "Lists & Communities",
     "icon": "🚪",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "leave-conversations",
+    "title": "Leave Conversations",
+    "description": "Find threads where you are being mentioned by accounts that match your rules (not followed, keywords, many mentions) and leave them with X's \"Leave this conversation\" menu item. Dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
     "sourceDir": "browser"
   },
   {
@@ -926,6 +1246,14 @@
     "category": "Lists & Communities",
     "icon": "🚪",
     "sourceDir": "scripts/twitter"
+  },
+  {
+    "slug": "length-vs-engagement",
+    "title": "Length vs Engagement",
+    "description": "See how post length, media type, links, hashtags, hour, weekday and thread vs single relate to engagement rate on your own posts, with medians per bucket and the best combinations.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
   },
   {
     "slug": "like-by-feed",
@@ -992,12 +1320,36 @@
     "sourceDir": "scripts"
   },
   {
+    "slug": "likes-gallery",
+    "title": "Likes Gallery",
+    "description": "Collect the photos, GIFs and videos from the posts you liked and save them as one offline HTML gallery with a lightbox, author filter, search and links to each post.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-likes",
     "title": "Likes Scraper",
     "description": "Export your liked tweets",
     "category": "Scrapers",
     "icon": "❤️",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "likes-screensaver",
+    "title": "Likes Screensaver",
+    "description": "Collect the photos from your Likes or a List and play them as a full-screen slideshow with a slow Ken Burns pan, shuffle, and the author shown on hover.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "link-domain-report",
+    "title": "Link Domain Report",
+    "description": "See which websites an account or a search links to most, from the full expanded URLs in X's responses, with counts, example posts and first and last seen dates.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
   },
   {
     "slug": "link-scraper",
@@ -1008,12 +1360,44 @@
     "sourceDir": "src/automation"
   },
   {
+    "slug": "list-cleaner",
+    "title": "List Cleaner",
+    "description": "Find members of one of your Lists who have been silent for N days or match your rules, and remove them from the list, with a dry run by default.",
+    "category": "Business",
+    "icon": "📣",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "list-from-search",
+    "title": "List From Search",
+    "description": "Add the authors of a search's results to one of your Lists, filtered by followers, verified, not already in the list and an exclude list, with a dry run by default.",
+    "category": "Business",
+    "icon": "📣",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-list",
     "title": "List Members Scraper",
     "description": "Get all members of a Twitter list",
     "category": "Scrapers",
     "icon": "📝",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "live-event-digest",
+    "title": "Live Event Digest",
+    "description": "For an event hashtag, group posts by hour, pick the top posts of each hour by engagement and the most active accounts, and export the digest as Markdown, HTML or JSON.",
+    "category": "Business",
+    "icon": "📣",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "lost-fans",
+    "title": "Lost Fans",
+    "description": "Find people who used to like or reply to your posts often in an earlier period but have not engaged with anything you posted recently.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
   },
   {
     "slug": "manage-bookmarks",
@@ -1104,11 +1488,35 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "meme-template-finder",
+    "title": "Meme Template Finder",
+    "description": "Find images posted again and again across a search or timeline, grouped by media URL and, when the browser allows it, by a perceptual hash, with counts and the earliest poster.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "mention-users",
     "title": "Mention Users in Posts",
     "description": "Compose a post mentioning multiple users with auto @mentions",
     "category": "Engagement",
     "icon": "💬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "mentions-archive",
+    "title": "Mentions Archive",
+    "description": "Collect every post that mentions an account from X's Latest search, optionally month by month to get past the result cap, with full text, author and exact metrics in JSON, CSV and Markdown.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "milestone-alerts",
+    "title": "Milestone Alerts",
+    "description": "While your profile is open, get a notification and a sound when you reach a follower milestone or one of your recent posts crosses a view, like or repost milestone.",
+    "category": "Growth",
+    "icon": "🌱",
     "sourceDir": "browser"
   },
   {
@@ -1144,6 +1552,22 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "my-replies-archive",
+    "title": "My Replies Archive",
+    "description": "Archive every reply an account has made together with the post it answers, with optional in-page lookup of missing parents and JSON, CSV and Markdown export.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "n-way-audience-overlap",
+    "title": "N-Way Audience Overlap",
+    "description": "Compare the followers of three or more X accounts: every pairwise and all-way intersection, followers unique to each, Jaccard scores and the shared followers list.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "natural-flow",
     "title": "Natural Flow",
     "description": "Simulate a natural browsing session: scroll, like, reply, retweet, follow, and check notifications on a human rhythm",
@@ -1176,12 +1600,28 @@
     "sourceDir": "scripts"
   },
   {
+    "slug": "on-this-day",
+    "title": "On This Day",
+    "description": "Find the posts an account made on today's month and day in every previous year, listed by year in a panel, with JSON and Markdown export.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "persona-engine",
     "title": "Persona Engine",
     "description": "Browser console script for analyzing your posting style and generating a persona profile",
     "category": "Growth",
     "icon": "🎭",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "pile-on-shield",
+    "title": "Pile-On Shield",
+    "description": "When a post goes viral, mute (not block) the repliers and quoters you don't follow who use hostile words or have brand-new accounts, and export the list so it can be undone. Dry run by default.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
   },
   {
     "slug": "pin-tweet",
@@ -1197,6 +1637,14 @@
     "description": "Pin/unpin tweets, auto-rotate pinned content, and pin your best-performing tweet.",
     "category": "Posting",
     "icon": "📌",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "post-card-image",
+    "title": "Post Card Image",
+    "description": "Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
     "sourceDir": "browser"
   },
   {
@@ -1232,6 +1680,22 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "posting-clock",
+    "title": "Posting Clock",
+    "description": "Show when an account posts: an hour by weekday heatmap in your local time and in UTC, with counts and the most active window, from its profile or a from: search.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "prediction-tracker",
+    "title": "Prediction Tracker",
+    "description": "Collect prediction posts from chosen accounts (\"will hit\", \"by 2027\", price targets, \"mark my words\") into a saved list with the deadline parsed, and show which are due.",
+    "category": "Crypto",
+    "icon": "🪙",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "premium-features",
     "title": "Premium Features",
     "description": "Browser console script to check X/Twitter Premium status and features",
@@ -1254,6 +1718,22 @@
     "category": "Premium",
     "icon": "⭐",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "privacy-leak-scan",
+    "title": "Privacy Leak Scan",
+    "description": "Scan your own posts and replies for personal details you may not want public (phone numbers, emails, addresses, birth dates, ID numbers, coordinates) and list each hit with a link.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "profanity-scan",
+    "title": "Profanity Scan",
+    "description": "Find your own posts and replies that contain words from an editable list or your own regex, with per-word counts and links, and export the result.",
+    "category": "Safety & Privacy",
+    "icon": "🛡️",
+    "sourceDir": "browser"
   },
   {
     "slug": "profile-manager",
@@ -1280,6 +1760,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "promoted-hider",
+    "title": "Promoted Hider",
+    "description": "Hide promoted posts, \"Who to follow\", \"Topics to follow\" and Premium upsells on X, optionally the trending sidebar too, and count what was hidden.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "publish-article",
     "title": "Publish Article",
     "description": "Browser console script for publishing articles on X/Twitter (Premium+)",
@@ -1296,12 +1784,52 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "question-miner",
+    "title": "Question Miner",
+    "description": "Pull the questions people ask in your niche out of a search, group them by shared keywords, and rank the groups by engagement so you can export them as content ideas.",
+    "category": "Growth",
+    "icon": "🌱",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "quota-supervisor",
     "title": "Quota Supervisor",
     "description": "Sophisticated rate limiting and action management to protect your account",
     "category": "Automation",
     "icon": "⚠️",
     "sourceDir": "src/automation"
+  },
+  {
+    "slug": "quote-archive",
+    "title": "Quote Archive",
+    "description": "Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "quote-chain-explorer",
+    "title": "Quote Chain Explorer",
+    "description": "Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "quote-collector",
+    "title": "Quote Collector",
+    "description": "Keep a private collection of passages from posts: a small \"Save quote\" button on each post, or select text and press a shortcut, then search, tag and export.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "quote-dunk-meter",
+    "title": "Quote Dunk Meter",
+    "description": "Read the quote posts of one post and sort each into supportive, neutral or negative with a small word list, emoji cues and negation handling, then score the pile.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
   },
   {
     "slug": "scrape-quote-retweets",
@@ -1336,6 +1864,30 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "ratio-detector",
+    "title": "Ratio Detector",
+    "description": "Flag posts on any timeline, search or profile where replies or quotes outnumber likes by a factor you choose, ranked by ratio, with export.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "read-aloud",
+    "title": "Read Aloud",
+    "description": "Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "remind-me",
+    "title": "Remind Me",
+    "description": "Find posts that say \"remind me in 2 years\", \"remind me next month\" or \"remind me on March 5\", work out the due date, keep them, and show the ones that are due.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "remove-follower",
     "title": "Remove Follower",
     "description": "Remove followers without blocking them: X's native \"Remove this follower\", or a soft-block fallback.",
@@ -1358,6 +1910,22 @@
     "category": "Scrapers",
     "icon": "💬",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "reply-bot-audit",
+    "title": "Reply Bot Audit",
+    "description": "Score every account replying under a post for bot-likeness from what X's own responses show, and report the share of likely bots with the reasons for each account.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "reply-guy-finder",
+    "title": "Reply Guy Finder",
+    "description": "Find who replies to an account the most, from a to:handle search (optionally split into date slices) or from the conversations under its posts, as a leaderboard with first and last reply.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
   },
   {
     "slug": "report-spam",
@@ -1448,6 +2016,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "search-date-slicer",
+    "title": "Search Date Slicer",
+    "description": "Get every result of an X search, past the result cap, by walking the query window by window with since/until dates and collecting each window to the end.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-search",
     "title": "Search Scraper",
     "description": "Search and export tweets by keyword",
@@ -1504,6 +2080,14 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "shill-wave-detector",
+    "title": "Shill Wave Detector",
+    "description": "Scan a search for a ticker or contract address and flag signs of a coordinated push: bursts from new or tiny accounts, near-identical text, shared links and same-minute posting.",
+    "category": "Crypto",
+    "icon": "🪙",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "smart-unfollow",
     "title": "Smart Unfollow (Time-Based)",
     "description": "Unfollows users who didn't follow you back within X days. Works with the keywordFollow.js tracking data.",
@@ -1525,6 +2109,14 @@
     "description": "Navigate to Premium subscription page, compare tiers, check status, and guide through signup.",
     "category": "Account Management",
     "icon": "⭐",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "testimonial-collector",
+    "title": "Testimonial Collector",
+    "description": "Search mentions of your product or brand, keep the positive ones, star the best, and export an embed-ready HTML snippet (plain blockquotes, no scripts) plus JSON.",
+    "category": "Growth",
+    "icon": "🌱",
     "sourceDir": "browser"
   },
   {
@@ -1568,11 +2160,27 @@
     "sourceDir": "src/automation"
   },
   {
+    "slug": "timeline-bingo",
+    "title": "Timeline Bingo",
+    "description": "Build a 5x5 bingo card from the stock phrases of your timeline or a search, then watch new posts mark the squares for you and celebrate when you get a line.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "timeline-scraper",
     "title": "Timeline scraping tools",
     "description": "",
     "category": "Other Tools",
     "icon": "⚡",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "timeline-to-rss",
+    "title": "Timeline to RSS",
+    "description": "Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
     "sourceDir": "browser"
   },
   {
@@ -1632,6 +2240,14 @@
     "sourceDir": "scripts"
   },
   {
+    "slug": "tweet-roulette",
+    "title": "Tweet Roulette",
+    "description": "Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.",
+    "category": "Fun & Odd",
+    "icon": "🎲",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "tweet-schedule-optimizer",
     "title": "Tweet Schedule Optimizer",
     "description": "Analyzes your historical tweet performance by time of day and day of week, then generates a personalized optimal posting schedule. Uses weighted scoring across engagement rate, reply ratio, and retweet ratio to surface the best time slots for maximum reach.",
@@ -1645,6 +2261,14 @@
     "description": "Analyze the sentiment of your recent tweets, mentions, or any visible timeline. Categorizes posts as positive/negative/neutral using a battle-tested lexicon-based approach. Shows trends, toxicity flags, and emotional distribution.",
     "category": "Analytics",
     "icon": "🧠",
+    "sourceDir": "browser"
+  },
+  {
+    "slug": "tweet-wall",
+    "title": "Tweet Wall",
+    "description": "Full-screen event wall for a hashtag or search: large cards with avatar, name, text and media, refreshed from the live search, with moderation and an approval queue.",
+    "category": "Business",
+    "icon": "📣",
     "sourceDir": "browser"
   },
   {
@@ -1784,6 +2408,14 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "views-vs-likes-outliers",
+    "title": "Views vs Likes Outliers",
+    "description": "Compute like/view and reply/view rates for the posts on a timeline and list the outliers both ways, high reach with low love and low reach with high love, using median and IQR fences.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "viral-tweet-detector",
     "title": "Viral Tweet Detector",
     "description": "Scan any timeline and identify tweets going viral in real-time. Calculates velocity (engagement/hour) and flags tweets with abnormally high engagement relative to the author's follower count.",
@@ -1824,6 +2456,14 @@
     "sourceDir": "scripts/twitter"
   },
   {
+    "slug": "word-and-emoji-stats",
+    "title": "Word and Emoji Stats",
+    "description": "Count the words, word pairs, emoji, hashtags and mentions an account or a search uses most, with stopwords removed for the languages you choose, plus average post length.",
+    "category": "Research & Analysis",
+    "icon": "🔬",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "scrape-cashtag-search",
     "title": "X Cashtag Search Scraper",
     "description": "",
@@ -1848,12 +2488,28 @@
     "sourceDir": "browser"
   },
   {
+    "slug": "x-time-limit",
+    "title": "X Time Limit",
+    "description": "Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering \"5 more minutes\" or \"Close\", and every day is kept in a history you can export.",
+    "category": "Feed Control",
+    "icon": "🎛️",
+    "sourceDir": "browser"
+  },
+  {
     "slug": "video-downloader",
     "title": "X Video Downloader",
     "description": "Download any video from X/Twitter posts",
     "category": "Content Tools",
     "icon": "🎬",
     "sourceDir": "scripts"
+  },
+  {
+    "slug": "x-wrapped",
+    "title": "X Wrapped",
+    "description": "Year in review for any account: walks its posts month by month through search and builds a summary card plus a downloadable HTML report with top posts, accounts, words and habits.",
+    "category": "Archive & History",
+    "icon": "🗄️",
+    "sourceDir": "browser"
   },
   {
     "slug": "scrape-profile-with-replies",

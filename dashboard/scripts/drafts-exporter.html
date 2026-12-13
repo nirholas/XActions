@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drafts Exporter — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, drafts, exporter, archive &amp; history">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Drafts Exporter — XActions">
+  <meta property="og:description" content="Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.">
+  <meta property="og:url" content="https://xactions.app/scripts/drafts-exporter">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Drafts Exporter — XActions">
+  <meta name="twitter:description" content="Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/drafts-exporter">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Drafts Exporter — Free X/Twitter Script | XActions",
+    "description": "Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.",
+    "url": "https://xactions.app/scripts/drafts-exporter",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Archive & History",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, drafts, exporter, archive & history"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Archive & History", "item": "https://xactions.app/scripts#archive-history" },
+      { "@type": "ListItem", "position": 4, "name": "Drafts Exporter", "item": "https://xactions.app/scripts/drafts-exporter" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🗄️ Drafts Exporter</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#archive-history">Archive &amp; History</a> › Drafts Exporter
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Archive &amp; History</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>632 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Back up your unsent drafts and scheduled posts from the compose dialog as JSON and Markdown, without changing or sending anything.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>responseTimeoutMs</code></td><td><code>15000</code></td><td>wait for X's response per tab</td></tr>
+<tr><td><code>scrollRounds</code></td><td><code>20</code></td><td>max scrolls in the dialog list per tab</td></tr>
+<tr><td><code>scrollDelayMs</code></td><td><code>1500</code></td><td>ms between scrolls</td></tr>
+<tr><td><code>stallScrolls</code></td><td><code>3</code></td><td>empty scrolls before moving on</td></tr>
+<tr><td><code>includeRaw</code></td><td><code>true</code></td><td>keep X's raw object in the JSON export</td></tr>
+<tr><td><code>returnWhenDone</code></td><td><code>true</code></td><td>go back to the start page at the end</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    responseTimeoutMs: 15000, // wait for X's response per tab
+    scrollRounds: 20,         // max scrolls in the dialog list per tab
+    scrollDelayMs: 1500,      // ms between scrolls
+    stallScrolls: 3,          // empty scrolls before moving on
+    includeRaw: true,         // keep X's raw object in the JSON export
+    returnWhenDone: true,     // go back to the start page at the end
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 📝 Drafts Exporter
+ * ============================================================
+ *
+ * @name        draftsExporter.js
+ * @description Back up your unsent drafts and scheduled posts from the compose dialog as JSON
+ *              and Markdown, without changing or sending anything.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/compose/post/unsent/drafts
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press &quot;Start&quot; in the panel. The script opens the Drafts and Scheduled tabs of
+ *    the dialog by in-app navigation (no clicks, no reload), reads X's own
+ *    FetchDraftTweets and FetchScheduledTweets responses, scrolls the list to load
+ *    more, and also reads the visible list as a fallback.
+ * 5. Export JSON or Markdown. The last result is kept in localStorage.
+ *
+ * Read-only: nothing is edited, deleted or sent. The JSON export keeps X's raw
+ * draft object under `raw` so nothing is lost.
+ *
+ * Limits: X may rename these operations at any time. Items read from the page
+ * (source &quot;dom&quot;) are approximate: the list can shorten long text and only shows
+ * the time as printed.
+ *
+ * Console API: window.XActions.draftsExporter.start() / .data() / .export('json'|'markdown')
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * responseTimeoutMs  How long to wait for X to answer after opening a tab.
+ * scrollRounds       Max scrolls inside the dialog list per tab.
+ * scrollDelayMs      Wait between those scrolls.
+ * stallScrolls       Stop scrolling a tab after this many scrolls bring nothing new.
+ * includeRaw         Keep X's raw draft object in the JSON export.
+ * returnWhenDone     Navigate back to the page you started on at the end.
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'draftsExporter';
+  const TAG = '📝 [XActions draftsExporter]';
+
+  const CONFIG = {
+    responseTimeoutMs: 15000, // wait for X's response per tab
+    scrollRounds: 20,         // max scrolls in the dialog list per tab
+    scrollDelayMs: 1500,      // ms between scrolls
+    stallScrolls: 3,          // empty scrolls before moving on
+    includeRaw: true,         // keep X's raw object in the JSON export
+    returnWhenDone: true,     // go back to the start page at the end
+  };
+
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { console.warn(TAG, 'old instance', e); }
+  }
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (base, spread) =&gt; base + Math.floor(Math.random() * spread);
+  const todayStamp = () =&gt; new Date().toISOString().slice(0, 10);
+  const log = (...args) =&gt; { console.log(TAG, ...args); uiLog(args.join(' ')); };
+
+  function hashText(s) {
+    let h = 5381;
+    const str = String(s || '');
+    for (let i = 0; i &lt; str.length; i++) h = ((h &lt;&lt; 5) + h + str.charCodeAt(i)) | 0;
+    return (h &gt;&gt;&gt; 0).toString(36);
+  }
+
+  function toIso(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+      const n = Number(v);
+      const d = new Date(n &lt; 1e12 ? n * 1000 : n);
+      return Number.isNaN(d.getTime()) ? null : d.toISOString();
+    }
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  function download(content, ext, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${todayStamp()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+
+  function saveLocal(key, value) {
+    try {
+      const json = JSON.stringify(value);
+      if (json.length &gt; 2000000) return false;
+      localStorage.setItem(`xactions.${ID}.${key}`, json);
+      return true;
+    } catch (e) {
+      return false; // QuotaExceededError or storage blocked
+    }
+  }
+
+  function loadLocal(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`xactions.${ID}.${key}`);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // GraphQL tap: read the responses X's own page downloads
+  // ---------------------------------------------------------------
+  const OP_RE = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { active: false, listeners: new Set(), last429: 0 };
+
+  function tapEmit(url, status, json) {
+    const m = String(url || '').match(OP_RE);
+    const op = m ? m[1] : '';
+    if (status === 429) tap.last429 = Date.now();
+    for (const fn of Array.from(tap.listeners)) {
+      try { fn({ op, url: String(url), status, json }); } catch (e) { console.warn(TAG, 'listener error', e); }
+    }
+  }
+
+  function installTap() {
+    if (tap.active) return;
+    tap.active = true;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.origFetch = origFetch;
+    tap.origOpen = origOpen;
+    tap.origSend = origSend;
+    tap.fetchWrapper = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        if (tap.active &amp;&amp; OP_RE.test(url)) {
+          const status = res.status;
+          res.clone().json().then((json) =&gt; tapEmit(url, status, json), () =&gt; tapEmit(url, status, null));
+        }
+      } catch (e) { /* never break X's own request */ }
+      return res;
+    };
+    tap.openWrapper = function (method, url, ...rest) {
+      this.__xactionsUrl = url;
+      return origOpen.call(this, method, url, ...rest);
+    };
+    tap.sendWrapper = function (...args) {
+      const url = String(this.__xactionsUrl || '');
+      if (tap.active &amp;&amp; OP_RE.test(url)) {
+        this.addEventListener('load', () =&gt; {
+          let json;
+          try { json = this.responseType === 'json' ? this.response : JSON.parse(this.responseText); } catch (e) { json = null; }
+          tapEmit(url, this.status, json);
+        });
+      }
+      return origSend.apply(this, args);
+    };
+    window.fetch = tap.fetchWrapper;
+    XMLHttpRequest.prototype.open = tap.openWrapper;
+    XMLHttpRequest.prototype.send = tap.sendWrapper;
+  }
+
+  function removeTap() {
+    tap.active = false;
+    if (window.fetch === tap.fetchWrapper) window.fetch = tap.origFetch;
+    if (XMLHttpRequest.prototype.open === tap.openWrapper) XMLHttpRequest.prototype.open = tap.origOpen;
+    if (XMLHttpRequest.prototype.send === tap.sendWrapper) XMLHttpRequest.prototype.send = tap.origSend;
+    tap.listeners.clear();
+  }
+
+  /** Resolve with the next response whose op passes `test`, or null after the timeout. */
+  function waitForResponse(test, timeoutMs) {
+    return new Promise((resolve) =&gt; {
+      let timer = null;
+      const fn = (r) =&gt; {
+        if (!test(r.op)) return;
+        tap.listeners.delete(fn);
+        clearTimeout(timer);
+        resolve(r);
+      };
+      tap.listeners.add(fn);
+      timer = setTimeout(() =&gt; { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+    });
+  }
+
+  /** Change the route inside X's single-page app, the way a link click does. */
+  function spaNavigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  // ---------------------------------------------------------------
+  // Parsers for draft and scheduled post objects
+  // ---------------------------------------------------------------
+  /** Read-only list operations: FetchDraftTweets, FetchScheduledTweets and renamed variants. */
+  function isListOp(op) {
+    return /Draft|Scheduled/i.test(op) &amp;&amp; !/^(Create|Delete|Edit|Update|Remove)/i.test(op);
+  }
+
+  /** Every object carrying a tweet_create_request, with the nearest kind hint. */
+  function collectDraftNodes(node, out) {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) { for (const item of node) collectDraftNodes(item, out); return out; }
+    if (node.tweet_create_request &amp;&amp; typeof node.tweet_create_request === 'object') { out.push(node); return out; }
+    for (const key of Object.keys(node)) collectDraftNodes(node[key], out);
+    return out;
+  }
+
+  /** Any pbs/video twimg URL found inside the object (media previews). */
+  function findMediaUrls(node, out, depth = 0) {
+    if (depth &gt; 8 || node == null) return out;
+    if (typeof node === 'string') {
+      if (/^https:\/\/(pbs|video)\.twimg\.com\//.test(node) &amp;&amp; !out.includes(node)) out.push(node);
+      return out;
+    }
+    if (typeof node !== 'object') return out;
+    for (const v of Array.isArray(node) ? node : Object.values(node)) findMediaUrls(v, out, depth + 1);
+    return out;
+  }
+
+  function parseDraftNode(node, opName) {
+    const req = node.tweet_create_request || {};
+    const si = node.scheduling_info || {};
+    const kind = (node.scheduling_info || /Scheduled/i.test(opName || '')) ? 'scheduled' : 'draft';
+    const text = String(req.status || req.text || req.tweet_text || '');
+    const reply = req.reply || {};
+    const replyTo = String(req.in_reply_to_status_id || req.in_reply_to_tweet_id || reply.in_reply_to_tweet_id || '');
+    const quoteUrl = String(req.attachment_url || '');
+    const mediaIds = [].concat(req.media_ids || req.media || []).map((m) =&gt; (typeof m === 'object' ? (m.media_id || m.id || '') : m)).filter(Boolean).map(String);
+    const mediaEntities = [].concat(node.media_entities || []).map((m) =&gt; ({
+      mediaKey: m.media_key || '',
+      mediaId: String(m.media_id || m.id || ''),
+      urls: findMediaUrls(m, []),
+    }));
+    const id = String(node.rest_id || node.id || node.draft_id || `${kind}-${hashText(text + replyTo)}`);
+    return {
+      id,
+      kind,
+      source: 'graphql',
+      operation: opName || '',
+      text,
+      replyTo: replyTo || null,
+      quoteUrl: quoteUrl || null,
+      scheduledFor: kind === 'scheduled' ? toIso(si.execute_at) : null,
+      state: si.state || null,
+      mediaCount: Math.max(mediaIds.length, mediaEntities.length),
+      mediaIds,
+      media: mediaEntities,
+      mediaUrls: findMediaUrls(node.media_entities || [], []),
+      raw: node,
+    };
+  }
+
+  function parseDraftPayload(json, opName) {
+    return collectDraftNodes(json, []).map((n) =&gt; parseDraftNode(n, opName));
+  }
+
+  // ---------------------------------------------------------------
+  // DOM fallback: the visible list in the compose dialog
+  // ---------------------------------------------------------------
+  const UI_LABELS = /^(edit|done|select|select all|deselect all|delete|drafts|scheduled|unsent posts|back|close)$/i;
+
+  function dialogRoot() {
+    const dialogs = Array.from(document.querySelectorAll('[role=&quot;dialog&quot;]'));
+    return dialogs[dialogs.length - 1] || null;
+  }
+
+  function scrollContainer(root) {
+    if (!root) return null;
+    const all = Array.from(root.querySelectorAll('div'));
+    return all.find((el) =&gt; {
+      const st = getComputedStyle(el);
+      return el.scrollHeight &gt; el.clientHeight + 20 &amp;&amp; /(auto|scroll)/.test(st.overflowY);
+    }) || null;
+  }
+
+  function readDomList(kind) {
+    const root = dialogRoot();
+    if (!root) return [];
+    let rows = Array.from(root.querySelectorAll('[data-testid=&quot;cellInnerDiv&quot;]'));
+    if (rows.length === 0) rows = Array.from(root.querySelectorAll('[role=&quot;listitem&quot;]'));
+    if (rows.length === 0) {
+      const sc = scrollContainer(root);
+      rows = sc ? Array.from(sc.children) : [];
+    }
+    const items = [];
+    for (const row of rows) {
+      const lines = String(row.innerText || row.textContent || '').split('\n').map((l) =&gt; l.trim()).filter((l) =&gt; l &amp;&amp; !UI_LABELS.test(l));
+      if (lines.length === 0) continue;
+      const timeEl = row.querySelector('time');
+      const timeLine = lines.find((l) =&gt; /^(will (send|post) on|scheduled for)/i.test(l)) || '';
+      const textLines = lines.filter((l) =&gt; l !== timeLine);
+      const text = textLines.join('\n');
+      if (!text) continue;
+      items.push({
+        id: `dom-${kind}-${hashText(text)}`,
+        kind,
+        source: 'dom',
+        operation: '',
+        text,
+        replyTo: null,
+        quoteUrl: null,
+        scheduledFor: timeEl ? toIso(timeEl.getAttribute('datetime')) : null,
+        scheduledText: timeLine || null,
+        state: null,
+        mediaCount: row.querySelectorAll('img[src*=&quot;pbs.twimg.com/media&quot;], video').length,
+        mediaIds: [],
+        media: [],
+        mediaUrls: Array.from(row.querySelectorAll('img[src*=&quot;pbs.twimg.com/media&quot;]')).map((img) =&gt; img.src),
+      });
+    }
+    return items;
+  }
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  const state = { running: false, token: 0, items: new Map(), startPath: '' };
+
+  const saved = loadLocal('last', null);
+  if (saved &amp;&amp; Array.isArray(saved.items)) for (const it of saved.items) state.items.set(it.id, it);
+
+  function addItems(list) {
+    let added = 0;
+    for (const it of list) {
+      const prev = state.items.get(it.id);
+      if (prev &amp;&amp; prev.source === 'graphql' &amp;&amp; it.source === 'dom') continue;
+      if (!prev) added++;
+      state.items.set(it.id, it);
+    }
+    if (added) render();
+    return added;
+  }
+
+  function onResponse(r) {
+    if (!isListOp(r.op) || !r.json) return;
+    const n = addItems(parseDraftPayload(r.json, r.op));
+    if (n) log(`${r.op}: ${n} new item(s).`);
+  }
+
+  /** GraphQL items first; page items only when no GraphQL item has the same text. */
+  function mergedItems(items) {
+    const gql = items.filter((i) =&gt; i.source !== 'dom');
+    const norm = (s) =&gt; String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const known = gql.map((i) =&gt; norm(i.text));
+    const dom = items.filter((i) =&gt; i.source === 'dom' &amp;&amp; !known.some((k) =&gt; {
+      const d = norm(i.text).replace(/(\.\.\.|…)$/, '');
+      return k === d || (d.length &gt;= 20 &amp;&amp; k.startsWith(d.slice(0, 60)));
+    }));
+    return gql.concat(dom);
+  }
+
+  function grouped() {
+    const all = mergedItems(Array.from(state.items.values()));
+    return {
+      drafts: all.filter((i) =&gt; i.kind === 'draft'),
+      scheduled: all.filter((i) =&gt; i.kind === 'scheduled')
+        .sort((a, b) =&gt; String(a.scheduledFor || '').localeCompare(String(b.scheduledFor || ''))),
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // Run
+  // ---------------------------------------------------------------
+  async function readTab(tab, token) {
+    const kind = tab === 'scheduled' ? 'scheduled' : 'draft';
+    const path = `/compose/post/unsent/${tab}`;
+    const wait = waitForResponse(isListOp, CONFIG.responseTimeoutMs);
+    if (location.pathname !== path) spaNavigate(path);
+    const got = await wait;
+    if (token !== state.token) return;
+    if (!got) log(`${tab}: no response from X (it may have been loaded before the script started). Reading the list on screen.`);
+    await sleep(1200);
+    addItems(readDomList(kind));
+    let stalls = 0;
+    for (let i = 0; i &lt; CONFIG.scrollRounds &amp;&amp; stalls &lt; CONFIG.stallScrolls; i++) {
+      if (token !== state.token) return;
+      const sc = scrollContainer(dialogRoot());
+      if (!sc) break;
+      const before = state.items.size;
+      const top = sc.scrollTop;
+      sc.scrollTop = top + sc.clientHeight;
+      await sleep(jitter(CONFIG.scrollDelayMs, 500));
+      addItems(readDomList(kind));
+      if (state.items.size === before || sc.scrollTop === top) stalls++;
+      else stalls = 0;
+    }
+  }
+
+  async function start() {
+    if (state.running) return;
+    state.running = true;
+    const token = ++state.token;
+    state.startPath = location.pathname + location.search;
+    installTap();
+    tap.listeners.add(onResponse);
+    setStatus('Reading drafts and scheduled posts...');
+    // The tab already open was likely fetched before the tap existed, so visit it last.
+    const order = /\/scheduled/.test(location.pathname) ? ['drafts', 'scheduled'] : ['scheduled', 'drafts'];
+    addItems(readDomList(/\/scheduled/.test(location.pathname) ? 'scheduled' : 'draft'));
+    for (const tab of order) {
+      if (token !== state.token) break;
+      await readTab(tab, token);
+    }
+    if (token !== state.token) return;
+    state.running = false;
+    persist();
+    const g = grouped();
+    setStatus(`Done. ${g.drafts.length} draft(s), ${g.scheduled.length} scheduled.`);
+    log(`Done. ${g.drafts.length} draft(s), ${g.scheduled.length} scheduled.`);
+    if (CONFIG.returnWhenDone &amp;&amp; state.startPath &amp;&amp; location.pathname + location.search !== state.startPath) spaNavigate(state.startPath);
+    render();
+  }
+
+  function stop() {
+    if (!state.running) return;
+    state.token++;
+    state.running = false;
+    persist();
+    setStatus('Stopped.');
+  }
+
+  function persist() {
+    saveLocal('last', { savedAt: new Date().toISOString(), items: Array.from(state.items.values()).slice(0, 2000) });
+  }
+
+  function clearData() {
+    state.items.clear();
+    try { localStorage.removeItem(`xactions.${ID}.last`); } catch (e) { /* storage blocked */ }
+    render();
+  }
+
+  // ---------------------------------------------------------------
+  // Export
+  // ---------------------------------------------------------------
+  function exportItem(it) {
+    const copy = { ...it };
+    if (!CONFIG.includeRaw) delete copy.raw;
+    return copy;
+  }
+
+  function buildJson() {
+    const g = grouped();
+    return JSON.stringify({
+      script: ID,
+      exportedAt: new Date().toISOString(),
+      counts: { drafts: g.drafts.length, scheduled: g.scheduled.length },
+      drafts: g.drafts.map(exportItem),
+      scheduled: g.scheduled.map(exportItem),
+    }, null, 2);
+  }
+
+  function itemMarkdown(it, n) {
+    const md = [`### ${n}. ${it.kind === 'scheduled' ? (it.scheduledFor || it.scheduledText || 'scheduled, time unknown') : 'Draft'}`, ''];
+    md.push(it.text ? it.text.split('\n').map((l) =&gt; `&gt; ${l}`).join('\n') : '&gt; (no text)', '');
+    const facts = [];
+    if (it.replyTo) facts.push(`- Reply to: https://x.com/i/status/${it.replyTo}`);
+    if (it.quoteUrl) facts.push(`- Quoting: ${it.quoteUrl}`);
+    if (it.mediaCount) facts.push(`- Media: ${it.mediaCount}`);
+    for (const u of it.mediaUrls || []) facts.push(`  - ${u}`);
+    if (it.state) facts.push(`- State: ${it.state}`);
+    facts.push(`- Source: ${it.source}${it.source === 'dom' ? ' (approximate)' : ''}`);
+    md.push(...facts, '');
+    return md.join('\n');
+  }
+
+  function buildMarkdown() {
+    const g = grouped();
+    const md = ['# X drafts and scheduled posts', '', `Exported ${new Date().toISOString()}.`, '',
+      `## Drafts (${g.drafts.length})`, ''];
+    g.drafts.forEach((it, i) =&gt; md.push(itemMarkdown(it, i + 1)));
+    md.push(`## Scheduled (${g.scheduled.length})`, '');
+    g.scheduled.forEach((it, i) =&gt; md.push(itemMarkdown(it, i + 1)));
+    return md.join('\n');
+  }
+
+  function exportAs(format) {
+    if (state.items.size === 0) { log('Nothing to export yet.'); return; }
+    if (format === 'markdown' || format === 'md') download(buildMarkdown(), 'md', 'text/markdown');
+    else download(buildJson(), 'json', 'application/json');
+  }
+
+  // ---------------------------------------------------------------
+  // Panel (Shadow DOM, all data rendered with textContent)
+  // ---------------------------------------------------------------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on') &amp;&amp; typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v !== false &amp;&amp; v != null) el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) if (kid != null &amp;&amp; kid !== false) el.append(kid);
+    return el;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .wrap { position: fixed; top: 72px; right: 16px; width: 360px; max-height: 80vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .hd { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .hd button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; margin-left: 4px; }
+    .bd { padding: 10px 12px; overflow-y: auto; }
+    .min .bd { display: none; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn { background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 9px; padding: 6px 10px; cursor: pointer; font: inherit; }
+    .btn.go { background: #00ba7c; color: #04120c; border-color: #00ba7c; font-weight: 700; }
+    .btn.stop { background: #f4212e; border-color: #f4212e; color: #fff; }
+    .status { color: #8899a6; margin-bottom: 8px; }
+    .sec { font-weight: 700; margin: 10px 0 4px; color: #1d9bf0; }
+    .item { background: #192734; border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
+    .meta { color: #8899a6; font-size: 11px; margin-top: 4px; }
+    .log { background: #0d1319; border-radius: 9px; padding: 6px 8px; font: 11px ui-monospace, Menlo, monospace; color: #8899a6; max-height: 90px; overflow-y: auto; margin-top: 8px; }
+  `;
+
+  const ui = {};
+
+  function buildPanel() {
+    const old = document.getElementById(`xactions-${ID}`);
+    if (old) old.remove();
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    ui.status = h('div', { class: 'status', text: 'Idle. Press Start.' });
+    ui.list = h('div');
+    ui.log = h('div', { class: 'log' });
+    ui.wrap = h('div', { class: 'wrap' },
+      h('div', { class: 'hd' }, h('span', { text: '📝 Drafts Exporter' }), h('span', {},
+        h('button', { title: 'Minimize', text: '_', onclick: () =&gt; ui.wrap.classList.toggle('min') }),
+        h('button', { title: 'Close (data stays in this tab)', text: 'x', onclick: () =&gt; destroy() }))),
+      h('div', { class: 'bd' },
+        ui.status,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn go', text: 'Start', onclick: () =&gt; start() }),
+          h('button', { class: 'btn stop', text: 'Stop', onclick: () =&gt; stop() }),
+          h('button', { class: 'btn', text: 'JSON', onclick: () =&gt; exportAs('json') }),
+          h('button', { class: 'btn', text: 'Markdown', onclick: () =&gt; exportAs('markdown') }),
+          h('button', { class: 'btn', text: 'Clear', onclick: () =&gt; clearData() })),
+        ui.list,
+        ui.log));
+    root.append(style, ui.wrap);
+    document.body.appendChild(host);
+    ui.host = host;
+    makeDraggable(ui.wrap, ui.wrap.querySelector('.hd'));
+  }
+
+  function makeDraggable(box, handleEl) {
+    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    handleEl.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true;
+      const r = box.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', ui.onMove = (e) =&gt; {
+      if (!dragging) return;
+      box.style.left = `${Math.max(0, ox + e.clientX - sx)}px`;
+      box.style.top = `${Math.max(0, oy + e.clientY - sy)}px`;
+      box.style.right = 'auto';
+    });
+    window.addEventListener('mouseup', ui.onUp = () =&gt; { dragging = false; });
+  }
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function uiLog(text) {
+    if (!ui.log) return;
+    ui.log.prepend(h('div', { text: `${new Date().toTimeString().slice(0, 8)} ${text}` }));
+    while (ui.log.children.length &gt; 50) ui.log.lastChild.remove();
+  }
+
+  function render() {
+    if (!ui.list) return;
+    ui.list.replaceChildren();
+    const g = grouped();
+    for (const [label, list] of [['Drafts', g.drafts], ['Scheduled', g.scheduled]]) {
+      ui.list.append(h('div', { class: 'sec', text: `${label} (${list.length})` }));
+      for (const it of list.slice(0, 200)) {
+        const meta = [it.scheduledFor || it.scheduledText || '', it.mediaCount ? `${it.mediaCount} media` : '',
+          it.replyTo ? 'reply' : '', it.source === 'dom' ? 'from page' : ''].filter(Boolean).join(' | ');
+        ui.list.append(h('div', { class: 'item' }, it.text || '(no text)', meta ? h('div', { class: 'meta', text: meta }) : null));
+      }
+    }
+  }
+
+  function destroy() {
+    state.token++;
+    state.running = false;
+    removeTap();
+    if (ui.onMove) window.removeEventListener('mousemove', ui.onMove);
+    if (ui.onUp) window.removeEventListener('mouseup', ui.onUp);
+    if (ui.host) ui.host.remove();
+  }
+
+  buildPanel();
+  render();
+
+  window.XActions[ID] = {
+    start,
+    stop,
+    destroy,
+    clear: clearData,
+    data: () =&gt; grouped(),
+    export: exportAs,
+    config: CONFIG,
+  };
+  console.log(`${TAG} Ready. Press Start in the panel, or run window.XActions.${ID}.start()`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🗄️ Archive &amp; History</h3>
+        <a href="/scripts/account-to-ebook">🗄️ Account to Ebook</a>
+<a href="/scripts/bookmarks-to-obsidian">🗄️ Bookmarks to Obsidian</a>
+<a href="/scripts/grok-history-export">🗄️ Grok History Export</a>
+<a href="/scripts/likes-gallery">🗄️ Likes Gallery</a>
+<a href="/scripts/mentions-archive">🗄️ Mentions Archive</a>
+<a href="/scripts/my-replies-archive">🗄️ My Replies Archive</a>
+<a href="/scripts/on-this-day">🗄️ On This Day</a>
+<a href="/scripts/quote-archive">🗄️ Quote Archive</a>
+<a href="/scripts/x-wrapped">🗄️ X Wrapped</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

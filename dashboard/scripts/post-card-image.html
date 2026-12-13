@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Card Image — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, post, card, image, fun &amp; odd">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Post Card Image — XActions">
+  <meta property="og:description" content="Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.">
+  <meta property="og:url" content="https://xactions.app/scripts/post-card-image">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Post Card Image — XActions">
+  <meta name="twitter:description" content="Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/post-card-image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Post Card Image — Free X/Twitter Script | XActions",
+    "description": "Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.",
+    "url": "https://xactions.app/scripts/post-card-image",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Fun & Odd",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, post, card, image, fun & odd"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Fun & Odd", "item": "https://xactions.app/scripts#fun-odd" },
+      { "@type": "ListItem", "position": 4, "name": "Post Card Image", "item": "https://xactions.app/scripts/post-card-image" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎲 Post Card Image</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#fun-odd">Fun &amp; Odd</a> › Post Card Image
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Fun &amp; Odd</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>738 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Turn a real post on the page into a clean PNG card with author, text, date and optional counts, in a light or dark theme, drawn from X's own data.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>theme</code></td><td><code>'light'</code></td><td>'light' or 'dark'</td></tr>
+<tr><td><code>showCounts</code></td><td><code>true</code></td><td>draw counts under the date</td></tr>
+<tr><td><code>showMedia</code></td><td><code>true</code></td><td>try avatar and first photo</td></tr>
+<tr><td><code>width</code></td><td><code>600</code></td><td>card width in CSS px</td></tr>
+<tr><td><code>maxLines</code></td><td><code>30</code></td><td>cut longer text</td></tr>
+<tr><td><code>showFooterLink</code></td><td><code>true</code></td><td>print the post link at the bottom</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    theme: 'light',        // 'light' or 'dark'
+    showCounts: true,      // draw counts under the date
+    showMedia: true,       // try avatar and first photo
+    width: 600,            // card width in CSS px
+    maxLines: 30,          // cut longer text
+    showFooterLink: true,  // print the post link at the bottom
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🖼️ Post Card Image
+ * ============================================================
+ *
+ * @name        postCardImage.js
+ * @description Turn a real post on the page into a clean PNG card with author, text, date and
+ *              optional counts, in a light or dark theme, drawn from X's own data.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page) where the post you want is visible
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press &quot;Pick a post&quot; in the panel, then click the post. On a post's
+ *    own page the main post is picked for you.
+ * 5. Choose theme, counts and images, then press &quot;Download PNG&quot;
+ *
+ * The card only shows a real post as X sent it: the text cannot be edited
+ * in the panel and there is no way to type your own. Each card prints the
+ * post's x.com link at the bottom so anyone can check the original.
+ * The avatar and the first photo are drawn only when X's image server
+ * allows it (crossOrigin=&quot;anonymous&quot;); otherwise you get initials and a
+ * gray box with a note. Nothing is uploaded; the PNG is made in your browser.
+ *
+ * Console: XActions.postCardImage.pick() / .renderId('1234567890') / .download()
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * theme          &quot;light&quot; or &quot;dark&quot;
+ * showCounts     draw reply, repost, like and view counts
+ * showMedia      try to draw the avatar and the first photo
+ * width          card width in CSS pixels (the PNG is twice this for sharpness)
+ * maxLines       longest text before it is cut with &quot;continues on X&quot;
+ * showFooterLink print the post link at the bottom of the card
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    theme: 'light',        // 'light' or 'dark'
+    showCounts: true,      // draw counts under the date
+    showMedia: true,       // try avatar and first photo
+    width: 600,            // card width in CSS px
+    maxLines: 30,          // cut longer text
+    showFooterLink: true,  // print the post link at the bottom
+  };
+
+  const ID = 'postCardImage';
+  const SCALE = 2;
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { /* ignore */ }
+  }
+
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  /** id -&gt; post record from X's responses */
+  const store = new Map();
+  const state = { picking: false, current: null, note: '' };
+
+  // ---------------------------------------------------------------
+  // GraphQL tap
+  // ---------------------------------------------------------------
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { fetch: null, open: null, send: null, ourFetch: null };
+
+  function installTap(onPayload) {
+    if (tap.fetch) return;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.fetch = origFetch;
+    tap.open = origOpen;
+    tap.send = origSend;
+    tap.ourFetch = async function xactionsTapFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = String(typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '');
+        if (GQL.test(url)) res.clone().json().then((json) =&gt; onPayload(json)).catch(() =&gt; { /* not JSON */ });
+      } catch (e) { /* never break X */ }
+      return res;
+    };
+    window.fetch = tap.ourFetch;
+    XMLHttpRequest.prototype.open = function xactionsTapOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsTapSend(...args) {
+      if (this.__xactionsUrl &amp;&amp; GQL.test(this.__xactionsUrl)) {
+        this.addEventListener('load', () =&gt; {
+          try { onPayload(JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.fetch) return;
+    if (window.fetch === tap.ourFetch) window.fetch = tap.fetch;
+    XMLHttpRequest.prototype.open = tap.open;
+    XMLHttpRequest.prototype.send = tap.send;
+    tap.fetch = null;
+  }
+
+  function collectTweetNodes(node, out, depth = 0) {
+    if (!node || typeof node !== 'object' || depth &gt; 80) return;
+    if (Array.isArray(node)) { for (const n of node) collectTweetNodes(n, out, depth + 1); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; /promoted/i.test(node.entryId)) return;
+    if (node.promotedMetadata) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const k of Object.keys(node)) collectTweetNodes(node[k], out, depth + 1);
+  }
+
+  function unwrap(result) {
+    if (!result) return null;
+    const n = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return n &amp;&amp; n.rest_id &amp;&amp; n.legacy ? n : null;
+  }
+
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const u = (raw.core &amp;&amp; raw.core.user_results &amp;&amp; raw.core.user_results.result) || {};
+    const ul = u.legacy || {};
+    const uc = u.core || {};
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    let text = (note &amp;&amp; note.text) || legacy.full_text || '';
+    const media = ((legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || []);
+    // Drop the trailing t.co link X adds for media, swap other t.co links for their display form
+    for (const m of media) if (m.url) text = text.split(m.url).join('');
+    const urls = ((note &amp;&amp; note.entity_set &amp;&amp; note.entity_set.urls) || []).concat((legacy.entities &amp;&amp; legacy.entities.urls) || []);
+    for (const l of urls) if (l.url &amp;&amp; l.display_url) text = text.split(l.url).join(l.display_url);
+    const handle = uc.screen_name || ul.screen_name || '';
+    return {
+      id: raw.rest_id,
+      url: `https://x.com/${handle || 'i'}/status/${raw.rest_id}`,
+      name: uc.name || ul.name || handle,
+      handle,
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || ul.verified),
+      avatar: (u.avatar &amp;&amp; u.avatar.image_url) || ul.profile_image_url_https || '',
+      text: text.trim(),
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      counts: {
+        replies: legacy.reply_count ?? null,
+        reposts: legacy.retweet_count ?? null,
+        likes: legacy.favorite_count ?? null,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : null,
+      },
+      photos: media.filter((m) =&gt; m.type === 'photo' || m.type === 'video' || m.type === 'animated_gif')
+        .map((m) =&gt; m.media_url_https).filter(Boolean),
+      source: 'graphql',
+    };
+  }
+
+  function onPayload(json) {
+    const nodes = [];
+    try { collectTweetNodes(json, nodes); } catch (e) { return; }
+    for (const n of nodes) {
+      try {
+        const rt = unwrap(n.legacy.retweeted_status_result &amp;&amp; n.legacy.retweeted_status_result.result);
+        const main = rt || n;
+        store.set(main.rest_id, parseTweet(main));
+        const q = unwrap(main.quoted_status_result &amp;&amp; main.quoted_status_result.result);
+        if (q) store.set(q.rest_id, parseTweet(q));
+      } catch (e) { /* skip */ }
+    }
+    if (store.size &gt; 2000) store.delete(store.keys().next().value);
+  }
+
+  // ---------------------------------------------------------------
+  // DOM fallback for posts rendered before the script was pasted
+  // ---------------------------------------------------------------
+  function articleRef(article) {
+    const timeEl = article.querySelector('time');
+    const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+    const m = link &amp;&amp; (link.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+    return m ? { handle: m[1], id: m[2], timeEl } : null;
+  }
+
+  function countFromLabel(el) {
+    const label = el ? el.getAttribute('aria-label') || '' : '';
+    const m = label.match(/^([\d.,\s]+)/);
+    return m ? parseInt(m[1].replace(/[^\d]/g, ''), 10) || 0 : null;
+  }
+
+  function parseArticle(article) {
+    const ref = articleRef(article);
+    if (!ref) return null;
+    const nameEl = article.querySelector('[data-testid=&quot;User-Name&quot;]');
+    const textEl = Array.from(article.querySelectorAll('[data-testid=&quot;tweetText&quot;]')).find((e) =&gt; !e.closest('div[role=&quot;link&quot;]'));
+    const avatarImg = article.querySelector('[data-testid=&quot;Tweet-User-Avatar&quot;] img');
+    const photos = Array.from(article.querySelectorAll('[data-testid=&quot;tweetPhoto&quot;] img'))
+      .filter((img) =&gt; !img.closest('div[role=&quot;link&quot;]'))
+      .map((img) =&gt; (img.getAttribute('src') || '').replace(/\?.*$/, ''))
+      .filter((src) =&gt; /^https:\/\/pbs\.twimg\.com\//.test(src));
+    return {
+      id: ref.id,
+      url: `https://x.com/${ref.handle}/status/${ref.id}`,
+      name: nameEl ? (nameEl.innerText || '').split('\n')[0].trim() : ref.handle,
+      handle: ref.handle,
+      verified: !!article.querySelector('[data-testid=&quot;icon-verified&quot;]'),
+      avatar: avatarImg ? avatarImg.getAttribute('src') || '' : '',
+      text: textEl ? textEl.innerText.trim() : '',
+      createdAt: ref.timeEl.getAttribute('datetime'),
+      counts: {
+        replies: countFromLabel(article.querySelector('[data-testid=&quot;reply&quot;]')),
+        reposts: countFromLabel(article.querySelector('[data-testid=&quot;retweet&quot;], [data-testid=&quot;unretweet&quot;]')),
+        likes: countFromLabel(article.querySelector('[data-testid=&quot;like&quot;], [data-testid=&quot;unlike&quot;]')),
+        views: countFromLabel(article.querySelector('a[href$=&quot;/analytics&quot;]')),
+      },
+      photos,
+      source: 'dom',
+    };
+  }
+
+  function recordFor(article) {
+    const ref = articleRef(article);
+    if (!ref) return null;
+    return store.get(ref.id) || parseArticle(article);
+  }
+
+  // ---------------------------------------------------------------
+  // Drawing
+  // ---------------------------------------------------------------
+  const THEMES = {
+    light: { bg: '#ffffff', text: '#0f1419', muted: '#536471', border: '#cfd9de', box: '#eff3f4', accent: '#1d9bf0' },
+    dark: { bg: '#000000', text: '#e7e9ea', muted: '#71767b', border: '#2f3336', box: '#16181c', accent: '#1d9bf0' },
+  };
+  const FONT = 'system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif';
+
+  function bigAvatar(url) {
+    return String(url || '').replace(/_(normal|bigger|mini|x96|200x200)(\.\w+)$/, '_200x200$2');
+  }
+
+  function photoUrl(url) {
+    const clean = String(url || '').replace(/\?.*$/, '');
+    return clean + (/\.(jpe?g|png|webp)$/i.test(clean) ? '?name=small' : '?format=jpg&amp;name=small');
+  }
+
+  function loadImage(url) {
+    return new Promise((resolve) =&gt; {
+      if (!/^https:\/\/pbs\.twimg\.com\//.test(url)) return resolve(null);
+      const img = new Image();
+      let done = false;
+      const finish = (v) =&gt; { if (!done) { done = true; resolve(v); } };
+      img.crossOrigin = 'anonymous';
+      img.onload = () =&gt; finish(img);
+      img.onerror = () =&gt; finish(null);
+      setTimeout(() =&gt; finish(null), 8000);
+      img.src = url;
+    });
+  }
+
+  function isTainted(canvas) {
+    try {
+      canvas.getContext('2d').getImageData(0, 0, 1, 1);
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function initials(name, handle) {
+    const words = String(name || handle || '?').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    const letters = words.slice(0, 2).map((w) =&gt; Array.from(w)[0].toUpperCase()).join('');
+    return letters || '?';
+  }
+
+  function colorFor(handle) {
+    let h = 0;
+    for (const ch of String(handle || '')) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `hsl(${h}, 55%, 45%)`;
+  }
+
+  /** Wrap text to lines that fit maxWidth; keeps blank lines, breaks long words. */
+  function wrapText(ctx, text, maxWidth) {
+    const lines = [];
+    for (const para of String(text || '').split('\n')) {
+      if (!para.trim()) { lines.push(''); continue; }
+      let line = '';
+      for (const word of para.split(/(\s+)/)) {
+        if (!word) continue;
+        const test = line + word;
+        if (ctx.measureText(test).width &lt;= maxWidth) { line = test; continue; }
+        if (line.trim()) { lines.push(line.trimEnd()); line = ''; }
+        if (/^\s+$/.test(word)) continue;
+        if (ctx.measureText(word).width &lt;= maxWidth) { line = word; continue; }
+        for (const ch of Array.from(word)) {
+          if (ctx.measureText(line + ch).width &gt; maxWidth &amp;&amp; line) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      }
+      if (line.trim()) lines.push(line.trimEnd());
+    }
+    while (lines.length &amp;&amp; lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    const date = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return `${time} · ${date}`;
+  }
+
+  function countsLine(c) {
+    const parts = [];
+    const add = (n, one, many) =&gt; { if (typeof n === 'number') parts.push(`${n.toLocaleString()} ${n === 1 ? one : many}`); };
+    add(c.replies, 'Reply', 'Replies');
+    add(c.reposts, 'Repost', 'Reposts');
+    add(c.likes, 'Like', 'Likes');
+    add(c.views, 'View', 'Views');
+    return parts.join('   ');
+  }
+
+  function drawVerified(ctx, x, y, size) {
+    ctx.save();
+    ctx.fillStyle = '#1d9bf0';
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = size / 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.28, y + size * 0.52);
+    ctx.lineTo(x + size * 0.44, y + size * 0.67);
+    ctx.lineTo(x + size * 0.73, y + size * 0.36);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * Lay out and draw the card. With dryLayout true only the height is computed.
+   * @returns {number} card height in CSS px
+   */
+  function drawCard(ctx, rec, opts, avatarImg, photoImg, dryLayout) {
+    const W = opts.width;
+    const pad = 28;
+    const t = THEMES[opts.theme] || THEMES.light;
+    const inner = W - pad * 2;
+    let y = pad;
+
+    if (!dryLayout) {
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, W, ctx.canvas.height / SCALE);
+    }
+
+    // Header: avatar, name, handle
+    const av = 48;
+    if (!dryLayout) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pad + av / 2, y + av / 2, av / 2, 0, Math.PI * 2);
+      ctx.clip();
+      if (avatarImg) {
+        ctx.drawImage(avatarImg, pad, y, av, av);
+      } else {
+        ctx.fillStyle = colorFor(rec.handle);
+        ctx.fillRect(pad, y, av, av);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `600 19px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(initials(rec.name, rec.handle), pad + av / 2, y + av / 2 + 1);
+      }
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = `700 17px ${FONT}`;
+      ctx.fillStyle = t.text;
+      let name = rec.name || rec.handle;
+      const nameMax = inner - av - 12 - (rec.verified ? 24 : 0);
+      while (ctx.measureText(name).width &gt; nameMax &amp;&amp; name.length &gt; 1) name = name.slice(0, -2) + '\u2026';
+      ctx.fillText(name, pad + av + 12, y + 21);
+      if (rec.verified) drawVerified(ctx, pad + av + 12 + ctx.measureText(name).width + 4, y + 7, 18);
+      ctx.font = `400 15px ${FONT}`;
+      ctx.fillStyle = t.muted;
+      ctx.fillText(`@${rec.handle}`, pad + av + 12, y + 42);
+    }
+    y += av + 16;
+
+    // Text
+    ctx.font = `400 20px ${FONT}`;
+    let lines = wrapText(ctx, rec.text, inner);
+    let cut = false;
+    if (lines.length &gt; opts.maxLines) { lines = lines.slice(0, opts.maxLines); cut = true; }
+    const lh = 28;
+    if (!dryLayout) {
+      ctx.fillStyle = t.text;
+      lines.forEach((line, i) =&gt; ctx.fillText(line, pad, y + 20 + i * lh));
+    }
+    y += lines.length * lh + (lines.length ? 6 : 0);
+    if (cut) {
+      if (!dryLayout) {
+        ctx.font = `400 15px ${FONT}`;
+        ctx.fillStyle = t.accent;
+        ctx.fillText('... continues on X', pad, y + 16);
+      }
+      y += 26;
+    }
+
+    // First photo (or a placeholder when it could not be drawn)
+    if (opts.showMedia &amp;&amp; rec.photos.length) {
+      const boxH = photoImg ? Math.min(360, Math.round(inner * (photoImg.naturalHeight / photoImg.naturalWidth || 0.56))) : 70;
+      y += 8;
+      if (!dryLayout) {
+        ctx.save();
+        roundRect(ctx, pad, y, inner, boxH, 14);
+        ctx.clip();
+        if (photoImg) {
+          const scale = Math.max(inner / photoImg.naturalWidth, boxH / photoImg.naturalHeight);
+          const dw = photoImg.naturalWidth * scale;
+          const dh = photoImg.naturalHeight * scale;
+          ctx.drawImage(photoImg, pad + (inner - dw) / 2, y + (boxH - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = t.box;
+          ctx.fillRect(pad, y, inner, boxH);
+          ctx.fillStyle = t.muted;
+          ctx.font = `400 14px ${FONT}`;
+          ctx.fillText(`${rec.photos.length} image(s) not included: X did not allow drawing them`, pad + 14, y + boxH / 2 + 5);
+        }
+        ctx.restore();
+        ctx.strokeStyle = t.border;
+        ctx.lineWidth = 1;
+        roundRect(ctx, pad + 0.5, y + 0.5, inner - 1, boxH - 1, 14);
+        ctx.stroke();
+      }
+      y += boxH + 8;
+    }
+
+    // Date
+    y += 8;
+    if (!dryLayout) {
+      ctx.font = `400 15px ${FONT}`;
+      ctx.fillStyle = t.muted;
+      ctx.fillText(formatDate(rec.createdAt), pad, y + 15);
+    }
+    y += 24;
+
+    // Counts
+    const counts = opts.showCounts ? countsLine(rec.counts || {}) : '';
+    if (counts) {
+      y += 6;
+      if (!dryLayout) {
+        ctx.strokeStyle = t.border;
+        ctx.beginPath();
+        ctx.moveTo(pad, y + 0.5);
+        ctx.lineTo(W - pad, y + 0.5);
+        ctx.stroke();
+        ctx.font = `600 15px ${FONT}`;
+        ctx.fillStyle = t.text;
+        ctx.fillText(counts, pad, y + 28);
+      }
+      y += 40;
+    }
+
+    // Footer link: lets anyone check the card against the original
+    if (opts.showFooterLink) {
+      y += 6;
+      if (!dryLayout) {
+        ctx.font = `400 12px ${FONT}`;
+        ctx.fillStyle = t.muted;
+        ctx.fillText(rec.url.replace(/^https:\/\//, ''), pad, y + 12);
+      }
+      y += 18;
+    }
+    return y + pad - 6;
+  }
+
+  async function renderRecord(rec) {
+    if (!rec) return null;
+    state.current = rec;
+    const opts = readOptions();
+    let avatarImg = null;
+    let photoImg = null;
+    if (opts.showMedia) {
+      [avatarImg, photoImg] = await Promise.all([
+        rec.avatar ? loadImage(bigAvatar(rec.avatar)) : Promise.resolve(null),
+        rec.photos[0] ? loadImage(photoUrl(rec.photos[0])) : Promise.resolve(null),
+      ]);
+    }
+    // A canvas stays tainted once a cross-origin image is drawn, so the fallback gets a new one
+    const paint = (a, p) =&gt; {
+      const canvas = document.createElement('canvas');
+      const probe = canvas.getContext('2d');
+      const h = drawCard(probe, rec, opts, a, p, true);
+      canvas.width = opts.width * SCALE;
+      canvas.height = Math.ceil(h * SCALE);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawCard(ctx, rec, opts, a, p, false);
+      return canvas;
+    };
+    let canvas = paint(avatarImg, photoImg);
+    const notes = [];
+    if (isTainted(canvas)) {
+      canvas = paint(null, null);
+      notes.push('X did not allow drawing its images, so initials and a placeholder are used.');
+    } else if (opts.showMedia) {
+      if (rec.avatar &amp;&amp; !avatarImg) notes.push('Avatar could not be loaded for drawing; initials used.');
+      if (rec.photos[0] &amp;&amp; !photoImg) notes.push('Photo could not be loaded for drawing; placeholder used.');
+    }
+    if (rec.source === 'dom') notes.push('Read from the page (posts loaded before the script): long text may stop at &quot;Show more&quot;.');
+    state.note = notes.join(' ');
+    state.canvas = canvas;
+    showPreview(canvas, rec);
+    return canvas;
+  }
+
+  function readOptions() {
+    return {
+      theme: ui.theme ? ui.theme.value : CONFIG.theme,
+      showCounts: ui.counts ? ui.counts.checked : CONFIG.showCounts,
+      showMedia: ui.media ? ui.media.checked : CONFIG.showMedia,
+      width: Math.min(1200, Math.max(320, Number(CONFIG.width) || 600)),
+      maxLines: Math.max(3, Number(CONFIG.maxLines) || 30),
+      showFooterLink: CONFIG.showFooterLink,
+    };
+  }
+
+  function download() {
+    if (!state.canvas || !state.current) return log('Pick a post first.');
+    state.canvas.toBlob((blob) =&gt; {
+      if (!blob) return log('Could not make the PNG.');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `xactions-${ID}-${today()}-${state.current.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
+  }
+
+  // ---------------------------------------------------------------
+  // Picking a post
+  // ---------------------------------------------------------------
+  function pick() {
+    state.picking = true;
+    document.documentElement.style.cursor = 'crosshair';
+    setStatus('Click a post on the page (Esc to cancel).');
+  }
+
+  function cancelPick() {
+    state.picking = false;
+    document.documentElement.style.cursor = '';
+  }
+
+  function onPickClick(e) {
+    if (!state.picking) return;
+    if (ui.host &amp;&amp; e.composedPath().includes(ui.host)) return;
+    const article = e.target &amp;&amp; e.target.closest ? e.target.closest('article[data-testid=&quot;tweet&quot;]') : null;
+    if (!article) return;
+    // Stop X from opening the post: this click only selects it for the card
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    cancelPick();
+    const rec = recordFor(article);
+    if (!rec) return setStatus('That post has no link (an ad?). Pick another.');
+    renderRecord(rec);
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape' &amp;&amp; state.picking) { cancelPick(); setStatus('Pick cancelled.'); }
+  }
+
+  function renderId(id) {
+    const key = String(id || '');
+    let rec = store.get(key);
+    if (!rec) {
+      const art = Array.from(document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')).find((a) =&gt; (articleRef(a) || {}).id === key);
+      rec = art ? parseArticle(art) : null;
+    }
+    if (!rec) { setStatus('That post is not on this page.'); return Promise.resolve(null); }
+    return renderRecord(rec);
+  }
+
+  function autoPickFocal() {
+    const m = location.pathname.match(/^\/[A-Za-z0-9_]+\/status\/(\d+)/);
+    if (m) renderId(m[1]);
+  }
+
+  // ---------------------------------------------------------------
+  // UI
+  // ---------------------------------------------------------------
+  const CSS = `
+    :host{all:initial}
+    .box{width:340px;max-height:86vh;display:flex;flex-direction:column;background:#15202b;color:#e7e9ea;font:13px/1.4 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;border:1px solid #38444d;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+    .head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1e2732;cursor:move;user-select:none}
+    .title{flex:1;font-weight:700}
+    .body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+    .collapsed .body{display:none}
+    button{font:inherit;background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #536471;color:#e7e9ea}
+    button.icon{background:transparent;color:#8b98a5;padding:0 6px}
+    select{font:inherit;background:#0f1419;color:#e7e9ea;border:1px solid #38444d;border-radius:6px;padding:3px 6px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{display:flex;gap:4px;align-items:center}
+    .muted{color:#8b98a5;font-size:12px}
+    .preview{border:1px solid #38444d;border-radius:8px;overflow:hidden;background:#0f1419}
+    .preview canvas{display:block;width:100%;height:auto}
+  `;
+  const ui = {};
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) node.append(kid);
+    return node;
+  }
+
+  function makeDraggable(host, handle) {
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.closest('button')) return;
+      const rect = host.getBoundingClientRect();
+      const dx = e.clientX - rect.left;
+      const dy = e.clientY - rect.top;
+      const move = (ev) =&gt; {
+        host.style.left = Math.max(0, ev.clientX - dx) + 'px';
+        host.style.top = Math.max(0, ev.clientY - dy) + 'px';
+        host.style.right = 'auto';
+      };
+      const up = () =&gt; { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+
+  function showPreview(canvas, rec) {
+    if (!ui.preview) return;
+    ui.preview.textContent = '';
+    ui.preview.append(canvas);
+    setStatus(`Card for @${rec.handle}, post ${rec.id}. ${state.note}`);
+  }
+
+  function rerender() {
+    if (state.current) renderRecord(state.current);
+  }
+
+  function buildUi() {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;top:70px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(el('style', { text: CSS }));
+    const box = el('div', { class: 'box' });
+    const head = el('div', { class: 'head' },
+      el('span', { class: 'title', text: '🖼️ Post Card Image' }),
+      el('button', { class: 'icon', title: 'Collapse', text: '_', onclick: () =&gt; box.classList.toggle('collapsed') }),
+      el('button', { class: 'icon', title: 'Close', text: 'x', onclick: () =&gt; destroy() }));
+    ui.theme = el('select', { onchange: rerender },
+      el('option', { value: 'light', text: 'Light' }),
+      el('option', { value: 'dark', text: 'Dark' }));
+    ui.theme.value = CONFIG.theme === 'dark' ? 'dark' : 'light';
+    ui.counts = el('input', { type: 'checkbox', onchange: rerender });
+    ui.counts.checked = CONFIG.showCounts;
+    ui.media = el('input', { type: 'checkbox', onchange: rerender });
+    ui.media.checked = CONFIG.showMedia;
+    ui.status = el('div', { class: 'muted', text: 'Press &quot;Pick a post&quot;, then click a post.' });
+    ui.preview = el('div', { class: 'preview' });
+    const body = el('div', { class: 'body' },
+      el('div', { class: 'row' },
+        el('button', { text: 'Pick a post', onclick: () =&gt; pick() }),
+        el('button', { class: 'ghost', text: 'Download PNG', onclick: () =&gt; download() })),
+      el('div', { class: 'row' },
+        ui.theme,
+        el('label', {}, ui.counts, el('span', { text: 'Counts' })),
+        el('label', {}, ui.media, el('span', { text: 'Images' }))),
+      ui.preview,
+      ui.status);
+    box.append(head, body);
+    root.append(box);
+    makeDraggable(host, head);
+    document.body.append(host);
+    ui.host = host;
+  }
+
+  function setStatus(text) {
+    if (ui.status) ui.status.textContent = text;
+  }
+  function log(msg) {
+    console.log(`🖼️ [${ID}] ${msg}`);
+  }
+
+  function destroy() {
+    cancelPick();
+    removeTap();
+    document.removeEventListener('click', onPickClick, true);
+    document.removeEventListener('keydown', onKey, true);
+    if (ui.host) ui.host.remove();
+  }
+
+  installTap(onPayload);
+  buildUi();
+  document.addEventListener('click', onPickClick, true);
+  document.addEventListener('keydown', onKey, true);
+  autoPickFocal();
+
+  window.XActions[ID] = {
+    pick,
+    renderId,
+    download,
+    export: download,
+    destroy,
+    data: () =&gt; (state.current ? { ...state.current } : null),
+    config: CONFIG,
+  };
+  log('Ready. Press &quot;Pick a post&quot; in the panel.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎲 Fun &amp; Odd</h3>
+        <a href="/scripts/language-flashcards">🎲 Language Flashcards</a>
+<a href="/scripts/likes-screensaver">🎲 Likes Screensaver</a>
+<a href="/scripts/quote-collector">🎲 Quote Collector</a>
+<a href="/scripts/read-aloud">🎲 Read Aloud</a>
+<a href="/scripts/remind-me">🎲 Remind Me</a>
+<a href="/scripts/timeline-bingo">🎲 Timeline Bingo</a>
+<a href="/scripts/timeline-to-rss">🎲 Timeline to RSS</a>
+<a href="/scripts/tweet-roulette">🎲 Tweet Roulette</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

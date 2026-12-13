@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tweet Roulette — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, tweet, roulette, fun &amp; odd">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Tweet Roulette — XActions">
+  <meta property="og:description" content="Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.">
+  <meta property="og:url" content="https://xactions.app/scripts/tweet-roulette">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Tweet Roulette — XActions">
+  <meta name="twitter:description" content="Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/tweet-roulette">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Tweet Roulette — Free X/Twitter Script | XActions",
+    "description": "Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.",
+    "url": "https://xactions.app/scripts/tweet-roulette",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Fun & Odd",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, tweet, roulette, fun & odd"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Fun & Odd", "item": "https://xactions.app/scripts#fun-odd" },
+      { "@type": "ListItem", "position": 4, "name": "Tweet Roulette", "item": "https://xactions.app/scripts/tweet-roulette" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎲 Tweet Roulette</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#fun-odd">Fun &amp; Odd</a> › Tweet Roulette
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Fun &amp; Odd</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>566 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Open a random old post from any account: the script picks a random month since the account joined, searches that month, and opens one of its posts in the app.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>handle</code></td><td><code>''</code></td><td>empty = profile in the URL</td></tr>
+<tr><td><code>maxTries</code></td><td><code>8</code></td><td>months to try before giving up</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>false</code></td><td>allow replies in the pick</td></tr>
+<tr><td><code>waitMs</code></td><td><code>10000</code></td><td>wait for search results, ms</td></tr>
+<tr><td><code>pauseBetweenMs</code></td><td><code>2500</code></td><td>pause between tries</td></tr>
+<tr><td><code>openPick</code></td><td><code>true</code></td><td>open the picked post</td></tr>
+<tr><td><code>historyLimit</code></td><td><code>300</code></td><td>picks kept in history</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    handle: '',            // empty = profile in the URL
+    maxTries: 8,           // months to try before giving up
+    includeReplies: false, // allow replies in the pick
+    waitMs: 10000,         // wait for search results, ms
+    pauseBetweenMs: 2500,  // pause between tries
+    openPick: true,        // open the picked post
+    historyLimit: 300,     // picks kept in history
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🎲 Tweet Roulette
+ * ============================================================
+ *
+ * @name        tweetRoulette.js
+ * @description Open a random old post from any account: the script picks a random month since
+ *              the account joined, searches that month, and opens one of its posts in the app.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME (the profile you want a random post from)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Check the handle in the panel (it is filled from the page) and press Spin
+ * 5. The script reads the join date, picks a random month, runs
+ *    &quot;from:handle since:YYYY-MM-01 until:YYYY-MM-01&quot; in Latest, retries
+ *    empty months, then opens one post. Every pick goes into the history.
+ *
+ * It only opens pages inside x.com (search and the post). It never likes,
+ * reposts or clicks any button on X. Search covers public posts only.
+ *
+ * Console: XActions.tweetRoulette.spin('handle') / .history() / .export('json'|'csv')
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * handle           account to spin (empty = the profile you are on)
+ * maxTries         months to try before giving up
+ * includeReplies   allow replies to be picked
+ * waitMs           how long to wait for X's search answer, in ms
+ * pauseBetweenMs   pause between two tries (some jitter is added)
+ * openPick         open the picked post in the app when found
+ * historyLimit     most picks kept in the history
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    handle: '',            // empty = profile in the URL
+    maxTries: 8,           // months to try before giving up
+    includeReplies: false, // allow replies in the pick
+    waitMs: 10000,         // wait for search results, ms
+    pauseBetweenMs: 2500,  // pause between tries
+    openPick: true,        // open the picked post
+    historyLimit: 300,     // picks kept in history
+  };
+
+  const ID = 'tweetRoulette';
+  const LS = 'xactions.tweetRoulette.';
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { /* ignore */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * ms * 0.5);
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+  }
+
+  function csvCell(v) {
+    let s = String(v ?? '');
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(LS + key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function lsSet(key, value) {
+    try {
+      localStorage.setItem(LS + key, JSON.stringify(value));
+    } catch (e) {
+      log('Could not save to localStorage.');
+    }
+  }
+
+  function navigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  const RESERVED = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'i', 'settings', 'compose', 'jobs', 'communities', 'premium', 'tos', 'privacy']);
+  function handleFromUrl() {
+    const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+    return /^[A-Za-z0-9_]{1,15}$/.test(seg) &amp;&amp; !RESERVED.has(seg.toLowerCase()) ? seg : '';
+  }
+
+  // ---------------------------------------------------------------
+  // Month math (UTC)
+  // ---------------------------------------------------------------
+  function monthKey(y, m) {
+    return `${y}-${String(m + 1).padStart(2, '0')}`;
+  }
+
+  /** Every month from the join month to the current month, as {y, m} with m 0-11. */
+  function monthsSince(joined, now = new Date()) {
+    const out = [];
+    let y = joined.getUTCFullYear();
+    let m = joined.getUTCMonth();
+    const endY = now.getUTCFullYear();
+    const endM = now.getUTCMonth();
+    while (y &lt; endY || (y === endY &amp;&amp; m &lt;= endM)) {
+      out.push({ y, m });
+      m++;
+      if (m &gt; 11) { m = 0; y++; }
+      if (out.length &gt; 600) break;
+    }
+    return out;
+  }
+
+  function monthQuery(handle, y, m, includeReplies) {
+    const since = `${monthKey(y, m)}-01`;
+    const ny = m === 11 ? y + 1 : y;
+    const nm = m === 11 ? 0 : m + 1;
+    const until = `${monthKey(ny, nm)}-01`;
+    return `from:${handle} since:${since} until:${until}${includeReplies ? '' : ' -filter:replies'}`;
+  }
+
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  /** &quot;Joined March 2009&quot; (English UI) to a Date, or null. */
+  function parseJoinText(text) {
+    const m = String(text || '').toLowerCase().match(/([a-z]+)\s+(\d{4})/);
+    if (!m) return null;
+    const idx = MONTHS.findIndex((name) =&gt; name.startsWith(m[1].slice(0, 3)));
+    return idx &gt;= 0 ? new Date(Date.UTC(Number(m[2]), idx, 1)) : null;
+  }
+
+  // ---------------------------------------------------------------
+  // GraphQL tap with waiters
+  // ---------------------------------------------------------------
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { fetch: null, open: null, send: null, ourFetch: null };
+  const waiters = [];
+  const state = { busy: false, rateLimited: false, cancel: false };
+
+  function installTap(onPayload) {
+    if (tap.fetch) return;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.fetch = origFetch;
+    tap.open = origOpen;
+    tap.send = origSend;
+    tap.ourFetch = async function xactionsTapFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = String(typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '');
+        const m = url.match(GQL);
+        if (m) res.clone().json().then((json) =&gt; onPayload(json, m[1], res.status, url)).catch(() =&gt; { /* not JSON */ });
+      } catch (e) { /* never break X */ }
+      return res;
+    };
+    window.fetch = tap.ourFetch;
+    XMLHttpRequest.prototype.open = function xactionsTapOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsTapSend(...args) {
+      const m = this.__xactionsUrl &amp;&amp; this.__xactionsUrl.match(GQL);
+      if (m) {
+        this.addEventListener('load', () =&gt; {
+          try { onPayload(JSON.parse(this.responseText), m[1], this.status, this.__xactionsUrl); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.fetch) return;
+    if (window.fetch === tap.ourFetch) window.fetch = tap.fetch;
+    XMLHttpRequest.prototype.open = tap.open;
+    XMLHttpRequest.prototype.send = tap.send;
+    tap.fetch = null;
+  }
+
+  function variablesOf(url) {
+    try {
+      const v = new URL(url, location.origin).searchParams.get('variables');
+      return v ? JSON.parse(v) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function onPayload(json, op, status, url) {
+    if (status === 429) state.rateLimited = true;
+    for (const w of waiters.slice()) {
+      if (w.test(op, url, json)) {
+        waiters.splice(waiters.indexOf(w), 1);
+        w.resolve({ json, status });
+      }
+    }
+  }
+
+  function waitFor(test, timeout) {
+    return new Promise((resolve) =&gt; {
+      const w = { test, resolve };
+      waiters.push(w);
+      setTimeout(() =&gt; {
+        const i = waiters.indexOf(w);
+        if (i &gt;= 0) { waiters.splice(i, 1); resolve(null); }
+      }, timeout);
+    });
+  }
+
+  function collectTweetNodes(node, out, depth = 0) {
+    if (!node || typeof node !== 'object' || depth &gt; 80) return;
+    if (Array.isArray(node)) { for (const n of node) collectTweetNodes(n, out, depth + 1); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; /promoted/i.test(node.entryId)) return;
+    if (node.promotedMetadata) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const k of Object.keys(node)) collectTweetNodes(node[k], out, depth + 1);
+  }
+
+  function findUser(node, handle, depth = 0) {
+    if (!node || typeof node !== 'object' || depth &gt; 30) return null;
+    if (Array.isArray(node)) {
+      for (const n of node) { const r = findUser(n, handle, depth + 1); if (r) return r; }
+      return null;
+    }
+    const sn = (node.core &amp;&amp; node.core.screen_name) || (node.legacy &amp;&amp; node.legacy.screen_name);
+    if (node.rest_id &amp;&amp; sn &amp;&amp; sn.toLowerCase() === handle.toLowerCase()) return node;
+    for (const k of Object.keys(node)) { const r = findUser(node[k], handle, depth + 1); if (r) return r; }
+    return null;
+  }
+
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const u = raw.core &amp;&amp; raw.core.user_results &amp;&amp; raw.core.user_results.result;
+    const handle = (u &amp;&amp; ((u.core &amp;&amp; u.core.screen_name) || (u.legacy &amp;&amp; u.legacy.screen_name))) || '';
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    return {
+      id: raw.rest_id,
+      handle,
+      text: (note &amp;&amp; note.text) || legacy.full_text || '',
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      isReply: !!legacy.in_reply_to_status_id_str,
+      isRepost: !!legacy.retweeted_status_result,
+    };
+  }
+
+  function domPosts(handle) {
+    const out = [];
+    for (const a of document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')) {
+      const timeEl = a.querySelector('time');
+      const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+      const m = link &amp;&amp; (link.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+      if (!m || m[1].toLowerCase() !== handle.toLowerCase()) continue;
+      const textEl = a.querySelector('[data-testid=&quot;tweetText&quot;]');
+      out.push({ id: m[2], handle: m[1], text: textEl ? textEl.innerText : '', createdAt: timeEl.getAttribute('datetime'), isReply: false, isRepost: false });
+    }
+    return out;
+  }
+
+  function emptyStateVisible() {
+    return !!document.querySelector('[data-testid=&quot;emptyState&quot;]');
+  }
+
+  function rateLimitVisible() {
+    for (const b of document.querySelectorAll('[role=&quot;button&quot;], button')) {
+      if ((b.textContent || '').trim() === 'Retry') return true;
+    }
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    return !!(toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || ''));
+  }
+
+  // ---------------------------------------------------------------
+  // Join date
+  // ---------------------------------------------------------------
+  async function joinDate(handle) {
+    const cache = lsGet('joined', {});
+    const key = handle.toLowerCase();
+    if (cache[key]) return new Date(cache[key]);
+
+    const onProfile = handleFromUrl().toLowerCase() === key;
+    let joined = null;
+    if (!onProfile) {
+      const wait = waitFor((op, url) =&gt; op === 'UserByScreenName' &amp;&amp;
+        String(((variablesOf(url) || {}).screen_name) || key).toLowerCase() === key, CONFIG.waitMs);
+      setStatus(`Opening @${handle} to read the join date...`);
+      navigate(`/${handle}`);
+      const res = await wait;
+      const user = res &amp;&amp; findUser(res.json, handle);
+      const created = user &amp;&amp; ((user.core &amp;&amp; user.core.created_at) || (user.legacy &amp;&amp; user.legacy.created_at));
+      if (created &amp;&amp; !Number.isNaN(Date.parse(created))) joined = new Date(created);
+    }
+    // The profile header shows &quot;Joined Month YYYY&quot;; works when X served the user from its cache
+    for (let i = 0; !joined &amp;&amp; i &lt; 10; i++) {
+      const el = document.querySelector('[data-testid=&quot;UserJoinDate&quot;]');
+      if (el) joined = parseJoinText(el.textContent);
+      if (!joined) await sleep(500);
+    }
+    if (!joined) return null;
+    cache[key] = joined.toISOString();
+    lsSet('joined', cache);
+    return joined;
+  }
+
+  // ---------------------------------------------------------------
+  // Spin
+  // ---------------------------------------------------------------
+  async function searchMonth(handle, y, m) {
+    const q = monthQuery(handle, y, m, CONFIG.includeReplies);
+    const wait = waitFor((op, url) =&gt; {
+      if (op !== 'SearchTimeline') return false;
+      const v = variablesOf(url);
+      return !v || !v.rawQuery || v.rawQuery === q;
+    }, CONFIG.waitMs);
+    navigate(`/search?q=${encodeURIComponent(q)}&amp;src=typed_query&amp;f=live`);
+    const res = await wait;
+    let list = [];
+    if (res &amp;&amp; res.status !== 429) {
+      const nodes = [];
+      collectTweetNodes(res.json, nodes);
+      list = nodes.map(parseTweet);
+    } else {
+      // X may answer from its cache without a request: read the page instead
+      for (let i = 0; i &lt; 8 &amp;&amp; !list.length &amp;&amp; !emptyStateVisible(); i++) {
+        await sleep(600);
+        list = domPosts(handle);
+      }
+    }
+    // Keep only posts inside the month (guards against a page left over from the last try)
+    const DAY = 86400000; // one day of slack for time zones
+    const from = Date.UTC(y, m, 1) - DAY;
+    const to = Date.UTC(m === 11 ? y + 1 : y, m === 11 ? 0 : m + 1, 1) + DAY;
+    return list.filter((t) =&gt; t.handle.toLowerCase() === handle.toLowerCase() &amp;&amp; !t.isRepost &amp;&amp;
+      (CONFIG.includeReplies || !t.isReply) &amp;&amp;
+      (!t.createdAt || (Date.parse(t.createdAt) &gt;= from &amp;&amp; Date.parse(t.createdAt) &lt; to)));
+  }
+
+  async function spin(handleArg) {
+    if (state.busy) return null;
+    const handle = String(handleArg || (ui.handle &amp;&amp; ui.handle.value) || CONFIG.handle || handleFromUrl()).replace(/^@/, '').trim();
+    if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) {
+      setStatus('Enter a valid handle first.');
+      return null;
+    }
+    state.busy = true;
+    state.cancel = false;
+    state.rateLimited = false;
+    try {
+      const joined = await joinDate(handle);
+      if (!joined) {
+        setStatus(`Could not read when @${handle} joined. Open the profile and try again.`);
+        return null;
+      }
+      const months = monthsSince(joined);
+      const tried = new Set();
+      for (let attempt = 1; attempt &lt;= CONFIG.maxTries &amp;&amp; tried.size &lt; months.length; attempt++) {
+        if (state.cancel) { setStatus('Cancelled.'); return null; }
+        let pick;
+        do { pick = months[Math.floor(Math.random() * months.length)]; } while (tried.has(monthKey(pick.y, pick.m)));
+        tried.add(monthKey(pick.y, pick.m));
+        setStatus(`Try ${attempt}/${CONFIG.maxTries}: searching ${monthKey(pick.y, pick.m)}...`);
+        const list = await searchMonth(handle, pick.y, pick.m);
+        if (state.rateLimited || rateLimitVisible()) {
+          setStatus('X shows a rate limit. Stopped; wait a few minutes.');
+          return null;
+        }
+        if (list.length) {
+          const t = list[Math.floor(Math.random() * list.length)];
+          const entry = {
+            id: t.id,
+            handle,
+            url: `https://x.com/${handle}/status/${t.id}`,
+            month: monthKey(pick.y, pick.m),
+            createdAt: t.createdAt,
+            text: String(t.text || '').slice(0, 280),
+            candidates: list.length,
+            pickedAt: new Date().toISOString(),
+          };
+          picks.unshift(entry);
+          if (picks.length &gt; CONFIG.historyLimit) picks.length = CONFIG.historyLimit;
+          lsSet('history', picks);
+          renderHistory();
+          setStatus(`Picked a post from ${entry.month} (${list.length} found that month).`);
+          log(`Picked ${entry.url}`);
+          if (CONFIG.openPick) {
+            await sleep(400);
+            navigate(`/${handle}/status/${t.id}`);
+          }
+          return entry;
+        }
+        await sleep(jitter(CONFIG.pauseBetweenMs));
+      }
+      setStatus(`No posts found in ${tried.size} random months. Spin again or raise maxTries.`);
+      return null;
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // History, exports
+  // ---------------------------------------------------------------
+  let picks = lsGet('history', []);
+  if (!Array.isArray(picks)) picks = [];
+
+  function exportData(format = 'json') {
+    if (format === 'csv') {
+      const rows = [['picked_at', 'handle', 'month', 'post_created_at', 'url', 'text']];
+      for (const p of picks) rows.push([p.pickedAt, p.handle, p.month, p.createdAt || '', p.url, p.text]);
+      download(rows.map((r) =&gt; r.map(csvCell).join(',')).join('\r\n') + '\r\n', 'csv', 'text/csv;charset=utf-8');
+    } else {
+      download(JSON.stringify({ exportedAt: new Date().toISOString(), picks }, null, 2), 'json', 'application/json');
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // UI
+  // ---------------------------------------------------------------
+  const CSS = `
+    :host{all:initial}
+    .box{width:320px;max-height:80vh;display:flex;flex-direction:column;background:#15202b;color:#e7e9ea;font:13px/1.4 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;border:1px solid #38444d;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+    .head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1e2732;cursor:move;user-select:none}
+    .title{flex:1;font-weight:700}
+    .body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+    .collapsed .body{display:none}
+    button{font:inherit;background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #536471;color:#e7e9ea}
+    button.icon{background:transparent;color:#8b98a5;padding:0 6px}
+    button.small{padding:2px 8px;font-size:12px}
+    input{font:inherit;background:#0f1419;color:#e7e9ea;border:1px solid #38444d;border-radius:6px;padding:4px 6px}
+    .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .muted{color:#8b98a5;font-size:12px}
+    .pick{border-top:1px solid #38444d;padding-top:6px;display:flex;flex-direction:column;gap:2px}
+    .pick a{color:#1d9bf0;cursor:pointer;text-decoration:none}
+    .snippet{white-space:pre-wrap;word-break:break-word}
+  `;
+  const ui = {};
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) node.append(kid);
+    return node;
+  }
+
+  function makeDraggable(host, handle) {
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.closest('button')) return;
+      const rect = host.getBoundingClientRect();
+      const dx = e.clientX - rect.left;
+      const dy = e.clientY - rect.top;
+      const move = (ev) =&gt; {
+        host.style.left = Math.max(0, ev.clientX - dx) + 'px';
+        host.style.top = Math.max(0, ev.clientY - dy) + 'px';
+        host.style.right = 'auto';
+      };
+      const up = () =&gt; { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+
+  function renderHistory() {
+    if (!ui.history) return;
+    ui.history.textContent = '';
+    for (const p of picks.slice(0, 40)) {
+      const link = el('a', { href: p.url, text: `@${p.handle} · ${p.createdAt ? p.createdAt.slice(0, 10) : p.month}` });
+      link.addEventListener('click', (e) =&gt; {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        navigate(`/${p.handle}/status/${p.id}`);
+      });
+      ui.history.append(el('div', { class: 'pick' }, link, el('div', { class: 'snippet muted', text: p.text.slice(0, 140) })));
+    }
+    if (!picks.length) ui.history.append(el('div', { class: 'muted', text: 'No picks yet.' }));
+  }
+
+  function buildUi() {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;top:70px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(el('style', { text: CSS }));
+    const box = el('div', { class: 'box' });
+    const head = el('div', { class: 'head' },
+      el('span', { class: 'title', text: '🎲 Tweet Roulette' }),
+      el('button', { class: 'icon', title: 'Collapse', text: '_', onclick: () =&gt; box.classList.toggle('collapsed') }),
+      el('button', { class: 'icon', title: 'Close', text: 'x', onclick: () =&gt; destroy() }));
+    ui.handle = el('input', { type: 'text', size: '16', placeholder: 'handle', value: CONFIG.handle || handleFromUrl() });
+    ui.status = el('div', { class: 'muted', text: 'Ready.' });
+    ui.history = el('div', {});
+    const body = el('div', { class: 'body' },
+      el('div', { class: 'row' }, el('span', { text: '@' }), ui.handle,
+        el('button', { text: 'Spin', onclick: () =&gt; spin() }),
+        el('button', { class: 'ghost small', text: 'Cancel', onclick: () =&gt; { state.cancel = true; } })),
+      ui.status,
+      el('div', { class: 'row' },
+        el('span', { class: 'muted', text: 'History' }),
+        el('button', { class: 'ghost small', text: 'JSON', onclick: () =&gt; exportData('json') }),
+        el('button', { class: 'ghost small', text: 'CSV', onclick: () =&gt; exportData('csv') }),
+        el('button', { class: 'ghost small', text: 'Clear', onclick: () =&gt; { picks = []; lsSet('history', picks); renderHistory(); } })),
+      ui.history);
+    box.append(head, body);
+    root.append(box);
+    makeDraggable(host, head);
+    document.body.append(host);
+    ui.host = host;
+    renderHistory();
+  }
+
+  function setStatus(text) {
+    if (ui.status) ui.status.textContent = text;
+  }
+  function log(msg) {
+    console.log(`🎲 [${ID}] ${msg}`);
+  }
+
+  function destroy() {
+    state.cancel = true;
+    removeTap();
+    if (ui.host) ui.host.remove();
+  }
+
+  installTap(onPayload);
+  buildUi();
+
+  window.XActions[ID] = {
+    spin,
+    start: spin,
+    stop: () =&gt; { state.cancel = true; },
+    destroy,
+    history: () =&gt; picks.slice(),
+    data: () =&gt; picks.slice(),
+    export: exportData,
+    config: CONFIG,
+  };
+  log('Ready. Press Spin, or run XActions.tweetRoulette.spin(&quot;handle&quot;).');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎲 Fun &amp; Odd</h3>
+        <a href="/scripts/language-flashcards">🎲 Language Flashcards</a>
+<a href="/scripts/likes-screensaver">🎲 Likes Screensaver</a>
+<a href="/scripts/post-card-image">🎲 Post Card Image</a>
+<a href="/scripts/quote-collector">🎲 Quote Collector</a>
+<a href="/scripts/read-aloud">🎲 Read Aloud</a>
+<a href="/scripts/remind-me">🎲 Remind Me</a>
+<a href="/scripts/timeline-bingo">🎲 Timeline Bingo</a>
+<a href="/scripts/timeline-to-rss">🎲 Timeline to RSS</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

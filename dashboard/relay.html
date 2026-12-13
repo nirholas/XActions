@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alert Relay for XActions Watchers | XActions</title>
+  <meta name="description" content="Forward alerts from the XActions browser watchers (Account Watch, CA Watch) to Discord, Telegram, ntfy or your own webhook. Runs in your browser; destinations stay on your device.">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alert Relay for XActions Watchers">
+  <meta property="og:description" content="Forward watcher alerts from x.com to Discord, Telegram, ntfy or your own webhook. Destinations stay in your browser.">
+  <meta property="og:url" content="https://xactions.app/relay">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-dashboard.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:creator" content="@nichxbt">
+  <meta name="twitter:title" content="Alert Relay for XActions Watchers">
+  <meta name="twitter:description" content="Forward watcher alerts from x.com to Discord, Telegram, ntfy or your own webhook.">
+  <meta name="twitter:image" content="https://xactions.app/og-dashboard.png">
+  <link rel="canonical" href="https://xactions.app/relay">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .relay { max-width: 920px; margin: 0 auto; padding: 24px 18px 60px; }
+    .relay h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+    .relay h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 10px; }
+    .lead { color: var(--text-secondary); margin-bottom: 14px; }
+    .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.ghost { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn.red { background: var(--error); }
+    .btn.small { padding: 4px 10px; font-size: 12px; }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); }
+    .pill.on { color: var(--success); border-color: var(--success); }
+    .pill.off { color: var(--text-secondary); }
+    .muted { color: var(--text-secondary); }
+    .small { font-size: 12.5px; }
+    input[type=text], input[type=url], select { background: #000; color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 14px; }
+    input[type=text], input[type=url] { min-width: 260px; flex: 1; }
+    label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+    .dest { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 8px 0; background: #0b0d10; }
+    .dest .name { font-weight: 700; }
+    .dest .status { font-size: 12px; margin-top: 4px; }
+    .ok { color: var(--success); } .bad { color: var(--error); } .warn { color: var(--warning); }
+    #log { list-style: none; padding: 0; margin: 0; max-height: 520px; overflow-y: auto; }
+    #log li { border-left: 3px solid var(--text-secondary); background: #0b0d10; border-radius: 0 8px 8px 0; padding: 8px 10px; margin: 0 0 8px; }
+    #log li.sev-notable { border-left-color: var(--accent); } #log li.sev-urgent { border-left-color: var(--error); }
+    #log .meta { color: var(--text-secondary); font-size: 12px; }
+    #log .t { font-weight: 700; margin: 2px 0; }
+    #log .x { white-space: pre-wrap; word-break: break-word; }
+    #log .addr { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+    #log .deliv { font-size: 12px; margin-top: 4px; }
+    pre { background: #000; border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+    code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .note { border: 1px solid #5c4400; background: #2a1f00; color: #ffd36b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+    .top a { color: var(--accent); text-decoration: none; margin-right: 14px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="relay">
+    <nav class="top"><a href="/">XActions</a><a href="/run">Scripts</a><a href="https://github.com/nirholas/XActions/blob/main/browser/accountWatch.js">Account Watch</a><a href="https://github.com/nirholas/XActions/blob/main/browser/caWatch.js">CA Watch</a></nav>
+    <h1>📡 Alert relay</h1>
+    <p class="lead">This page receives alerts from the XActions watchers running in your x.com tab (Account Watch, CA Watch) and forwards them to Discord, Telegram, ntfy or your own webhook. Click "Connect relay" in a watcher panel to open it. Keep this window open: when it closes, forwarding stops.</p>
+
+    <section class="card" aria-labelledby="status-h">
+      <h2 id="status-h">Status</h2>
+      <div class="row">
+        <span id="listen" class="pill on">Listening</span>
+        <span id="watchers" class="muted small">No watcher has connected yet.</span>
+      </div>
+      <div class="row">
+        <button id="notify-btn" class="btn ghost" type="button">Enable desktop notifications</button>
+        <label><input id="sound" type="checkbox"> Sound</label>
+        <button id="test-btn" class="btn" type="button">Send test alert</button>
+        <button id="clear-log" class="btn ghost" type="button">Clear log</button>
+      </div>
+      <p class="muted small">Messages are accepted only from https://x.com, https://twitter.com and https://pro.x.com, and only when they carry the XActions alert format. Destinations are saved in this browser (localStorage of xactions.app) and nowhere else; the watcher in your X tab never sees them.</p>
+    </section>
+
+    <section class="card" aria-labelledby="dest-h">
+      <h2 id="dest-h">Destinations</h2>
+      <div id="dest-list"></div>
+      <form id="dest-form" autocomplete="off">
+        <div class="row">
+          <select id="d-type" aria-label="Destination type">
+            <option value="discord">Discord webhook</option>
+            <option value="telegram">Telegram bot</option>
+            <option value="ntfy">ntfy topic</option>
+            <option value="webhook">Generic webhook (JSON)</option>
+          </select>
+          <input id="d-name" type="text" placeholder="Name (optional)" aria-label="Name">
+        </div>
+        <div class="row" id="f-url"><input id="d-url" type="url" placeholder="https://discord.com/api/webhooks/..." aria-label="URL"></div>
+        <div class="row" id="f-tg" hidden>
+          <input id="d-token" type="text" placeholder="Bot token, e.g. 123456:ABC..." aria-label="Telegram bot token">
+          <input id="d-chat" type="text" placeholder="Chat id, e.g. -1001234567890 or @channel" aria-label="Telegram chat id">
+        </div>
+        <div class="row small">
+          <span class="muted">Severities:</span>
+          <label><input type="checkbox" id="d-sev-urgent" checked> urgent</label>
+          <label><input type="checkbox" id="d-sev-notable" checked> notable</label>
+          <label><input type="checkbox" id="d-sev-info"> info</label>
+        </div>
+        <div class="row small">
+          <input id="d-scripts" type="text" placeholder="Only these scripts, comma separated (empty = all), e.g. caWatch" aria-label="Scripts filter">
+          <input id="d-types" type="text" placeholder="Only these event types (empty = all), e.g. ca_detected, new_post" aria-label="Event type filter">
+        </div>
+        <div class="row"><button class="btn" type="submit">Add destination</button><span id="d-error" class="bad small"></span></div>
+      </form>
+      <p class="muted small">Discord and Telegram do not let a web page read their answer, so those are sent in "no-cors" mode and shown as "sent, unconfirmed". ntfy and webhooks that allow CORS show the real result. A webhook that blocks CORS gets one retry as text/plain in no-cors mode, also unconfirmed. Text from X is sent as plain text, and Discord mentions are switched off.</p>
+    </section>
+
+    <section class="card" aria-labelledby="log-h">
+      <h2 id="log-h">Live log</h2>
+      <ul id="log"><li class="muted">Waiting for alerts.</li></ul>
+    </section>
+
+    <section class="card" aria-labelledby="schema-h">
+      <h2 id="schema-h">Payload schema (for your own bot)</h2>
+      <p>The relay only forwards alerts. It never buys, sells or touches a wallet, and neither do the watchers. If you point your own software at it (the generic webhook), any trading decision happens in your software, under your control.</p>
+      <p class="small muted">A watcher sends this to the relay window with <code>postMessage</code>. The generic webhook receives the same envelope as JSON (the event cleaned up: strings capped, links limited to http and https). Discord, Telegram and ntfy receive a short text version.</p>
+      <pre><code>{
+  "source": "xactions",
+  "v": 1,
+  "kind": "alert",
+  "script": "caWatch",
+  "event": {
+    "id": "caWatch-m4x2k1-8f3a1c",
+    "ts": "2026-12-13T14:02:11.512Z",
+    "script": "caWatch",
+    "type": "ca_detected",
+    "severity": "urgent",
+    "account": { "id": "1234567890", "handle": "someone", "name": "Some One" },
+    "title": "New Solana address (pump.fun) from @someone",
+    "text": "7E3Z4LP9vCchVxkGdTyW5MAF2Kqs81qSdYzLmbRRpump",
+    "url": "https://x.com/someone/status/1867000000000000000",
+    "data": {
+      "author": { "handle": "someone", "followers": 20000, "verified": true, "accountAgeDays": 900 },
+      "postUrl": "https://x.com/someone/status/1867000000000000000",
+      "firstSeen": "2026-12-13T14:02:11.400Z",
+      "mentions": 1
+    },
+    "ca": { "address": "7E3Z4LP9vCchVxkGdTyW5MAF2Kqs81qSdYzLmbRRpump", "chain": "solana", "source": "post", "pumpfun": true }
+  }
+}</code></pre>
+      <ul class="small">
+        <li><code>severity</code>: <code>info</code>, <code>notable</code> or <code>urgent</code>.</li>
+        <li><code>type</code> (Account Watch): new_post, new_reply, new_repost, new_quote, pinned_changed, name_changed, bio_changed, avatar_changed, banner_changed, url_changed, location_changed, verified_changed, protected_changed, followers_jump, following_jump, handle_changed, account_unavailable, account_restored, post_deleted, ca_detected. CA Watch sends ca_detected.</li>
+        <li><code>ca</code> is present only on ca_detected: <code>chain</code> is solana, ethereum, base, bsc, another chain named by a link, or <code>evm</code> when unknown; <code>source</code> says where it was found (post, post_link, quoted_post, reposted_post, bio, name, profile_link); <code>pumpfun</code> is true for addresses ending in "pump" or taken from a pump.fun link.</li>
+        <li>Deduplicate on <code>event.id</code>. The test button sends <code>type: "test"</code> with <code>script: "relay-test"</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const ALLOWED_ORIGINS = ['https://x.com', 'https://twitter.com', 'https://pro.x.com'];
+    const STORE_DEST = 'xactions.relay.destinations';
+    const STORE_SETTINGS = 'xactions.relay.settings';
+    const SEVERITIES = ['info', 'notable', 'urgent'];
+    const MAX_LOG = 300;
+    const SEND_GAP_MS = 1200; // per destination, keeps Discord and Telegram under their limits
+
+    const $ = (id) => document.getElementById(id);
+    const clip = (s, n) => { const t = String(s == null ? '' : s); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    const load = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('relay: could not save', e); } };
+    const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    let destinations = load(STORE_DEST, []);
+    if (!Array.isArray(destinations)) destinations = [];
+    const settings = Object.assign({ sound: false }, load(STORE_SETTINGS, {}));
+    const seenIds = [];
+    const watchers = new Map(); // origin + script -> last seen ms
+    let logItems = [];
+    let audio = null;
+
+    // ── Validation: everything that arrives is treated as untrusted ──
+    function safeLink(u) {
+      try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch (e) { return ''; }
+    }
+    const isAddress = (a) => /^0x[a-fA-F0-9]{40}$/.test(a) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);
+
+    /** A clean copy of an incoming event, or null when it is not an alert event. */
+    function cleanEvent(raw, script) {
+      if (!raw || typeof raw !== 'object') return null;
+      const type = String(raw.type || '');
+      if (!/^[a-z_]{1,40}$/.test(type)) return null;
+      const acc = raw.account && typeof raw.account === 'object' ? raw.account : {};
+      const ev = {
+        id: clip(String(raw.id || 'evt-' + rid()), 80),
+        ts: Number.isFinite(Date.parse(raw.ts)) ? new Date(Date.parse(raw.ts)).toISOString() : new Date().toISOString(),
+        script: /^[A-Za-z0-9_-]{1,40}$/.test(String(raw.script || script || '')) ? String(raw.script || script) : 'unknown',
+        type,
+        severity: SEVERITIES.includes(raw.severity) ? raw.severity : 'info',
+        account: {
+          id: /^\d{1,25}$/.test(String(acc.id || '')) ? String(acc.id) : '',
+          handle: /^[A-Za-z0-9_]{1,15}$/.test(String(acc.handle || '')) ? String(acc.handle) : '',
+          name: clip(acc.name || '', 100),
+        },
+        title: clip(raw.title || type, 300),
+        text: clip(raw.text || '', 2000),
+        url: safeLink(raw.url),
+        data: {},
+      };
+      try {
+        const json = JSON.stringify(raw.data || {});
+        if (json.length <= 50000) ev.data = JSON.parse(json);
+      } catch (e) { ev.data = {}; }
+      if (raw.ca && typeof raw.ca === 'object' && isAddress(String(raw.ca.address || ''))) {
+        ev.ca = {
+          address: String(raw.ca.address),
+          chain: /^[a-z0-9-]{1,20}$/.test(String(raw.ca.chain || '')) ? String(raw.ca.chain) : 'unknown',
+          source: /^[a-z_]{1,30}$/.test(String(raw.ca.source || '')) ? String(raw.ca.source) : '',
+          pumpfun: raw.ca.pumpfun === true,
+        };
+      }
+      return ev;
+    }
+
+    // ── Message formats per destination ──
+    function plainText(ev) {
+      const lines = [];
+      const who = ev.account.handle ? '@' + ev.account.handle : ev.script;
+      lines.push(`${ev.severity === 'urgent' ? '🚨' : ev.severity === 'notable' ? '🔔' : 'ℹ️'} ${who}: ${ev.title}`);
+      if (ev.ca) {
+        lines.push(`${ev.ca.address}`);
+        lines.push(`chain: ${ev.ca.chain}${ev.ca.pumpfun ? ' (pump.fun)' : ''}, found in: ${ev.ca.source || 'n/a'}`);
+        const a = ev.data && ev.data.author;
+        if (a && typeof a === 'object') {
+          const bits = [];
+          if (typeof a.followers === 'number') bits.push(`${a.followers} followers`);
+          if (typeof a.accountAgeDays === 'number') bits.push(`${a.accountAgeDays} days old`);
+          if (a.verified === true) bits.push('verified');
+          if (bits.length) lines.push('author: ' + bits.join(', '));
+        }
+      } else if (ev.text) {
+        lines.push(clip(ev.text, 600));
+      }
+      if (ev.url) lines.push(ev.url);
+      lines.push(`[${ev.script} ${ev.type} ${ev.ts}]`);
+      return lines.join('\n');
+    }
+    /** Discord renders markdown; escape it in text that came from X. */
+    const mdEscape = (s) => String(s).replace(/([\\*_~`|>[\]()#-])/g, '\\$1');
+    function discordBody(ev) {
+      const fd = new FormData();
+      const text = plainText(ev).split('\n').map((line) => (/^https?:\/\/\S+$/.test(line) ? line : mdEscape(line))).join('\n');
+      fd.append('payload_json', JSON.stringify({ content: clip(text, 1990), allowed_mentions: { parse: [] } }));
+      return fd;
+    }
+
+    // ── Senders. Each returns { ok: true|false|null, note } (null = unconfirmed) ──
+    async function sendDiscord(d, ev) {
+      await fetch(d.url, { method: 'POST', mode: 'no-cors', body: discordBody(ev) });
+      return { ok: null, note: 'sent, unconfirmed (no-cors)' };
+    }
+    async function sendTelegram(d, ev) {
+      const body = new URLSearchParams({ chat_id: d.chatId, text: clip(plainText(ev), 4000), disable_web_page_preview: 'true' });
+      await fetch(`https://api.telegram.org/bot${encodeURIComponent(d.token).replace(/%3A/gi, ':')}/sendMessage`, { method: 'POST', mode: 'no-cors', body });
+      return { ok: null, note: 'sent, unconfirmed (no-cors)' };
+    }
+    async function sendNtfy(d, ev) {
+      const u = new URL(d.url);
+      u.searchParams.set('title', clip(`${ev.account.handle ? '@' + ev.account.handle + ': ' : ''}${ev.title}`, 200));
+      u.searchParams.set('priority', ev.severity === 'urgent' ? '5' : ev.severity === 'notable' ? '4' : '3');
+      u.searchParams.set('tags', ev.type);
+      if (ev.url) u.searchParams.set('click', ev.url);
+      const body = clip(plainText(ev), 3500);
+      try {
+        const res = await fetch(u.href, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' } });
+        return res.ok ? { ok: true, note: `sent (${res.status})` } : { ok: false, note: `ntfy answered ${res.status}` };
+      } catch (e) {
+        await fetch(u.href, { method: 'POST', mode: 'no-cors', body, headers: { 'Content-Type': 'text/plain' } });
+        return { ok: null, note: 'sent, unconfirmed (CORS blocked the answer)' };
+      }
+    }
+    async function sendWebhook(d, ev, envelope) {
+      const body = JSON.stringify(envelope);
+      try {
+        const res = await fetch(d.url, { method: 'POST', body, headers: { 'Content-Type': 'application/json' } });
+        return res.ok ? { ok: true, note: `sent (${res.status})` } : { ok: false, note: `webhook answered ${res.status}` };
+      } catch (e) {
+        await fetch(d.url, { method: 'POST', mode: 'no-cors', body, headers: { 'Content-Type': 'text/plain' } });
+        return { ok: null, note: 'delivery unconfirmed: CORS failed, retried once as text/plain (no-cors)' };
+      }
+    }
+    const SENDERS = { discord: sendDiscord, telegram: sendTelegram, ntfy: sendNtfy, webhook: sendWebhook };
+
+    // ── Per-destination queue, one send at a time with a gap ──
+    const queues = new Map();
+    function enqueue(d, job) {
+      const q = queues.get(d.id) || { busy: false, items: [] };
+      queues.set(d.id, q);
+      q.items.push(job);
+      if (!q.busy) drain(q);
+    }
+    async function drain(q) {
+      q.busy = true;
+      while (q.items.length) {
+        const job = q.items.shift();
+        await job();
+        if (q.items.length) await new Promise((r) => setTimeout(r, SEND_GAP_MS));
+      }
+      q.busy = false;
+    }
+
+    const listOf = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+    function wants(d, ev) {
+      if (!d.enabled) return false;
+      const sev = d.severities || ['urgent', 'notable'];
+      if (!sev.includes(ev.severity)) return false;
+      const scripts = listOf(d.scripts).map((x) => x.toLowerCase());
+      if (scripts.length && !scripts.includes(ev.script.toLowerCase())) return false;
+      const types = listOf(d.types).map((x) => x.toLowerCase());
+      if (types.length && !types.includes(ev.type)) return false;
+      return true;
+    }
+
+    function forward(ev, envelope, item, list) {
+      for (const d of list || destinations) {
+        if (!wants(d, ev)) continue;
+        const sender = SENDERS[d.type];
+        if (!sender) continue;
+        setDelivery(item, d, null, 'queued');
+        enqueue(d, async () => {
+          let r;
+          try { r = await sender(d, ev, envelope); } catch (e) { r = { ok: false, note: 'failed: ' + (e && e.message ? e.message : 'network error') }; }
+          setDelivery(item, d, r.ok, r.note);
+          const real = destinations.find((x) => x.id === d.id);
+          if (real) real.lastResult = { ok: r.ok, note: r.note, at: new Date().toISOString() };
+          save(STORE_DEST, destinations);
+          renderDestinations();
+        });
+      }
+    }
+
+    // ── Desktop notification and sound ──
+    function notify(ev) {
+      try {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const n = new Notification(`${ev.account.handle ? '@' + ev.account.handle + ': ' : ''}${ev.title}`, { body: clip(ev.ca ? ev.ca.address : ev.text, 180), tag: ev.id, requireInteraction: ev.severity === 'urgent' });
+        n.onclick = () => { window.focus(); if (ev.url) window.open(ev.url, '_blank', 'noopener'); n.close(); };
+      } catch (e) { /* not supported */ }
+    }
+    function primeAudio() {
+      try {
+        if (!audio) { const C = window.AudioContext || window.webkitAudioContext; if (C) audio = new C(); }
+        if (audio && audio.state === 'suspended') audio.resume();
+      } catch (e) { audio = null; }
+    }
+    function beep(severity) {
+      if (!settings.sound || !audio) return;
+      const pattern = severity === 'urgent' ? [[988, 0, 0.1], [1319, 0.13, 0.1], [1760, 0.26, 0.2]] : severity === 'notable' ? [[880, 0, 0.12], [880, 0.18, 0.12]] : [[660, 0, 0.12]];
+      try {
+        const t0 = audio.currentTime + 0.02;
+        for (const [f, at, dur] of pattern) {
+          const o = audio.createOscillator(); const g = audio.createGain();
+          o.type = severity === 'urgent' ? 'square' : 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.15, t0 + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+          o.connect(g).connect(audio.destination); o.start(t0 + at); o.stop(t0 + at + dur + 0.02);
+        }
+      } catch (e) { /* audio blocked */ }
+    }
+
+    // ── Live log (textContent only) ──
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function setDelivery(item, d, ok, note) {
+      item.delivery[d.id] = { name: d.name || d.type, ok, note };
+      if (item.node) fillDelivery(item);
+    }
+    function fillDelivery(item) {
+      const box = item.node.querySelector('.deliv');
+      box.textContent = '';
+      const entries = Object.values(item.delivery);
+      if (!entries.length) { box.appendChild(el('span', 'muted', 'Not forwarded (no destination matches).')); return; }
+      entries.forEach((x, i) => {
+        if (i) box.appendChild(document.createTextNode('  |  '));
+        box.appendChild(el('span', x.ok === true ? 'ok' : x.ok === false ? 'bad' : 'warn', `${x.name}: ${x.note}`));
+      });
+    }
+    function renderLogItem(item) {
+      const ev = item.ev;
+      const li = el('li', 'sev-' + ev.severity);
+      li.appendChild(el('div', 'meta', `${new Date(ev.ts).toLocaleTimeString()}  ${ev.script}  ${ev.type}  ${ev.severity}  from ${item.origin}`));
+      li.appendChild(el('div', 't', `${ev.account.handle ? '@' + ev.account.handle + ': ' : ''}${ev.title}`));
+      if (ev.ca) li.appendChild(el('div', 'x addr', `${ev.ca.address}  (${ev.ca.chain}${ev.ca.pumpfun ? ', pump.fun' : ''})`));
+      else if (ev.text) li.appendChild(el('div', 'x', clip(ev.text, 500)));
+      if (ev.url) {
+        const a = el('a', null, ev.url);
+        a.href = ev.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        const p = el('div', 'small'); p.appendChild(a); li.appendChild(p);
+      }
+      li.appendChild(el('div', 'deliv'));
+      item.node = li;
+      fillDelivery(item);
+      return li;
+    }
+    function addLog(item) {
+      const ul = $('log');
+      if (!logItems.length) ul.textContent = '';
+      logItems.unshift(item);
+      ul.prepend(renderLogItem(item));
+      while (logItems.length > MAX_LOG) { const old = logItems.pop(); if (old.node) old.node.remove(); }
+    }
+
+    // ── Incoming messages ──
+    function handleAlert(envelope, origin, list) {
+      const ev = cleanEvent(envelope.event, envelope.script);
+      if (!ev) return null;
+      if (seenIds.includes(ev.id)) return null;
+      seenIds.push(ev.id);
+      if (seenIds.length > 1000) seenIds.shift();
+      const clean = { source: 'xactions', v: 1, kind: 'alert', script: ev.script, event: ev };
+      const item = { ev, origin, delivery: {}, node: null };
+      addLog(item);
+      notify(ev);
+      beep(ev.severity);
+      forward(ev, clean, item, list);
+      return item;
+    }
+
+    window.addEventListener('message', (e) => {
+      if (!ALLOWED_ORIGINS.includes(e.origin)) return;
+      const d = e.data;
+      if (!d || typeof d !== 'object' || d.source !== 'xactions' || d.v !== 1) return;
+      const script = /^[A-Za-z0-9_-]{1,40}$/.test(String(d.script || '')) ? String(d.script) : 'unknown';
+      watchers.set(e.origin + ' ' + script, Date.now());
+      renderWatchers();
+      if (d.kind === 'hello') {
+        try { if (e.source) e.source.postMessage({ source: 'xactions-relay', v: 1, kind: 'ack', script }, e.origin); } catch (err) { /* opener gone */ }
+        return;
+      }
+      if (d.kind === 'alert') handleAlert(d, e.origin);
+    });
+
+    // Tell the opener (the x.com tab) every few seconds that the relay is here,
+    // so a watcher reloaded in that tab finds this window again by itself.
+    function announce() {
+      if (!window.opener) return;
+      for (const origin of ALLOWED_ORIGINS) {
+        try { window.opener.postMessage({ source: 'xactions-relay', v: 1, kind: 'ready' }, origin); } catch (e) { /* closed or other origin */ }
+      }
+    }
+    setInterval(announce, 5000);
+    announce();
+
+    function renderWatchers() {
+      const now = Date.now();
+      const live = [...watchers.entries()].filter(([, t]) => now - t < 10 * 60000);
+      $('watchers').textContent = live.length
+        ? 'Watchers seen in the last 10 min: ' + live.map(([k, t]) => `${k.split(' ')[1]} (${Math.round((now - t) / 1000)}s ago)`).join(', ')
+        : 'No watcher has connected yet.';
+    }
+    setInterval(renderWatchers, 5000);
+
+    // ── Destinations UI ──
+    const TYPE_LABEL = { discord: 'Discord', telegram: 'Telegram', ntfy: 'ntfy', webhook: 'Webhook' };
+    function maskUrl(u) {
+      try { const x = new URL(u); const p = x.pathname; return x.host + (p.length > 18 ? p.slice(0, 14) + '…' : p); } catch (e) { return '?'; }
+    }
+    function renderDestinations() {
+      const box = $('dest-list');
+      box.textContent = '';
+      if (!destinations.length) { box.appendChild(el('p', 'muted small', 'No destinations yet. Alerts still show in the log below.')); return; }
+      for (const d of destinations) {
+        const row = el('div', 'dest');
+        const top = el('div', 'row');
+        top.appendChild(el('span', 'name', `${TYPE_LABEL[d.type] || d.type}${d.name ? ': ' + d.name : ''}`));
+        top.appendChild(el('span', 'muted small', d.type === 'telegram' ? `chat ${d.chatId}` : maskUrl(d.url)));
+        const en = el('label', 'small');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!d.enabled;
+        cb.addEventListener('change', () => { d.enabled = cb.checked; save(STORE_DEST, destinations); });
+        en.appendChild(cb); en.appendChild(document.createTextNode('on'));
+        top.appendChild(en);
+        const test = el('button', 'btn ghost small', 'Test'); test.type = 'button';
+        test.addEventListener('click', () => sendTest(d.id));
+        const del = el('button', 'btn red small', 'Remove'); del.type = 'button';
+        del.addEventListener('click', () => { if (confirm('Remove this destination?')) { destinations = destinations.filter((x) => x.id !== d.id); save(STORE_DEST, destinations); renderDestinations(); } });
+        top.appendChild(test); top.appendChild(del);
+        row.appendChild(top);
+        row.appendChild(el('div', 'muted small', `Severities: ${(d.severities || []).join(', ') || 'none'}  |  Scripts: ${d.scripts || 'all'}  |  Types: ${d.types || 'all'}`));
+        if (d.lastResult) row.appendChild(el('div', 'status ' + (d.lastResult.ok === true ? 'ok' : d.lastResult.ok === false ? 'bad' : 'warn'), `Last: ${d.lastResult.note} at ${new Date(d.lastResult.at).toLocaleTimeString()}`));
+        box.appendChild(row);
+      }
+    }
+
+    function syncFormFields() {
+      const t = $('d-type').value;
+      $('f-url').hidden = t === 'telegram';
+      $('f-tg').hidden = t !== 'telegram';
+      $('d-url').placeholder = { discord: 'https://discord.com/api/webhooks/...', ntfy: 'https://ntfy.sh/your-secret-topic', webhook: 'https://your-server.example/hook' }[t] || '';
+    }
+    $('d-type').addEventListener('change', syncFormFields);
+
+    function validDestination(d) {
+      if (d.type === 'telegram') {
+        if (!/^\d{5,15}:[A-Za-z0-9_-]{30,}$/.test(d.token)) return 'That does not look like a bot token (digits, colon, then letters).';
+        if (!/^(-?\d{1,20}|@[A-Za-z0-9_]{4,})$/.test(d.chatId)) return 'Chat id must be a number (groups start with -100) or @channelname.';
+        return '';
+      }
+      let u;
+      try { u = new URL(d.url); } catch (e) { return 'Enter a full URL starting with https://'; }
+      const local = u.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
+      if (u.protocol !== 'https:' && !local) return 'Use https:// (http:// only works for localhost).';
+      if (d.type === 'discord' && !/^(?:(?:ptb|canary)\.)?discord(?:app)?\.com$/.test(u.hostname)) return 'A Discord webhook URL is on discord.com/api/webhooks/...';
+      if (d.type === 'discord' && !/^\/api\/webhooks\/\d+\/[\w-]+/.test(u.pathname)) return 'A Discord webhook URL looks like discord.com/api/webhooks/ID/TOKEN';
+      return '';
+    }
+
+    $('dest-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = {
+        id: 'd-' + rid(),
+        type: $('d-type').value,
+        name: clip($('d-name').value.trim(), 40),
+        url: $('d-url').value.trim(),
+        token: $('d-token').value.trim(),
+        chatId: $('d-chat').value.trim(),
+        severities: SEVERITIES.filter((s) => $('d-sev-' + s).checked),
+        scripts: $('d-scripts').value.trim(),
+        types: $('d-types').value.trim().toLowerCase(),
+        enabled: true,
+      };
+      if (d.type === 'telegram') d.url = ''; else { d.token = ''; d.chatId = ''; }
+      const err = validDestination(d);
+      $('d-error').textContent = err;
+      if (err) return;
+      destinations.push(d);
+      save(STORE_DEST, destinations);
+      ['d-name', 'd-url', 'd-token', 'd-chat'].forEach((id) => { $(id).value = ''; });
+      renderDestinations();
+    });
+
+    // ── Test alert: goes through exactly the same path as a real one ──
+    function sendTest(onlyId) {
+      const ev = {
+        id: 'relay-test-' + rid(), ts: new Date().toISOString(), script: 'relay-test', type: 'test', severity: 'notable',
+        account: { id: '', handle: '', name: '' }, title: 'Test alert from the XActions relay',
+        text: 'If you can read this, the relay can reach this destination.', url: 'https://xactions.app/relay', data: {},
+      };
+      if (onlyId) {
+        const d = destinations.find((x) => x.id === onlyId);
+        if (!d) return;
+        const only = [Object.assign({}, d, { enabled: true, severities: SEVERITIES.slice(), scripts: '', types: '' })];
+        handleAlert({ source: 'xactions', v: 1, kind: 'alert', script: 'relay-test', event: ev }, 'this page', only);
+        return;
+      }
+      const item = handleAlert({ source: 'xactions', v: 1, kind: 'alert', script: 'relay-test', event: ev }, 'this page');
+      if (item && !Object.keys(item.delivery).length) fillDelivery(item);
+    }
+    $('test-btn').addEventListener('click', () => { primeAudio(); sendTest(null); });
+
+    $('notify-btn').addEventListener('click', () => {
+      primeAudio();
+      if (typeof Notification === 'undefined') { $('notify-btn').textContent = 'Notifications not supported'; return; }
+      Notification.requestPermission().then((p) => { $('notify-btn').textContent = p === 'granted' ? 'Desktop notifications on' : 'Notifications blocked'; });
+    });
+    $('sound').checked = !!settings.sound;
+    $('sound').addEventListener('change', () => { settings.sound = $('sound').checked; save(STORE_SETTINGS, settings); if (settings.sound) primeAudio(); });
+    document.addEventListener('click', primeAudio, { once: true });
+    $('clear-log').addEventListener('click', () => { logItems = []; $('log').textContent = ''; $('log').appendChild(el('li', 'muted', 'Waiting for alerts.')); });
+
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') $('notify-btn').textContent = 'Desktop notifications on';
+    syncFormFields();
+    renderDestinations();
+    window.__xactionsRelay = { version: 1 };
+  })();
+  </script>
+</body>
+</html>

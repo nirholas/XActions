@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hook Analyzer — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, hook, analyzer, research &amp; analysis">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Hook Analyzer — XActions">
+  <meta property="og:description" content="Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top…">
+  <meta property="og:url" content="https://xactions.app/scripts/hook-analyzer">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Hook Analyzer — XActions">
+  <meta name="twitter:description" content="Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/hook-analyzer">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Hook Analyzer — Free X/Twitter Script | XActions",
+    "description": "Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top…",
+    "url": "https://xactions.app/scripts/hook-analyzer",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Research & Analysis",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, hook, analyzer, research & analysis"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Research & Analysis", "item": "https://xactions.app/scripts#research-analysis" },
+      { "@type": "ListItem", "position": 4, "name": "Hook Analyzer", "item": "https://xactions.app/scripts/hook-analyzer" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🔬 Hook Analyzer</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#research-analysis">Research &amp; Analysis</a> › Hook Analyzer
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Research &amp; Analysis</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>697 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Compare the opening lines of the best and worst performing posts from a search or a set of profiles, and show which hook patterns over-index among the top posts.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>handles</code></td><td><code>[]</code></td><td>e.g. ['nichxbt', 'NASA'] (empty = current page)</td></tr>
+<tr><td><code>rankBy</code></td><td><code>'auto'</code></td><td>'auto' | 'engagement' | 'perView' | 'perFollower'</td></tr>
+<tr><td><code>topShare</code></td><td><code>0.25</code></td><td>top and bottom group size</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>false</code></td><td>include reply posts</td></tr>
+<tr><td><code>minPosts</code></td><td><code>40</code></td><td>warn below this many posts</td></tr>
+<tr><td><code>scrollsPerPage</code></td><td><code>30</code></td><td>scrolls per profile or page</td></tr>
+<tr><td><code>scrollDelay</code></td><td><code>1700</code></td><td>ms between scrolls, plus random jitter</td></tr>
+<tr><td><code>stallLimit</code></td><td><code>3</code></td><td>stop a page after N scrolls with nothing new</td></tr>
+<tr><td><code>visitDelay</code></td><td><code>3000</code></td><td>ms between profiles, plus random jitter</td></tr>
+<tr><td><code>pageTimeout</code></td><td><code>15000</code></td><td>ms to wait for X's answer on a new page</td></tr>
+<tr><td><code>maxPosts</code></td><td><code>1500</code></td><td>stop after this many posts</td></tr>
+<tr><td><code>showExamples</code></td><td><code>5</code></td><td>example openers per group</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    handles: [],            // e.g. ['nichxbt', 'NASA'] (empty = current page)
+    rankBy: 'auto',         // 'auto' | 'engagement' | 'perView' | 'perFollower'
+    topShare: 0.25,         // top and bottom group size
+    includeReplies: false,  // include reply posts
+    minPosts: 40,           // warn below this many posts
+    scrollsPerPage: 30,     // scrolls per profile or page
+    scrollDelay: 1700,      // ms between scrolls, plus random jitter
+    stallLimit: 3,          // stop a page after N scrolls with nothing new
+    visitDelay: 3000,       // ms between profiles, plus random jitter
+    pageTimeout: 15000,     // ms to wait for X's answer on a new page
+    maxPosts: 1500,         // stop after this many posts
+    showExamples: 5,        // example openers per group
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🪝 Hook Analyzer
+ * ============================================================
+ *
+ * @name        hookAnalyzer.js
+ * @description Compare the opening lines of the best and worst performing posts from a search or a set
+ *              of profiles, and show which hook patterns over-index among the top posts.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page: a search, a profile, or anywhere if you list profiles in the panel)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Optional: type handles in the panel (comma separated). The script opens
+ *    each profile inside the page and scrolls its posts. Leave it empty to
+ *    analyse the page you are on (a search works well).
+ * 5. Press Start. When it finishes, the panel lists hook patterns sorted by
+ *    how much more often they appear in the top posts than in the bottom ones.
+ * 6. Export JSON, CSV (every post with its features) or Markdown (the report).
+ *    Console: XActions.hookAnalyzer.report(), .features('How I grew to 10k:')
+ *
+ * HOW IT WORKS (no AI)
+ *  - Posts are ranked by engagement = likes + 2 x reposts + replies + quotes.
+ *    With several authors the score is divided by the author's followers
+ *    (rankBy 'auto'), so a big account does not win every slot.
+ *  - The top and bottom groups are the top and bottom topShare of posts.
+ *  - The opening line is the first line, without leading @mentions and links.
+ *  - Each pattern (question, number, &quot;I&quot;, &quot;you&quot;, emoji first, list format,
+ *    line breaks ...) is a yes/no test. For each one: share of top posts vs
+ *    share of bottom posts, the gap in points, and the lift (top / bottom).
+ *
+ * Limits: patterns are correlations in the posts you collected, not causes.
+ * Small samples swing a lot: aim for 80+ posts. English word tests.
+ * Only posts from X's own responses are used (exact counts and follower
+ * numbers), so posts already on screen before you pasted are not counted:
+ * paste first, then search or open the page, or list profiles in the panel.
+ * Read-only: it navigates and scrolls, it never clicks an action button.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * handles          profiles to visit (empty = use the current page)
+ * rankBy           'auto', 'engagement', 'perView' or 'perFollower'
+ * topShare         share of posts in the top group and in the bottom group (0.25 = quartiles)
+ * includeReplies   include posts that are replies
+ * minPosts         warn when fewer posts than this were collected
+ * scrollsPerPage   scrolls per profile, or on the current page
+ * scrollDelay      ms between scrolls (a random 0 to 40% is added)
+ * stallLimit       stop a page after this many scrolls bring nothing new
+ * visitDelay       ms between profiles (a random 0 to 40% is added)
+ * pageTimeout      ms to wait for X to answer after opening a profile
+ * maxPosts         stop after this many posts
+ * showExamples     example openers shown for the top and bottom groups
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'hookAnalyzer';
+  const TITLE = 'Hook Analyzer';
+
+  const CONFIG = {
+    handles: [],            // e.g. ['nichxbt', 'NASA'] (empty = current page)
+    rankBy: 'auto',         // 'auto' | 'engagement' | 'perView' | 'perFollower'
+    topShare: 0.25,         // top and bottom group size
+    includeReplies: false,  // include reply posts
+    minPosts: 40,           // warn below this many posts
+    scrollsPerPage: 30,     // scrolls per profile or page
+    scrollDelay: 1700,      // ms between scrolls, plus random jitter
+    stallLimit: 3,          // stop a page after N scrolls with nothing new
+    visitDelay: 3000,       // ms between profiles, plus random jitter
+    pageTimeout: 15000,     // ms to wait for X's answer on a new page
+    maxPosts: 1500,         // stop after this many posts
+    showExamples: 5,        // example openers per group
+  };
+
+  window.XActions = window.XActions || {};
+  const previous = window.XActions[ID];
+  if (previous &amp;&amp; typeof previous.destroy === 'function') {
+    try { previous.destroy(); } catch (e) { /* the old instance is already gone */ }
+  }
+
+  const LS_REPORT = `xactions.${ID}.lastReport`;
+  const state = { running: false, destroyed: false, added: 0, rateLimited: '', status: 'Ready. Press Start.' };
+  const posts = new Map(); // id -&gt; post record
+
+  // ==========================================
+  // HOOK FEATURES (pure functions)
+  // ==========================================
+
+  const LIST_LINE = /^\s*(?:[-•*→▪✅👉✔➡]|\d{1,2}[.)]|[1-9]️?⃣)/u;
+
+  function openingLine(text) {
+    const t = String(text || '').replace(/\r/g, '').replace(/^(?:\s*@\w+)+\s*/, '');
+    const lines = t.split('\n').map((s) =&gt; s.replace(/https?:\/\/\S+/g, '').trim()).filter(Boolean);
+    let first = lines[0] || '';
+    if (first.length &gt; 160) {
+      const m = first.match(/^(.{20,}?[.!?])(?:\s|$)/);
+      if (m) first = m[1];
+    }
+    return first;
+  }
+
+  const FEATURES = [
+    { id: 'question', label: 'Opener asks a question (?)', test: (o) =&gt; /\?/.test(o) },
+    { id: 'questionWord', label: 'Opens with how/why/what/is/do ...', test: (o) =&gt; /^(?:how|why|what|when|where|who|which|is|are|do|does|did|can|should|would|will|have|has)\b/i.test(o) },
+    { id: 'number', label: 'Opener has a number', test: (o) =&gt; /\d/.test(o) },
+    { id: 'startsNumber', label: 'Opens with a number or $amount', test: (o) =&gt; /^[$€£]?\d/.test(o) },
+    { id: 'usesI', label: 'Opener uses I / my / me', test: (o) =&gt; /\b(?:i|i'm|im|i've|i'd|i'll|my|me)\b/i.test(o.replace(/[’]/g, '\'')) },
+    { id: 'usesYou', label: 'Opener uses you / your', test: (o) =&gt; /\b(?:you|your|you're|youre|you've|yours|u)\b/i.test(o.replace(/[’]/g, '\'')) },
+    { id: 'emojiStart', label: 'Opens with an emoji', test: (o) =&gt; /^\p{Extended_Pictographic}/u.test(o) },
+    { id: 'emojiInOpener', label: 'Emoji anywhere in the opener', test: (o) =&gt; /\p{Extended_Pictographic}/u.test(o) },
+    { id: 'short', label: 'Short opener (40 characters or less)', test: (o) =&gt; o.length &gt; 0 &amp;&amp; Array.from(o).length &lt;= 40 },
+    { id: 'long', label: 'Long opener (over 100 characters)', test: (o) =&gt; Array.from(o).length &gt; 100 },
+    { id: 'teaser', label: 'Teaser: ends with &quot;:&quot; or has 👇 / 🧵 / &quot;thread&quot;', test: (o) =&gt; /[:：]\s*$|👇|🧵|\bthread\b/i.test(o) },
+    { id: 'exclaim', label: 'Opener has &quot;!&quot;', test: (o) =&gt; /!/.test(o) },
+    { id: 'allCaps', label: 'Opener has an ALL CAPS word', test: (o) =&gt; /\b[A-Z]{3,}\b/.test(o) },
+    { id: 'hashtag', label: 'Opener has a hashtag', test: (o) =&gt; /(^|\s)#\w/.test(o) },
+    { id: 'listFormat', label: 'Post uses list format (2+ bullet/numbered lines)', test: (_o, p) =&gt; p.text.split('\n').filter((l) =&gt; LIST_LINE.test(l)).length &gt;= 2 },
+    { id: 'lineBreaks', label: 'Post has line breaks', test: (_o, p) =&gt; /\n/.test(p.text.trim()) },
+    { id: 'blankLine', label: 'Post has a blank line between paragraphs', test: (_o, p) =&gt; /\n\s*\n/.test(p.text.trim()) },
+    { id: 'oneLiner', label: 'Post is a single line', test: (_o, p) =&gt; !/\n/.test(p.text.trim()) },
+    { id: 'link', label: 'Post has a link', test: (_o, p) =&gt; p.hasLink },
+    { id: 'media', label: 'Post has an image or video', test: (_o, p) =&gt; p.hasMedia },
+  ];
+
+  function featuresOf(p) {
+    const opener = openingLine(p.text);
+    const out = { opener, openerChars: Array.from(opener).length, openerWords: opener ? opener.split(/\s+/).length : 0, lines: p.text.trim().split('\n').length };
+    for (const f of FEATURES) out[f.id] = !!f.test(opener, p);
+    return out;
+  }
+
+  // ==========================================
+  // SMALL HELPERS
+  // ==========================================
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * ms * 0.4);
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const log = (...args) =&gt; console.log(`🪝 [XActions ${TITLE}]`, ...args);
+  const fmt = (n) =&gt; Number(n || 0).toLocaleString('en-US');
+  const clip = (s, n) =&gt; { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length &gt; n ? t.slice(0, n - 1) + '…' : t; };
+  const cleanHandle = (s) =&gt; String(s || '').trim().replace(/^@/, '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 15);
+
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    // Formula guard for text; numbers we computed (like -2.5) stay numeric.
+    if (typeof v !== 'number' &amp;&amp; /^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function toCsv(rows, columns) {
+    const lines = [columns.map(csvCell).join(',')];
+    for (const r of rows) lines.push(columns.map((c) =&gt; csvCell(r[c])).join(','));
+    return lines.join('\r\n');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);
+  }
+
+  // ==========================================
+  // GRAPHQL TAP (reads what X already downloads, never alters it)
+  // ==========================================
+
+  const GQL_URL = /\/i\/api\/graphql\//;
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  let patchedFetch = null;
+
+  function installTap() {
+    if (patchedFetch) return;
+    patchedFetch = async function xactionsFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        if (GQL_URL.test(url)) {
+          if (res.status === 429) markRateLimit('X answered HTTP 429 (rate limited)');
+          res.clone().json().then((body) =&gt; onGraphql(body, url)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break X's own fetch */ }
+      return res;
+    };
+    window.fetch = patchedFetch;
+    XMLHttpRequest.prototype.open = function xactionsOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsSend(...args) {
+      if (this.__xactionsUrl &amp;&amp; GQL_URL.test(this.__xactionsUrl)) {
+        const url = this.__xactionsUrl;
+        this.addEventListener('load', () =&gt; {
+          if (this.status === 429) markRateLimit('X answered HTTP 429 (rate limited)');
+          try { onGraphql(JSON.parse(this.responseText), url); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!patchedFetch) return;
+    if (window.fetch === patchedFetch) window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+    patchedFetch = null;
+  }
+
+  function markRateLimit(reason) {
+    if (!state.rateLimited) state.rateLimited = reason;
+  }
+
+  function operationName(url) {
+    const m = String(url || '').match(/\/graphql\/[^/]+\/([A-Za-z0-9_]+)/);
+    return m ? m[1] : '';
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const candidate = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (candidate &amp;&amp; candidate.rest_id &amp;&amp; candidate.legacy &amp;&amp; typeof candidate.legacy.full_text === 'string') {
+      out.push(candidate);
+      return;
+    }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  function userFromResult(userResult) {
+    const u = (userResult &amp;&amp; (userResult.result || userResult)) || {};
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const counts = u.relationship_counts || {};
+    const followers = typeof legacy.followers_count === 'number' ? legacy.followers_count
+      : (typeof counts.followers === 'number' ? counts.followers : null);
+    return { id: u.rest_id || '', handle: core.screen_name || legacy.screen_name || '', name: core.name || legacy.name || '', followers };
+  }
+
+  function normalizeTweet(raw) {
+    const legacy = raw.legacy || {};
+    if (legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result) return null; // reposts are not the author's hook
+    const author = userFromResult(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp;
+      raw.note_tweet.note_tweet_results.result &amp;&amp; raw.note_tweet.note_tweet_results.result.text;
+    let text = note || legacy.full_text || '';
+    // Drop the trailing t.co link X appends for attached media or a quoted post.
+    if (!note &amp;&amp; Array.isArray(legacy.display_text_range)) text = Array.from(text).slice(0, legacy.display_text_range[1]).join('');
+    text = text.replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;').replace(/&amp;amp;/g, '&amp;');
+    const urls = (legacy.entities &amp;&amp; legacy.entities.urls) || [];
+    return {
+      id: raw.rest_id,
+      url: `https://x.com/${author.handle || 'i'}/status/${raw.rest_id}`,
+      author,
+      text,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      isReply: !!legacy.in_reply_to_status_id_str,
+      hasLink: urls.length &gt; 0,
+      hasMedia: !!(legacy.extended_entities &amp;&amp; legacy.extended_entities.media &amp;&amp; legacy.extended_entities.media.length),
+      likes: legacy.favorite_count || 0,
+      reposts: legacy.retweet_count || 0,
+      replies: legacy.reply_count || 0,
+      quotes: legacy.quote_count || 0,
+      views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : 0,
+    };
+  }
+
+  function onGraphql(body, url) {
+    if (state.destroyed || !body) return;
+    const op = operationName(url);
+    const nodes = [];
+    try { collectTweetNodes(body, nodes); } catch (e) { nodes.length = 0; }
+    let added = 0;
+    for (const node of nodes) {
+      try {
+        const rec = normalizeTweet(node);
+        if (!rec || !rec.id || posts.has(rec.id) || posts.size &gt;= CONFIG.maxPosts) continue;
+        posts.set(rec.id, rec);
+        state.added++;
+        added++;
+      } catch (e) { /* one odd node never stops the batch */ }
+    }
+    notifyOp(op);
+    if (added) render();
+  }
+
+  // ==========================================
+  // IN-APP NAVIGATION
+  // ==========================================
+
+  const waiters = [];
+
+  function waitForOp(names, timeoutMs) {
+    return new Promise((resolve) =&gt; {
+      const w = { names, resolve, timer: 0 };
+      w.timer = setTimeout(() =&gt; {
+        const i = waiters.indexOf(w);
+        if (i &gt;= 0) waiters.splice(i, 1);
+        resolve(false);
+      }, timeoutMs);
+      waiters.push(w);
+    });
+  }
+
+  function notifyOp(op) {
+    for (const w of waiters.slice()) {
+      if (!w.names.includes(op)) continue;
+      clearTimeout(w.timer);
+      waiters.splice(waiters.indexOf(w), 1);
+      w.resolve(true);
+    }
+  }
+
+  async function visit(path, ops) {
+    const wait = waitForOp(ops, CONFIG.pageTimeout);
+    window.scrollTo(0, 0);
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    const answered = await wait;
+    await sleep(900);
+    return answered;
+  }
+
+  // ==========================================
+  // SCROLL ENGINE
+  // ==========================================
+
+  function rateLimitSeen() {
+    if (state.rateLimited) return state.rateLimited;
+    const col = document.querySelector('[data-testid=&quot;primaryColumn&quot;]') || document.body;
+    const retry = Array.from(col.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .find((b) =&gt; /^\s*retry\s*$/i.test(b.textContent || ''));
+    if (retry) return 'X shows a &quot;Retry&quot; button: the timeline stopped loading';
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || '')) return 'X shows: ' + clip(toast.textContent, 80);
+    return '';
+  }
+
+  async function scrollPage(label) {
+    let stalls = 0;
+    for (let i = 0; i &lt; CONFIG.scrollsPerPage; i++) {
+      if (!state.running) return 'stopped';
+      const before = state.added;
+      window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+      await sleep(jitter(CONFIG.scrollDelay));
+      const limited = rateLimitSeen();
+      if (limited) return 'rate limit: ' + limited + '. Wait a few minutes before running again.';
+      if (posts.size &gt;= CONFIG.maxPosts) return `reached maxPosts (${CONFIG.maxPosts})`;
+      stalls = state.added === before ? stalls + 1 : 0;
+      if (stalls &gt;= CONFIG.stallLimit) return '';
+      setStatus(`${label}: scroll ${i + 1}/${CONFIG.scrollsPerPage}, ${posts.size} posts collected`);
+    }
+    return '';
+  }
+
+  // ==========================================
+  // ANALYSIS
+  // ==========================================
+
+  function rankMode(list) {
+    if (CONFIG.rankBy !== 'auto') return CONFIG.rankBy;
+    const authors = new Set(list.map((p) =&gt; p.author.handle.toLowerCase()));
+    return authors.size &gt; 1 ? 'perFollower' : 'engagement';
+  }
+
+  function scoreOf(p, mode) {
+    const e = p.likes + 2 * p.reposts + p.replies + p.quotes;
+    if (mode === 'perView') return p.views ? e / p.views : null;
+    if (mode === 'perFollower') return p.author.followers ? e / p.author.followers : null;
+    return e;
+  }
+
+  function eligible() {
+    return Array.from(posts.values()).filter((p) =&gt; (CONFIG.includeReplies || !p.isReply) &amp;&amp; openingLine(p.text).length &gt; 0);
+  }
+
+  function analyse() {
+    const base = eligible();
+    const mode = rankMode(base);
+    const scored = base.map((p) =&gt; ({ p, score: scoreOf(p, mode) })).filter((x) =&gt; x.score != null)
+      .sort((a, b) =&gt; b.score - a.score);
+    const n = scored.length;
+    const k = Math.max(1, Math.floor(n * CONFIG.topShare));
+    const empty = { mode, postsUsed: n, groupSize: 0, patterns: [], averages: null, top: [], bottom: [] };
+    if (n &lt; 8) return empty;
+    const top = scored.slice(0, k).map((x) =&gt; ({ ...x, f: featuresOf(x.p) }));
+    const bottom = scored.slice(n - k).map((x) =&gt; ({ ...x, f: featuresOf(x.p) }));
+    const patterns = FEATURES.map((feat) =&gt; {
+      const t = top.filter((x) =&gt; x.f[feat.id]).length;
+      const b = bottom.filter((x) =&gt; x.f[feat.id]).length;
+      const topPct = Math.round((t / k) * 1000) / 10;
+      const bottomPct = Math.round((b / k) * 1000) / 10;
+      return {
+        id: feat.id,
+        label: feat.label,
+        topCount: t,
+        bottomCount: b,
+        topPct,
+        bottomPct,
+        gapPts: Math.round((topPct - bottomPct) * 10) / 10,
+        lift: b ? Math.round(((t / k) / (b / k)) * 100) / 100 : (t ? null : 1),
+      };
+    }).sort((a, b) =&gt; b.gapPts - a.gapPts);
+    const avg = (arr, key) =&gt; (arr.length ? Math.round((arr.reduce((s, x) =&gt; s + x.f[key], 0) / arr.length) * 10) / 10 : 0);
+    const averages = {
+      top: { openerChars: avg(top, 'openerChars'), openerWords: avg(top, 'openerWords'), lines: avg(top, 'lines') },
+      bottom: { openerChars: avg(bottom, 'openerChars'), openerWords: avg(bottom, 'openerWords'), lines: avg(bottom, 'lines') },
+    };
+    const sample = (arr) =&gt; arr.slice(0, CONFIG.showExamples).map((x) =&gt; ({ handle: x.p.author.handle, url: x.p.url, score: Math.round(x.score * 10000) / 10000, opener: x.f.opener }));
+    return { mode, postsUsed: n, groupSize: k, patterns, averages, top: sample(top), bottom: sample(bottom.slice().reverse()) };
+  }
+
+  function report() {
+    const a = analyse();
+    return {
+      script: ID,
+      page: location.href,
+      handles: CONFIG.handles.slice(),
+      generatedAt: new Date().toISOString(),
+      config: JSON.parse(JSON.stringify(CONFIG)),
+      postsCollected: posts.size,
+      ...a,
+      warning: a.postsUsed &lt; CONFIG.minPosts ? `Only ${a.postsUsed} posts used; patterns are unreliable below ${CONFIG.minPosts}.` : '',
+    };
+  }
+
+  function markdown(r) {
+    const lines = [`# Hook analysis`, '', `Generated ${r.generatedAt} from ${r.handles.length ? r.handles.map((x) =&gt; '@' + x).join(', ') : r.page}.`,
+      `${r.postsUsed} posts ranked by ${r.mode}; top and bottom groups of ${r.groupSize}.`, ''];
+    if (r.warning) lines.push(`&gt; ${r.warning}`, '');
+    lines.push('| Pattern | Top | Bottom | Gap (pts) | Lift |', '|---|---:|---:|---:|---:|');
+    for (const p of r.patterns) lines.push(`| ${p.label.replace(/\|/g, '/')} | ${p.topPct}% | ${p.bottomPct}% | ${p.gapPts &gt; 0 ? '+' : ''}${p.gapPts} | ${p.lift == null ? 'only in top' : p.lift} |`);
+    if (r.averages) {
+      lines.push('', `Average opener: top ${r.averages.top.openerChars} characters / ${r.averages.top.openerWords} words, bottom ${r.averages.bottom.openerChars} / ${r.averages.bottom.openerWords}.`);
+      lines.push(`Average lines per post: top ${r.averages.top.lines}, bottom ${r.averages.bottom.lines}.`);
+    }
+    const ex = (title, arr) =&gt; { lines.push('', `## ${title}`, ''); for (const x of arr) lines.push(`- @${x.handle}: ${x.opener.replace(/\n/g, ' ')} (${x.url})`); };
+    ex('Top openers', r.top);
+    ex('Bottom openers', r.bottom);
+    return lines.join('\n') + '\n';
+  }
+
+  function saveReport(r) {
+    try {
+      localStorage.setItem(LS_REPORT, JSON.stringify(r));
+    } catch (e) { /* storage full or blocked: the export still works */ }
+  }
+
+  function exportAs(kind) {
+    const r = report();
+    saveReport(r);
+    if (kind === 'csv') {
+      const mode = r.mode;
+      const rows = eligible().map((p) =&gt; {
+        const f = featuresOf(p);
+        return { handle: p.author.handle, url: p.url, createdAt: p.createdAt, likes: p.likes, reposts: p.reposts, replies: p.replies,
+          quotes: p.quotes, views: p.views, followers: p.author.followers, score: scoreOf(p, mode), ...f };
+      });
+      const cols = ['handle', 'url', 'createdAt', 'likes', 'reposts', 'replies', 'quotes', 'views', 'followers', 'score',
+        'openerChars', 'openerWords', 'lines', ...FEATURES.map((f) =&gt; f.id), 'opener'];
+      download(toCsv(rows, cols), 'csv', 'text/csv;charset=utf-8');
+    } else if (kind === 'md') {
+      download(markdown(r), 'md', 'text/markdown;charset=utf-8');
+    } else {
+      download(JSON.stringify(r, null, 2), 'json', 'application/json');
+    }
+    log(`Exported the hook report (${r.postsUsed} posts) as ${kind.toUpperCase()}.`);
+  }
+
+  // ==========================================
+  // PANEL (Shadow DOM, all data rendered as text)
+  // ==========================================
+
+  const CSS = `
+    :host{all:initial}
+    .panel{font:13px/1.4 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,Roboto,sans-serif;color:#e7e9ea;background:#15202b;border:1px solid #38444d;border-radius:12px;width:440px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+    .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:move;border-bottom:1px solid #38444d;user-select:none}
+    .hd .t{font-weight:700;flex:1}
+    .hd button{background:none;border:0;color:#8b98a5;cursor:pointer;font-size:15px}
+    .bd{padding:10px 12px;overflow:auto}
+    .collapsed .bd{display:none}
+    .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+    button.b{background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+    button.b.sec{background:#273340}
+    button.b:disabled{opacity:.5;cursor:default}
+    input{background:#1e2a36;color:#e7e9ea;border:1px solid #38444d;border-radius:6px;padding:4px 6px;flex:1;min-width:0}
+    .st{color:#8b98a5;font-size:12px;margin:4px 0}
+    .warn{color:#ffd400;font-size:12px;margin:4px 0}
+    .note{background:#1e2a36;border-radius:8px;padding:6px 8px;color:#c4cfd6;font-size:12px;margin:6px 0}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{color:#8b98a5;text-align:left;font-weight:600;padding:3px 4px;border-bottom:1px solid #38444d}
+    td{padding:4px;border-bottom:1px solid #2f3b47;vertical-align:top}
+    td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .up{color:#00ba7c;font-weight:700}
+    .down{color:#f4212e;font-weight:700}
+    h4{margin:10px 0 2px;font-size:13px}
+    .ex{color:#c4cfd6;font-size:12px;margin:3px 0;word-break:break-word}
+    a{color:#1d9bf0;text-decoration:none}
+  `;
+
+  const ui = {};
+
+  function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      n.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+    }
+    return n;
+  }
+
+  function buildPanel() {
+    const host = h('div', { id: `xactions-${ID}-host` });
+    host.style.cssText = 'position:fixed;top:72px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.appendChild(h('style', { text: CSS }));
+
+    ui.handles = h('input', { type: 'text', placeholder: 'handles, comma separated (empty = this page)', value: CONFIG.handles.join(', ') });
+    ui.start = h('button', { class: 'b', text: 'Start', onclick: () =&gt; start() });
+    ui.stopBtn = h('button', { class: 'b sec', text: 'Stop', onclick: () =&gt; stop() });
+    ui.status = h('div', { class: 'st' });
+    ui.summary = h('div', { class: 'st' });
+    ui.warn = h('div', { class: 'warn' });
+    ui.list = h('div', {});
+    const collapse = h('button', { text: '−', title: 'Collapse' });
+    const close = h('button', { text: '✕', title: 'Close and stop' });
+    const header = h('div', { class: 'hd' }, h('span', { class: 't', text: '🪝 ' + TITLE }), collapse, close);
+    const panel = h('div', { class: 'panel' }, header, h('div', { class: 'bd' },
+      h('div', { class: 'row' }, ui.handles),
+      h('div', { class: 'row' }, ui.start, ui.stopBtn,
+        h('button', { class: 'b sec', text: 'JSON', onclick: () =&gt; exportAs('json') }),
+        h('button', { class: 'b sec', text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+        h('button', { class: 'b sec', text: 'MD', onclick: () =&gt; exportAs('md') })),
+      ui.status, ui.summary, ui.warn,
+      h('div', { class: 'note', text: 'Gap = share of top posts with the pattern minus share of bottom posts. Correlation in your sample, not a rule.' }),
+      ui.list));
+    root.appendChild(panel);
+
+    collapse.addEventListener('click', () =&gt; panel.classList.toggle('collapsed'));
+    close.addEventListener('click', () =&gt; destroy());
+    let drag = null;
+    header.addEventListener('pointerdown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      const r = host.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      header.setPointerCapture(e.pointerId);
+    });
+    header.addEventListener('pointermove', (e) =&gt; {
+      if (!drag) return;
+      host.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      host.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      host.style.right = 'auto';
+    });
+    header.addEventListener('pointerup', () =&gt; { drag = null; });
+    document.body.appendChild(host);
+    ui.host = host;
+  }
+
+  function setStatus(text) {
+    state.status = text;
+    if (ui.status) ui.status.textContent = text;
+  }
+
+  let renderQueued = false;
+  function render() {
+    if (renderQueued || !ui.list) return;
+    renderQueued = true;
+    requestAnimationFrame(() =&gt; {
+      renderQueued = false;
+      ui.start.disabled = state.running;
+      ui.stopBtn.disabled = !state.running;
+      ui.status.textContent = state.status;
+      // The full comparison is cheap but only useful once collection settles.
+      if (state.running) {
+        ui.summary.textContent = `${fmt(posts.size)} posts collected so far.`;
+        return;
+      }
+      const r = report();
+      ui.warn.textContent = r.warning;
+      if (!r.groupSize) {
+        ui.summary.textContent = `${fmt(r.postsUsed)} usable posts. Need at least 8 to compare.`;
+        ui.list.replaceChildren();
+        return;
+      }
+      ui.summary.textContent = `${fmt(r.postsUsed)} posts ranked by ${r.mode}; top and bottom ${r.groupSize} compared. ` +
+        `Average opener: top ${r.averages.top.openerChars} chars, bottom ${r.averages.bottom.openerChars} chars.`;
+      const rows = r.patterns.map((p) =&gt; h('tr', {},
+        h('td', { text: p.label }),
+        h('td', { class: 'n', text: p.topPct + '%' }),
+        h('td', { class: 'n', text: p.bottomPct + '%' }),
+        h('td', { class: 'n ' + (p.gapPts &gt; 0 ? 'up' : p.gapPts &lt; 0 ? 'down' : ''), text: (p.gapPts &gt; 0 ? '+' : '') + p.gapPts })));
+      const examples = (title, arr) =&gt; [h('h4', { text: title }), ...arr.map((x) =&gt; h('div', { class: 'ex' },
+        h('a', { href: 'https://x.com/' + encodeURIComponent(x.handle), target: '_blank', rel: 'noopener', text: '@' + x.handle }), ': ' + clip(x.opener, 140)))];
+      ui.list.replaceChildren(
+        h('table', {}, h('tr', {}, ['pattern', 'top', 'bottom', 'gap'].map((t) =&gt; h('th', { text: t }))), rows),
+        ...examples('Top openers', r.top),
+        ...examples('Bottom openers', r.bottom));
+    });
+  }
+
+  // ==========================================
+  // CONTROL
+  // ==========================================
+
+  async function start() {
+    if (state.running || state.destroyed) return;
+    if (ui.handles) CONFIG.handles = ui.handles.value.split(/[,\s]+/).map(cleanHandle).filter(Boolean);
+    state.running = true;
+    state.rateLimited = '';
+    installTap();
+    render();
+    const startPath = location.pathname + location.search;
+    let why = '';
+    try {
+      if (!CONFIG.handles.length) {
+        why = await scrollPage('This page');
+      } else {
+        for (let i = 0; i &lt; CONFIG.handles.length &amp;&amp; !why; i++) {
+          if (!state.running) { why = 'stopped'; break; }
+          if (i &gt; 0) await sleep(jitter(CONFIG.visitDelay));
+          setStatus(`Opening @${CONFIG.handles[i]} (${i + 1}/${CONFIG.handles.length})`);
+          await visit('/' + CONFIG.handles[i], ['UserTweets', 'UserByScreenName']);
+          why = await scrollPage(`@${CONFIG.handles[i]}`);
+        }
+        if (!state.rateLimited &amp;&amp; location.pathname + location.search !== startPath) {
+          history.pushState({}, '', startPath);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+        }
+      }
+    } catch (e) {
+      why = 'error: ' + (e &amp;&amp; e.message ? e.message : e);
+    }
+    state.running = false;
+    const r = report();
+    saveReport(r);
+    setStatus(`Finished${why ? ' (' + why + ')' : ''}. ${r.postsUsed} posts analysed.`);
+    log('Patterns, most over-indexed in top posts first:', r.patterns.slice(0, 8).map((p) =&gt; `${p.label}: ${p.topPct}% vs ${p.bottomPct}%`));
+    render();
+  }
+
+  function stop() {
+    state.running = false;
+    setStatus('Stopping after the current scroll...');
+    render();
+  }
+
+  function destroy() {
+    state.running = false;
+    state.destroyed = true;
+    removeTap();
+    for (const w of waiters.splice(0)) { clearTimeout(w.timer); w.resolve(false); }
+    if (ui.host) ui.host.remove();
+    if (window.XActions[ID] === api) delete window.XActions[ID];
+  }
+
+  const api = {
+    config: CONFIG,
+    start,
+    stop,
+    destroy,
+    report,
+    features: (text) =&gt; featuresOf({ text: String(text || ''), hasLink: /https?:\/\//.test(String(text || '')), hasMedia: false }),
+    data: () =&gt; Array.from(posts.values()),
+    export: (kind) =&gt; exportAs(['csv', 'md'].includes(kind) ? kind : 'json'),
+    lastReport: () =&gt; { try { return JSON.parse(localStorage.getItem(LS_REPORT) || 'null'); } catch (e) { return null; } },
+  };
+  window.XActions[ID] = api;
+
+  buildPanel();
+  installTap();
+  render();
+  log('Ready. Add handles in the panel or analyse this page, then press Start.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🔬 Research &amp; Analysis</h3>
+        <a href="/scripts/advanced-search-builder">🔬 Advanced Search Builder</a>
+<a href="/scripts/conversation-tree">🔬 Conversation Tree</a>
+<a href="/scripts/earliest-followers">🔬 Earliest Followers</a>
+<a href="/scripts/engagement-bait-detector">🔬 Engagement Bait Detector</a>
+<a href="/scripts/hashtag-network">🔬 Hashtag Network</a>
+<a href="/scripts/inner-circle-map">🔬 Inner Circle Map</a>
+<a href="/scripts/language-mix">🔬 Language Mix</a>
+<a href="/scripts/link-domain-report">🔬 Link Domain Report</a>
+<a href="/scripts/meme-template-finder">🔬 Meme Template Finder</a>
+<a href="/scripts/n-way-audience-overlap">🔬 N-Way Audience Overlap</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

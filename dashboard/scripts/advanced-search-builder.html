@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Search Builder — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, advanced, search, builder, research &amp; analysis">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Advanced Search Builder — XActions">
+  <meta property="og:description" content="A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.">
+  <meta property="og:url" content="https://xactions.app/scripts/advanced-search-builder">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Advanced Search Builder — XActions">
+  <meta name="twitter:description" content="A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/advanced-search-builder">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Advanced Search Builder — Free X/Twitter Script | XActions",
+    "description": "A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.",
+    "url": "https://xactions.app/scripts/advanced-search-builder",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Research & Analysis",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, advanced, search, builder, research & analysis"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Research & Analysis", "item": "https://xactions.app/scripts#research-analysis" },
+      { "@type": "ListItem", "position": 4, "name": "Advanced Search Builder", "item": "https://xactions.app/scripts/advanced-search-builder" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🔬 Advanced Search Builder</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#research-analysis">Research &amp; Analysis</a> › Advanced Search Builder
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Research &amp; Analysis</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>555 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>A panel form for every X search operator with a live preview of the query, buttons to open it on the Top or Latest tab, and saved presets.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>defaultTab</code></td><td><code>'live'</code></td><td>'live' (Latest) or 'top'; used when pressing Enter in a field</td></tr>
+<tr><td><code>maxPresets</code></td><td><code>100</code></td><td>presets kept in localStorage</td></tr>
+<tr><td><code>startOpen</code></td><td><code>true</code></td><td>false = start minimized</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    defaultTab: 'live', // 'live' (Latest) or 'top'; used when pressing Enter in a field
+    maxPresets: 100,    // presets kept in localStorage
+    startOpen: true,    // false = start minimized
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🧮 Advanced Search Builder
+ * ============================================================
+ *
+ * @name        advancedSearchBuilder.js
+ * @description A panel form for every X search operator with a live preview of the query,
+ *              buttons to open it on the Top or Latest tab, and saved presets.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Fill in the fields you need. The query preview updates as you type.
+ *    On a search page, &quot;Load current search&quot; splits the current query back
+ *    into the form.
+ * 5. Press &quot;Open Top&quot; or &quot;Open Latest&quot; to run the search in this tab (no
+ *    reload), &quot;Copy&quot; to copy the query, or &quot;Save preset&quot; to keep it.
+ * 6. Console: XActions.advancedSearchBuilder.build({ from: 'nasa', minFaves: 100 })
+ *    returns a query string; .open(query, 'live') runs it.
+ *
+ * Operators covered: all / any / none / exact words, hashtags, from:, to:,
+ * @mentions, min_faves:, min_retweets:, min_replies:, filter:links, media,
+ * images, videos, replies, quote, nativeretweets, blue_verified (each one
+ * &quot;only&quot; or &quot;exclude&quot;), lang:, since:, until:, url:, list:, conversation_id:,
+ * quoted_tweet_id:, near: and within: (these two may not work anymore), and
+ * a free text box for anything else.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * defaultTab   Tab used by Enter in any field: 'live' (Latest) or 'top'.
+ * maxPresets   How many presets to keep in localStorage.
+ * startOpen    Show the panel expanded (false = minimized).
+ */
+
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    defaultTab: 'live', // 'live' (Latest) or 'top'; used when pressing Enter in a field
+    maxPresets: 100,    // presets kept in localStorage
+    startOpen: true,    // false = start minimized
+  };
+
+  const ID = 'advancedSearchBuilder';
+  const LS_PRESETS = 'xactions.' + ID + '.presets';
+  const LS_UI = 'xactions.' + ID + '.ui';
+  const LS_DRAFT = 'xactions.' + ID + '.draft';
+
+  const prev = window.XActions &amp;&amp; window.XActions[ID];
+  if (prev &amp;&amp; typeof prev.destroy === 'function') { try { prev.destroy(); } catch (e) { /* ignore */ } }
+
+  // ==========================================
+  // FIELDS
+  // ==========================================
+
+  const TRI = [['', 'Any'], ['only', 'Only'], ['exclude', 'Exclude']];
+
+  /** Every form field: key, label, kind and hint. The form and the query builder both read this. */
+  const FIELDS = [
+    { group: 'Words' },
+    { key: 'allWords', label: 'All of these words', ph: 'what is happening' },
+    { key: 'exactPhrase', label: 'This exact phrase', ph: 'happy hour' },
+    { key: 'anyWords', label: 'Any of these words', ph: 'cats dogs' },
+    { key: 'noneWords', label: 'None of these words', ph: 'giveaway promo' },
+    { key: 'hashtags', label: 'These hashtags (any)', ph: '#ThrowbackThursday' },
+    { group: 'Accounts' },
+    { key: 'from', label: 'From these accounts (any)', ph: '@nasa @esa' },
+    { key: 'to', label: 'To these accounts (replies to)', ph: '@nasa' },
+    { key: 'mentions', label: 'Mentioning these accounts', ph: '@sfgate' },
+    { key: 'list', label: 'Posts from a list (list ID)', ph: '1234567890' },
+    { group: 'Engagement' },
+    { key: 'minReplies', label: 'Min replies', kind: 'number' },
+    { key: 'minFaves', label: 'Min likes', kind: 'number' },
+    { key: 'minRetweets', label: 'Min reposts', kind: 'number' },
+    { group: 'Filters' },
+    { key: 'f_links', label: 'Links', kind: 'tri', op: 'links' },
+    { key: 'f_media', label: 'Media (any)', kind: 'tri', op: 'media' },
+    { key: 'f_images', label: 'Images', kind: 'tri', op: 'images' },
+    { key: 'f_videos', label: 'Videos', kind: 'tri', op: 'videos' },
+    { key: 'f_replies', label: 'Replies', kind: 'tri', op: 'replies' },
+    { key: 'f_quote', label: 'Quote posts', kind: 'tri', op: 'quote' },
+    { key: 'f_verified', label: 'Verified authors', kind: 'tri', op: 'blue_verified' },
+    { key: 'retweets', label: 'Reposts', kind: 'select', options: [['', 'X default (hidden)'], ['include', 'Include'], ['only', 'Only reposts']] },
+    { key: 'lang', label: 'Language code', ph: 'en, ja, es ...' },
+    { group: 'Dates' },
+    { key: 'since', label: 'Since (YYYY-MM-DD)', ph: '2025-01-01' },
+    { key: 'until', label: 'Until (YYYY-MM-DD, exclusive)', ph: '2025-02-01' },
+    { group: 'Other' },
+    { key: 'url', label: 'Links to (url: domain or word)', ph: 'github.com' },
+    { key: 'conversationId', label: 'In conversation (post ID)', ph: '1800000000000000000' },
+    { key: 'quotedTweetId', label: 'Quoting post (post ID)', ph: '1800000000000000000' },
+    { key: 'near', label: 'Near place (may not work anymore)', ph: 'Paris' },
+    { key: 'within', label: 'Within (may not work anymore)', ph: '15mi or 10km' },
+    { key: 'extra', label: 'Anything else (added as typed)', ph: '-is:retweet OR ...' },
+  ];
+
+  const FILTER_KEYS = FIELDS.filter((f) =&gt; f.kind === 'tri');
+
+  function emptyFields() {
+    const o = {};
+    for (const f of FIELDS) if (f.key) o[f.key] = '';
+    return o;
+  }
+
+  // ==========================================
+  // QUERY BUILDING (pure)
+  // ==========================================
+
+  const words = (s) =&gt; String(s || '').trim().split(/\s+/).filter(Boolean);
+  const handleList = (s) =&gt; words(String(s || '').replace(/,/g, ' '))
+    .map((h) =&gt; h.replace(/^@/, ''))
+    .filter((h) =&gt; /^[A-Za-z0-9_]{1,15}$/.test(h));
+  const orGroup = (items) =&gt; (items.length &gt; 1 ? '(' + items.join(' OR ') + ')' : items[0] || '');
+  const isDate = (s) =&gt; /^\d{4}-\d{2}-\d{2}$/.test(String(s || '').trim()) &amp;&amp; !Number.isNaN(Date.parse(String(s).trim()));
+  const posInt = (v) =&gt; { const n = parseInt(v, 10); return Number.isFinite(n) &amp;&amp; n &gt; 0 ? n : 0; };
+  const digits = (s) =&gt; (String(s || '').match(/\d{5,25}/) || [''])[0];
+
+  function buildQuery(input) {
+    const f = Object.assign(emptyFields(), input || {});
+    const parts = [];
+    parts.push(...words(f.allWords));
+    const phrase = String(f.exactPhrase || '').replace(/&quot;/g, '').trim();
+    if (phrase) parts.push('&quot;' + phrase + '&quot;');
+    const any = words(f.anyWords);
+    if (any.length) parts.push(orGroup(any));
+    for (const w of words(f.noneWords)) parts.push('-' + w.replace(/^-+/, ''));
+    const tags = words(String(f.hashtags || '').replace(/,/g, ' ')).map((t) =&gt; '#' + t.replace(/^#+/, '')).filter((t) =&gt; t.length &gt; 1);
+    if (tags.length) parts.push(orGroup(tags));
+    const from = handleList(f.from).map((h) =&gt; 'from:' + h);
+    if (from.length) parts.push(orGroup(from));
+    const to = handleList(f.to).map((h) =&gt; 'to:' + h);
+    if (to.length) parts.push(orGroup(to));
+    const ments = handleList(f.mentions).map((h) =&gt; '@' + h);
+    if (ments.length) parts.push(orGroup(ments));
+    const list = String(f.list || '').trim();
+    if (list) parts.push('list:' + (digits(list) || list.replace(/\s+/g, '')));
+    if (posInt(f.minReplies)) parts.push('min_replies:' + posInt(f.minReplies));
+    if (posInt(f.minFaves)) parts.push('min_faves:' + posInt(f.minFaves));
+    if (posInt(f.minRetweets)) parts.push('min_retweets:' + posInt(f.minRetweets));
+    for (const fk of FILTER_KEYS) {
+      if (f[fk.key] === 'only') parts.push('filter:' + fk.op);
+      else if (f[fk.key] === 'exclude') parts.push('-filter:' + fk.op);
+    }
+    if (f.retweets === 'include') parts.push('include:nativeretweets');
+    else if (f.retweets === 'only') parts.push('filter:nativeretweets');
+    const lang = String(f.lang || '').trim().toLowerCase();
+    if (/^[a-z]{2,3}(-[a-z]{2,4})?$/.test(lang)) parts.push('lang:' + lang);
+    if (isDate(f.since)) parts.push('since:' + String(f.since).trim());
+    if (isDate(f.until)) parts.push('until:' + String(f.until).trim());
+    const url = String(f.url || '').trim().replace(/^https?:\/\//, '').replace(/\s+/g, '');
+    if (url) parts.push('url:' + url);
+    const conv = digits(f.conversationId);
+    if (conv) parts.push('conversation_id:' + conv);
+    const qt = digits(f.quotedTweetId);
+    if (qt) parts.push('quoted_tweet_id:' + qt);
+    const near = String(f.near || '').replace(/&quot;/g, '').trim();
+    if (near) {
+      parts.push(/\s/.test(near) ? 'near:&quot;' + near + '&quot;' : 'near:' + near);
+      const within = String(f.within || '').trim().toLowerCase();
+      if (/^\d+(\.\d+)?(mi|km)$/.test(within)) parts.push('within:' + within);
+    }
+    const extra = String(f.extra || '').trim();
+    if (extra) parts.push(extra);
+    return parts.filter(Boolean).join(' ');
+  }
+
+  /** Problems worth showing under the preview. */
+  function warnings(input) {
+    const f = Object.assign(emptyFields(), input || {});
+    const out = [];
+    if (f.since &amp;&amp; !isDate(f.since)) out.push('Since is not a YYYY-MM-DD date, so it is left out.');
+    if (f.until &amp;&amp; !isDate(f.until)) out.push('Until is not a YYYY-MM-DD date, so it is left out.');
+    if (isDate(f.since) &amp;&amp; isDate(f.until) &amp;&amp; f.since.trim() &gt;= f.until.trim()) out.push('Since must be before Until (Until is exclusive).');
+    for (const k of ['from', 'to', 'mentions']) {
+      const raw = words(String(f[k] || '').replace(/,/g, ' '));
+      if (raw.length !== handleList(f[k]).length) out.push('Some handles in &quot;' + k + '&quot; are not valid X handles and were left out.');
+    }
+    if (f.lang &amp;&amp; !/^[a-z]{2,3}(-[a-z]{2,4})?$/i.test(String(f.lang).trim())) out.push('Language must be a code like en or pt-br.');
+    if (f.near) out.push('near: and within: are not documented anymore and may return nothing.');
+    if (f.within &amp;&amp; !f.near) out.push('within: only works together with near:.');
+    for (const k of ['minReplies', 'minFaves', 'minRetweets']) {
+      if (f[k] !== '' &amp;&amp; !posInt(f[k])) out.push(k + ' must be a whole number above 0.');
+    }
+    if ((f.conversationId &amp;&amp; !digits(f.conversationId)) || (f.quotedTweetId &amp;&amp; !digits(f.quotedTweetId))) out.push('Post IDs are numbers (the digits after /status/ in a post link).');
+    return out;
+  }
+
+  /** Split a query string back into form fields; anything not understood goes to &quot;extra&quot;. */
+  function parseQuery(q) {
+    const f = emptyFields();
+    const extra = [];
+    const add = (k, v) =&gt; { f[k] = f[k] ? f[k] + ' ' + v : v; };
+    const filterKey = (op) =&gt; {
+      const hit = FILTER_KEYS.find((fk) =&gt; fk.op === op.toLowerCase());
+      return hit ? hit.key : null;
+    };
+    const tokens = String(q || '').match(/[A-Za-z_]+:&quot;[^&quot;]*&quot;|-?&quot;[^&quot;]*&quot;|\([^)]*\)|\S+/g) || [];
+    for (const tok of tokens) {
+      let m;
+      if (/^&quot;[^&quot;]*&quot;$/.test(tok)) {
+        if (!f.exactPhrase) f.exactPhrase = tok.slice(1, -1);
+        else extra.push(tok);
+      } else if (/^\(.*\)$/.test(tok)) {
+        const items = tok.slice(1, -1).split(/\s+OR\s+/).map((s) =&gt; s.trim()).filter(Boolean);
+        const all = (re) =&gt; items.length &gt; 0 &amp;&amp; items.every((i) =&gt; re.test(i));
+        if (all(/^from:\w+$/i)) add('from', items.map((i) =&gt; i.slice(5)).join(' '));
+        else if (all(/^to:\w+$/i)) add('to', items.map((i) =&gt; i.slice(3)).join(' '));
+        else if (all(/^@\w+$/)) add('mentions', items.map((i) =&gt; i.slice(1)).join(' '));
+        else if (all(/^#\S+$/)) add('hashtags', items.join(' '));
+        else if (all(/^[^\s:()&quot;-][^\s:()&quot;]*$/)) add('anyWords', items.join(' '));
+        else extra.push(tok);
+      } else if ((m = tok.match(/^(-?)filter:(\w+)$/i))) {
+        if (m[2].toLowerCase() === 'nativeretweets' &amp;&amp; !m[1]) f.retweets = 'only';
+        else if (filterKey(m[2])) f[filterKey(m[2])] = m[1] ? 'exclude' : 'only';
+        else extra.push(tok);
+      } else if (/^include:nativeretweets$/i.test(tok)) {
+        if (!f.retweets) f.retweets = 'include';
+      } else if ((m = tok.match(/^from:(\w+)$/i))) add('from', m[1]);
+      else if ((m = tok.match(/^to:(\w+)$/i))) add('to', m[1]);
+      else if ((m = tok.match(/^@(\w+)$/))) add('mentions', m[1]);
+      else if (/^#\S+$/.test(tok)) add('hashtags', tok);
+      else if ((m = tok.match(/^min_faves:(\d+)$/i))) f.minFaves = m[1];
+      else if ((m = tok.match(/^min_retweets:(\d+)$/i))) f.minRetweets = m[1];
+      else if ((m = tok.match(/^min_replies:(\d+)$/i))) f.minReplies = m[1];
+      else if ((m = tok.match(/^lang:(\S+)$/i))) f.lang = m[1];
+      else if ((m = tok.match(/^since:(\d{4}-\d{2}-\d{2})$/i))) f.since = m[1];
+      else if ((m = tok.match(/^until:(\d{4}-\d{2}-\d{2})$/i))) f.until = m[1];
+      else if ((m = tok.match(/^url:(\S+)$/i))) f.url = m[1];
+      else if ((m = tok.match(/^list:(\S+)$/i))) f.list = m[1];
+      else if ((m = tok.match(/^conversation_id:(\d+)$/i))) f.conversationId = m[1];
+      else if ((m = tok.match(/^quoted_tweet_id:(\d+)$/i))) f.quotedTweetId = m[1];
+      else if ((m = tok.match(/^near:&quot;?([^&quot;]*)&quot;?$/i))) f.near = m[1];
+      else if ((m = tok.match(/^within:(\S+)$/i))) f.within = m[1];
+      else if (/^-[^\s:]+$/.test(tok) &amp;&amp; tok.length &gt; 1) add('noneWords', tok.slice(1));
+      else if (/^[^\s:]+$/.test(tok) &amp;&amp; tok !== 'OR') add('allWords', tok);
+      else extra.push(tok);
+    }
+    f.extra = extra.join(' ');
+    return f;
+  }
+
+  // ==========================================
+  // SMALL UTILITIES
+  // ==========================================
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) {
+      say('Could not save to localStorage (' + (e &amp;&amp; e.name) + ').');
+      return false;
+    }
+  }
+
+  function navigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  function searchPath(q, tab) {
+    return '/search?q=' + encodeURIComponent(q) + '&amp;src=typed_query' + (tab === 'live' ? '&amp;f=live' : '');
+  }
+
+  function open(query, tab) {
+    const q = String(query || '').trim();
+    if (!q) { say('The query is empty.'); return false; }
+    navigate(searchPath(q, tab === 'top' ? 'top' : 'live'));
+    say('Opened on ' + (tab === 'top' ? 'Top' : 'Latest') + ': ' + q);
+    return true;
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e2) { return false; }
+    }
+  }
+
+  // ==========================================
+  // PRESETS
+  // ==========================================
+
+  function presets() { return lsGet(LS_PRESETS, []).filter((p) =&gt; p &amp;&amp; typeof p.name === 'string' &amp;&amp; p.fields); }
+
+  function savePreset(name, fields) {
+    const n = String(name || '').trim().slice(0, 80);
+    if (!n) { say('Give the preset a name first.'); return false; }
+    const list = presets().filter((p) =&gt; p.name !== n);
+    list.unshift({ name: n, fields: Object.assign(emptyFields(), fields), query: buildQuery(fields), savedAt: new Date().toISOString() });
+    if (list.length &gt; CONFIG.maxPresets) list.length = CONFIG.maxPresets;
+    const ok = lsSet(LS_PRESETS, list);
+    if (ok) say('Saved preset &quot;' + n + '&quot;.');
+    return ok;
+  }
+
+  function deletePreset(name) {
+    lsSet(LS_PRESETS, presets().filter((p) =&gt; p.name !== name));
+  }
+
+  // ==========================================
+  // PANEL (Shadow DOM)
+  // ==========================================
+
+  let host = null;
+  const ui = { inputs: {} };
+  const cleanups = [];
+
+  function el(tag, props, children) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'text') node.textContent = v;
+        else if (k === 'class') node.className = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      }
+    }
+    for (const c of children || []) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    return node;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .panel { position: fixed; top: 70px; right: 20px; width: 380px; max-height: 88vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .head button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 22px; cursor: pointer; margin-left: 4px; }
+    .body { padding: 10px 12px; overflow-y: auto; }
+    .panel.min .body { display: none; }
+    h4 { margin: 10px 0 2px; font-size: 12px; color: #1d9bf0; text-transform: uppercase; letter-spacing: .4px; }
+    label { display: block; color: #8899a6; font-size: 11px; margin: 5px 0 2px; }
+    input, select { width: 100%; box-sizing: border-box; background: #192734; color: #e7e9ea; border: 1px solid #38444d;
+      border-radius: 8px; padding: 5px 8px; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+    .preview { position: sticky; top: -10px; background: #0d1319; border: 1px solid #38444d; border-radius: 9px; padding: 8px;
+      font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; min-height: 20px; z-index: 1; }
+    .meta { color: #8899a6; font-size: 11px; margin: 3px 0; }
+    .warn { color: #ffd400; font-size: 11px; margin: 2px 0; }
+    .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    button.b { border: 0; border-radius: 9px; padding: 7px 4px; font-weight: 700; cursor: pointer; color: #fff; background: #38444d; font-size: 12px; }
+    button.go { background: #00ba7c; color: #04120c; }
+    button.blue { background: #1d9bf0; }
+    .preset { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px; align-items: center; background: #192734;
+      border-radius: 8px; padding: 4px 6px; margin: 4px 0; }
+    .preset span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .preset button { border: 0; border-radius: 6px; padding: 3px 6px; font-size: 11px; cursor: pointer; background: #38444d; color: #fff; }
+    .status { color: #8899a6; font-size: 11px; margin-top: 6px; min-height: 14px; }
+  `;
+
+  function buildPanel() {
+    host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    const root = host.attachShadow({ mode: 'open' });
+    root.appendChild(el('style', { text: CSS }));
+
+    ui.preview = el('div', { class: 'preview' });
+    ui.meta = el('div', { class: 'meta' });
+    ui.warns = el('div');
+    ui.status = el('div', { class: 'status' });
+    ui.presetName = el('input', { type: 'text', placeholder: 'Preset name' });
+    ui.presetList = el('div');
+
+    const form = el('div');
+    let grid = null;
+    for (const f of FIELDS) {
+      if (f.group) {
+        form.appendChild(el('h4', { text: f.group }));
+        grid = el('div', { class: 'grid' });
+        form.appendChild(grid);
+        continue;
+      }
+      let input;
+      if (f.kind === 'tri' || f.kind === 'select') {
+        input = el('select');
+        for (const [value, text] of f.kind === 'tri' ? TRI : f.options) input.appendChild(el('option', { value, text }));
+      } else {
+        input = el('input', { type: f.kind === 'number' ? 'number' : 'text', placeholder: f.ph || '' });
+        if (f.kind === 'number') input.setAttribute('min', '0');
+      }
+      input.addEventListener('input', refresh);
+      input.addEventListener('change', refresh);
+      input.addEventListener('keydown', (e) =&gt; { if (e.key === 'Enter') open(currentQuery(), CONFIG.defaultTab); });
+      ui.inputs[f.key] = input;
+      const wide = ['allWords', 'exactPhrase', 'anyWords', 'noneWords', 'hashtags', 'extra', 'url'].includes(f.key);
+      const cell = el('div', wide ? { style: 'grid-column: 1 / -1' } : null, [el('label', { text: f.label }), input]);
+      grid.appendChild(cell);
+    }
+
+    const panel = el('div', { class: 'panel' + (CONFIG.startOpen ? '' : ' min') }, [
+      el('div', { class: 'head' }, [
+        el('span', { text: '🧮 Advanced Search Builder' }),
+        el('span', null, [
+          el('button', { title: 'Minimize', text: '_', onclick: () =&gt; panel.classList.toggle('min') }),
+          el('button', { title: 'Close', text: 'x', onclick: () =&gt; destroy() }),
+        ]),
+      ]),
+      el('div', { class: 'body' }, [
+        ui.preview,
+        ui.meta,
+        ui.warns,
+        el('div', { class: 'btns' }, [
+          el('button', { class: 'b go', text: 'Open Latest', onclick: () =&gt; open(currentQuery(), 'live') }),
+          el('button', { class: 'b blue', text: 'Open Top', onclick: () =&gt; open(currentQuery(), 'top') }),
+          el('button', { class: 'b', text: 'Copy', onclick: async () =&gt; say((await copyText(currentQuery())) ? 'Copied the query.' : 'Copy failed. Click the page once and retry.') }),
+          el('button', { class: 'b', text: 'Reset', onclick: () =&gt; { setForm(emptyFields()); say('Form cleared.'); } }),
+        ]),
+        el('div', { class: 'btns', style: 'grid-template-columns: 1fr' }, [
+          el('button', { class: 'b', text: 'Load current search into the form', onclick: loadCurrent }),
+        ]),
+        form,
+        el('h4', { text: 'Presets' }),
+        el('div', { class: 'grid', style: 'grid-template-columns: 1fr auto; align-items: end' }, [
+          ui.presetName,
+          el('button', { class: 'b', text: 'Save preset', onclick: () =&gt; { if (savePreset(ui.presetName.value, readForm())) { ui.presetName.value = ''; renderPresets(); } } }),
+        ]),
+        ui.presetList,
+        ui.status,
+      ]),
+    ]);
+    root.appendChild(panel);
+    document.body.appendChild(host);
+    makeDraggable(panel, panel.firstChild);
+  }
+
+  function makeDraggable(panel, handle) {
+    const pos = lsGet(LS_UI, null);
+    if (pos &amp;&amp; Number.isFinite(pos.left) &amp;&amp; Number.isFinite(pos.top)) {
+      panel.style.left = Math.max(0, Math.min(window.innerWidth - 100, pos.left)) + 'px';
+      panel.style.top = Math.max(0, Math.min(window.innerHeight - 40, pos.top)) + 'px';
+      panel.style.right = 'auto';
+    }
+    let drag = null;
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      const r = panel.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      e.preventDefault();
+    });
+    const onMove = (e) =&gt; {
+      if (!drag) return;
+      panel.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      panel.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () =&gt; {
+      if (!drag) return;
+      drag = null;
+      const r = panel.getBoundingClientRect();
+      lsSet(LS_UI, { left: Math.round(r.left), top: Math.round(r.top) });
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    cleanups.push(() =&gt; { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); });
+  }
+
+  function readForm() {
+    const f = emptyFields();
+    for (const k of Object.keys(ui.inputs)) f[k] = ui.inputs[k].value;
+    return f;
+  }
+
+  function setForm(fields) {
+    const f = Object.assign(emptyFields(), fields || {});
+    for (const k of Object.keys(ui.inputs)) ui.inputs[k].value = f[k] || '';
+    refresh();
+  }
+
+  function currentQuery() { return buildQuery(readForm()); }
+
+  function refresh() {
+    const form = readForm();
+    const q = buildQuery(form);
+    ui.preview.textContent = q || '(empty query)';
+    ui.meta.textContent = q.length + ' characters';
+    ui.warns.textContent = '';
+    for (const w of warnings(form)) ui.warns.appendChild(el('div', { class: 'warn', text: w }));
+    lsSet(LS_DRAFT, form);
+  }
+
+  function renderPresets() {
+    ui.presetList.textContent = '';
+    const list = presets();
+    if (!list.length) { ui.presetList.appendChild(el('div', { class: 'meta', text: 'No presets yet.' })); return; }
+    for (const p of list) {
+      ui.presetList.appendChild(el('div', { class: 'preset', title: p.query || '' }, [
+        el('span', { text: p.name }),
+        el('button', { text: 'Load', onclick: () =&gt; { setForm(p.fields); say('Loaded &quot;' + p.name + '&quot;.'); } }),
+        el('button', { text: 'Latest', onclick: () =&gt; open(buildQuery(p.fields), 'live') }),
+        el('button', { text: 'Delete', onclick: () =&gt; { if (confirm('Delete preset &quot;' + p.name + '&quot;?')) { deletePreset(p.name); renderPresets(); } } }),
+      ]));
+    }
+  }
+
+  function loadCurrent() {
+    const q = location.pathname.startsWith('/search') ? new URLSearchParams(location.search).get('q') : '';
+    if (!q) { say('Open a search first (x.com/search?q=...), then press this again.'); return; }
+    setForm(parseQuery(q));
+    say('Loaded the current search. Check &quot;Anything else&quot; for parts the form does not cover.');
+  }
+
+  function say(msg) {
+    console.log('[XActions ' + ID + '] ' + msg);
+    if (ui.status) ui.status.textContent = msg;
+  }
+
+  function destroy() {
+    for (const fn of cleanups.splice(0)) { try { fn(); } catch (e) { /* ignore */ } }
+    if (host) host.remove();
+  }
+
+  buildPanel();
+  const draft = lsGet(LS_DRAFT, null);
+  if (draft &amp;&amp; typeof draft === 'object') setForm(draft);
+  else if (location.pathname.startsWith('/search') &amp;&amp; new URLSearchParams(location.search).get('q')) loadCurrent();
+  else refresh();
+  renderPresets();
+  say('Ready. Fill in the fields, then open the search on Top or Latest.');
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    build: buildQuery,
+    parse: parseQuery,
+    warnings,
+    open: (query, tab) =&gt; open(query || currentQuery(), tab || CONFIG.defaultTab),
+    query: currentQuery,
+    presets,
+    savePreset: (name, fields) =&gt; { const ok = savePreset(name, fields || readForm()); renderPresets(); return ok; },
+    load: setForm,
+    destroy,
+    config: CONFIG,
+  };
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🔬 Research &amp; Analysis</h3>
+        <a href="/scripts/conversation-tree">🔬 Conversation Tree</a>
+<a href="/scripts/earliest-followers">🔬 Earliest Followers</a>
+<a href="/scripts/engagement-bait-detector">🔬 Engagement Bait Detector</a>
+<a href="/scripts/hashtag-network">🔬 Hashtag Network</a>
+<a href="/scripts/hook-analyzer">🔬 Hook Analyzer</a>
+<a href="/scripts/inner-circle-map">🔬 Inner Circle Map</a>
+<a href="/scripts/language-mix">🔬 Language Mix</a>
+<a href="/scripts/link-domain-report">🔬 Link Domain Report</a>
+<a href="/scripts/meme-template-finder">🔬 Meme Template Finder</a>
+<a href="/scripts/n-way-audience-overlap">🔬 N-Way Audience Overlap</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

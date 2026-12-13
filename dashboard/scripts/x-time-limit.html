@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Time Limit — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering &quot;5 more minutes&quot; or &quot;Close&quot;, and every day is kept…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, time, limit, feed control">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="X Time Limit — XActions">
+  <meta property="og:description" content="Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering &quot;5 more minutes&quot; or &quot;Close&quot;, and every day is kept…">
+  <meta property="og:url" content="https://xactions.app/scripts/x-time-limit">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="X Time Limit — XActions">
+  <meta name="twitter:description" content="Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering &quot;5 more minutes&quot; or &quot;Close&quot;, and every day is kept…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/x-time-limit">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "X Time Limit — Free X/Twitter Script | XActions",
+    "description": "Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering \"5 more minutes\" or \"Close\", and every day is kept…",
+    "url": "https://xactions.app/scripts/x-time-limit",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Feed Control",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, time, limit, feed control"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Feed Control", "item": "https://xactions.app/scripts#feed-control" },
+      { "@type": "ListItem", "position": 4, "name": "X Time Limit", "item": "https://xactions.app/scripts/x-time-limit" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎛️ X Time Limit</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#feed-control">Feed Control</a> › X Time Limit
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Feed Control</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>452 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay offering &quot;5 more minutes&quot; or &quot;Close&quot;, and every day is kept in a history you can export.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps"></ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>dailyMinutes</code></td><td><code>30</code></td><td>daily budget in minutes (0 = no budget)</td></tr>
+<tr><td><code>to</code></td><td><code>'06:00' }]</code></td><td>no-X windows, local time</td></tr>
+<tr><td><code>extraMinutes</code></td><td><code>5</code></td><td>minutes per &quot;more&quot; click</td></tr>
+<tr><td><code>maxExtensionsPerDay</code></td><td><code>3</code></td><td>&quot;more&quot; offers per day (0 = unlimited)</td></tr>
+<tr><td><code>warnMinutesLeft</code></td><td><code>5</code></td><td>heads-up before time is up</td></tr>
+<tr><td><code>focusedOnly</code></td><td><code>false</code></td><td>count only with window focus</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>master switch</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    dailyMinutes: 30,                          // daily budget in minutes (0 = no budget)
+    quietHours: [{ from: '23:00', to: '06:00' }], // no-X windows, local time
+    extraMinutes: 5,                           // minutes per &quot;more&quot; click
+    maxExtensionsPerDay: 3,                    // &quot;more&quot; offers per day (0 = unlimited)
+    warnMinutesLeft: 5,                        // heads-up before time is up
+    focusedOnly: false,                        // count only with window focus
+    enabled: true,                             // master switch
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * ⏳ X Time Limit
+ * ============================================================
+ *
+ * @name        xTimeLimit.js
+ * @description Set a daily minutes budget and quiet hours for X; when time is up the page dims behind an overlay
+ *              offering &quot;5 more minutes&quot; or &quot;Close&quot;, and every day is kept in a history you can export.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. A small timer bottom left shows minutes used today out of your budget.
+ *    Click it to change the budget and quiet hours, see history and export.
+ * 5. When the budget runs out, or during quiet hours, the page dims. Choose
+ *    &quot;5 more minutes&quot; or &quot;Close&quot; (closes the tab, or leaves X if the browser
+ *    will not let a script close it).
+ *
+ * Console:
+ *   XActions.xTimeLimit.status()      minutes used, left, and whether X is blocked now
+ *   XActions.xTimeLimit.settings({ dailyMinutes: 20, quietHours: [{ from: '22:30', to: '07:00' }] })
+ *   XActions.xTimeLimit.history()     every day recorded
+ *   XActions.xTimeLimit.export('csv') or export('json')
+ *   XActions.xTimeLimit.off() / on()
+ *   XActions.xTimeLimit.destroy()
+ *
+ * Time counts while an X tab is visible (one tab at a time, so several open tabs
+ * do not add up). It only runs while the script is loaded: this is a nudge you
+ * set for yourself, not a lock. Nothing on your account changes.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * dailyMinutes          minutes of X per day; 0 turns the budget off (quiet hours still apply)
+ * quietHours            time windows with no X, local time, e.g. [{ from: '23:00', to: '06:00' }]
+ * extraMinutes          minutes added by the &quot;more&quot; button
+ * maxExtensionsPerDay   how many times per day &quot;more&quot; is offered; 0 means no limit
+ * warnMinutesLeft       show a heads-up this many minutes before the budget runs out (0 = never)
+ * focusedOnly           count only while the window has focus, not just visible
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    dailyMinutes: 30,                          // daily budget in minutes (0 = no budget)
+    quietHours: [{ from: '23:00', to: '06:00' }], // no-X windows, local time
+    extraMinutes: 5,                           // minutes per &quot;more&quot; click
+    maxExtensionsPerDay: 3,                    // &quot;more&quot; offers per day (0 = unlimited)
+    warnMinutesLeft: 5,                        // heads-up before time is up
+    focusedOnly: false,                        // count only with window focus
+    enabled: true,                             // master switch
+  };
+
+  const W = window;
+  const ID = 'xTimeLimit';
+  const NS = 'xactions.' + ID + '.';
+  const TAG = '⏳ [xTimeLimit]';
+
+  W.XActions = W.XActions || {};
+  if (W.XActions[ID] &amp;&amp; typeof W.XActions[ID].destroy === 'function') {
+    try { W.XActions[ID].destroy(); } catch (e) { /* old copy already gone */ }
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(TAG, 'Could not save to localStorage:', e &amp;&amp; e.name);
+      return false;
+    }
+  }
+  function loadSettings() {
+    const out = JSON.parse(JSON.stringify(CONFIG));
+    const saved = lsGet('settings', null);
+    if (saved &amp;&amp; saved.values &amp;&amp; saved.base) {
+      for (const k of Object.keys(out)) {
+        if (Object.prototype.hasOwnProperty.call(saved.values, k) &amp;&amp;
+          JSON.stringify(saved.base[k]) === JSON.stringify(CONFIG[k])) out[k] = saved.values[k];
+      }
+    }
+    return out;
+  }
+  const S = loadSettings();
+  function saveSettings() { lsSet('settings', { base: CONFIG, values: S }); }
+
+  // ---------------------------------------------------------------- days
+  function dayKey(d) {
+    const x = d || new Date();
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+  }
+  function days() {
+    const d = lsGet('days', {});
+    return d &amp;&amp; typeof d === 'object' ? d : {};
+  }
+  const blank = () =&gt; ({ seconds: 0, extraMinutes: 0, extensions: 0, overlays: 0, budgetMinutes: 0 });
+  // Deltas are added to the stored day at flush, so two tabs never overwrite each other.
+  const pending = { seconds: 0, extraMinutes: 0, extensions: 0, overlays: 0 };
+  function flush() {
+    const all = days();
+    const key = dayKey();
+    const rec = Object.assign(blank(), all[key] || {});
+    for (const k of Object.keys(pending)) { rec[k] += pending[k]; pending[k] = 0; }
+    rec.budgetMinutes = Number(S.dailyMinutes) || 0;
+    all[key] = rec;
+    const keys = Object.keys(all).sort();
+    for (const k of keys.slice(0, Math.max(0, keys.length - 400))) delete all[k];
+    lsSet('days', all);
+  }
+  function today() {
+    const rec = Object.assign(blank(), days()[dayKey()] || {});
+    for (const k of Object.keys(pending)) rec[k] += pending[k];
+    return rec;
+  }
+
+  // ---------------------------------------------------------------- rules
+  function toMinutes(hhmm) {
+    const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const v = Number(m[1]) * 60 + Number(m[2]);
+    return v &gt;= 0 &amp;&amp; v &lt;= 24 * 60 ? v : null;
+  }
+  /** The quiet window active at `date`, as &quot;23:00 to 06:00&quot;, or ''. */
+  function quietWindow(date) {
+    const now = date.getHours() * 60 + date.getMinutes();
+    for (const w of Array.isArray(S.quietHours) ? S.quietHours : []) {
+      const from = toMinutes(w &amp;&amp; w.from);
+      const to = toMinutes(w &amp;&amp; w.to);
+      if (from == null || to == null || from === to) continue;
+      const inside = from &lt; to ? now &gt;= from &amp;&amp; now &lt; to : now &gt;= from || now &lt; to;
+      if (inside) return `${w.from} to ${w.to}`;
+    }
+    return '';
+  }
+  function status(date) {
+    const now = date || new Date();
+    const rec = today();
+    const budget = Math.max(0, Number(S.dailyMinutes) || 0);
+    const allowedSec = (budget + rec.extraMinutes) * 60;
+    const usedMin = Math.floor(rec.seconds / 60);
+    const leftSec = budget ? Math.max(0, allowedSec - rec.seconds) : null;
+    const snoozeUntil = Number(lsGet('snoozeUntil', 0)) || 0;
+    const quiet = quietWindow(now);
+    let blocked = '';
+    if (S.enabled &amp;&amp; now.getTime() &gt;= snoozeUntil) {
+      if (quiet) blocked = 'quiet';
+      else if (budget &amp;&amp; rec.seconds &gt;= allowedSec) blocked = 'budget';
+    }
+    const maxExt = Math.max(0, Number(S.maxExtensionsPerDay) || 0);
+    return {
+      day: dayKey(now),
+      usedMinutes: usedMin,
+      usedSeconds: Math.round(rec.seconds),
+      budgetMinutes: budget,
+      extraMinutes: rec.extraMinutes,
+      leftMinutes: leftSec == null ? null : Math.ceil(leftSec / 60),
+      quietWindow: quiet,
+      blocked,
+      extensionsUsed: rec.extensions,
+      canExtend: maxExt === 0 || rec.extensions &lt; maxExt,
+    };
+  }
+
+  // ---------------------------------------------------------------- clock (one tab at a time)
+  const tabId = Math.random().toString(36).slice(2);
+  function ownsClock() {
+    const now = Date.now();
+    const lock = lsGet('clock', null);
+    if (!lock || lock.tab === tabId || now - lock.ts &gt; 3000) {
+      lsSet('clock', { tab: tabId, ts: now });
+      return true;
+    }
+    return false;
+  }
+  let lastTick = Date.now();
+  let ticks = 0;
+  let lastDay = dayKey();
+  let warnedFor = '';
+  function tick() {
+    const now = Date.now();
+    const dt = Math.min(2000, now - lastTick) / 1000;
+    lastTick = now;
+    if (dayKey() !== lastDay) { flush(); lastDay = dayKey(); }
+    const st = status();
+    const active = document.visibilityState === 'visible' &amp;&amp; (!S.focusedOnly || document.hasFocus());
+    if (S.enabled &amp;&amp; active &amp;&amp; !st.blocked &amp;&amp; ownsClock()) pending.seconds += dt;
+    if (++ticks % 5 === 0) flush();
+    if (st.blocked) showOverlay(st); else hideOverlay();
+    const warn = Number(S.warnMinutesLeft) || 0;
+    if (S.enabled &amp;&amp; warn &amp;&amp; st.leftMinutes != null &amp;&amp; st.leftMinutes &lt;= warn &amp;&amp; st.leftMinutes &gt; 0 &amp;&amp; warnedFor !== st.day + ':' + st.extraMinutes) {
+      warnedFor = st.day + ':' + st.extraMinutes;
+      toast(`${st.leftMinutes} minute${st.leftMinutes === 1 ? '' : 's'} of X left today.`);
+    }
+    render(st);
+  }
+
+  // ---------------------------------------------------------------- UI
+  function h(tag, props, kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of [].concat(kids == null ? [] : kids)) if (kid != null) el.append(kid);
+    return el;
+  }
+  const CSS = `
+    :host { all: initial; }
+    .wrap { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; font: 12px/1.4 system-ui, sans-serif; color: #e7e9ea; }
+    .pill { background: rgba(21,32,43,.92); border: 1px solid #38444d; border-radius: 999px; padding: 4px 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); white-space: nowrap; }
+    .pill.low { border-color: #ffd400; } .pill.off { opacity: .55; }
+    .card { display: none; margin-bottom: 6px; background: #15202b; border: 1px solid #38444d; border-radius: 12px; padding: 8px 10px; width: 260px; }
+    .open .card { display: block; }
+    label { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+    input[type=number] { width: 60px; } input[type=number], textarea { background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 6px; padding: 2px 4px; font: 12px system-ui, sans-serif; }
+    textarea { width: 100%; box-sizing: border-box; height: 40px; }
+    .muted { color: #8b98a5; margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; } td, th { padding: 1px 2px; text-align: right; } td:first-child, th:first-child { text-align: left; }
+    th { color: #8b98a5; font-weight: 500; }
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    .row button { flex: 1; background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+    .row button.alt { background: #38444d; }
+    .toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: #1d9bf0; color: #fff; padding: 8px 14px; border-radius: 999px; z-index: 2147483001; }
+    .veil { position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+    .dialog { background: #15202b; border: 1px solid #38444d; border-radius: 16px; padding: 24px 28px; max-width: 360px; text-align: center; font: 15px/1.45 system-ui, sans-serif; color: #e7e9ea; }
+    .dialog h2 { margin: 0 0 8px; font-size: 20px; }
+    .dialog .row button { padding: 9px 12px; font-size: 14px; }
+  `;
+  const ui = {};
+  function buildUi() {
+    const host = h('div', { id: 'xactions-' + ID });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: CSS }));
+    const wrap = h('div', { class: 'wrap' });
+    const enabled = h('input', { type: 'checkbox' });
+    enabled.addEventListener('change', () =&gt; (enabled.checked ? api.on() : api.off()));
+    const budget = h('input', { type: 'number', min: '0', max: '1440', step: '5' });
+    budget.addEventListener('change', () =&gt; { S.dailyMinutes = Math.max(0, Math.min(1440, Number(budget.value) || 0)); saveSettings(); tick(); });
+    const quiet = h('textarea', { placeholder: '23:00-06:00 (one window per line)' });
+    quiet.addEventListener('change', () =&gt; {
+      const list = [];
+      for (const line of quiet.value.split('\n')) {
+        const m = line.trim().match(/^(\d{1,2}:\d{2})\s*(?:-|to)\s*(\d{1,2}:\d{2})$/i);
+        if (m &amp;&amp; toMinutes(m[1]) != null &amp;&amp; toMinutes(m[2]) != null) list.push({ from: m[1], to: m[2] });
+        else if (line.trim()) console.warn(TAG, 'Ignoring quiet hours line (use HH:MM-HH:MM):', line.trim());
+      }
+      S.quietHours = list; saveSettings(); tick();
+    });
+    const focused = h('input', { type: 'checkbox' });
+    focused.addEventListener('change', () =&gt; { S.focusedOnly = focused.checked; saveSettings(); });
+    ui.inputs = { enabled, budget, quiet, focused };
+    ui.table = h('table');
+    const card = h('div', { class: 'card' }, [
+      h('label', {}, [enabled, 'Time limit on']),
+      h('label', {}, ['Daily minutes', budget]),
+      h('div', { class: 'muted', text: 'Quiet hours (no X), local time' }), quiet,
+      h('label', {}, [focused, 'Count only when focused']),
+      h('div', { class: 'muted', text: 'Last 14 days' }), ui.table,
+      h('div', { class: 'row' }, [
+        h('button', { text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+        h('button', { text: 'JSON', onclick: () =&gt; exportAs('json') }),
+        h('button', { class: 'alt', text: 'Remove', onclick: () =&gt; api.destroy() }),
+      ]),
+    ]);
+    ui.pill = h('div', { class: 'pill', title: 'Click for settings and history', onclick: () =&gt; { wrap.classList.toggle('open'); fillInputs(); render(); } });
+    wrap.append(card, ui.pill);
+    root.append(wrap);
+    ui.wrap = wrap;
+    ui.root = root;
+    ui.host = host;
+    document.body.appendChild(host);
+    fillInputs();
+  }
+  function fillInputs() {
+    const i = ui.inputs;
+    if (!i) return;
+    i.enabled.checked = !!S.enabled;
+    i.budget.value = String(S.dailyMinutes);
+    i.quiet.value = (Array.isArray(S.quietHours) ? S.quietHours : []).map((w) =&gt; `${w.from}-${w.to}`).join('\n');
+    i.focused.checked = !!S.focusedOnly;
+  }
+  function render(st) {
+    if (!ui.pill) return;
+    const s = st || status();
+    let text;
+    if (!S.enabled) text = '⏳ Time limit off';
+    else if (s.budgetMinutes) text = `⏳ ${s.usedMinutes}/${s.budgetMinutes + s.extraMinutes} min today`;
+    else text = `⏳ ${s.usedMinutes} min today`;
+    if (S.enabled &amp;&amp; s.quietWindow) text += ' · quiet hours';
+    ui.pill.textContent = text;
+    ui.pill.className = 'pill' + (!S.enabled ? ' off' : s.leftMinutes != null &amp;&amp; s.leftMinutes &lt;= (Number(S.warnMinutesLeft) || 0) ? ' low' : '');
+    if (!ui.wrap.classList.contains('open')) return;
+    ui.table.replaceChildren(h('tr', {}, [h('th', { text: 'Day' }), h('th', { text: 'Minutes' }), h('th', { text: 'Budget' }), h('th', { text: '+More' })]));
+    for (const r of history().slice(0, 14)) {
+      ui.table.append(h('tr', {}, [h('td', { text: r.day.slice(5) }), h('td', { text: String(r.minutes) }), h('td', { text: r.budgetMinutes ? String(r.budgetMinutes) : '-' }), h('td', { text: String(r.extensions) })]));
+    }
+  }
+  let toastTimer = 0;
+  function toast(text) {
+    if (!ui.root) return;
+    const old = ui.root.querySelector('.toast');
+    if (old) old.remove();
+    const t = h('div', { class: 'toast', text });
+    ui.root.append(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() =&gt; t.remove(), 6000);
+  }
+
+  // ---------------------------------------------------------------- overlay
+  let overlayKind = '';
+  function showOverlay(st) {
+    const kind = st.blocked + ':' + st.canExtend;
+    if (overlayKind === kind &amp;&amp; ui.veil &amp;&amp; ui.veil.isConnected) return;
+    hideOverlay();
+    overlayKind = kind;
+    pending.overlays++;
+    const title = st.blocked === 'quiet' ? 'Quiet hours' : 'Time is up';
+    const msg = st.blocked === 'quiet'
+      ? `You set X off from ${st.quietWindow}.`
+      : `You have used your ${st.budgetMinutes + st.extraMinutes} minutes of X for today.`;
+    const more = Math.max(1, Number(S.extraMinutes) || 5);
+    const buttons = [];
+    if (st.canExtend) buttons.push(h('button', { class: 'alt', text: `${more} more minutes`, onclick: () =&gt; extend() }));
+    buttons.push(h('button', { text: 'Close', onclick: () =&gt; closeX() }));
+    ui.veil = h('div', { class: 'veil' }, h('div', { class: 'dialog' }, [
+      h('h2', { text: '⏳ ' + title }),
+      h('div', { text: msg }),
+      h('div', { class: 'muted', text: st.canExtend ? `Extensions used today: ${st.extensionsUsed}.` : 'No more extensions today.' }),
+      h('div', { class: 'row' }, buttons),
+    ]));
+    // Keep keys and wheel from reaching X underneath.
+    for (const type of ['wheel', 'touchmove', 'keydown']) ui.veil.addEventListener(type, (e) =&gt; e.stopPropagation(), { passive: true });
+    ui.root.append(ui.veil);
+    document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+    for (const v of document.querySelectorAll('video')) { try { v.pause(); } catch (e) { /* not playing */ } }
+  }
+  function hideOverlay() {
+    if (ui.veil) ui.veil.remove();
+    ui.veil = null;
+    overlayKind = '';
+    document.documentElement.style.removeProperty('overflow');
+  }
+  function extend() {
+    const st = status();
+    if (!st.canExtend) return;
+    const more = Math.max(1, Number(S.extraMinutes) || 5);
+    pending.extensions++;
+    if (st.blocked === 'quiet') lsSet('snoozeUntil', Date.now() + more * 60000);
+    else pending.extraMinutes += more;
+    flush();
+    hideOverlay();
+    console.log(TAG, `${more} more minutes.`);
+    tick();
+  }
+  function closeX() {
+    flush();
+    W.close();
+    // Browsers only let scripts close tabs they opened; otherwise leave X.
+    setTimeout(() =&gt; { location.href = 'about:blank'; }, 300);
+  }
+
+  // ---------------------------------------------------------------- history + export
+  function history() {
+    flush();
+    const all = days();
+    return Object.keys(all).sort().reverse().map((day) =&gt; {
+      const r = Object.assign(blank(), all[day]);
+      return { day, minutes: Math.round(r.seconds / 60), seconds: Math.round(r.seconds), budgetMinutes: r.budgetMinutes, extraMinutes: r.extraMinutes, extensions: r.extensions, overlays: r.overlays };
+    });
+  }
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function download(text, ext, mime) {
+    const blob = new Blob([text], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${new Date().toISOString().slice(0, 10)}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+  }
+  function exportAs(format) {
+    const rows = history();
+    if (format === 'csv') {
+      const cols = ['day', 'minutes', 'seconds', 'budgetMinutes', 'extraMinutes', 'extensions', 'overlays'];
+      download([cols.map(csvCell).join(','), ...rows.map((r) =&gt; cols.map((c) =&gt; csvCell(r[c])).join(','))].join('\r\n'), 'csv', 'text/csv;charset=utf-8');
+    } else {
+      download(JSON.stringify({ exportedAt: new Date().toISOString(), settings: { dailyMinutes: S.dailyMinutes, quietHours: S.quietHours }, days: rows }, null, 2), 'json', 'application/json');
+    }
+  }
+
+  // ---------------------------------------------------------------- lifecycle
+  let interval = 0;
+  function onHide() { lastTick = Date.now(); flush(); }
+  const api = {
+    on() { S.enabled = true; saveSettings(); fillInputs(); tick(); console.log(TAG, 'On.'); },
+    off() { S.enabled = false; saveSettings(); hideOverlay(); fillInputs(); render(); console.log(TAG, 'Off.'); },
+    start() { api.on(); },
+    stop() { api.off(); },
+    settings(patch) {
+      if (patch &amp;&amp; typeof patch === 'object') {
+        for (const k of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(CONFIG, k)) S[k] = patch[k];
+        saveSettings(); fillInputs(); tick();
+      }
+      return JSON.parse(JSON.stringify(S));
+    },
+    status,
+    history,
+    data() { return history(); },
+    export(format) { exportAs(format === 'csv' ? 'csv' : 'json'); },
+    destroy() {
+      flush();
+      clearInterval(interval);
+      clearTimeout(toastTimer);
+      hideOverlay();
+      document.removeEventListener('visibilitychange', onHide);
+      removeEventListener('pagehide', flush);
+      if (ui.host) ui.host.remove();
+      if (W.XActions[ID] === api) delete W.XActions[ID];
+      console.log(TAG, 'Removed. History is kept in localStorage.');
+    },
+  };
+  W.XActions[ID] = api;
+
+  buildUi();
+  document.addEventListener('visibilitychange', onHide);
+  addEventListener('pagehide', flush);
+  interval = setInterval(tick, 1000);
+  tick();
+  const st = status();
+  console.log(TAG, st.budgetMinutes ? `Budget ${st.budgetMinutes} min, used ${st.usedMinutes} today.` : `No budget; quiet hours only. Used ${st.usedMinutes} min today.`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎛️ Feed Control</h3>
+        <a href="/scripts/ad-collector">🎛️ Ad Collector</a>
+<a href="/scripts/always-following-tab">🎛️ Always Following Tab</a>
+<a href="/scripts/auto-expand">🎛️ Auto Expand</a>
+<a href="/scripts/demetricator">🎛️ Demetricator</a>
+<a href="/scripts/doomscroll-meter">🎛️ Doomscroll Meter</a>
+<a href="/scripts/feed-diet">🎛️ Feed Diet</a>
+<a href="/scripts/feed-filter">🎛️ Feed Filter</a>
+<a href="/scripts/for-you-audit">🎛️ For You Audit</a>
+<a href="/scripts/promoted-hider">🎛️ Promoted Hider</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

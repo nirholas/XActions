@@ -1,0 +1,646 @@
+// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * ⭐ Testimonial Collector
+ * ============================================================
+ *
+ * @name        testimonialCollector.js
+ * @description Search mentions of your product or brand, keep the positive ones, star the best,
+ *              and export an embed-ready HTML snippet (plain blockquotes, no scripts) plus JSON.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/search (set your query in the panel or in CONFIG.query)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click "Console"
+ * 3. Paste this entire script and press Enter
+ * 4. Type the query, for example: "YourProduct" OR @yourbrand, then press
+ *    "Collect". The page scrolls the search results by itself.
+ * 5. Posts that read as positive are listed. Tick the star on the best ones
+ *    (stars are saved in this browser).
+ * 6. Export HTML: one <blockquote> per starred post with the author, text,
+ *    date and a link to the post. No external scripts, no tracking, safe to
+ *    paste into any site. JSON export includes every classified post.
+ *
+ * HOW POSTS ARE CLASSIFIED
+ * A small built-in word list scores each post: positive words and emoji add,
+ * negative ones subtract, and a negation just before a word ("not great")
+ * flips it. Score at or above minScore = positive. It is a first filter;
+ * read each post before you star it, and ask the author before you publish
+ * their words on your site.
+ *
+ * The script only reads. It never replies, likes or reposts.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * query            search to run (empty = the search already open)
+ * searchTab        'live' (Latest) or 'top'
+ * maxPosts         stop after this many posts scanned
+ * maxScrolls       hard cap on scrolls
+ * stallLimit       stop after this many scrolls with nothing new
+ * scrollDelayMs    wait between scrolls
+ * minScore         lexicon score needed to count as positive
+ * includeReplies   keep replies (often support threads, so off by default)
+ * excludeHandles   your own accounts and staff, never collected
+ * extraPositive    more positive words or phrases
+ * extraNegative    more negative words or phrases
+ * includeCss       add a small <style> block to the HTML export
+ */
+(() => {
+  'use strict';
+
+  const ID = 'testimonialCollector';
+  const LS = 'xactions.testimonialCollector.';
+
+  const CONFIG = {
+    query: '',              // e.g. '"Acme App" OR @acmeapp'
+    searchTab: 'live',      // 'live' | 'top'
+    maxPosts: 500,          // posts to scan
+    maxScrolls: 150,        // hard cap
+    stallLimit: 4,          // scrolls with nothing new
+    scrollDelayMs: 1800,    // ms between scrolls
+    minScore: 2,            // positive threshold
+    includeReplies: false,  // keep replies
+    excludeHandles: [],     // your own accounts
+    extraPositive: [],      // e.g. ['saved me hours']
+    extraNegative: [],      // e.g. ['refund']
+    includeCss: true        // add a <style> block to the HTML
+  };
+
+  if (window.XActions && window.XActions[ID] && typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch { /* old instance already gone */ }
+  }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const jitter = (ms) => ms + Math.floor(Math.random() * ms * 0.6);
+  const nowIso = () => new Date().toISOString();
+  const today = () => new Date().toISOString().slice(0, 10);
+  const lower = (s) => String(s || '').toLowerCase().replace(/^@/, '');
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(LS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(`⚠️ ${ID}: could not save to localStorage (${e && e.name})`);
+      return false;
+    }
+  }
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(LS + key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  }
+
+  // The X web app downloads timelines from /i/api/graphql/<hash>/<Operation>.
+  // fetch and XHR are wrapped to read a clone of each response; X's own
+  // handling is never blocked or altered, and no request is made by hand.
+  const GQL = /\/i\/api\/graphql\/[^/]+\/([A-Za-z0-9_]+)/;
+  const tap = { win: null, origFetch: null, origOpen: null, origSend: null, listeners: new Set(), rateLimitedAt: 0 };
+
+  function emit(op, body, url, status) {
+    if (status === 429 || /rate limit/i.test(JSON.stringify((body && body.errors) || ''))) tap.rateLimitedAt = Date.now();
+    for (const fn of tap.listeners) { try { fn(op, body, url, status); } catch { /* one bad listener never breaks the rest */ } }
+  }
+
+  function installTap(win = window) {
+    if (tap.win) return;
+    tap.win = win;
+    tap.origFetch = win.fetch;
+    tap.origOpen = win.XMLHttpRequest.prototype.open;
+    tap.origSend = win.XMLHttpRequest.prototype.send;
+    win.fetch = async function xaFetch(...args) {
+      const res = await tap.origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+        const m = String(url).match(GQL);
+        if (m) {
+          const status = res.status;
+          res.clone().json().then((body) => emit(m[1], body, url, status)).catch(() => { /* not JSON */ });
+        }
+      } catch { /* never break X's own fetch */ }
+      return res;
+    };
+    win.XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return tap.origOpen.call(this, method, url, ...rest);
+    };
+    win.XMLHttpRequest.prototype.send = function xaSend(...args) {
+      const m = this.__xaUrl && this.__xaUrl.match(GQL);
+      if (m) {
+        const url = this.__xaUrl;
+        this.addEventListener('load', () => {
+          try { emit(m[1], JSON.parse(this.responseText), url, this.status); } catch { /* not JSON */ }
+        });
+      }
+      return tap.origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.win) return;
+    try {
+      tap.win.fetch = tap.origFetch;
+      tap.win.XMLHttpRequest.prototype.open = tap.origOpen;
+      tap.win.XMLHttpRequest.prototype.send = tap.origSend;
+    } catch { /* frame already gone */ }
+    tap.win = null;
+  }
+
+  function waitForOp(ops, timeoutMs, pred) {
+    const set = new Set([].concat(ops));
+    return new Promise((resolve) => {
+      const fn = (op, body, url, status) => {
+        if (!set.has(op) || (pred && !pred(body, url))) return;
+        clearTimeout(timer);
+        tap.listeners.delete(fn);
+        resolve({ op, body, url, status });
+      };
+      const timer = setTimeout(() => { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+      tap.listeners.add(fn);
+    });
+  }
+
+  /** Change the route inside X's single-page app, as clicking a link does. */
+  function spaNavigate(path, win = window) {
+    win.history.pushState({}, '', path);
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: {} }));
+  }
+
+  /** Navigate in-app and wait for one of the operations. Leaves first when already there, so X fetches fresh data. */
+  async function visit(path, ops, timeoutMs = 15000, pred, win = window) {
+    if (win.location.pathname + win.location.search === path) {
+      spaNavigate('/explore', win);
+      await sleep(1500);
+    }
+    const wait = waitForOp(ops, timeoutMs, pred);
+    spaNavigate(path, win);
+    return wait;
+  }
+
+  function rateLimitVisible(doc = document) {
+    if (Date.now() - tap.rateLimitedAt < 60000) return true;
+    const toast = doc.querySelector('[data-testid="toast"]');
+    return !!(toast && /rate limit|try again later/i.test(toast.textContent || ''));
+  }
+
+  function findRetry(doc = document) {
+    return Array.from(doc.querySelectorAll('main button, main [role="button"]'))
+      .find((b) => /^(retry|try again)$/i.test((b.textContent || '').trim())) || null;
+  }
+
+  /**
+   * Scroll the timeline until `count()` stops growing, a limit is hit, or
+   * `opts.done()` says so. Waits out rate limits with a growing pause.
+   */
+  async function scrollCollect(count, opts) {
+    const o = { maxScrolls: 200, stallLimit: 4, delayMs: 1800, limit: 0, done: () => false, shouldStop: () => false, onTick: null, ...opts };
+    let stalls = 0;
+    let last = count();
+    let backoff = 30000;
+    for (let i = 0; i < o.maxScrolls; i++) {
+      if (o.shouldStop()) return 'stopped';
+      if (o.limit && count() >= o.limit) return 'limit';
+      if (o.done()) return 'done';
+      window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+      await sleep(jitter(o.delayMs));
+      if (rateLimitVisible() || findRetry()) {
+        if (o.onTick) o.onTick(count(), `X is rate limiting. Waiting ${Math.round(backoff / 1000)}s.`);
+        await sleep(backoff);
+        backoff = Math.min(backoff * 2, 600000);
+        const retryEl = findRetry();
+        if (retryEl) retryEl.click();
+        continue;
+      }
+      const c = count();
+      if (o.onTick) o.onTick(c);
+      if (c > last) { last = c; stalls = 0; } else if (++stalls >= o.stallLimit) return 'end';
+    }
+    return 'maxScrolls';
+  }
+
+  const num = (...v) => { for (const x of v) if (typeof x === 'number' && Number.isFinite(x)) return x; return null; };
+  const bool = (...v) => { for (const x of v) if (typeof x === 'boolean') return x; return null; };
+
+  /** User fields from a GraphQL user result; X sends both the `legacy` and the newer `core` shape. */
+  function parseUser(userResult) {
+    const u = userResult && (userResult.result || userResult);
+    if (!u || !u.rest_id || u.__typename === 'UserUnavailable') return null;
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const rel = u.relationship_perspectives || {};
+    const counts = u.relationship_counts || {};
+    const created = core.created_at || legacy.created_at;
+    const createdMs = created ? Date.parse(created) : NaN;
+    return {
+      id: String(u.rest_id),
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      bio: (u.profile_bio && u.profile_bio.description) || legacy.description || '',
+      createdAt: Number.isFinite(createdMs) ? new Date(createdMs).toISOString() : null,
+      followers: num(legacy.followers_count, counts.followers),
+      following: num(legacy.friends_count, counts.following),
+      posts: num(legacy.statuses_count),
+      verified: !!(u.is_blue_verified || (u.verification && u.verification.verified) || legacy.verified),
+      followsYou: bool(rel.followed_by, legacy.followed_by),
+      youFollow: bool(rel.following, legacy.following)
+    };
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' && node.entryId.includes('promoted')) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c && c.rest_id && c.legacy && typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  /** A compact post record. Long posts keep their full text from note_tweet. */
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const author = parseUser(raw.core && raw.core.user_results) || { id: '', handle: '', name: '', followers: null };
+    const note = raw.note_tweet && raw.note_tweet.note_tweet_results && raw.note_tweet.note_tweet_results.result;
+    const text = (note && note.text) || legacy.full_text || '';
+    const mediaList = (legacy.extended_entities && legacy.extended_entities.media) || (legacy.entities && legacy.entities.media) || [];
+    const q = raw.quoted_status_result && raw.quoted_status_result.result;
+    const qn = q && (q.__typename === 'TweetWithVisibilityResults' ? q.tweet : q);
+    const id = String(raw.rest_id);
+    return {
+      id,
+      url: author.handle ? `https://x.com/${author.handle}/status/${id}` : `https://x.com/i/status/${id}`,
+      author,
+      text,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      conversationId: legacy.conversation_id_str || '',
+      inReplyToId: legacy.in_reply_to_status_id_str || '',
+      inReplyToHandle: legacy.in_reply_to_screen_name || '',
+      quotedId: (qn && qn.rest_id) || legacy.quoted_status_id_str || '',
+      isRetweet: !!legacy.retweeted_status_result,
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        reposts: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        bookmarks: legacy.bookmark_count || 0,
+        views: raw.views && raw.views.count ? parseInt(raw.views.count, 10) || 0 : 0
+      },
+      media: mediaList.map((m) => m.type),
+      hashtags: ((legacy.entities && legacy.entities.hashtags) || []).map((x) => x.text),
+      urls: ((legacy.entities && legacy.entities.urls) || []).map((x) => x.expanded_url || x.url).filter(Boolean)
+    };
+  }
+
+  const BASE_CSS = `
+    :host { all: initial; }
+    .p { position: fixed; top: 64px; right: 16px; width: 440px; max-height: 86vh; display: flex; flex-direction: column;
+      background: #0f1419; color: #e7e9ea; font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+      border: 1px solid #2f3336; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); z-index: 2147483647; }
+    .hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid #2f3336; }
+    .hd b { flex: 1; }
+    .bd { padding: 10px 12px; overflow: auto; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+    label { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+    input[type=number] { width: 60px; } input[type=text] { width: 200px; }
+    input, textarea, select { background: #16181c; color: #e7e9ea; border: 1px solid #2f3336; border-radius: 6px; padding: 3px 5px; font: inherit; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 48px; }
+    button { background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    button.s { background: #2f3336; } button:disabled { opacity: .45; cursor: default; }
+    .st { color: #8b98a5; font-size: 12px; margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    td, th { text-align: left; padding: 3px 4px; border-bottom: 1px solid #22272b; vertical-align: top; }
+    th { color: #8b98a5; font-weight: 600; }
+    a { color: #1d9bf0; text-decoration: none; }
+    .tbl { max-height: 340px; overflow: auto; margin-top: 6px; }
+    .ok { color: #00ba7c; } .no { color: #f4212e; } .hi { color: #ffd400; font-weight: 700; }
+    .bar { display: inline-block; height: 8px; background: #1d9bf0; border-radius: 4px; vertical-align: middle; }
+    h4 { margin: 10px 0 4px; font-size: 13px; }
+  `;
+
+  /** Build an element; strings become text nodes, so page data is never parsed as HTML. */
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else if (k in node) node[k] = v;
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false) node.append(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    return node;
+  }
+
+  /** A draggable, collapsible panel in a Shadow DOM root. Returns { host, body, panel }. */
+  function makePanel(title, extraCss, onClose) {
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: BASE_CSS + (extraCss || '') }));
+    const panel = h('div', { class: 'p' });
+    const body = h('div', { class: 'bd' });
+    const head = h('div', { class: 'hd' }, h('b', { text: title }),
+      h('button', { class: 's', text: '-', title: 'Collapse', onclick: () => { body.style.display = body.style.display === 'none' ? '' : 'none'; } }),
+      h('button', { class: 's', text: '×', title: 'Close', onclick: onClose }));
+    panel.append(head, body);
+    root.append(panel);
+    document.body.append(host);
+    let sx = 0; let sy = 0; let ox = 0; let oy = 0; let dragging = false;
+    head.addEventListener('mousedown', (e) => {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      const r = panel.getBoundingClientRect(); ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    const onMove = (e) => {
+      if (!dragging) return;
+      panel.style.left = Math.max(0, ox + e.clientX - sx) + 'px';
+      panel.style.top = Math.max(0, oy + e.clientY - sy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () => { dragging = false; };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    const cleanup = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); host.remove(); };
+    return { host, body, panel, cleanup };
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ==========================================
+  // LEXICON
+  // ==========================================
+
+  const POSITIVE_PHRASES = ['game changer', 'gamechanger', 'life saver', 'lifesaver', 'highly recommend', 'works great', 'works perfectly',
+    'so good', 'love it', 'love this', 'big fan', 'huge fan', "can't live without", 'cant live without', 'saved me', 'blown away', 'must have',
+    'must-have', 'worth every', 'best tool', 'best app', 'well done', 'hats off', 'shout out', 'shoutout', 'thank you'];
+  const NEGATIVE_PHRASES = ["doesn't work", 'doesnt work', 'not working', 'stopped working', 'waste of', 'rip off', 'ripoff', 'want a refund',
+    'customer service', 'never again', 'so slow', 'too expensive', 'went down', 'is down', 'support ticket'];
+  const POSITIVE = new Set(['love', 'loving', 'loved', 'amazing', 'awesome', 'great', 'excellent', 'fantastic', 'incredible', 'brilliant', 'perfect',
+    'best', 'recommend', 'recommended', 'thanks', 'thank', 'grateful', 'helpful', 'helped', 'easy', 'beautiful', 'impressed', 'impressive',
+    'obsessed', 'favorite', 'favourite', 'wonderful', 'superb', 'solid', 'smooth', 'slick', 'magic', 'magical', 'delightful', 'stellar',
+    'killer', 'nice', 'cool', 'happy', 'enjoy', 'enjoying', 'useful', 'genius', 'wow', 'fast', 'reliable', 'goat', 'fire']);
+  const NEGATIVE = new Set(['hate', 'hated', 'worst', 'terrible', 'awful', 'horrible', 'broken', 'bug', 'buggy', 'bugs', 'scam', 'refund', 'disappointed',
+    'disappointing', 'useless', 'sucks', 'trash', 'garbage', 'annoying', 'frustrating', 'frustrated', 'crash', 'crashes', 'crashed', 'slow', 'laggy',
+    'overpriced', 'unusable', 'fail', 'failed', 'fails', 'problem', 'issue', 'issues', 'error', 'errors', 'down', 'outage', 'cancel', 'cancelled', 'meh']);
+  const NEGATORS = new Set(['not', 'no', 'never', 'dont', "don't", 'doesnt', "doesn't", 'isnt', "isn't", 'wasnt', "wasn't", 'didnt', "didn't",
+    'cant', "can't", 'wont', "won't", 'hardly', 'barely', 'without']);
+  const POS_EMOJI = ['❤️', '❤', '😍', '🥰', '🔥', '🙌', '💯', '👏', '🚀', '✨', '🤩', '💜', '💙', '💚', '🧡', '🫶', '👌', '😊', '🙏', '⭐', '🌟'];
+  const NEG_EMOJI = ['😡', '🤬', '👎', '😤', '💩', '😞', '😠', '🙄', '😩', '😫', '🤮'];
+
+  function classify(text) {
+    let t = ' ' + String(text || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[’]/g, "'") + ' ';
+    let pos = 0;
+    let neg = 0;
+    const hits = [];
+    for (const p of POSITIVE_PHRASES.concat(CONFIG.extraPositive.map((x) => String(x).toLowerCase()))) {
+      if (p && t.includes(p)) { pos += 2; hits.push('+' + p); t = t.split(p).join(' '); }
+    }
+    for (const p of NEGATIVE_PHRASES.concat(CONFIG.extraNegative.map((x) => String(x).toLowerCase()))) {
+      if (p && t.includes(p)) { neg += 2; hits.push('-' + p); t = t.split(p).join(' '); }
+    }
+    for (const e of POS_EMOJI) if (t.includes(e)) { pos += 1; hits.push('+' + e); }
+    for (const e of NEG_EMOJI) if (t.includes(e)) { neg += 1; hits.push('-' + e); }
+    const words = t.split(/[^a-z']+/).filter(Boolean);
+    words.forEach((w, i) => {
+      const isPos = POSITIVE.has(w);
+      const isNeg = NEGATIVE.has(w);
+      if (!isPos && !isNeg) return;
+      const negated = words.slice(Math.max(0, i - 3), i).some((x) => NEGATORS.has(x));
+      if ((isPos && !negated) || (isNeg && negated)) { pos += 1; hits.push((negated ? '+not ' : '+') + w); } else { neg += 1; hits.push((negated ? '-not ' : '-') + w); }
+    });
+    const score = pos - neg;
+    const label = score >= CONFIG.minScore && neg <= 1 ? 'positive' : score < 0 ? 'negative' : 'neutral';
+    return { score, pos, neg, label, hits };
+  }
+
+  // ==========================================
+  // COLLECTION
+  // ==========================================
+
+  const state = {
+    running: false, stop: false, destroyed: false,
+    scanned: new Set(),
+    posts: new Map(),
+    starred: new Map(Object.entries(lsGet('starred', {}))),
+    showAll: false
+  };
+
+  function activeQuery() {
+    if (CONFIG.query) return CONFIG.query;
+    try { return new URL(location.href).searchParams.get('q') || ''; } catch { return ''; }
+  }
+
+  function ingest(op, body) {
+    if (op !== 'SearchTimeline') return;
+    const nodes = [];
+    try { collectTweetNodes(body, nodes); } catch { return; }
+    const skip = new Set(CONFIG.excludeHandles.map(lower));
+    for (const n of nodes) {
+      let t;
+      try { t = parseTweet(n); } catch { continue; }
+      if (state.scanned.has(t.id)) continue;
+      state.scanned.add(t.id);
+      if (t.isRetweet || skip.has(lower(t.author.handle))) continue;
+      if (!CONFIG.includeReplies && t.inReplyToId) continue;
+      const c = classify(t.text);
+      state.posts.set(t.id, {
+        id: t.id, url: t.url, handle: t.author.handle, name: t.author.name, followers: t.author.followers,
+        verified: !!t.author.verified, createdAt: t.createdAt, text: t.text, likes: t.metrics.likes, reposts: t.metrics.reposts,
+        isReply: !!t.inReplyToId, ...c
+      });
+    }
+  }
+
+  async function collect() {
+    if (state.running) return;
+    readForm();
+    const q = activeQuery();
+    if (!q) { setStatus('Type a search query first.'); return; }
+    state.running = true;
+    state.stop = false;
+    render();
+    tap.listeners.add(ingest);
+    try {
+      const path = `/search?q=${encodeURIComponent(q)}&src=typed_query${CONFIG.searchTab === 'live' ? '&f=live' : ''}`;
+      setStatus(`Searching "${q}"...`);
+      await visit(path, 'SearchTimeline', 20000);
+      window.scrollTo(0, 0);
+      await sleep(1000);
+      const why = await scrollCollect(() => state.scanned.size, {
+        maxScrolls: CONFIG.maxScrolls,
+        stallLimit: CONFIG.stallLimit,
+        delayMs: CONFIG.scrollDelayMs,
+        limit: CONFIG.maxPosts,
+        shouldStop: () => state.stop || state.destroyed,
+        onTick: (n, msg) => { setStatus(msg || `Scanned ${n} posts, ${positives().length} positive.`); render(); }
+      });
+      console.log(`⭐ Scan ended (${why}): ${state.scanned.size} posts, ${positives().length} positive.`);
+    } finally {
+      tap.listeners.delete(ingest);
+      state.running = false;
+      setStatus(`Done: ${state.scanned.size} scanned, ${positives().length} positive, ${state.starred.size} starred.`);
+      render();
+    }
+  }
+
+  function positives() {
+    return Array.from(state.posts.values()).filter((p) => p.label === 'positive').sort((a, b) => b.score - a.score || b.likes - a.likes);
+  }
+
+  function toggleStar(p, on) {
+    if (on) state.starred.set(p.id, { id: p.id, url: p.url, handle: p.handle, name: p.name, createdAt: p.createdAt, text: p.text, score: p.score, starredAt: nowIso() });
+    else state.starred.delete(p.id);
+    lsSet('starred', Object.fromEntries(Array.from(state.starred.entries()).slice(-500)));
+    setStatus(`${state.starred.size} starred.`);
+  }
+
+  // ==========================================
+  // EXPORTS
+  // ==========================================
+
+  const SNIPPET_CSS = `.xa-testimonials{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.xa-testimonial{margin:0;padding:16px 18px;border:1px solid #e1e8ed;border-radius:12px;background:#fff;color:#0f1419;font:15px/1.45 system-ui,sans-serif}
+.xa-testimonial p{margin:0 0 10px;white-space:pre-line}
+.xa-testimonial footer{font-size:13px;color:#536471}
+.xa-testimonial cite{font-style:normal;font-weight:600;color:#0f1419}
+.xa-testimonial a{color:#1d9bf0;text-decoration:none}`;
+
+  function snippetItems() {
+    const list = Array.from(state.starred.values());
+    return list.length ? list : positives().slice(0, 12);
+  }
+
+  function buildHtml() {
+    const items = snippetItems();
+    const parts = [`<!-- Testimonials collected with XActions on ${today()}. Static HTML, no scripts. -->`];
+    if (CONFIG.includeCss) parts.push(`<style>\n${SNIPPET_CSS}\n</style>`);
+    parts.push('<div class="xa-testimonials">');
+    for (const p of items) {
+      const date = p.createdAt ? new Date(p.createdAt) : null;
+      const human = date ? date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+      const text = escapeHtml(String(p.text || '').replace(/^(@\w+\s+)+/, '').replace(/\s*https:\/\/t\.co\/\w+\s*$/g, '').trim());
+      parts.push(
+        `  <blockquote class="xa-testimonial" cite="${escapeHtml(p.url)}">`,
+        `    <p>${text}</p>`,
+        `    <footer><cite>${escapeHtml(p.name || p.handle)}</cite> <span>@${escapeHtml(p.handle)}</span> · ` +
+          `<a href="${escapeHtml(p.url)}" rel="noopener nofollow">${date ? `<time datetime="${escapeHtml(date.toISOString())}">${escapeHtml(human)}</time>` : 'View on X'}</a></footer>`,
+        '  </blockquote>');
+    }
+    parts.push('</div>');
+    return parts.join('\n') + '\n';
+  }
+
+  function exportHtml() {
+    if (!state.starred.size) setStatus('Nothing starred: exporting the top positive posts instead.');
+    download(buildHtml(), 'html', 'text/html');
+  }
+
+  function exportJson() {
+    download(JSON.stringify({ query: activeQuery(), exportedAt: nowIso(), minScore: CONFIG.minScore, starred: Array.from(state.starred.values()), classified: Array.from(state.posts.values()) }, null, 2), 'json', 'application/json');
+  }
+
+  // ==========================================
+  // PANEL
+  // ==========================================
+
+  const ui = {};
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function readForm() {
+    if (!ui.query) return;
+    CONFIG.query = ui.query.value.trim();
+    CONFIG.searchTab = ui.top.checked ? 'top' : 'live';
+  }
+
+  function buildPanel() {
+    const p = makePanel('⭐ Testimonial Collector', `
+      .item { border: 1px solid #2f3336; border-radius: 10px; padding: 8px; margin: 6px 0; }
+      .item.on { border-color: #ffd400; }
+      .txt { white-space: pre-wrap; word-break: break-word; margin: 4px 0; }
+      .meta { color: #8b98a5; font-size: 11.5px; }
+    `, () => destroy());
+    ui.cleanup = p.cleanup;
+    ui.query = h('input', { type: 'text', placeholder: '"YourProduct" OR @yourbrand', value: CONFIG.query || activeQuery() });
+    ui.top = h('input', { type: 'checkbox', checked: CONFIG.searchTab === 'top' });
+    ui.all = h('input', { type: 'checkbox', checked: false, onchange: () => { state.showAll = ui.all.checked; render(); } });
+    ui.btnRun = h('button', { text: 'Collect', onclick: () => collect() });
+    ui.btnStop = h('button', { class: 's', text: 'Stop', onclick: () => { state.stop = true; } });
+    ui.status = h('div', { class: 'st', text: `${state.starred.size} starred from earlier runs.` });
+    ui.list = h('div', { class: 'tbl' });
+    p.body.append(
+      h('div', { class: 'row' }, ui.query),
+      h('div', { class: 'row' }, h('label', {}, ui.top, 'Top tab (default Latest)'), h('label', {}, ui.all, 'show neutral and negative too')),
+      h('div', { class: 'row' }, ui.btnRun, ui.btnStop,
+        h('button', { class: 's', text: 'Export HTML', onclick: () => exportHtml() }),
+        h('button', { class: 's', text: 'JSON', onclick: () => exportJson() })),
+      ui.status, ui.list);
+  }
+
+  function render() {
+    if (!ui.list) return;
+    ui.btnRun.disabled = state.running;
+    ui.btnStop.disabled = !state.running;
+    ui.list.textContent = '';
+    const items = state.showAll
+      ? Array.from(state.posts.values()).sort((a, b) => b.score - a.score)
+      : positives();
+    for (const p of items.slice(0, 150)) {
+      const box = h('div', { class: 'item' + (state.starred.has(p.id) ? ' on' : '') });
+      const star = h('input', { type: 'checkbox', checked: state.starred.has(p.id), title: 'Star for the HTML export', onchange: () => { toggleStar(p, star.checked); box.className = 'item' + (star.checked ? ' on' : ''); } });
+      box.append(
+        h('div', { class: 'meta' }, h('label', {}, star, '★'), ` ${p.label} (${p.score >= 0 ? '+' : ''}${p.score}) · @${p.handle} · ${p.createdAt ? p.createdAt.slice(0, 10) : ''} · `,
+          h('a', { href: p.url, target: '_blank', rel: 'noopener', text: 'open' })),
+        h('div', { class: 'txt', text: p.text }),
+        h('div', { class: 'meta', text: p.hits.slice(0, 8).join('  ') }));
+      ui.list.append(box);
+    }
+    if (!items.length && !state.running && state.scanned.size) ui.list.append(h('div', { class: 'st', text: 'No positive posts found. Try the Top tab or a broader query.' }));
+  }
+
+  function destroy() {
+    state.stop = true;
+    state.destroyed = true;
+    tap.listeners.clear();
+    removeTap();
+    if (ui.cleanup) ui.cleanup();
+  }
+
+  installTap();
+  buildPanel();
+  render();
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    start: collect,
+    stop: () => { state.stop = true; },
+    classify,
+    star: (id, on = true) => { const p = state.posts.get(String(id)); if (p) { toggleStar(p, on); render(); } },
+    config: CONFIG,
+    data: () => ({ query: activeQuery(), starred: Array.from(state.starred.values()), posts: Array.from(state.posts.values()) }),
+    html: buildHtml,
+    exportHtml,
+    export: exportJson,
+    destroy
+  };
+  console.log('⭐ Testimonial Collector ready. Console: XActions.testimonialCollector');
+})();

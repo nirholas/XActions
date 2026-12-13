@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read Aloud — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, read, aloud, fun &amp; odd">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Read Aloud — XActions">
+  <meta property="og:description" content="Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.">
+  <meta property="og:url" content="https://xactions.app/scripts/read-aloud">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Read Aloud — XActions">
+  <meta name="twitter:description" content="Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/read-aloud">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Read Aloud — Free X/Twitter Script | XActions",
+    "description": "Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.",
+    "url": "https://xactions.app/scripts/read-aloud",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Fun & Odd",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, read, aloud, fun & odd"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Fun & Odd", "item": "https://xactions.app/scripts#fun-odd" },
+      { "@type": "ListItem", "position": 4, "name": "Read Aloud", "item": "https://xactions.app/scripts/read-aloud" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎲 Read Aloud</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#fun-odd">Fun &amp; Odd</a> › Read Aloud
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Fun &amp; Odd</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>591 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Read the timeline aloud with your browser's built-in voices: author first, then the post, with the post being read highlighted and scrolled into view.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>rate</code></td><td><code>1.05</code></td><td>0.5 to 2</td></tr>
+<tr><td><code>pitch</code></td><td><code>1</code></td><td>0 to 2</td></tr>
+<tr><td><code>voiceName</code></td><td><code>''</code></td><td>empty = default voice</td></tr>
+<tr><td><code>announceAuthor</code></td><td><code>true</code></td><td>say who wrote the post first</td></tr>
+<tr><td><code>readReposts</code></td><td><code>true</code></td><td>read reposts too</td></tr>
+<tr><td><code>readQuotedPost</code></td><td><code>true</code></td><td>read the quoted post after the main text</td></tr>
+<tr><td><code>skipReplies</code></td><td><code>false</code></td><td>skip replies</td></tr>
+<tr><td><code>sayLinks</code></td><td><code>true</code></td><td>say &quot;link&quot; for URLs</td></tr>
+<tr><td><code>stopOnManualScroll</code></td><td><code>true</code></td><td>stop when you scroll by hand</td></tr>
+<tr><td><code>pauseBetweenMs</code></td><td><code>600</code></td><td>pause between posts</td></tr>
+<tr><td><code>highlightColor</code></td><td><code>'#1d9bf0'</code></td><td>outline color of the current post</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    rate: 1.05,                 // 0.5 to 2
+    pitch: 1,                   // 0 to 2
+    voiceName: '',              // empty = default voice
+    announceAuthor: true,       // say who wrote the post first
+    readReposts: true,          // read reposts too
+    readQuotedPost: true,       // read the quoted post after the main text
+    skipReplies: false,         // skip replies
+    sayLinks: true,             // say &quot;link&quot; for URLs
+    stopOnManualScroll: true,   // stop when you scroll by hand
+    pauseBetweenMs: 600,        // pause between posts
+    highlightColor: '#1d9bf0',  // outline color of the current post
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🔊 Read Aloud
+ * ============================================================
+ *
+ * @name        readAloud.js
+ * @description Read the timeline aloud with your browser's built-in voices: author first,
+ *              then the post, with the post being read highlighted and scrolled into view.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/home (any timeline works: a profile, a list, a search)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Pick a voice and a speed in the panel, then press Play
+ * 5. Pause, Next and Previous work from the panel or the keyboard:
+ *    Alt+P play/pause, Alt+N next, Alt+B previous, Alt+S stop
+ *
+ * Ads are skipped. Long posts are read in full when X sent their text in a
+ * response after you pasted the script; posts that were already on screen
+ * are read from the page (up to &quot;Show more&quot;). Speech uses the browser's
+ * speechSynthesis; nothing is sent anywhere and no button on X is clicked.
+ *
+ * Console: XActions.readAloud.start() / .pause() / .next() / .previous() / .stop()
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * rate               speaking speed, 0.5 to 2 (1 = normal)
+ * pitch              voice pitch, 0 to 2
+ * voiceName          exact voice name to use (empty = browser default or the
+ *                    first voice matching your page language)
+ * announceAuthor     say &quot;&lt;name&gt; says&quot; before each post
+ * readReposts        read reposts (announced as &quot;&lt;name&gt; reposted &lt;name&gt;&quot;)
+ * readQuotedPost     also read the text of a quoted post
+ * skipReplies        skip posts that are replies
+ * sayLinks           say &quot;link&quot; where a URL is (false = drop URLs silently)
+ * stopOnManualScroll stop reading when you scroll the page yourself
+ * pauseBetweenMs     silence between two posts
+ * highlightColor     outline color of the post being read
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    rate: 1.05,                 // 0.5 to 2
+    pitch: 1,                   // 0 to 2
+    voiceName: '',              // empty = default voice
+    announceAuthor: true,       // say who wrote the post first
+    readReposts: true,          // read reposts too
+    readQuotedPost: true,       // read the quoted post after the main text
+    skipReplies: false,         // skip replies
+    sayLinks: true,             // say &quot;link&quot; for URLs
+    stopOnManualScroll: true,   // stop when you scroll by hand
+    pauseBetweenMs: 600,        // pause between posts
+    highlightColor: '#1d9bf0',  // outline color of the current post
+  };
+
+  const ID = 'readAloud';
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { /* ignore */ }
+  }
+
+  if (!('speechSynthesis' in window)) {
+    console.warn('🔊 [readAloud] This browser has no speechSynthesis. Nothing to do.');
+    return;
+  }
+  const synth = window.speechSynthesis;
+
+  const state = {
+    playing: false,
+    paused: false,
+    currentId: '',
+    history: [],          // ids read, oldest first
+    session: 0,           // bumps on every skip/stop so stale callbacks are ignored
+    ourScrollUntil: 0,    // ignore scroll events caused by us until this time
+  };
+  /** id -&gt; full post record from X's responses */
+  const fullText = new Map();
+  /** ids X marked as promoted */
+  const promoted = new Set();
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+
+  // ---------------------------------------------------------------
+  // GraphQL tap: only to get full text of long posts and spot ads
+  // ---------------------------------------------------------------
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { fetch: null, open: null, send: null, ourFetch: null };
+
+  function installTap(onPayload) {
+    if (tap.fetch) return;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.fetch = origFetch;
+    tap.open = origOpen;
+    tap.send = origSend;
+    tap.ourFetch = async function xactionsTapFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        const m = String(url).match(GQL);
+        if (m) res.clone().json().then((json) =&gt; onPayload(json, m[1], res.status)).catch(() =&gt; { /* not JSON */ });
+      } catch (e) { /* never break X */ }
+      return res;
+    };
+    window.fetch = tap.ourFetch;
+    XMLHttpRequest.prototype.open = function xactionsTapOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsTapSend(...args) {
+      const m = this.__xactionsUrl &amp;&amp; this.__xactionsUrl.match(GQL);
+      if (m) {
+        this.addEventListener('load', () =&gt; {
+          try { onPayload(JSON.parse(this.responseText), m[1], this.status); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.fetch) return;
+    if (window.fetch === tap.ourFetch) window.fetch = tap.fetch;
+    XMLHttpRequest.prototype.open = tap.open;
+    XMLHttpRequest.prototype.send = tap.send;
+    tap.fetch = null;
+  }
+
+  function walk(node, onTweet, inPromoted, depth = 0) {
+    if (!node || typeof node !== 'object' || depth &gt; 80) return;
+    if (Array.isArray(node)) { for (const n of node) walk(n, onTweet, inPromoted, depth + 1); return; }
+    const promotedHere = inPromoted || (typeof node.entryId === 'string' &amp;&amp; /promoted/i.test(node.entryId)) || !!node.promotedMetadata;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') {
+      onTweet(c, promotedHere);
+      return;
+    }
+    for (const k of Object.keys(node)) walk(node[k], onTweet, promotedHere, depth + 1);
+  }
+
+  function textOf(raw) {
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    return (note &amp;&amp; note.text) || (raw.legacy &amp;&amp; raw.legacy.full_text) || '';
+  }
+
+  function onPayload(json) {
+    walk(json, (raw, isAd) =&gt; {
+      if (isAd) { promoted.add(raw.rest_id); return; }
+      const legacy = raw.legacy || {};
+      const rtRes = legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result;
+      const rt = rtRes &amp;&amp; (rtRes.__typename === 'TweetWithVisibilityResults' ? rtRes.tweet : rtRes);
+      const target = rt &amp;&amp; rt.rest_id ? rt : raw;
+      fullText.set(target.rest_id, textOf(target));
+      if (fullText.size &gt; 3000) fullText.delete(fullText.keys().next().value);
+    }, false);
+  }
+
+  // ---------------------------------------------------------------
+  // Reading the page
+  // ---------------------------------------------------------------
+  function articleId(article) {
+    const timeEl = article.querySelector('time');
+    const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+    const m = link &amp;&amp; (link.getAttribute('href') || '').match(/\/status\/(\d+)/);
+    return m ? m[1] : '';
+  }
+
+  function isAd(article) {
+    if (!articleId(article)) return true; // ads carry no timestamp link
+    if (promoted.has(articleId(article))) return true;
+    for (const s of article.querySelectorAll('span')) {
+      const t = (s.textContent || '').trim();
+      if (t === 'Ad' || t === 'Promoted') return true;
+    }
+    return false;
+  }
+
+  function readableArticles() {
+    return Array.from(document.querySelectorAll('article[data-testid=&quot;tweet&quot;]')).filter((a) =&gt; !isAd(a));
+  }
+
+  function findArticle(id) {
+    if (!id) return null;
+    return readableArticles().find((a) =&gt; articleId(a) === id) || null;
+  }
+
+  function cleanForSpeech(text) {
+    let t = String(text || '');
+    t = t.replace(/https?:\/\/\S+/g, CONFIG.sayLinks ? ' link ' : ' ');
+    t = t.replace(/(^|\s)#(\w+)/g, '$1hashtag $2');
+    t = t.replace(/(^|\s)@(\w+)/g, '$1at $2');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function describe(article) {
+    const id = articleId(article);
+    const nameEl = article.querySelector('[data-testid=&quot;User-Name&quot;]');
+    const name = nameEl ? (nameEl.innerText || '').split('\n')[0].trim() : 'Someone';
+    const social = article.querySelector('[data-testid=&quot;socialContext&quot;]');
+    const repostBy = social &amp;&amp; /repost/i.test(social.textContent || '') ? (social.textContent || '').replace(/\s*reposted\s*$/i, '').trim() : '';
+    const isReply = /^Replying to/m.test(article.innerText || '');
+    const textEls = Array.from(article.querySelectorAll('[data-testid=&quot;tweetText&quot;]'));
+    const mainEl = textEls.find((e) =&gt; !e.closest('div[role=&quot;link&quot;]')) || textEls[0];
+    const quoteEl = textEls.find((e) =&gt; e.closest('div[role=&quot;link&quot;]'));
+    const text = fullText.get(id) || (mainEl ? mainEl.innerText : '');
+    let quote = '';
+    if (CONFIG.readQuotedPost &amp;&amp; quoteEl) {
+      const qBox = quoteEl.closest('div[role=&quot;link&quot;]');
+      const qNameEl = qBox &amp;&amp; qBox.querySelector('[data-testid=&quot;User-Name&quot;]');
+      const qName = qNameEl ? (qNameEl.innerText || '').split('\n')[0].trim() : 'someone';
+      quote = `Quoting ${qName}: ${quoteEl.innerText}`;
+    }
+    const hasMedia = !!article.querySelector('[data-testid=&quot;tweetPhoto&quot;], video');
+    return { id, name, repostBy, isReply, text, quote, hasMedia };
+  }
+
+  function speechFor(info) {
+    const parts = [];
+    if (CONFIG.announceAuthor) {
+      parts.push(info.repostBy ? `${info.repostBy} reposted ${info.name}.` : `${info.name} says.`);
+    }
+    const body = cleanForSpeech(info.text);
+    parts.push(body || (info.hasMedia ? 'A post with media and no text.' : 'A post with no text.'));
+    if (info.quote) parts.push(cleanForSpeech(info.quote));
+    return parts.join(' ');
+  }
+
+  /** Split long text: some browsers cut utterances off after about 15 seconds. */
+  function chunks(text, max = 220) {
+    const sentences = String(text).match(/[^.!?\n]+[.!?]*\s*/g) || [String(text)];
+    const out = [];
+    let cur = '';
+    for (const s of sentences) {
+      if ((cur + s).length &gt; max &amp;&amp; cur) { out.push(cur.trim()); cur = ''; }
+      if (s.length &gt; max) {
+        const words = s.split(/\s+/);
+        for (const w of words) {
+          if ((cur + ' ' + w).length &gt; max &amp;&amp; cur) { out.push(cur.trim()); cur = ''; }
+          cur += ' ' + w;
+        }
+      } else {
+        cur += s;
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  // ---------------------------------------------------------------
+  // Voice
+  // ---------------------------------------------------------------
+  function voices() {
+    return synth.getVoices();
+  }
+
+  function pickVoice() {
+    const all = voices();
+    if (ui.voice &amp;&amp; ui.voice.value) return all.find((v) =&gt; v.name === ui.voice.value) || null;
+    if (CONFIG.voiceName) return all.find((v) =&gt; v.name === CONFIG.voiceName) || null;
+    const lang = (document.documentElement.lang || navigator.language || 'en').toLowerCase().slice(0, 2);
+    return all.find((v) =&gt; v.default &amp;&amp; v.lang.toLowerCase().startsWith(lang)) ||
+      all.find((v) =&gt; v.lang.toLowerCase().startsWith(lang)) || null;
+  }
+
+  function speak(text, session) {
+    return new Promise((resolve) =&gt; {
+      const parts = chunks(text);
+      let i = 0;
+      const nextPart = () =&gt; {
+        if (session !== state.session) return resolve(false);
+        if (i &gt;= parts.length) return resolve(true);
+        const u = new SpeechSynthesisUtterance(parts[i++]);
+        const v = pickVoice();
+        if (v) { u.voice = v; u.lang = v.lang; }
+        u.rate = Number(ui.rate ? ui.rate.value : CONFIG.rate) || 1;
+        u.pitch = CONFIG.pitch;
+        u.onend = nextPart;
+        u.onerror = () =&gt; resolve(false);
+        synth.speak(u);
+      };
+      nextPart();
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Highlight and scroll
+  // ---------------------------------------------------------------
+  let highlighted = null;
+  function highlight(article) {
+    unhighlight();
+    if (!article) return;
+    highlighted = { el: article, outline: article.style.outline, offset: article.style.outlineOffset };
+    article.style.outline = `3px solid ${CONFIG.highlightColor}`;
+    article.style.outlineOffset = '-3px';
+    state.ourScrollUntil = Date.now() + 1500;
+    article.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function unhighlight() {
+    if (highlighted &amp;&amp; highlighted.el) {
+      highlighted.el.style.outline = highlighted.outline;
+      highlighted.el.style.outlineOffset = highlighted.offset;
+    }
+    highlighted = null;
+  }
+
+  function onUserScroll(e) {
+    if (!state.playing || !CONFIG.stopOnManualScroll) return;
+    if (Date.now() &lt; state.ourScrollUntil) return;
+    if (e.type === 'keydown' &amp;&amp; !['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', ' '].includes(e.key)) return;
+    if (e.type === 'keydown' &amp;&amp; e.target &amp;&amp; /input|textarea/i.test(e.target.tagName || '')) return;
+    if (e.type === 'keydown' &amp;&amp; e.target &amp;&amp; e.target.isContentEditable) return;
+    log('Manual scroll seen, stopping.');
+    stop();
+  }
+
+  // ---------------------------------------------------------------
+  // Playback loop
+  // ---------------------------------------------------------------
+  /** The next readable article after the current one, scrolling to load more if needed. */
+  async function nextArticle(session) {
+    for (let attempt = 0; attempt &lt; 6; attempt++) {
+      if (session !== state.session) return null;
+      const list = readableArticles();
+      let idx = -1;
+      if (state.currentId) idx = list.findIndex((a) =&gt; articleId(a) === state.currentId);
+      const candidates = idx &gt;= 0 ? list.slice(idx + 1) : list.filter((a) =&gt; a.getBoundingClientRect().bottom &gt; 0);
+      const found = candidates.find((a) =&gt; {
+        if (!CONFIG.readReposts &amp;&amp; /repost/i.test((a.querySelector('[data-testid=&quot;socialContext&quot;]') || {}).textContent || '')) return false;
+        if (CONFIG.skipReplies &amp;&amp; /^Replying to/m.test(a.innerText || '')) return false;
+        return !state.history.includes(articleId(a)) || idx &lt; 0;
+      });
+      if (found) return found;
+      state.ourScrollUntil = Date.now() + 2500;
+      window.scrollBy(0, Math.round(window.innerHeight * 0.8));
+      await sleep(1500);
+    }
+    return null;
+  }
+
+  async function loop(session) {
+    while (state.playing &amp;&amp; session === state.session) {
+      const article = await nextArticle(session);
+      if (session !== state.session) return;
+      if (!article) {
+        log('No more posts found.');
+        stop();
+        return;
+      }
+      await readArticle(article, session);
+      if (session !== state.session) return;
+      await sleep(CONFIG.pauseBetweenMs);
+    }
+  }
+
+  async function readArticle(article, session) {
+    const info = describe(article);
+    state.currentId = info.id;
+    if (state.history[state.history.length - 1] !== info.id) state.history.push(info.id);
+    if (state.history.length &gt; 500) state.history.shift();
+    highlight(article);
+    setStatus(`Reading ${info.name}`);
+    await speak(speechFor(info), session);
+  }
+
+  function start() {
+    if (state.paused) return resume();
+    if (state.playing) return;
+    state.playing = true;
+    state.paused = false;
+    state.session++;
+    synth.cancel();
+    setStatus('Playing');
+    loop(state.session);
+  }
+
+  function pause() {
+    if (!state.playing) return;
+    if (state.paused) return resume();
+    synth.pause();
+    state.paused = true;
+    setStatus('Paused');
+  }
+
+  function resume() {
+    synth.resume();
+    state.paused = false;
+    setStatus('Playing');
+  }
+
+  function togglePlay() {
+    if (!state.playing) start();
+    else pause();
+  }
+
+  function next() {
+    state.session++;
+    synth.cancel();
+    state.paused = false;
+    state.playing = true;
+    loop(state.session);
+  }
+
+  async function previous() {
+    state.session++;
+    synth.cancel();
+    state.paused = false;
+    state.playing = true;
+    const session = state.session;
+    // history ends with the current post; the one before it is the target
+    const idx = state.history.lastIndexOf(state.currentId);
+    const prevId = idx &gt; 0 ? state.history[idx - 1] : '';
+    const article = findArticle(prevId);
+    if (!article) {
+      setStatus('Previous post is no longer on the page');
+      state.playing = false;
+      return;
+    }
+    state.history = state.history.slice(0, idx);
+    await readArticle(article, session);
+    if (session === state.session) {
+      await sleep(CONFIG.pauseBetweenMs);
+      loop(session);
+    }
+  }
+
+  function stop() {
+    state.session++;
+    state.playing = false;
+    state.paused = false;
+    synth.cancel();
+    unhighlight();
+    setStatus('Stopped');
+  }
+
+  function onKey(e) {
+    if (!e.altKey) return;
+    const k = e.code;
+    if (k === 'KeyP') { e.preventDefault(); togglePlay(); }
+    else if (k === 'KeyN') { e.preventDefault(); next(); }
+    else if (k === 'KeyB') { e.preventDefault(); previous(); }
+    else if (k === 'KeyS') { e.preventDefault(); stop(); }
+  }
+
+  // ---------------------------------------------------------------
+  // UI (Shadow DOM)
+  // ---------------------------------------------------------------
+  const CSS = `
+    :host{all:initial}
+    .box{width:290px;background:#15202b;color:#e7e9ea;font:13px/1.4 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;border:1px solid #38444d;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+    .head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1e2732;cursor:move;user-select:none}
+    .title{flex:1;font-weight:700}
+    .body{padding:10px;display:flex;flex-direction:column;gap:8px}
+    .collapsed .body{display:none}
+    button{font:inherit;background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #536471;color:#e7e9ea}
+    button.icon{background:transparent;color:#8b98a5;padding:0 6px}
+    select,input{font:inherit;background:#0f1419;color:#e7e9ea;border:1px solid #38444d;border-radius:6px;padding:3px 5px;max-width:100%}
+    .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .muted{color:#8b98a5;font-size:12px}
+    label{display:flex;gap:6px;align-items:center}
+  `;
+  const ui = {};
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) node.append(kid);
+    return node;
+  }
+
+  function makeDraggable(host, handle) {
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.closest('button')) return;
+      const rect = host.getBoundingClientRect();
+      const dx = e.clientX - rect.left;
+      const dy = e.clientY - rect.top;
+      const move = (ev) =&gt; {
+        host.style.left = Math.max(0, ev.clientX - dx) + 'px';
+        host.style.top = Math.max(0, ev.clientY - dy) + 'px';
+        host.style.right = 'auto';
+      };
+      const up = () =&gt; { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+
+  function fillVoices() {
+    if (!ui.voice) return;
+    const keep = ui.voice.value || CONFIG.voiceName;
+    ui.voice.textContent = '';
+    ui.voice.append(el('option', { value: '', text: 'Default voice' }));
+    for (const v of voices()) {
+      const opt = el('option', { value: v.name, text: `${v.name} (${v.lang})` });
+      if (v.name === keep) opt.selected = true;
+      ui.voice.append(opt);
+    }
+  }
+
+  function buildUi() {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;bottom:20px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(el('style', { text: CSS }));
+    const box = el('div', { class: 'box' });
+    const head = el('div', { class: 'head' },
+      el('span', { class: 'title', text: '🔊 Read Aloud' }),
+      el('button', { class: 'icon', title: 'Collapse', text: '_', onclick: () =&gt; box.classList.toggle('collapsed') }),
+      el('button', { class: 'icon', title: 'Close', text: 'x', onclick: () =&gt; destroy() }));
+    ui.voice = el('select', { title: 'Voice' });
+    ui.rate = el('input', { type: 'range', min: '0.5', max: '2', step: '0.05', value: String(CONFIG.rate) });
+    ui.rateLabel = el('span', { class: 'muted', text: `${CONFIG.rate}x` });
+    ui.rate.addEventListener('input', () =&gt; { ui.rateLabel.textContent = `${ui.rate.value}x`; });
+    ui.scrollStop = el('input', { type: 'checkbox' });
+    ui.scrollStop.checked = CONFIG.stopOnManualScroll;
+    ui.scrollStop.addEventListener('change', () =&gt; { CONFIG.stopOnManualScroll = ui.scrollStop.checked; });
+    ui.status = el('div', { class: 'muted', text: 'Ready' });
+    const body = el('div', { class: 'body' },
+      ui.voice,
+      el('label', {}, el('span', { text: 'Speed' }), ui.rate, ui.rateLabel),
+      el('div', { class: 'row' },
+        el('button', { class: 'ghost', title: 'Previous (Alt+B)', text: 'Prev', onclick: () =&gt; previous() }),
+        el('button', { title: 'Play or pause (Alt+P)', text: 'Play / Pause', onclick: () =&gt; togglePlay() }),
+        el('button', { class: 'ghost', title: 'Next (Alt+N)', text: 'Next', onclick: () =&gt; next() }),
+        el('button', { class: 'ghost', title: 'Stop (Alt+S)', text: 'Stop', onclick: () =&gt; stop() })),
+      el('label', { class: 'muted' }, ui.scrollStop, el('span', { text: 'Stop when I scroll myself' })),
+      ui.status);
+    box.append(head, body);
+    root.append(box);
+    makeDraggable(host, head);
+    document.body.append(host);
+    ui.host = host;
+    fillVoices();
+  }
+
+  function setStatus(text) {
+    if (ui.status) ui.status.textContent = text;
+  }
+  function log(msg) {
+    console.log(`🔊 [${ID}] ${msg}`);
+  }
+
+  function destroy() {
+    stop();
+    removeTap();
+    synth.removeEventListener('voiceschanged', fillVoices);
+    window.removeEventListener('wheel', onUserScroll);
+    window.removeEventListener('touchmove', onUserScroll);
+    window.removeEventListener('keydown', onUserScroll, true);
+    window.removeEventListener('keydown', onKey, true);
+    if (ui.host) ui.host.remove();
+  }
+
+  installTap(onPayload);
+  buildUi();
+  synth.addEventListener('voiceschanged', fillVoices);
+  window.addEventListener('wheel', onUserScroll, { passive: true });
+  window.addEventListener('touchmove', onUserScroll, { passive: true });
+  window.addEventListener('keydown', onUserScroll, true);
+  window.addEventListener('keydown', onKey, true);
+
+  window.XActions[ID] = {
+    start,
+    pause,
+    resume,
+    next,
+    previous,
+    stop,
+    destroy,
+    voices: () =&gt; voices().map((v) =&gt; ({ name: v.name, lang: v.lang, default: v.default })),
+    data: () =&gt; ({ playing: state.playing, paused: state.paused, currentId: state.currentId, read: state.history.slice() }),
+    config: CONFIG,
+  };
+  log('Ready. Press Play in the panel or Alt+P.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎲 Fun &amp; Odd</h3>
+        <a href="/scripts/language-flashcards">🎲 Language Flashcards</a>
+<a href="/scripts/likes-screensaver">🎲 Likes Screensaver</a>
+<a href="/scripts/post-card-image">🎲 Post Card Image</a>
+<a href="/scripts/quote-collector">🎲 Quote Collector</a>
+<a href="/scripts/remind-me">🎲 Remind Me</a>
+<a href="/scripts/timeline-bingo">🎲 Timeline Bingo</a>
+<a href="/scripts/timeline-to-rss">🎲 Timeline to RSS</a>
+<a href="/scripts/tweet-roulette">🎲 Tweet Roulette</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

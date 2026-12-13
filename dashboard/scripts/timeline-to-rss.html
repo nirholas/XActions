@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeline to RSS — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, timeline, rss, fun &amp; odd">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Timeline to RSS — XActions">
+  <meta property="og:description" content="Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.">
+  <meta property="og:url" content="https://xactions.app/scripts/timeline-to-rss">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Timeline to RSS — XActions">
+  <meta name="twitter:description" content="Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/timeline-to-rss">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Timeline to RSS — Free X/Twitter Script | XActions",
+    "description": "Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.",
+    "url": "https://xactions.app/scripts/timeline-to-rss",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Fun & Odd",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, timeline, rss, fun & odd"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Fun & Odd", "item": "https://xactions.app/scripts#fun-odd" },
+      { "@type": "ListItem", "position": 4, "name": "Timeline to RSS", "item": "https://xactions.app/scripts/timeline-to-rss" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎲 Timeline to RSS</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#fun-odd">Fun &amp; Odd</a> › Timeline to RSS
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Fun &amp; Odd</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>632 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Collect the posts of a profile, list or search and save them as an RSS 2.0 or Atom feed file you can import into any feed reader.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>maxPosts</code></td><td><code>200</code></td><td>stop collecting after this many posts</td></tr>
+<tr><td><code>scrollDelay</code></td><td><code>1800</code></td><td>ms to wait after each scroll</td></tr>
+<tr><td><code>stallLimit</code></td><td><code>3</code></td><td>scrolls with nothing new before stopping</td></tr>
+<tr><td><code>includeReposts</code></td><td><code>true</code></td><td>keep reposts in the feed</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>true</code></td><td>keep replies in the feed</td></tr>
+<tr><td><code>includeImages</code></td><td><code>true</code></td><td>add &lt;img&gt; tags for photos in the item HTML</td></tr>
+<tr><td><code>feedTitle</code></td><td><code>''</code></td><td>empty = derived from the page title</td></tr>
+<tr><td><code>titleLength</code></td><td><code>90</code></td><td>max characters of an item title</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    maxPosts: 200,          // stop collecting after this many posts
+    scrollDelay: 1800,      // ms to wait after each scroll
+    stallLimit: 3,          // scrolls with nothing new before stopping
+    includeReposts: true,   // keep reposts in the feed
+    includeReplies: true,   // keep replies in the feed
+    includeImages: true,    // add &lt;img&gt; tags for photos in the item HTML
+    feedTitle: '',          // empty = derived from the page title
+    titleLength: 90,        // max characters of an item title
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 📰 Timeline to RSS
+ * ============================================================
+ *
+ * @name        timelineToRss.js
+ * @description Collect the posts of a profile, list or search and save them as an RSS 2.0
+ *              or Atom feed file you can import into any feed reader.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME, a list, or a search results page
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press &quot;Collect&quot; in the panel. The page scrolls by itself and stops at
+ *    CONFIG.maxPosts or when scrolling brings nothing new
+ * 5. Press &quot;RSS 2.0&quot; or &quot;Atom&quot; to download the feed file, &quot;JSON&quot; for raw data
+ *
+ * The script reads the JSON the X web app already downloads (exact text of
+ * long posts, real links instead of t.co, image URLs). Posts that were on
+ * screen before you pasted are read from the page as a fallback.
+ * It never clicks a button on X and never sends anything anywhere.
+ *
+ * Console: XActions.timelineToRss.start() / .stop() / .rss() / .atom()
+ *          / .exportRss() / .exportAtom() / .exportJson() / .data()
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * maxPosts        stop collecting after this many posts
+ * scrollDelay     ms to wait after each scroll (a little jitter is added)
+ * stallLimit      stop after this many scrolls that bring nothing new
+ * includeReposts  keep reposts (shown as &quot;Reposted by ...&quot;)
+ * includeReplies  keep replies
+ * includeImages   put images into the item HTML
+ * feedTitle       title of the feed (empty = taken from the page)
+ * titleLength     max characters of each item title
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    maxPosts: 200,          // stop collecting after this many posts
+    scrollDelay: 1800,      // ms to wait after each scroll
+    stallLimit: 3,          // scrolls with nothing new before stopping
+    includeReposts: true,   // keep reposts in the feed
+    includeReplies: true,   // keep replies in the feed
+    includeImages: true,    // add &lt;img&gt; tags for photos in the item HTML
+    feedTitle: '',          // empty = derived from the page title
+    titleLength: 90,        // max characters of an item title
+  };
+
+  const ID = 'timelineToRss';
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { /* ignore */ }
+  }
+
+  const state = {
+    running: false,
+    stop: false,
+    startPath: location.pathname + location.search,
+    rateLimited: false,
+  };
+  /** id -&gt; post record, newest data wins over DOM data */
+  const posts = new Map();
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * ms * 0.4);
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 2000);
+  }
+
+  function safeHttpUrl(u) {
+    try {
+      const url = new URL(String(u || ''), location.origin);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // XML helpers
+  // ---------------------------------------------------------------
+
+  /** Drop characters XML 1.0 does not allow (control chars, lone surrogates). */
+  function cleanXml(s) {
+    return String(s ?? '').replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '');
+  }
+
+  function xmlEscape(s) {
+    return cleanXml(s)
+      .replace(/&amp;/g, '&amp;amp;')
+      .replace(/&lt;/g, '&amp;lt;')
+      .replace(/&gt;/g, '&amp;gt;')
+      .replace(/&quot;/g, '&amp;quot;')
+      .replace(/'/g, '&amp;apos;');
+  }
+
+  /** Wrap HTML in CDATA, splitting any &quot;]]&gt;&quot; so the section cannot end early. */
+  function cdata(html) {
+    return '&lt;![CDATA[' + cleanXml(html).replace(/]]&gt;/g, ']]]]&gt;&lt;![CDATA[&gt;') + ']]&gt;';
+  }
+
+  function htmlEscape(s) {
+    return String(s ?? '')
+      .replace(/&amp;/g, '&amp;amp;')
+      .replace(/&lt;/g, '&amp;lt;')
+      .replace(/&gt;/g, '&amp;gt;')
+      .replace(/&quot;/g, '&amp;quot;')
+      .replace(/'/g, '&amp;#39;');
+  }
+
+  /** RFC 822 date as RSS 2.0 wants it, e.g. &quot;Sun, 13 Dec 2026 10:00:00 GMT&quot;. */
+  function rfc822(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return Number.isNaN(d.getTime()) ? new Date().toUTCString() : d.toUTCString();
+  }
+
+  function isoDate(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  }
+
+  // ---------------------------------------------------------------
+  // GraphQL tap: read what X already downloads, never alter it
+  // ---------------------------------------------------------------
+  const GQL = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { fetch: null, open: null, send: null, ourFetch: null };
+
+  function installTap(onPayload) {
+    if (tap.fetch) return;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.fetch = origFetch;
+    tap.open = origOpen;
+    tap.send = origSend;
+    tap.ourFetch = async function xactionsTapFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        const m = String(url).match(GQL);
+        if (m) {
+          res.clone().json()
+            .then((json) =&gt; onPayload(json, m[1], res.status, String(url)))
+            .catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break X's own fetch */ }
+      return res;
+    };
+    window.fetch = tap.ourFetch;
+    XMLHttpRequest.prototype.open = function xactionsTapOpen(method, url, ...rest) {
+      this.__xactionsUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xactionsTapSend(...args) {
+      const m = this.__xactionsUrl &amp;&amp; this.__xactionsUrl.match(GQL);
+      if (m) {
+        this.addEventListener('load', () =&gt; {
+          try { onPayload(JSON.parse(this.responseText), m[1], this.status, this.__xactionsUrl); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.fetch) return;
+    if (window.fetch === tap.ourFetch) window.fetch = tap.fetch;
+    XMLHttpRequest.prototype.open = tap.open;
+    XMLHttpRequest.prototype.send = tap.send;
+    tap.fetch = null;
+  }
+
+  // ---------------------------------------------------------------
+  // Parsers (same shapes as scripts/twitter/scraper-toolbox.js)
+  // ---------------------------------------------------------------
+  function collectTweetNodes(node, out, depth = 0) {
+    if (!node || typeof node !== 'object' || depth &gt; 80) return;
+    if (Array.isArray(node)) { for (const n of node) collectTweetNodes(n, out, depth + 1); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; /promoted/i.test(node.entryId)) return;
+    if (node.promotedMetadata) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const k of Object.keys(node)) collectTweetNodes(node[k], out, depth + 1);
+  }
+
+  function userFromResult(userResult) {
+    const u = (userResult &amp;&amp; (userResult.result || userResult)) || null;
+    if (!u) return { id: '', handle: '', name: '' };
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+    };
+  }
+
+  function tweetNode(result) {
+    if (!result) return null;
+    const n = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return n &amp;&amp; n.rest_id &amp;&amp; n.legacy ? n : null;
+  }
+
+  function parseTweet(raw, nested) {
+    const legacy = raw.legacy || {};
+    const author = userFromResult(raw.core &amp;&amp; raw.core.user_results);
+    const noteResult = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const text = (noteResult &amp;&amp; noteResult.text) || legacy.full_text || '';
+    const links = [];
+    const addLinks = (list) =&gt; {
+      for (const u of list || []) if (u &amp;&amp; u.url) links.push({ short: u.url, expanded: u.expanded_url || u.url, display: u.display_url || '' });
+    };
+    addLinks(legacy.entities &amp;&amp; legacy.entities.urls);
+    addLinks(noteResult &amp;&amp; noteResult.entity_set &amp;&amp; noteResult.entity_set.urls);
+    const mediaEntities = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) ||
+      (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    const media = mediaEntities.map((m) =&gt; ({ type: m.type || 'photo', url: m.media_url_https || '', short: m.url || '' }));
+
+    const rt = nested ? null : tweetNode(legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result);
+    if (rt) {
+      const original = parseTweet(rt, true);
+      original.repostedBy = author.handle;
+      original.isRepost = true;
+      return original;
+    }
+    const q = nested ? null : tweetNode(raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result);
+    return {
+      id: raw.rest_id,
+      url: author.handle ? `https://x.com/${author.handle}/status/${raw.rest_id}` : `https://x.com/i/status/${raw.rest_id}`,
+      author,
+      text,
+      links,
+      media,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      isReply: !!legacy.in_reply_to_status_id_str,
+      replyTo: legacy.in_reply_to_screen_name || '',
+      isRepost: false,
+      repostedBy: '',
+      quoted: q ? parseTweet(q, true) : null,
+      source: 'graphql',
+    };
+  }
+
+  function parseArticle(article) {
+    const timeEl = article.querySelector('time');
+    const link = timeEl &amp;&amp; timeEl.closest('a[href*=&quot;/status/&quot;]');
+    const m = link &amp;&amp; (link.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+    if (!m) return null;
+    const textEl = article.querySelector('[data-testid=&quot;tweetText&quot;]');
+    const nameEl = article.querySelector('[data-testid=&quot;User-Name&quot;]');
+    const social = article.querySelector('[data-testid=&quot;socialContext&quot;]');
+    const isRepost = !!(social &amp;&amp; /repost/i.test(social.textContent || ''));
+    const media = Array.from(article.querySelectorAll('img[src*=&quot;pbs.twimg.com/media/&quot;]'))
+      .map((img) =&gt; ({ type: 'photo', url: (img.getAttribute('src') || '').replace(/\?.*$/, '') + '?format=jpg&amp;name=medium', short: '' }));
+    return {
+      id: m[2],
+      url: `https://x.com/${m[1]}/status/${m[2]}`,
+      author: { id: '', handle: m[1], name: nameEl ? (nameEl.innerText || '').split('\n')[0] : m[1] },
+      text: textEl ? textEl.innerText : '',
+      links: [],
+      media,
+      createdAt: timeEl.getAttribute('datetime'),
+      isReply: false,
+      replyTo: '',
+      isRepost,
+      repostedBy: '',
+      quoted: null,
+      source: 'dom',
+    };
+  }
+
+  function addPost(rec) {
+    if (!rec || !rec.id) return false;
+    const existing = posts.get(rec.id);
+    if (existing &amp;&amp; existing.source === 'graphql') return false;
+    posts.set(rec.id, rec);
+    return !existing;
+  }
+
+  function onPayload(json, op, status) {
+    if (status === 429) {
+      state.rateLimited = true;
+      log('X answered 429 (rate limited). Collection stops.');
+      return;
+    }
+    // Ignore responses for other pages if the user navigated away
+    if (location.pathname + location.search !== state.startPath) return;
+    if (/^(TweetDetail|UserByScreenName|UserByRestId)$/.test(op)) return;
+    const nodes = [];
+    try { collectTweetNodes(json, nodes); } catch (e) { return; }
+    let added = 0;
+    for (const n of nodes) {
+      try { if (addPost(parseTweet(n, false))) added++; } catch (e) { /* skip malformed */ }
+    }
+    if (added) updateStats();
+  }
+
+  function domSweep() {
+    let added = 0;
+    document.querySelectorAll('article[data-testid=&quot;tweet&quot;]').forEach((a) =&gt; {
+      try { if (addPost(parseArticle(a))) added++; } catch (e) { /* skip */ }
+    });
+    if (added) updateStats();
+    return added;
+  }
+
+  function rateLimitVisible() {
+    for (const b of document.querySelectorAll('[role=&quot;button&quot;], button')) {
+      if ((b.textContent || '').trim() === 'Retry') return true;
+    }
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    return !!(toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || ''));
+  }
+
+  // ---------------------------------------------------------------
+  // Feed building
+  // ---------------------------------------------------------------
+  function feedPosts() {
+    return Array.from(posts.values())
+      .filter((p) =&gt; (CONFIG.includeReposts || !p.isRepost) &amp;&amp; (CONFIG.includeReplies || !p.isReply))
+      .sort((a, b) =&gt; (Date.parse(b.createdAt || 0) || 0) - (Date.parse(a.createdAt || 0) || 0));
+  }
+
+  function pageTitle() {
+    if (CONFIG.feedTitle) return CONFIG.feedTitle;
+    const t = document.title.replace(/^\(\d+\+?\)\s*/, '').replace(/\s*\/\s*X\s*$/, '').trim();
+    return t ? `${t} (X)` : 'X timeline';
+  }
+
+  function pageUrl() {
+    return 'https://x.com' + state.startPath;
+  }
+
+  function itemTitle(p) {
+    const firstLine = p.text.replace(/https?:\/\/\S+/g, '').split('\n').map((s) =&gt; s.replace(/\s+/g, ' ').trim()).find(Boolean) || '';
+    let snippet = firstLine || (p.media.length ? `[${p.media.length} media]` : 'Post');
+    if (snippet.length &gt; CONFIG.titleLength) snippet = snippet.slice(0, CONFIG.titleLength - 3).trimEnd() + '...';
+    return `@${p.author.handle}: ${snippet}`;
+  }
+
+  /** Post text as HTML: t.co swapped for real links, media links dropped, line breaks kept. */
+  function textToHtml(p) {
+    const linkMap = new Map(p.links.map((l) =&gt; [l.short, l]));
+    const mediaShort = new Set(p.media.map((m) =&gt; m.short).filter(Boolean));
+    const parts = String(p.text || '').split(/(https?:\/\/[^\s]+)/g);
+    let html = '';
+    for (let i = 0; i &lt; parts.length; i++) {
+      const part = parts[i];
+      if (i % 2 === 1) {
+        if (mediaShort.has(part)) continue;
+        const l = linkMap.get(part);
+        const href = safeHttpUrl(l ? l.expanded : part);
+        const label = l &amp;&amp; l.display ? l.display : (l ? l.expanded : part);
+        html += href ? `&lt;a href=&quot;${htmlEscape(href)}&quot;&gt;${htmlEscape(label)}&lt;/a&gt;` : htmlEscape(part);
+      } else {
+        html += htmlEscape(part)
+          .replace(/(^|[^\w])@([A-Za-z0-9_]{1,15})\b/g, '$1&lt;a href=&quot;https://x.com/$2&quot;&gt;@$2&lt;/a&gt;')
+          .replace(/\n/g, '&lt;br&gt;');
+      }
+    }
+    return html.trim();
+  }
+
+  function itemHtml(p) {
+    const out = [];
+    if (p.repostedBy) out.push(`&lt;p&gt;&lt;em&gt;Reposted by @${htmlEscape(p.repostedBy)}&lt;/em&gt;&lt;/p&gt;`);
+    if (p.isReply &amp;&amp; p.replyTo) out.push(`&lt;p&gt;&lt;em&gt;Replying to @${htmlEscape(p.replyTo)}&lt;/em&gt;&lt;/p&gt;`);
+    out.push(`&lt;p&gt;${textToHtml(p)}&lt;/p&gt;`);
+    if (CONFIG.includeImages) {
+      for (const m of p.media) {
+        const src = safeHttpUrl(m.url);
+        if (src) out.push(`&lt;p&gt;&lt;img src=&quot;${htmlEscape(src)}&quot; alt=&quot;${htmlEscape(m.type)}&quot;&gt;&lt;/p&gt;`);
+      }
+    }
+    if (p.quoted) {
+      out.push(`&lt;blockquote&gt;&lt;p&gt;&lt;strong&gt;${htmlEscape(p.quoted.author.name)}&lt;/strong&gt; @${htmlEscape(p.quoted.author.handle)}&lt;/p&gt;` +
+        `&lt;p&gt;${textToHtml(p.quoted)}&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;${htmlEscape(p.quoted.url)}&quot;&gt;Quoted post&lt;/a&gt;&lt;/p&gt;&lt;/blockquote&gt;`);
+    }
+    out.push(`&lt;p&gt;&lt;a href=&quot;${htmlEscape(p.url)}&quot;&gt;View on X&lt;/a&gt;&lt;/p&gt;`);
+    return out.join('\n');
+  }
+
+  function buildRss(list) {
+    const items = list.map((p) =&gt; [
+      '    &lt;item&gt;',
+      `      &lt;title&gt;${xmlEscape(itemTitle(p))}&lt;/title&gt;`,
+      `      &lt;link&gt;${xmlEscape(p.url)}&lt;/link&gt;`,
+      `      &lt;guid isPermaLink=&quot;true&quot;&gt;${xmlEscape(p.url)}&lt;/guid&gt;`,
+      `      &lt;pubDate&gt;${rfc822(p.createdAt)}&lt;/pubDate&gt;`,
+      `      &lt;dc:creator&gt;${xmlEscape(`${p.author.name} (@${p.author.handle})`)}&lt;/dc:creator&gt;`,
+      `      &lt;description&gt;${cdata(itemHtml(p))}&lt;/description&gt;`,
+      '    &lt;/item&gt;',
+    ].join('\n'));
+    return [
+      '&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;',
+      '&lt;rss version=&quot;2.0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;',
+      '  &lt;channel&gt;',
+      `    &lt;title&gt;${xmlEscape(pageTitle())}&lt;/title&gt;`,
+      `    &lt;link&gt;${xmlEscape(pageUrl())}&lt;/link&gt;`,
+      `    &lt;description&gt;${xmlEscape(`Posts collected from ${pageUrl()} with XActions`)}&lt;/description&gt;`,
+      `    &lt;lastBuildDate&gt;${rfc822()}&lt;/lastBuildDate&gt;`,
+      '    &lt;generator&gt;XActions timelineToRss&lt;/generator&gt;',
+      ...items,
+      '  &lt;/channel&gt;',
+      '&lt;/rss&gt;',
+      '',
+    ].join('\n');
+  }
+
+  function buildAtom(list) {
+    const updated = list.length ? isoDate(list[0].createdAt) : isoDate();
+    const entries = list.map((p) =&gt; [
+      '  &lt;entry&gt;',
+      `    &lt;title&gt;${xmlEscape(itemTitle(p))}&lt;/title&gt;`,
+      `    &lt;id&gt;${xmlEscape(p.url)}&lt;/id&gt;`,
+      `    &lt;link rel=&quot;alternate&quot; type=&quot;text/html&quot; href=&quot;${xmlEscape(p.url)}&quot;/&gt;`,
+      `    &lt;published&gt;${isoDate(p.createdAt)}&lt;/published&gt;`,
+      `    &lt;updated&gt;${isoDate(p.createdAt)}&lt;/updated&gt;`,
+      '    &lt;author&gt;',
+      `      &lt;name&gt;${xmlEscape(`${p.author.name} (@${p.author.handle})`)}&lt;/name&gt;`,
+      `      &lt;uri&gt;${xmlEscape(`https://x.com/${p.author.handle}`)}&lt;/uri&gt;`,
+      '    &lt;/author&gt;',
+      `    &lt;content type=&quot;html&quot;&gt;${cdata(itemHtml(p))}&lt;/content&gt;`,
+      '  &lt;/entry&gt;',
+    ].join('\n'));
+    return [
+      '&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;',
+      '&lt;feed xmlns=&quot;http://www.w3.org/2005/Atom&quot;&gt;',
+      `  &lt;title&gt;${xmlEscape(pageTitle())}&lt;/title&gt;`,
+      `  &lt;id&gt;${xmlEscape(pageUrl())}&lt;/id&gt;`,
+      `  &lt;link rel=&quot;alternate&quot; type=&quot;text/html&quot; href=&quot;${xmlEscape(pageUrl())}&quot;/&gt;`,
+      `  &lt;updated&gt;${updated}&lt;/updated&gt;`,
+      '  &lt;generator&gt;XActions timelineToRss&lt;/generator&gt;',
+      ...entries,
+      '&lt;/feed&gt;',
+      '',
+    ].join('\n');
+  }
+
+  // ---------------------------------------------------------------
+  // Collection loop
+  // ---------------------------------------------------------------
+  async function start() {
+    if (state.running) return;
+    state.running = true;
+    state.stop = false;
+    state.rateLimited = false;
+    state.startPath = location.pathname + location.search;
+    setStatus('Collecting...');
+    domSweep();
+    let stalls = 0;
+    while (!state.stop &amp;&amp; posts.size &lt; CONFIG.maxPosts) {
+      const before = posts.size;
+      window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+      await sleep(jitter(CONFIG.scrollDelay));
+      domSweep();
+      if (state.rateLimited || rateLimitVisible()) {
+        log('X shows a rate limit or a Retry button. Stopped; wait a few minutes before trying again.');
+        break;
+      }
+      if (location.pathname + location.search !== state.startPath) {
+        log('You left the page, collection stopped.');
+        break;
+      }
+      stalls = posts.size &gt; before ? 0 : stalls + 1;
+      if (stalls &gt;= CONFIG.stallLimit) break;
+    }
+    state.running = false;
+    setStatus(`Done: ${posts.size} posts. Download a feed below.`);
+    log(`Collected ${posts.size} posts.`);
+  }
+
+  function stop() {
+    state.stop = true;
+  }
+
+  // ---------------------------------------------------------------
+  // UI (Shadow DOM)
+  // ---------------------------------------------------------------
+  const CSS = `
+    :host{all:initial}
+    .box{width:300px;background:#15202b;color:#e7e9ea;font:13px/1.4 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;border:1px solid #38444d;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+    .head{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1e2732;cursor:move;user-select:none}
+    .title{flex:1;font-weight:700}
+    .body{padding:10px;display:flex;flex-direction:column;gap:8px}
+    .collapsed .body{display:none}
+    button{font:inherit;background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #536471;color:#e7e9ea}
+    button.icon{background:transparent;color:#8b98a5;padding:0 6px}
+    .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .muted{color:#8b98a5;font-size:12px}
+    .big{font-size:22px;font-weight:700}
+  `;
+  const ui = {};
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) node.append(kid);
+    return node;
+  }
+
+  function makeDraggable(host, handle) {
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.closest('button')) return;
+      const rect = host.getBoundingClientRect();
+      const dx = e.clientX - rect.left;
+      const dy = e.clientY - rect.top;
+      const move = (ev) =&gt; {
+        host.style.left = Math.max(0, ev.clientX - dx) + 'px';
+        host.style.top = Math.max(0, ev.clientY - dy) + 'px';
+        host.style.right = 'auto';
+      };
+      const up = () =&gt; { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  }
+
+  function buildUi() {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;top:70px;right:16px;z-index:2147483646';
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(el('style', { text: CSS }));
+    const box = el('div', { class: 'box' });
+    const head = el('div', { class: 'head' },
+      el('span', { class: 'title', text: '📰 Timeline to RSS' }),
+      el('button', { class: 'icon', title: 'Collapse', text: '_', onclick: () =&gt; box.classList.toggle('collapsed') }),
+      el('button', { class: 'icon', title: 'Close', text: 'x', onclick: () =&gt; destroy() }));
+    ui.count = el('div', { class: 'big', text: '0' });
+    ui.status = el('div', { class: 'muted', text: 'Press Collect to scroll and gather posts.' });
+    ui.startBtn = el('button', { text: 'Collect', onclick: () =&gt; start() });
+    const body = el('div', { class: 'body' },
+      el('div', { class: 'row' }, ui.count, el('span', { class: 'muted', text: 'posts collected' })),
+      ui.status,
+      el('div', { class: 'row' }, ui.startBtn, el('button', { class: 'ghost', text: 'Stop', onclick: () =&gt; stop() })),
+      el('div', { class: 'row' },
+        el('button', { class: 'ghost', text: 'RSS 2.0', onclick: () =&gt; exportRss() }),
+        el('button', { class: 'ghost', text: 'Atom', onclick: () =&gt; exportAtom() }),
+        el('button', { class: 'ghost', text: 'JSON', onclick: () =&gt; exportJson() })),
+      el('div', { class: 'muted', text: 'Files stay on your computer. Nothing is posted.' }));
+    box.append(head, body);
+    root.append(box);
+    makeDraggable(host, head);
+    document.body.append(host);
+    ui.host = host;
+  }
+
+  function updateStats() {
+    if (ui.count) ui.count.textContent = String(posts.size);
+  }
+  function setStatus(text) {
+    if (ui.status) ui.status.textContent = text;
+  }
+  function log(msg) {
+    console.log(`📰 [${ID}] ${msg}`);
+  }
+
+  // ---------------------------------------------------------------
+  // Exports and API
+  // ---------------------------------------------------------------
+  function exportRss() {
+    const list = feedPosts();
+    if (!list.length) return log('Nothing collected yet.');
+    download(buildRss(list), 'rss.xml', 'application/rss+xml;charset=utf-8');
+    log(`Saved RSS feed with ${list.length} items.`);
+  }
+  function exportAtom() {
+    const list = feedPosts();
+    if (!list.length) return log('Nothing collected yet.');
+    download(buildAtom(list), 'atom.xml', 'application/atom+xml;charset=utf-8');
+    log(`Saved Atom feed with ${list.length} entries.`);
+  }
+  function exportJson() {
+    download(JSON.stringify({ page: pageUrl(), exportedAt: new Date().toISOString(), posts: feedPosts() }, null, 2),
+      'json', 'application/json');
+  }
+
+  function destroy() {
+    state.stop = true;
+    removeTap();
+    if (ui.host) ui.host.remove();
+  }
+
+  installTap(onPayload);
+  buildUi();
+  domSweep();
+
+  window.XActions[ID] = {
+    start,
+    stop,
+    destroy,
+    data: () =&gt; feedPosts(),
+    rss: () =&gt; buildRss(feedPosts()),
+    atom: () =&gt; buildAtom(feedPosts()),
+    exportRss,
+    exportAtom,
+    exportJson,
+    export: exportRss,
+    config: CONFIG,
+  };
+  log('Ready. Press Collect in the panel, or run XActions.timelineToRss.start().');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎲 Fun &amp; Odd</h3>
+        <a href="/scripts/language-flashcards">🎲 Language Flashcards</a>
+<a href="/scripts/likes-screensaver">🎲 Likes Screensaver</a>
+<a href="/scripts/post-card-image">🎲 Post Card Image</a>
+<a href="/scripts/quote-collector">🎲 Quote Collector</a>
+<a href="/scripts/read-aloud">🎲 Read Aloud</a>
+<a href="/scripts/remind-me">🎲 Remind Me</a>
+<a href="/scripts/timeline-bingo">🎲 Timeline Bingo</a>
+<a href="/scripts/tweet-roulette">🎲 Tweet Roulette</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

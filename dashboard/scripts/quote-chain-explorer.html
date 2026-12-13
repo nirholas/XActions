@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Chain Explorer — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, quote, chain, explorer, research &amp; analysis">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Quote Chain Explorer — XActions">
+  <meta property="og:description" content="Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.">
+  <meta property="og:url" content="https://xactions.app/scripts/quote-chain-explorer">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Quote Chain Explorer — XActions">
+  <meta name="twitter:description" content="Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/quote-chain-explorer">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Quote Chain Explorer — Free X/Twitter Script | XActions",
+    "description": "Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.",
+    "url": "https://xactions.app/scripts/quote-chain-explorer",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Research & Analysis",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, quote, chain, explorer, research & analysis"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Research & Analysis", "item": "https://xactions.app/scripts#research-analysis" },
+      { "@type": "ListItem", "position": 4, "name": "Quote Chain Explorer", "item": "https://xactions.app/scripts/quote-chain-explorer" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🔬 Quote Chain Explorer</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#research-analysis">Research &amp; Analysis</a> › Quote Chain Explorer
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Research &amp; Analysis</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>828 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Map how a post spread through quote posts: its quotes, then the quotes of those quotes up to a chosen depth, with timestamps, follower reach and views.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>postUrl</code></td><td><code>''</code></td><td>empty = the post open in this tab</td></tr>
+<tr><td><code>maxDepth</code></td><td><code>1</code></td><td>1 to 3</td></tr>
+<tr><td><code>maxQuotesPerPost</code></td><td><code>200</code></td><td>stop a quotes page after this many</td></tr>
+<tr><td><code>maxPagesOpened</code></td><td><code>40</code></td><td>cap on /quotes pages per run</td></tr>
+<tr><td><code>minQuotesToExpand</code></td><td><code>1</code></td><td>open a quote's own quotes page only if it has this many quotes</td></tr>
+<tr><td><code>scrollDelay</code></td><td><code>1600</code></td><td>ms after each scroll (plus jitter)</td></tr>
+<tr><td><code>stallScrolls</code></td><td><code>4</code></td><td>scrolls with nothing new = page finished</td></tr>
+<tr><td><code>navTimeoutMs</code></td><td><code>15000</code></td><td>wait for X after opening a page</td></tr>
+<tr><td><code>backoffBaseMs</code></td><td><code>60000</code></td><td>first wait after a rate limit</td></tr>
+<tr><td><code>backoffMaxMs</code></td><td><code>900000</code></td><td>longest wait after a rate limit</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    postUrl: '',            // empty = the post open in this tab
+    maxDepth: 1,            // 1 to 3
+    maxQuotesPerPost: 200,  // stop a quotes page after this many
+    maxPagesOpened: 40,     // cap on /quotes pages per run
+    minQuotesToExpand: 1,   // open a quote's own quotes page only if it has this many quotes
+    scrollDelay: 1600,      // ms after each scroll (plus jitter)
+    stallScrolls: 4,        // scrolls with nothing new = page finished
+    navTimeoutMs: 15000,    // wait for X after opening a page
+    backoffBaseMs: 60000,   // first wait after a rate limit
+    backoffMaxMs: 900000,   // longest wait after a rate limit
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🔗 Quote Chain Explorer
+ * ============================================================
+ *
+ * @name        quoteChainExplorer.js
+ * @description Map how a post spread through quote posts: its quotes, then the quotes of those
+ *              quotes up to a chosen depth, with timestamps, follower reach and views.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME/status/ID (the post to start from)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Set the depth (1 = quotes of this post only, up to 3) and press Start.
+ * 5. The script opens the post, then its /quotes page, and scrolls it. For
+ *    depth 2 or 3 it then opens the /quotes page of every quote that was
+ *    itself quoted, busiest first, inside the page (no reload).
+ * 6. Export JSON (the spread tree) or HTML (a tree view you can open in any
+ *    browser), or a CSV edge list.
+ *    Console: XActions.quoteChainExplorer.export('html')
+ *
+ * Reach is the author's follower count when the quote was seen; views are
+ * X's view count for that quote. Quotes are matched by the quoted post id in
+ * X's own responses, so nothing else on the page is counted. Quotes from
+ * protected or suspended accounts, and quotes X hides from its quotes list,
+ * cannot be seen.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * postUrl            Post to start from. Empty = the post open in this tab.
+ * maxDepth           1 = quotes of the post; 2 = also quotes of those quotes; max 3.
+ * maxQuotesPerPost   Stop scrolling a quotes page after this many quotes.
+ * maxPagesOpened     Cap on /quotes pages opened per run.
+ * minQuotesToExpand  Only open the quotes page of a quote with at least this many quotes.
+ * scrollDelay        ms after each scroll (plus random jitter).
+ * stallScrolls       Scrolls with nothing new before a page counts as finished.
+ * navTimeoutMs       How long to wait for X to answer when a page is opened.
+ * backoffBaseMs      First wait after a rate limit; doubles each time.
+ * backoffMaxMs       Longest single wait after a rate limit.
+ */
+
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    postUrl: '',            // empty = the post open in this tab
+    maxDepth: 1,            // 1 to 3
+    maxQuotesPerPost: 200,  // stop a quotes page after this many
+    maxPagesOpened: 40,     // cap on /quotes pages per run
+    minQuotesToExpand: 1,   // open a quote's own quotes page only if it has this many quotes
+    scrollDelay: 1600,      // ms after each scroll (plus jitter)
+    stallScrolls: 4,        // scrolls with nothing new = page finished
+    navTimeoutMs: 15000,    // wait for X after opening a page
+    backoffBaseMs: 60000,   // first wait after a rate limit
+    backoffMaxMs: 900000,   // longest wait after a rate limit
+  };
+
+  const ID = 'quoteChainExplorer';
+  const LS_UI = 'xactions.' + ID + '.ui';
+
+  const prev = window.XActions &amp;&amp; window.XActions[ID];
+  if (prev &amp;&amp; typeof prev.destroy === 'function') { try { prev.destroy(); } catch (e) { /* ignore */ } }
+
+  // ==========================================
+  // SMALL UTILITIES
+  // ==========================================
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (ms) =&gt; ms + Math.floor(Math.random() * Math.max(200, ms * 0.3));
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const fmtInt = (n) =&gt; (n === null || n === undefined ? 'n/a' : Number(n).toLocaleString());
+
+  function fmtDuration(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    const m = Math.floor(s / 60);
+    return m &gt; 0 ? m + 'm ' + (s % 60) + 's' : s + 's';
+  }
+
+  /** &quot;+3h 12m&quot; after the root post. */
+  function fmtOffset(minutes) {
+    if (minutes === null || minutes === undefined) return '';
+    const sign = minutes &lt; 0 ? '-' : '+';
+    const m = Math.abs(Math.round(minutes));
+    if (m &lt; 60) return sign + m + 'm';
+    if (m &lt; 2880) return sign + Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    return sign + Math.floor(m / 1440) + 'd ' + Math.floor((m % 1440) / 60) + 'h';
+  }
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&amp;/g, '&amp;amp;').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;')
+      .replace(/&quot;/g, '&amp;quot;').replace(/'/g, '&amp;#39;');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'xactions-' + ID + '-' + today() + '.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+
+  function parsePostUrl(str) {
+    const m = String(str || '').match(/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d+)|^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/);
+    if (!m) return null;
+    return { handle: m[1] || m[3], id: m[2] || m[4] };
+  }
+
+  // ==========================================
+  // TWEET PARSING (from X's GraphQL JSON)
+  // ==========================================
+
+  function countOrNull(...values) {
+    for (const v of values) if (typeof v === 'number' &amp;&amp; Number.isFinite(v)) return v;
+    return null;
+  }
+
+  function userFromResult(userResult) {
+    const u = (userResult &amp;&amp; (userResult.result || userResult)) || null;
+    if (!u) return { id: '', handle: '', name: '', verified: false, followers: null };
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const counts = u.relationship_counts || {};
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      followers: countOrNull(legacy.followers_count, counts.followers),
+    };
+  }
+
+  function tweetNode(result) {
+    if (!result) return null;
+    const node = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return node &amp;&amp; node.rest_id &amp;&amp; node.legacy ? node : null;
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const candidate = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (candidate &amp;&amp; candidate.rest_id &amp;&amp; candidate.legacy &amp;&amp; typeof candidate.legacy.full_text === 'string') {
+      out.push(candidate);
+      return;
+    }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  /** A post record; `embedded` receives the quoted post too, so the root's own numbers are known. */
+  function parseTweet(raw, embedded) {
+    const legacy = raw.legacy || {};
+    const author = userFromResult(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const qt = tweetNode(raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result);
+    if (qt &amp;&amp; embedded) embedded.push(parseTweet(qt, null));
+    return {
+      id: raw.rest_id,
+      url: 'https://x.com/' + (author.handle || 'i') + '/status/' + raw.rest_id,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      author,
+      text: (note &amp;&amp; note.text) || legacy.full_text || '',
+      lang: legacy.lang || '',
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        retweets: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : null,
+      },
+      quotedId: legacy.quoted_status_id_str || (qt ? qt.rest_id : ''),
+    };
+  }
+
+  // ==========================================
+  // TREE (pure)
+  // ==========================================
+
+  /**
+   * @param {string} rootId
+   * @param {Map&lt;string, object&gt;} posts     id -&gt; post
+   * @param {Map&lt;string, Set&lt;string&gt;&gt;} kids parent id -&gt; quote ids
+   * @param {Set&lt;string&gt;} expanded          ids whose quotes page was read
+   */
+  function buildSpreadTree(rootId, posts, kids, expanded) {
+    const rootPost = posts.get(rootId);
+    const rootTime = rootPost &amp;&amp; rootPost.createdAt ? Date.parse(rootPost.createdAt) : null;
+    const seen = new Set();
+    const edges = [];
+    const perDepth = {};
+    const authors = new Map();
+    const make = (id, depth, parentId) =&gt; {
+      const p = posts.get(id);
+      const t = p &amp;&amp; p.createdAt ? Date.parse(p.createdAt) : null;
+      return {
+        id,
+        parentId,
+        depth,
+        url: p ? p.url : 'https://x.com/i/status/' + id,
+        author: p ? p.author.handle : '',
+        authorName: p ? p.author.name : '',
+        followers: p ? p.author.followers : null,
+        verified: p ? p.author.verified : false,
+        createdAt: p ? p.createdAt : null,
+        minutesAfterRoot: rootTime !== null &amp;&amp; t !== null ? Math.round((t - rootTime) / 60000) : null,
+        text: p ? p.text : '',
+        metrics: p ? p.metrics : null,
+        quotesRead: expanded.has(id),
+        missing: !p,
+        children: [],
+      };
+    };
+    const root = make(rootId, 0, null);
+    seen.add(rootId);
+    const queue = [root];
+    while (queue.length) {
+      const n = queue.shift();
+      const ids = Array.from(kids.get(n.id) || []).filter((id) =&gt; !seen.has(id));
+      for (const id of ids) {
+        seen.add(id);
+        const c = make(id, n.depth + 1, n.id);
+        n.children.push(c);
+        edges.push({ source: n.id, target: id, depth: c.depth });
+        perDepth[c.depth] = (perDepth[c.depth] || 0) + 1;
+        if (c.author &amp;&amp; !authors.has(c.author)) authors.set(c.author, c.followers || 0);
+        queue.push(c);
+      }
+      n.children.sort((a, b) =&gt; (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0));
+    }
+    const all = [];
+    const stack = [root];
+    while (stack.length) { const n = stack.pop(); all.push(n); for (const c of n.children) stack.push(c); }
+    const quotes = all.filter((n) =&gt; n.depth &gt; 0);
+    const times = quotes.map((n) =&gt; n.minutesAfterRoot).filter((m) =&gt; m !== null).sort((a, b) =&gt; a - b);
+    return {
+      root,
+      edges,
+      stats: {
+        rootId,
+        quotes: quotes.length,
+        perDepth,
+        uniqueAuthors: authors.size,
+        reach: Array.from(authors.values()).reduce((a, b) =&gt; a + b, 0),
+        views: quotes.reduce((a, n) =&gt; a + ((n.metrics &amp;&amp; n.metrics.views) || 0), 0),
+        firstQuoteAfterMin: times.length ? times[0] : null,
+        medianQuoteAfterMin: times.length ? times[Math.floor(times.length / 2)] : null,
+        lastQuoteAfterMin: times.length ? times[times.length - 1] : null,
+        topByViews: quotes.slice().sort((a, b) =&gt; ((b.metrics &amp;&amp; b.metrics.views) || 0) - ((a.metrics &amp;&amp; a.metrics.views) || 0))
+          .slice(0, 5).map((n) =&gt; ({ id: n.id, author: n.author, views: n.metrics ? n.metrics.views : null, url: n.url })),
+      },
+    };
+  }
+
+  function treeToHtml(tree) {
+    const s = tree.stats;
+    const nodeHtml = (n) =&gt; {
+      const m = n.metrics || {};
+      const head = (n.depth === 0 ? 'Original' : 'Quote L' + n.depth) + ' · @' + (n.author || '?') + ' · ' +
+        (n.createdAt ? n.createdAt.replace('T', ' ').slice(0, 16) + ' UTC' : 'date unknown') +
+        (n.depth &gt; 0 &amp;&amp; n.minutesAfterRoot !== null ? ' (' + fmtOffset(n.minutesAfterRoot) + ')' : '');
+      const nums = 'followers ' + fmtInt(n.followers) + ' · views ' + fmtInt(m.views) + ' · likes ' + fmtInt(m.likes) +
+        ' · quotes ' + fmtInt(m.quotes) + (n.children.length ? ' · ' + n.children.length + ' seen here' : '');
+      let h = '&lt;li&gt;&lt;details open&gt;&lt;summary&gt;&lt;b&gt;' + escapeHtml(head) + '&lt;/b&gt; &lt;span class=&quot;n&quot;&gt;' + escapeHtml(nums) + '&lt;/span&gt;&lt;/summary&gt;';
+      h += '&lt;div class=&quot;t&quot;&gt;' + escapeHtml(n.missing ? '(post not loaded)' : n.text) + '&lt;/div&gt;';
+      h += '&lt;a href=&quot;' + escapeHtml(n.url) + '&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;' + escapeHtml(n.url) + '&lt;/a&gt;';
+      if (n.children.length) h += '&lt;ul&gt;' + n.children.map(nodeHtml).join('') + '&lt;/ul&gt;';
+      return h + '&lt;/details&gt;&lt;/li&gt;';
+    };
+    // Iterating children recursively is fine here: depth is at most 3
+    return '&lt;!DOCTYPE html&gt;\n&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;' + escapeHtml('Quote spread of ' + s.rootId) + '&lt;/title&gt;' +
+      '&lt;style&gt;body{font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:1000px;margin:20px auto;padding:0 16px;color:#0f1419}' +
+      'ul{list-style:none;padding-left:22px;border-left:2px solid #cfd9de}li{margin:8px 0}summary{cursor:pointer}' +
+      '.n{color:#536471;font-size:12px}.t{white-space:pre-wrap;margin:4px 0}a{color:#1d9bf0;font-size:12px}' +
+      '.s{background:#f7f9f9;border-radius:10px;padding:10px 14px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;' +
+      '&lt;h1&gt;Quote spread&lt;/h1&gt;&lt;div class=&quot;s&quot;&gt;' + escapeHtml(
+        s.quotes + ' quotes · ' + s.uniqueAuthors + ' authors · combined followers ' + fmtInt(s.reach) + ' · combined views ' + fmtInt(s.views) +
+        ' · first quote ' + fmtOffset(s.firstQuoteAfterMin) + ', median ' + fmtOffset(s.medianQuoteAfterMin) + ', last ' + fmtOffset(s.lastQuoteAfterMin)) +
+      '&lt;br&gt;' + escapeHtml('Exported ' + new Date().toISOString() + ' by XActions quoteChainExplorer') + '&lt;/div&gt;' +
+      '&lt;ul style=&quot;border:0;padding:0&quot;&gt;' + nodeHtml(tree.root) + '&lt;/ul&gt;&lt;/body&gt;&lt;/html&gt;\n';
+  }
+
+  function treeToCsv(tree) {
+    const head = ['parentId', 'quoteId', 'depth', 'author', 'followers', 'createdAt', 'minutesAfterRoot', 'views', 'likes', 'quotes', 'text', 'url'];
+    const rows = [];
+    const stack = [tree.root];
+    while (stack.length) {
+      const n = stack.pop();
+      for (const c of n.children) {
+        const m = c.metrics || {};
+        rows.push([n.id, c.id, c.depth, c.author, c.followers, c.createdAt, c.minutesAfterRoot, m.views, m.likes, m.quotes, c.text, c.url].map(csvCell).join(','));
+        stack.push(c);
+      }
+    }
+    return [head.map(csvCell).join(','), ...rows].join('\r\n');
+  }
+
+  // ==========================================
+  // STATE
+  // ==========================================
+
+  const posts = new Map();     // id -&gt; post
+  const kids = new Map();      // quoted id -&gt; Set of quote ids
+  const expanded = new Set();  // ids whose quotes page was read
+  const detailSeen = new Set();
+  const rt = {
+    running: false,
+    stopRequested: false,
+    destroyed: false,
+    root: null,
+    target: null,     // id whose quotes are being collected
+    responses: 0,
+    rateLimitedAt: 0,
+    backoffLevel: 0,
+    pages: 0,
+  };
+  const opts = Object.assign({}, CONFIG);
+
+  function addPost(rec) {
+    const old = posts.get(rec.id);
+    // Keep the record with the most information (a nested copy can lack counts)
+    if (!old || (rec.metrics.views !== null &amp;&amp; old.metrics.views === null) || rec.author.followers !== null) posts.set(rec.id, rec);
+  }
+
+  // ==========================================
+  // NETWORK TAP (reads X's own responses, never alters them)
+  // ==========================================
+
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+
+  function opName(url) {
+    const m = String(url || '').match(/\/i\/api\/graphql\/[^/]+\/([A-Za-z0-9_]+)/);
+    return m ? m[1] : '';
+  }
+
+  function readVariables(url, body) {
+    try {
+      const v = new URL(url, location.origin).searchParams.get('variables');
+      if (v) return JSON.parse(v);
+    } catch (e) { /* fall through */ }
+    try {
+      if (typeof body === 'string' &amp;&amp; body.startsWith('{')) return JSON.parse(body).variables || null;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function installTap() {
+    window.fetch = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const input = args[0];
+        const url = typeof input === 'string' ? input : (input &amp;&amp; input.url) || '';
+        const op = opName(url);
+        if (op) {
+          const body = args[1] &amp;&amp; typeof args[1].body === 'string' ? args[1].body : null;
+          const status = res.status;
+          res.clone().json().then((json) =&gt; onResponse(op, url, body, status, json)).catch(() =&gt; {
+            if (status === 429) onResponse(op, url, body, status, null);
+          });
+        }
+      } catch (e) { /* never break X's own fetch */ }
+      return res;
+    };
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      this.__xaUrl = String(url || '');
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function (body) {
+      const op = opName(this.__xaUrl);
+      if (op) {
+        const url = this.__xaUrl;
+        this.addEventListener('load', () =&gt; {
+          let json = null;
+          try { json = JSON.parse(this.responseText); } catch (e) { /* not JSON */ }
+          onResponse(op, url, typeof body === 'string' ? body : null, this.status, json);
+        });
+      }
+      return origSend.call(this, body);
+    };
+  }
+
+  function removeTap() {
+    window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+  }
+
+  function onResponse(op, url, body, status, json) {
+    if (rt.destroyed) return;
+    if (status === 429 || (json &amp;&amp; Array.isArray(json.errors) &amp;&amp; json.errors.some((e) =&gt; /rate limit/i.test(e &amp;&amp; e.message)))) {
+      rt.rateLimitedAt = Date.now();
+      return;
+    }
+    if (!json || /^Home(Latest)?Timeline$/.test(op)) return;
+    const vars = readVariables(url, body);
+    if (op === 'TweetDetail' &amp;&amp; vars &amp;&amp; vars.focalTweetId) detailSeen.add(String(vars.focalTweetId));
+    const nodes = [];
+    try { collectTweetNodes(json, nodes); } catch (e) { return; }
+    const target = rt.target;
+    const isQuotesPage = target &amp;&amp; (/Search|Quote/i.test(op) || (vars &amp;&amp; /quoted_tweet_id/.test(String(vars.rawQuery || ''))));
+    if (isQuotesPage) rt.responses++;
+    for (const node of nodes) {
+      try {
+        const embedded = [];
+        const rec = parseTweet(node, embedded);
+        if (!rec.id) continue;
+        for (const e of embedded) if (e.id === rec.quotedId) addPost(e);
+        if (op === 'TweetDetail' &amp;&amp; vars &amp;&amp; String(vars.focalTweetId) === rec.id) addPost(rec);
+        if (target &amp;&amp; rec.quotedId === target &amp;&amp; rec.id !== target) {
+          addPost(rec);
+          if (!kids.has(target)) kids.set(target, new Set());
+          kids.get(target).add(rec.id);
+        }
+      } catch (e) { /* skip one malformed post */ }
+    }
+    renderStats();
+  }
+
+  // ==========================================
+  // PAGE HELPERS (read only, never clicks)
+  // ==========================================
+
+  function navigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  function pageShowsRateLimit() {
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;]');
+    if (toast &amp;&amp; /rate limit|try again later/i.test(toast.textContent || '')) return true;
+    const primary = document.querySelector('[data-testid=&quot;primaryColumn&quot;]') || document.body;
+    return Array.from(primary.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .some((b) =&gt; !(host &amp;&amp; host.contains(b)) &amp;&amp; /^(retry|try again)$/i.test((b.textContent || '').trim()));
+  }
+
+  function pageShowsEmpty() {
+    return !!document.querySelector('[data-testid=&quot;primaryColumn&quot;] [data-testid=&quot;emptyState&quot;]');
+  }
+
+  async function waitFor(check, timeoutMs) {
+    const until = Date.now() + timeoutMs;
+    while (Date.now() &lt; until) {
+      if (rt.destroyed || rt.stopRequested) return false;
+      if (check()) return true;
+      await sleep(200);
+    }
+    return !!check();
+  }
+
+  async function rateLimitWait() {
+    const wait = Math.min(opts.backoffMaxMs, opts.backoffBaseMs * Math.pow(2, rt.backoffLevel));
+    rt.backoffLevel++;
+    log('⏳ X is rate limiting. Waiting ' + fmtDuration(wait) + '.');
+    const until = Date.now() + wait;
+    while (Date.now() &lt; until) {
+      if (rt.destroyed || rt.stopRequested) return;
+      setStatus('rate limited, retry in ' + fmtDuration(until - Date.now()));
+      await sleep(1000);
+    }
+    rt.rateLimitedAt = 0;
+  }
+
+  /** Open the post itself so its own numbers (views, followers) are known. */
+  async function openPost(handle, id) {
+    for (let attempt = 0; attempt &lt; 2; attempt++) {
+      detailSeen.delete(id);
+      if (attempt === 1) { navigate('/explore'); await sleep(1500); }
+      navigate('/' + (handle || 'i') + '/status/' + id);
+      if (await waitFor(() =&gt; detailSeen.has(id) || rt.rateLimitedAt &gt; 0, opts.navTimeoutMs)) {
+        if (rt.rateLimitedAt &gt; 0) await rateLimitWait();
+        else return true;
+      }
+      if (rt.stopRequested) return false;
+    }
+    return false;
+  }
+
+  /** Open /quotes of one post and scroll it until it ends or the cap is reached. */
+  async function readQuotes(handle, id) {
+    rt.target = id;
+    const count = () =&gt; (kids.get(id) ? kids.get(id).size : 0);
+    for (let attempt = 0; attempt &lt; 3; attempt++) {
+      if (rt.stopRequested || rt.destroyed) break;
+      const responsesBefore = rt.responses;
+      if (attempt &gt; 0) { navigate('/explore'); await sleep(1500); }
+      navigate('/' + (handle || 'i') + '/status/' + id + '/quotes');
+      window.scrollTo(0, 0);
+      await waitFor(() =&gt; rt.responses &gt; responsesBefore || rt.rateLimitedAt &gt; 0 || pageShowsEmpty(), opts.navTimeoutMs);
+      if (rt.rateLimitedAt &gt; 0 || pageShowsRateLimit()) { await rateLimitWait(); continue; }
+      if (rt.responses === responsesBefore &amp;&amp; !pageShowsEmpty()) continue;
+      let stalls = 0;
+      let limited = false;
+      while (stalls &lt; opts.stallScrolls &amp;&amp; count() &lt; opts.maxQuotesPerPost) {
+        if (rt.stopRequested || rt.destroyed) break;
+        if (pageShowsEmpty() &amp;&amp; count() === 0) break;
+        const before = count();
+        const rb = rt.responses;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        await waitFor(() =&gt; rt.responses &gt; rb || rt.rateLimitedAt &gt; 0, jitter(opts.scrollDelay) + 2000);
+        if (rt.rateLimitedAt &gt; 0 || pageShowsRateLimit()) {
+          await rateLimitWait();
+          limited = true;
+          break; // retry the page from the top; quotes already seen are kept
+        }
+        stalls = count() &gt; before ? 0 : stalls + 1;
+        await sleep(jitter(Math.round(opts.scrollDelay / 3)));
+      }
+      if (!limited) break;
+    }
+    expanded.add(id);
+    rt.target = null;
+    rt.pages++;
+    return count();
+  }
+
+  // ==========================================
+  // RUN
+  // ==========================================
+
+  async function start(overrides) {
+    if (rt.running) { log('Already running.'); return; }
+    Object.assign(opts, readForm(), overrides || {});
+    opts.maxDepth = Math.max(1, Math.min(3, Math.round(Number(opts.maxDepth) || 1)));
+    const root = parsePostUrl(opts.postUrl) || parsePostUrl(location.pathname);
+    if (!root) { log('⚠️ Open a post (x.com/USERNAME/status/ID) or set postUrl first.'); return; }
+    rt.running = true;
+    rt.stopRequested = false;
+    rt.root = root;
+    rt.pages = 0;
+    rt.backoffLevel = 0;
+    updateButtons();
+    try {
+      setStatus('opening the post');
+      log('🔗 Starting from ' + root.id + ', depth ' + opts.maxDepth + '.');
+      await openPost(root.handle, root.id);
+      const queue = [{ handle: root.handle, id: root.id, depth: 0 }];
+      while (queue.length &amp;&amp; !rt.stopRequested &amp;&amp; rt.pages &lt; opts.maxPagesOpened) {
+        const item = queue.shift();
+        if (expanded.has(item.id)) continue;
+        setStatus('reading quotes of @' + item.handle + ' (level ' + (item.depth + 1) + ')');
+        const n = await readQuotes(item.handle, item.id);
+        log('✅ @' + item.handle + ': ' + n + ' quotes.');
+        if (item.depth + 1 &lt; opts.maxDepth) {
+          const next = Array.from(kids.get(item.id) || [])
+            .map((qid) =&gt; posts.get(qid))
+            .filter((p) =&gt; p &amp;&amp; p.metrics.quotes &gt;= opts.minQuotesToExpand &amp;&amp; !expanded.has(p.id))
+            .sort((a, b) =&gt; b.metrics.quotes - a.metrics.quotes)
+            .map((p) =&gt; ({ handle: p.author.handle, id: p.id, depth: item.depth + 1 }));
+          queue.push(...next);
+        }
+      }
+      if (queue.length &amp;&amp; rt.pages &gt;= opts.maxPagesOpened) log('Stopped at the page cap (' + opts.maxPagesOpened + '); ' + queue.length + ' quotes were not opened.');
+      if (!rt.stopRequested) navigate('/' + root.handle + '/status/' + root.id);
+      const tree = currentTree();
+      setStatus(rt.stopRequested ? 'stopped' : 'done');
+      log('🏁 ' + tree.stats.quotes + ' quotes from ' + tree.stats.uniqueAuthors + ' authors, combined followers ' + fmtInt(tree.stats.reach) + '.');
+      renderSummary(tree);
+    } finally {
+      rt.running = false;
+      rt.target = null;
+      updateButtons();
+    }
+  }
+
+  function stop() {
+    rt.stopRequested = true;
+    setStatus('stopping');
+    log('⏹️ Stopping. Data so far is kept.');
+  }
+
+  function currentTree() {
+    const rootId = rt.root ? rt.root.id : ((parsePostUrl(location.pathname) || {}).id || '');
+    return buildSpreadTree(rootId, posts, kids, expanded);
+  }
+
+  function exportAs(format) {
+    const f = String(format || 'json').toLowerCase();
+    const tree = currentTree();
+    if (!tree.stats.quotes &amp;&amp; !posts.size) { log('Nothing to export yet.'); return; }
+    if (f === 'html') download(treeToHtml(tree), 'html', 'text/html;charset=utf-8');
+    else if (f === 'csv') download(treeToCsv(tree), 'csv', 'text/csv;charset=utf-8');
+    else download(JSON.stringify({ script: ID, exportedAt: new Date().toISOString(), maxDepth: opts.maxDepth, stats: tree.stats, tree: tree.root, edges: tree.edges }, null, 2), 'json', 'application/json');
+    log('💾 Exported ' + f.toUpperCase() + '.');
+  }
+
+  // ==========================================
+  // PANEL (Shadow DOM)
+  // ==========================================
+
+  let host = null;
+  const ui = {};
+  const cleanups = [];
+
+  function el(tag, props, children) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'text') node.textContent = v;
+        else if (k === 'class') node.className = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      }
+    }
+    for (const c of children || []) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    return node;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .panel { position: fixed; top: 70px; right: 20px; width: 350px; max-height: 88vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .head { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .head button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 22px; cursor: pointer; margin-left: 4px; }
+    .body { padding: 10px 12px; overflow-y: auto; }
+    .panel.min .body { display: none; }
+    label { display: block; color: #8899a6; font-size: 11px; margin: 6px 0 2px; }
+    input { width: 100%; box-sizing: border-box; background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 8px; padding: 5px 8px; font-size: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    button.b { border: 0; border-radius: 9px; padding: 7px 0; font-weight: 700; cursor: pointer; color: #fff; background: #38444d; font-size: 12px; }
+    button.b:disabled { opacity: .4; cursor: default; }
+    button.go { background: #00ba7c; color: #04120c; }
+    button.red { background: #f4212e; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    .stat { background: #192734; border-radius: 9px; padding: 6px; text-align: center; }
+    .stat b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .stat span { color: #8899a6; font-size: 10px; text-transform: uppercase; }
+    .line { color: #8899a6; font-size: 12px; margin: 3px 0; }
+    .line b { color: #e7e9ea; }
+    .sum { background: #192734; border-radius: 9px; padding: 6px 8px; font-size: 12px; margin-top: 6px; }
+    .sum div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .log { background: #0d1319; border-radius: 9px; padding: 6px 8px; font: 11px/1.45 ui-monospace, Menlo, monospace; color: #8899a6;
+      max-height: 130px; overflow-y: auto; margin-top: 8px; white-space: pre-wrap; }
+    .note { color: #8899a6; font-size: 11px; margin-top: 6px; }
+  `;
+
+  function buildPanel() {
+    host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    const root = host.attachShadow({ mode: 'open' });
+    root.appendChild(el('style', { text: CSS }));
+    ui.url = el('input', { type: 'text', placeholder: 'empty = the post open in this tab' });
+    ui.url.value = CONFIG.postUrl;
+    ui.depth = el('input', { type: 'number', min: '1', max: '3', step: '1' });
+    ui.depth.value = String(CONFIG.maxDepth);
+    ui.cap = el('input', { type: 'number', min: '10', step: '10' });
+    ui.cap.value = String(CONFIG.maxQuotesPerPost);
+    ui.pagesCap = el('input', { type: 'number', min: '1', step: '1' });
+    ui.pagesCap.value = String(CONFIG.maxPagesOpened);
+    ui.start = el('button', { class: 'b go', text: 'Start', onclick: () =&gt; start() });
+    ui.stop = el('button', { class: 'b red', text: 'Stop', onclick: stop });
+    ui.quotes = el('b', { text: '0' });
+    ui.reach = el('b', { text: '0' });
+    ui.pages = el('b', { text: '0' });
+    ui.status = el('b', { text: 'idle' });
+    ui.summary = el('div', { class: 'sum' });
+    ui.log = el('div', { class: 'log' });
+    const panel = el('div', { class: 'panel' }, [
+      el('div', { class: 'head' }, [
+        el('span', { text: '🔗 Quote Chain Explorer' }),
+        el('span', null, [
+          el('button', { title: 'Minimize', text: '_', onclick: () =&gt; panel.classList.toggle('min') }),
+          el('button', { title: 'Close', text: 'x', onclick: () =&gt; destroy() }),
+        ]),
+      ]),
+      el('div', { class: 'body' }, [
+        el('label', { text: 'Post URL' }), ui.url,
+        el('div', { class: 'row3' }, [
+          el('div', null, [el('label', { text: 'Depth (1 to 3)' }), ui.depth]),
+          el('div', null, [el('label', { text: 'Quotes per post' }), ui.cap]),
+          el('div', null, [el('label', { text: 'Pages max' }), ui.pagesCap]),
+        ]),
+        el('div', { class: 'btns', style: 'grid-template-columns: 1fr 1fr' }, [ui.start, ui.stop]),
+        el('div', { class: 'stats' }, [
+          el('div', { class: 'stat' }, [ui.quotes, el('span', { text: 'quotes' })]),
+          el('div', { class: 'stat' }, [ui.reach, el('span', { text: 'followers' })]),
+          el('div', { class: 'stat' }, [ui.pages, el('span', { text: 'pages read' })]),
+        ]),
+        el('div', { class: 'line' }, ['Status: ', ui.status]),
+        el('div', { class: 'btns' }, [
+          el('button', { class: 'b', text: 'JSON', onclick: () =&gt; exportAs('json') }),
+          el('button', { class: 'b', text: 'HTML tree', onclick: () =&gt; exportAs('html') }),
+          el('button', { class: 'b', text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+        ]),
+        ui.summary,
+        ui.log,
+        el('div', { class: 'note', text: 'Read only: opens pages and scrolls. It never clicks like, repost or any other action.' }),
+      ]),
+    ]);
+    root.appendChild(panel);
+    document.body.appendChild(host);
+    makeDraggable(panel, panel.firstChild);
+  }
+
+  function makeDraggable(panel, handle) {
+    const pos = lsGet(LS_UI, null);
+    if (pos &amp;&amp; Number.isFinite(pos.left) &amp;&amp; Number.isFinite(pos.top)) {
+      panel.style.left = Math.max(0, Math.min(window.innerWidth - 100, pos.left)) + 'px';
+      panel.style.top = Math.max(0, Math.min(window.innerHeight - 40, pos.top)) + 'px';
+      panel.style.right = 'auto';
+    }
+    let drag = null;
+    handle.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      const r = panel.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      e.preventDefault();
+    });
+    const onMove = (e) =&gt; {
+      if (!drag) return;
+      panel.style.left = Math.max(0, e.clientX - drag.dx) + 'px';
+      panel.style.top = Math.max(0, e.clientY - drag.dy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () =&gt; {
+      if (!drag) return;
+      drag = null;
+      const r = panel.getBoundingClientRect();
+      lsSet(LS_UI, { left: Math.round(r.left), top: Math.round(r.top) });
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    cleanups.push(() =&gt; { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); });
+  }
+
+  function readForm() {
+    if (!ui.url) return {};
+    return {
+      postUrl: ui.url.value.trim(),
+      maxDepth: Number(ui.depth.value) || 1,
+      maxQuotesPerPost: Math.max(10, Number(ui.cap.value) || CONFIG.maxQuotesPerPost),
+      maxPagesOpened: Math.max(1, Number(ui.pagesCap.value) || CONFIG.maxPagesOpened),
+    };
+  }
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function log(msg) {
+    console.log('[XActions ' + ID + '] ' + msg);
+    if (ui.log) {
+      ui.log.insertBefore(document.createTextNode(new Date().toISOString().slice(11, 19) + ' ' + msg + '\n'), ui.log.firstChild);
+      while (ui.log.childNodes.length &gt; 200) ui.log.removeChild(ui.log.lastChild);
+    }
+  }
+
+  let statsTimer = 0;
+  function renderStats() {
+    if (statsTimer) return;
+    statsTimer = setTimeout(() =&gt; {
+      statsTimer = 0;
+      if (!ui.quotes) return;
+      const tree = currentTree();
+      ui.quotes.textContent = tree.stats.quotes.toLocaleString();
+      ui.reach.textContent = tree.stats.reach.toLocaleString();
+      ui.pages.textContent = String(rt.pages);
+    }, 400);
+  }
+
+  function renderSummary(tree) {
+    const s = tree.stats;
+    ui.summary.textContent = '';
+    ui.summary.appendChild(el('div', { text: 'Per level: ' + Object.entries(s.perDepth).map(([d, n]) =&gt; 'L' + d + ' ' + n).join(', ') }));
+    ui.summary.appendChild(el('div', { text: 'Combined views ' + fmtInt(s.views) + ', first quote ' + fmtOffset(s.firstQuoteAfterMin) + ', median ' + fmtOffset(s.medianQuoteAfterMin) }));
+    for (const t of s.topByViews) ui.summary.appendChild(el('div', { text: fmtInt(t.views) + ' views: @' + t.author }));
+  }
+
+  function updateButtons() {
+    if (!ui.start) return;
+    ui.start.disabled = rt.running;
+    ui.stop.disabled = !rt.running;
+  }
+
+  function destroy() {
+    rt.destroyed = true;
+    rt.stopRequested = true;
+    removeTap();
+    for (const fn of cleanups.splice(0)) { try { fn(); } catch (e) { /* ignore */ } }
+    if (host) host.remove();
+  }
+
+  installTap();
+  buildPanel();
+  updateButtons();
+  log('Ready. Press Start on a post page.');
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    start,
+    stop,
+    export: exportAs,
+    tree: () =&gt; currentTree(),
+    data: () =&gt; ({ posts: Array.from(posts.values()), edges: currentTree().edges }),
+    destroy,
+    config: CONFIG,
+  };
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🔬 Research &amp; Analysis</h3>
+        <a href="/scripts/advanced-search-builder">🔬 Advanced Search Builder</a>
+<a href="/scripts/conversation-tree">🔬 Conversation Tree</a>
+<a href="/scripts/earliest-followers">🔬 Earliest Followers</a>
+<a href="/scripts/engagement-bait-detector">🔬 Engagement Bait Detector</a>
+<a href="/scripts/hashtag-network">🔬 Hashtag Network</a>
+<a href="/scripts/hook-analyzer">🔬 Hook Analyzer</a>
+<a href="/scripts/inner-circle-map">🔬 Inner Circle Map</a>
+<a href="/scripts/language-mix">🔬 Language Mix</a>
+<a href="/scripts/link-domain-report">🔬 Link Domain Report</a>
+<a href="/scripts/meme-template-finder">🔬 Meme Template Finder</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

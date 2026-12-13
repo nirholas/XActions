@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Archive — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, quote, archive, archive &amp; history">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Quote Archive — XActions">
+  <meta property="og:description" content="Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.">
+  <meta property="og:url" content="https://xactions.app/scripts/quote-archive">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Quote Archive — XActions">
+  <meta name="twitter:description" content="Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/quote-archive">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Quote Archive — Free X/Twitter Script | XActions",
+    "description": "Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.",
+    "url": "https://xactions.app/scripts/quote-archive",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Archive & History",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, quote, archive, archive & history"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Archive & History", "item": "https://xactions.app/scripts#archive-history" },
+      { "@type": "ListItem", "position": 4, "name": "Quote Archive", "item": "https://xactions.app/scripts/quote-archive" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🗄️ Quote Archive</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#archive-history">Archive &amp; History</a> › Quote Archive
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Archive &amp; History</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>745 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Archive every post an account quote-posted, together with the quoted original, and export it as JSON, CSV or Markdown.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>handle</code></td><td><code>''</code></td><td>empty = profile in the URL, else your own account</td></tr>
+<tr><td><code>mode</code></td><td><code>'search'</code></td><td>'search' or 'profile'</td></tr>
+<tr><td><code>sinceDate</code></td><td><code>''</code></td><td>'YYYY-MM-DD' to slice by month, empty = one pass</td></tr>
+<tr><td><code>scrollDelayMs</code></td><td><code>1800</code></td><td>ms between scrolls</td></tr>
+<tr><td><code>stallScrolls</code></td><td><code>3</code></td><td>empty scrolls before moving on</td></tr>
+<tr><td><code>maxScrollsPerSlice</code></td><td><code>60</code></td><td>cap per search slice (or the profile run)</td></tr>
+<tr><td><code>delayBetweenSlicesMs</code></td><td><code>3000</code></td><td>pause between monthly searches</td></tr>
+<tr><td><code>responseTimeoutMs</code></td><td><code>20000</code></td><td>wait for X's response</td></tr>
+<tr><td><code>returnWhenDone</code></td><td><code>true</code></td><td>navigate back to the start page at the end</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    handle: '',                 // empty = profile in the URL, else your own account
+    mode: 'search',             // 'search' or 'profile'
+    sinceDate: '',              // 'YYYY-MM-DD' to slice by month, empty = one pass
+    scrollDelayMs: 1800,        // ms between scrolls
+    stallScrolls: 3,            // empty scrolls before moving on
+    maxScrollsPerSlice: 60,     // cap per search slice (or the profile run)
+    delayBetweenSlicesMs: 3000, // pause between monthly searches
+    responseTimeoutMs: 20000,   // wait for X's response
+    returnWhenDone: true,       // navigate back to the start page at the end
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 💬 Quote Archive
+ * ============================================================
+ *
+ * @name        quoteArchive.js
+ * @description Archive every post an account quote-posted, together with the quoted original,
+ *              and export it as JSON, CSV or Markdown.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME, the profile whose quote posts you want
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Press &quot;Start&quot; in the panel.
+ *    - mode 'search' (default) opens the search `from:&lt;handle&gt; filter:quote` (Latest tab)
+ *      inside the page and scrolls it. Set sinceDate to cut the search into one-month
+ *      slices, which gets past the point where X stops returning older results.
+ *    - mode 'profile' scrolls the profile's Posts tab instead.
+ * 5. Export JSON, CSV or Markdown from the panel. Progress is kept in localStorage,
+ *    so a stopped month-sliced run continues where it left off.
+ *
+ * The quoted original comes from X's own response (quoted_status_result). When X
+ * does not send it (deleted, protected or withheld), the record keeps the quoted
+ * post's id and link and is marked &quot;unavailable&quot;.
+ *
+ * Console API: window.XActions.quoteArchive.start() / .stop() / .data() / .export('json'|'csv'|'markdown')
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * handle            Account to archive. Empty = the profile in the URL, else your own account.
+ * mode              'search' (from:&lt;handle&gt; filter:quote) or 'profile' (scroll the Posts tab).
+ * sinceDate         'YYYY-MM-DD'. In search mode, read month by month from this date to today.
+ *                   Empty = one search with no date range.
+ * scrollDelayMs     Wait between scrolls.
+ * stallScrolls      Move on after this many scrolls bring nothing new.
+ * maxScrollsPerSlice  Hard cap on scrolls for one search (or for the profile).
+ * delayBetweenSlicesMs  Pause between monthly searches (random jitter is added).
+ * responseTimeoutMs How long to wait for X to answer a search.
+ * returnWhenDone    Go back to the starting page when the run ends.
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'quoteArchive';
+  const TAG = '💬 [XActions quoteArchive]';
+
+  const CONFIG = {
+    handle: '',                 // empty = profile in the URL, else your own account
+    mode: 'search',             // 'search' or 'profile'
+    sinceDate: '',              // 'YYYY-MM-DD' to slice by month, empty = one pass
+    scrollDelayMs: 1800,        // ms between scrolls
+    stallScrolls: 3,            // empty scrolls before moving on
+    maxScrollsPerSlice: 60,     // cap per search slice (or the profile run)
+    delayBetweenSlicesMs: 3000, // pause between monthly searches
+    responseTimeoutMs: 20000,   // wait for X's response
+    returnWhenDone: true,       // navigate back to the start page at the end
+  };
+
+  window.XActions = window.XActions || {};
+  if (window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch (e) { console.warn(TAG, 'old instance', e); }
+  }
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (base, spread) =&gt; base + Math.floor(Math.random() * spread);
+  const todayStamp = () =&gt; new Date().toISOString().slice(0, 10);
+  const log = (...args) =&gt; { console.log(TAG, ...args); uiLog(args.join(' ')); };
+  const pad2 = (n) =&gt; String(n).padStart(2, '0');
+  const ymd = (d) =&gt; `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const fmtInt = (n) =&gt; Number(n || 0).toLocaleString();
+
+  function decodeEntities(s) {
+    return String(s || '').replace(/&amp;lt;/g, '&lt;').replace(/&amp;gt;/g, '&gt;').replace(/&amp;amp;/g, '&amp;');
+  }
+
+  function safeXUrl(url) {
+    return /^https:\/\/(x|twitter)\.com\//.test(String(url || '')) ? String(url) : 'https://x.com/';
+  }
+
+  /** One CSV field: always quoted, inner quotes doubled, formula starters neutralised. */
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = `'${s}`;
+    return `&quot;${s.replace(/&quot;/g, '&quot;&quot;')}&quot;`;
+  }
+
+  function download(content, ext, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${todayStamp()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+
+  function saveLocal(key, value) {
+    try {
+      const json = JSON.stringify(value);
+      if (json.length &gt; 2000000) return false;
+      localStorage.setItem(`xactions.${ID}.${key}`, json);
+      return true;
+    } catch (e) {
+      return false; // QuotaExceededError or storage blocked
+    }
+  }
+
+  function loadLocal(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`xactions.${ID}.${key}`);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  const RESERVED = new Set(['home', 'explore', 'notifications', 'messages', 'i', 'search', 'settings', 'compose',
+    'jobs', 'communities', 'premium', 'verified-orgs', 'tos', 'privacy', 'login', 'logout', 'hashtag', 'intent']);
+
+  function handleFromPath() {
+    const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+    return /^[A-Za-z0-9_]{1,15}$/.test(seg) &amp;&amp; !RESERVED.has(seg.toLowerCase()) ? seg : '';
+  }
+
+  function ownHandle() {
+    const link = document.querySelector('a[data-testid=&quot;AppTabBar_Profile_Link&quot;]');
+    const m = link &amp;&amp; (link.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]{1,15})/);
+    return m ? m[1] : '';
+  }
+
+  // ---------------------------------------------------------------
+  // GraphQL tap: read the responses X's own page downloads
+  // ---------------------------------------------------------------
+  const OP_RE = /\/i\/api\/graphql\/[^/?]+\/([A-Za-z0-9_]+)/;
+  const tap = { active: false, listeners: new Set(), last429: 0 };
+
+  function tapEmit(url, status, json) {
+    const m = String(url || '').match(OP_RE);
+    const op = m ? m[1] : '';
+    if (status === 429) tap.last429 = Date.now();
+    for (const fn of Array.from(tap.listeners)) {
+      try { fn({ op, url: String(url), status, json }); } catch (e) { console.warn(TAG, 'listener error', e); }
+    }
+  }
+
+  function installTap() {
+    if (tap.active) return;
+    tap.active = true;
+    const origFetch = window.fetch;
+    const origOpen = XMLHttpRequest.prototype.open;
+    const origSend = XMLHttpRequest.prototype.send;
+    tap.origFetch = origFetch;
+    tap.origOpen = origOpen;
+    tap.origSend = origSend;
+    tap.fetchWrapper = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        if (tap.active &amp;&amp; OP_RE.test(url)) {
+          const status = res.status;
+          res.clone().json().then((json) =&gt; tapEmit(url, status, json), () =&gt; tapEmit(url, status, null));
+        }
+      } catch (e) { /* never break X's own request */ }
+      return res;
+    };
+    tap.openWrapper = function (method, url, ...rest) {
+      this.__xactionsUrl = url;
+      return origOpen.call(this, method, url, ...rest);
+    };
+    tap.sendWrapper = function (...args) {
+      const url = String(this.__xactionsUrl || '');
+      if (tap.active &amp;&amp; OP_RE.test(url)) {
+        this.addEventListener('load', () =&gt; {
+          let json;
+          try { json = this.responseType === 'json' ? this.response : JSON.parse(this.responseText); } catch (e) { json = null; }
+          tapEmit(url, this.status, json);
+        });
+      }
+      return origSend.apply(this, args);
+    };
+    window.fetch = tap.fetchWrapper;
+    XMLHttpRequest.prototype.open = tap.openWrapper;
+    XMLHttpRequest.prototype.send = tap.sendWrapper;
+  }
+
+  function removeTap() {
+    tap.active = false;
+    if (window.fetch === tap.fetchWrapper) window.fetch = tap.origFetch;
+    if (XMLHttpRequest.prototype.open === tap.openWrapper) XMLHttpRequest.prototype.open = tap.origOpen;
+    if (XMLHttpRequest.prototype.send === tap.sendWrapper) XMLHttpRequest.prototype.send = tap.origSend;
+    tap.listeners.clear();
+  }
+
+  /** Resolve with the next response for one of `ops`, or null after the timeout. */
+  function waitForOp(ops, timeoutMs) {
+    const wanted = new Set([].concat(ops));
+    return new Promise((resolve) =&gt; {
+      let timer = null;
+      const fn = (r) =&gt; {
+        if (!wanted.has(r.op)) return;
+        tap.listeners.delete(fn);
+        clearTimeout(timer);
+        resolve(r);
+      };
+      tap.listeners.add(fn);
+      timer = setTimeout(() =&gt; { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+    });
+  }
+
+  /** Change the route inside X's single-page app, the way a link click does. */
+  function spaNavigate(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+
+  function searchPath(query) {
+    return `/search?q=${encodeURIComponent(query)}&amp;src=typed_query&amp;f=live`;
+  }
+
+  function retryButtonVisible() {
+    return Array.from(document.querySelectorAll('button, [role=&quot;button&quot;]'))
+      .some((b) =&gt; /^(retry|try again)$/i.test((b.textContent || '').trim()));
+  }
+
+  // ---------------------------------------------------------------
+  // Parsers for X's GraphQL tweet objects
+  // ---------------------------------------------------------------
+  function unwrapTweet(result) {
+    if (!result) return null;
+    const node = result.__typename === 'TweetWithVisibilityResults' ? result.tweet : result;
+    return node &amp;&amp; node.rest_id &amp;&amp; node.legacy ? node : null;
+  }
+
+  /** Every Tweet node in a payload, skipping ads. Nested quotes/reposts are parsed by parseTweet. */
+  function collectTweets(node, out) {
+    if (!node || typeof node !== 'object') return out;
+    if (Array.isArray(node)) { for (const item of node) collectTweets(item, out); return out; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return out;
+    const candidate = unwrapTweet(node);
+    if (candidate &amp;&amp; typeof candidate.legacy.full_text === 'string') { out.push(candidate); return out; }
+    for (const key of Object.keys(node)) collectTweets(node[key], out);
+    return out;
+  }
+
+  function parseUser(userResults) {
+    const u = (userResults &amp;&amp; (userResults.result || userResults)) || {};
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    return {
+      id: u.rest_id || '',
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      followers: typeof legacy.followers_count === 'number' ? legacy.followers_count : null,
+    };
+  }
+
+  function parseMedia(legacy) {
+    const list = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    return list.map((m) =&gt; {
+      const item = { type: m.type, url: m.media_url_https || '', alt: m.ext_alt_text || '' };
+      if (m.video_info &amp;&amp; Array.isArray(m.video_info.variants)) {
+        const best = m.video_info.variants.filter((v) =&gt; v.content_type === 'video/mp4')
+          .sort((a, b) =&gt; (b.bitrate || 0) - (a.bitrate || 0))[0];
+        if (best) item.videoUrl = best.url;
+      }
+      return item;
+    });
+  }
+
+  function parseTweet(raw, nested) {
+    const legacy = raw.legacy || {};
+    const author = parseUser(raw.core &amp;&amp; raw.core.user_results);
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const ents = legacy.entities || {};
+    const noteEnts = (note &amp;&amp; note.entity_set) || {};
+    const urlEnts = [].concat(ents.urls || [], noteEnts.urls || []);
+    let text = (note &amp;&amp; note.text) || legacy.full_text || '';
+    for (const u of urlEnts) if (u.url &amp;&amp; u.expanded_url) text = text.split(u.url).join(u.expanded_url);
+    for (const m of (ents.media || [])) if (m.url) text = text.split(m.url).join('');
+    // The quoted post's own link sits at the end of the text; it is kept separately.
+    const permalink = legacy.quoted_status_permalink &amp;&amp; legacy.quoted_status_permalink.expanded;
+    if (permalink &amp;&amp; !nested) text = text.split(permalink).join('');
+    text = decodeEntities(text).trim();
+    const rt = !nested &amp;&amp; unwrapTweet(legacy.retweeted_status_result &amp;&amp; legacy.retweeted_status_result.result);
+    const qt = !nested &amp;&amp; unwrapTweet(raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result);
+    const quotedId = legacy.quoted_status_id_str || (qt ? qt.rest_id : '');
+    return {
+      id: raw.rest_id,
+      url: `https://x.com/${author.handle || 'i'}/status/${raw.rest_id}`,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      author,
+      text,
+      lang: legacy.lang || '',
+      conversationId: legacy.conversation_id_str || '',
+      inReplyTo: legacy.in_reply_to_status_id_str
+        ? { id: legacy.in_reply_to_status_id_str, handle: legacy.in_reply_to_screen_name || '', userId: legacy.in_reply_to_user_id_str || '' }
+        : null,
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        reposts: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        bookmarks: legacy.bookmark_count || 0,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) : 0,
+      },
+      media: parseMedia(legacy),
+      hashtags: [].concat(ents.hashtags || [], noteEnts.hashtags || []).map((x) =&gt; x.text).filter(Boolean),
+      urls: urlEnts.map((u) =&gt; u.expanded_url || u.url).filter(Boolean),
+      isRetweet: !!rt,
+      isQuote: !!legacy.is_quote_status,
+      quotedRef: quotedId || permalink
+        ? { id: quotedId, url: permalink || (quotedId ? `https://x.com/i/status/${quotedId}` : '') }
+        : null,
+      retweetOf: rt ? parseTweet(rt, true) : null,
+      quoted: qt ? parseTweet(qt, true) : null,
+    };
+  }
+
+  /** The archive record for a quote post, or null when the post is not one. */
+  function toQuoteRecord(rec) {
+    if (rec.isRetweet || !(rec.quoted || (rec.isQuote &amp;&amp; rec.quotedRef))) return null;
+    return {
+      id: rec.id,
+      url: rec.url,
+      createdAt: rec.createdAt,
+      author: rec.author,
+      text: rec.text,
+      lang: rec.lang,
+      metrics: rec.metrics,
+      media: rec.media,
+      inReplyTo: rec.inReplyTo,
+      quotedStatus: rec.quoted ? 'captured' : 'unavailable',
+      quoted: rec.quoted
+        ? {
+          id: rec.quoted.id, url: rec.quoted.url, createdAt: rec.quoted.createdAt, author: rec.quoted.author,
+          text: rec.quoted.text, metrics: rec.quoted.metrics, media: rec.quoted.media,
+        }
+        : { id: rec.quotedRef.id, url: rec.quotedRef.url },
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  const state = {
+    running: false,
+    token: 0,
+    handle: '',
+    startPath: '',
+    quotes: new Map(),   // id -&gt; quote record
+    seen: new Set(),     // every post id read this run, to tell a growing timeline from a stuck one
+    doneSlices: [],      // slice keys finished in month-sliced search mode
+  };
+
+  const saved = loadLocal('last', null);
+  if (saved &amp;&amp; Array.isArray(saved.quotes)) {
+    for (const q of saved.quotes) state.quotes.set(q.id, q);
+    state.handle = saved.handle || '';
+    state.doneSlices = Array.isArray(saved.doneSlices) ? saved.doneSlices : [];
+  }
+
+  const COLLECT_OPS = new Set(['SearchTimeline', 'UserTweets', 'UserTweetsAndReplies']);
+
+  function onResponse(r) {
+    if (!state.running || !COLLECT_OPS.has(r.op) || !r.json) return;
+    const want = state.handle.toLowerCase();
+    let added = 0;
+    for (const node of collectTweets(r.json, [])) {
+      let rec;
+      try { rec = parseTweet(node, false); } catch (e) { continue; }
+      state.seen.add(rec.id);
+      if ((rec.author.handle || '').toLowerCase() !== want) continue;
+      const q = toQuoteRecord(rec);
+      if (!q) continue;
+      const existing = state.quotes.get(q.id);
+      if (!existing || (existing.quotedStatus === 'unavailable' &amp;&amp; q.quotedStatus === 'captured')) {
+        if (!existing) added++;
+        state.quotes.set(q.id, q);
+      }
+    }
+    if (added) render();
+  }
+
+  function sortedQuotes() {
+    return Array.from(state.quotes.values()).sort((a, b) =&gt; String(b.createdAt).localeCompare(String(a.createdAt)));
+  }
+
+  // ---------------------------------------------------------------
+  // Run
+  // ---------------------------------------------------------------
+
+  /** Month slices [since, until) from sinceDate to tomorrow, newest first. */
+  function monthSlices(sinceDate, now) {
+    const m = String(sinceDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return [];
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const out = [];
+    let cur = new Date(+m[1], +m[2] - 1, +m[3]);
+    while (cur &lt; end) {
+      let next = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+      if (next &gt; end) next = end;
+      out.push({ since: ymd(cur), until: ymd(next) });
+      cur = next;
+    }
+    return out.reverse();
+  }
+
+  async function rateLimitPause(token, attempt = 1) {
+    const ms = 60000 * attempt;
+    log(`Rate limited by X. Waiting ${ms / 1000}s before trying again.`);
+    const until = Date.now() + ms;
+    while (Date.now() &lt; until &amp;&amp; token === state.token) await sleep(1000);
+  }
+
+  /** Scroll the current timeline until it stops growing. */
+  async function scrollTimeline(token, ops, label) {
+    let stalls = 0;
+    let backoffs = 0;
+    for (let i = 0; i &lt; CONFIG.maxScrollsPerSlice &amp;&amp; stalls &lt; CONFIG.stallScrolls; i++) {
+      if (token !== state.token) return;
+      const before = state.seen.size;
+      const next = waitForOp(ops, CONFIG.scrollDelayMs + 3000);
+      window.scrollBy(0, Math.max(800, window.innerHeight * 2));
+      const got = await next;
+      await sleep(jitter(CONFIG.scrollDelayMs, 600));
+      if ((got &amp;&amp; got.status === 429) || retryButtonVisible()) {
+        if (backoffs &gt;= 3) { log(`${label}: X keeps refusing (rate limit). Moving on.`); return; }
+        backoffs++;
+        await rateLimitPause(token, backoffs);
+        continue;
+      }
+      if (state.seen.size === before) stalls++;
+      else stalls = 0;
+    }
+  }
+
+  async function readSearch(query, label, token) {
+    const before = state.quotes.size;
+    const wait = waitForOp('SearchTimeline', CONFIG.responseTimeoutMs);
+    spaNavigate(searchPath(query));
+    const first = await wait;
+    if (token !== state.token) return;
+    if (!first) log(`${label}: no answer from search within ${CONFIG.responseTimeoutMs / 1000}s.`);
+    else if (first.status === 429) await rateLimitPause(token);
+    window.scrollTo(0, 0);
+    await scrollTimeline(token, 'SearchTimeline', label);
+    log(`${label}: ${state.quotes.size - before} new quote post(s), ${state.quotes.size} total.`);
+  }
+
+  async function start() {
+    if (state.running) return;
+    const handle = (CONFIG.handle || handleFromPath() || ownHandle()).replace(/^@/, '');
+    if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) { log('Could not tell which account to use. Set CONFIG.handle.'); return; }
+    if (handle.toLowerCase() !== state.handle.toLowerCase()) {
+      state.quotes.clear();
+      state.doneSlices = [];
+    }
+    state.handle = handle;
+    state.running = true;
+    state.seen.clear();
+    state.startPath = location.pathname + location.search;
+    const token = ++state.token;
+    installTap();
+    tap.listeners.add(onResponse);
+    render();
+
+    if (CONFIG.mode === 'profile') {
+      log(`Scrolling @${handle}'s posts for quote posts.`);
+      setStatus('Reading the profile...');
+      if (location.pathname.toLowerCase() === `/${handle.toLowerCase()}`) {
+        // The first page loaded before the tap existed. Step to the Replies tab
+        // and back so X sends it again.
+        const away = waitForOp('UserTweetsAndReplies', 8000);
+        spaNavigate(`/${handle}/with_replies`);
+        await away;
+        await sleep(jitter(1500, 1000));
+      }
+      const wait = waitForOp('UserTweets', CONFIG.responseTimeoutMs);
+      spaNavigate(`/${handle}`);
+      if (!(await wait)) log('X did not resend the first page (it may be cached). Reload, paste again and start to include the newest posts.');
+      window.scrollTo(0, 0);
+      await scrollTimeline(token, ['UserTweets'], 'Profile');
+    } else {
+      const base = `from:${handle} filter:quote`;
+      const slices = monthSlices(CONFIG.sinceDate, new Date());
+      if (slices.length === 0) {
+        setStatus('Reading search...');
+        await readSearch(base, 'Search', token);
+      } else {
+        log(`Reading ${slices.length} month(s) of search for @${handle}.`);
+        for (const s of slices) {
+          if (token !== state.token) break;
+          const key = `${handle.toLowerCase()}:${s.since}`;
+          if (state.doneSlices.includes(key)) continue;
+          setStatus(`Reading ${s.since} to ${s.until}...`);
+          await readSearch(`${base} since:${s.since} until:${s.until}`, s.since.slice(0, 7), token);
+          if (token !== state.token) break;
+          state.doneSlices.push(key);
+          persist();
+          await sleep(jitter(CONFIG.delayBetweenSlicesMs, 1500));
+        }
+      }
+    }
+    if (token === state.token) finish('Done.');
+  }
+
+  function finish(msg) {
+    state.running = false;
+    tap.listeners.delete(onResponse);
+    persist();
+    setStatus(`${msg} ${state.quotes.size} quote post(s).`);
+    log(msg, `${state.quotes.size} quote post(s).`);
+    if (CONFIG.returnWhenDone &amp;&amp; state.startPath &amp;&amp; location.pathname + location.search !== state.startPath) spaNavigate(state.startPath);
+    render();
+  }
+
+  function stop() {
+    if (!state.running) return;
+    state.token++;
+    finish('Stopped.');
+  }
+
+  function persist() {
+    saveLocal('last', { handle: state.handle, doneSlices: state.doneSlices, quotes: sortedQuotes().slice(0, 4000) });
+  }
+
+  function clearData() {
+    state.quotes.clear();
+    state.doneSlices = [];
+    try { localStorage.removeItem(`xactions.${ID}.last`); } catch (e) { /* storage blocked */ }
+    render();
+  }
+
+  // ---------------------------------------------------------------
+  // Export
+  // ---------------------------------------------------------------
+  function buildJson() {
+    return JSON.stringify({
+      script: ID, exportedAt: new Date().toISOString(), handle: state.handle, total: state.quotes.size,
+      quotes: sortedQuotes(),
+    }, null, 2);
+  }
+
+  const CSV_HEADERS = ['id', 'createdAt', 'url', 'text', 'likes', 'reposts', 'replies', 'views', 'quotedStatus',
+    'quotedId', 'quotedUrl', 'quotedAuthorHandle', 'quotedAuthorName', 'quotedCreatedAt', 'quotedText', 'quotedLikes', 'quotedViews'];
+
+  function buildCsv(list) {
+    const rows = list.map((q) =&gt; {
+      const o = q.quoted || {};
+      const a = o.author || {};
+      const om = o.metrics || {};
+      return [q.id, q.createdAt, q.url, q.text, q.metrics.likes, q.metrics.reposts, q.metrics.replies, q.metrics.views,
+        q.quotedStatus, o.id, o.url, a.handle ? `@${a.handle}` : '', a.name, o.createdAt, o.text, om.likes, om.views]
+        .map(csvCell).join(',');
+    });
+    return [CSV_HEADERS.map(csvCell).join(','), ...rows].join('\r\n');
+  }
+
+  const quoteBlock = (text) =&gt; String(text || '').split('\n').map((l) =&gt; `&gt; ${l}`).join('\n');
+
+  function buildMarkdown(list) {
+    const md = [`# Quote posts by @${state.handle}`, '', `Exported ${new Date().toISOString()}. ${list.length} quote post(s).`, ''];
+    for (const q of list) {
+      md.push(`## ${q.createdAt ? q.createdAt.slice(0, 10) : 'unknown date'}`, '');
+      md.push(q.text || '(no comment)', '');
+      if (q.quotedStatus === 'captured') {
+        const o = q.quoted;
+        md.push(quoteBlock(`**${o.author.name || o.author.handle}** (@${o.author.handle}), ${o.createdAt ? o.createdAt.slice(0, 10) : ''}`));
+        md.push('&gt;');
+        md.push(quoteBlock(o.text || '(media only)'));
+        for (const m of o.media || []) md.push(`&gt; ${m.type}: ${m.videoUrl || m.url}`);
+        md.push('&gt;', `&gt; [Quoted post](${o.url})`, '');
+      } else {
+        md.push(`&gt; Quoted post unavailable (deleted, protected or withheld): ${q.quoted.url || q.quoted.id}`, '');
+      }
+      md.push(`Likes ${fmtInt(q.metrics.likes)} | Reposts ${fmtInt(q.metrics.reposts)} | Replies ${fmtInt(q.metrics.replies)} | Views ${fmtInt(q.metrics.views)} | [Open on X](${q.url})`, '', '---', '');
+    }
+    return md.join('\n');
+  }
+
+  function exportAs(format) {
+    if (state.quotes.size === 0) { log('Nothing to export yet.'); return; }
+    const list = sortedQuotes();
+    if (format === 'csv') download(buildCsv(list), 'csv', 'text/csv;charset=utf-8');
+    else if (format === 'markdown' || format === 'md') download(buildMarkdown(list), 'md', 'text/markdown');
+    else download(buildJson(), 'json', 'application/json');
+  }
+
+  // ---------------------------------------------------------------
+  // Panel (Shadow DOM, all data rendered with textContent)
+  // ---------------------------------------------------------------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on') &amp;&amp; typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v !== false &amp;&amp; v != null) el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) if (kid != null &amp;&amp; kid !== false) el.append(kid);
+    return el;
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .wrap { position: fixed; top: 72px; right: 16px; width: 360px; max-height: 80vh; display: flex; flex-direction: column;
+      background: #15202b; color: #e7e9ea; border: 1px solid #38444d; border-radius: 14px; z-index: 2147483647;
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+    .hd { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #1d9bf0;
+      color: #fff; font-weight: 700; border-radius: 13px 13px 0 0; cursor: move; user-select: none; }
+    .hd button { background: rgba(255,255,255,.18); border: 0; color: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; margin-left: 4px; }
+    .bd { padding: 10px 12px; overflow-y: auto; }
+    .min .bd { display: none; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn { background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 9px; padding: 6px 10px; cursor: pointer; font: inherit; }
+    .btn.go { background: #00ba7c; color: #04120c; border-color: #00ba7c; font-weight: 700; }
+    .btn.stop { background: #f4212e; border-color: #f4212e; color: #fff; }
+    .status { color: #8899a6; margin-bottom: 8px; }
+    .post { background: #192734; border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; white-space: pre-wrap; word-break: break-word; }
+    .qt { border-left: 3px solid #38444d; padding-left: 7px; margin-top: 5px; color: #b0bec5; }
+    .meta { color: #8899a6; font-size: 11px; margin-top: 4px; }
+    .meta a { color: #1d9bf0; text-decoration: none; }
+    .log { background: #0d1319; border-radius: 9px; padding: 6px 8px; font: 11px ui-monospace, Menlo, monospace; color: #8899a6; max-height: 90px; overflow-y: auto; margin-top: 8px; }
+  `;
+
+  const ui = {};
+
+  function buildPanel() {
+    const old = document.getElementById(`xactions-${ID}`);
+    if (old) old.remove();
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    ui.status = h('div', { class: 'status', text: 'Idle. Press Start.' });
+    ui.list = h('div');
+    ui.log = h('div', { class: 'log' });
+    ui.wrap = h('div', { class: 'wrap' },
+      h('div', { class: 'hd' }, h('span', { text: '💬 Quote Archive' }), h('span', {},
+        h('button', { title: 'Minimize', text: '_', onclick: () =&gt; ui.wrap.classList.toggle('min') }),
+        h('button', { title: 'Close (data stays in this tab)', text: 'x', onclick: () =&gt; destroy() }))),
+      h('div', { class: 'bd' },
+        ui.status,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn go', text: 'Start', onclick: () =&gt; start() }),
+          h('button', { class: 'btn stop', text: 'Stop', onclick: () =&gt; stop() }),
+          h('button', { class: 'btn', text: 'JSON', onclick: () =&gt; exportAs('json') }),
+          h('button', { class: 'btn', text: 'CSV', onclick: () =&gt; exportAs('csv') }),
+          h('button', { class: 'btn', text: 'Markdown', onclick: () =&gt; exportAs('markdown') }),
+          h('button', { class: 'btn', text: 'Clear', onclick: () =&gt; clearData() })),
+        ui.list,
+        ui.log));
+    root.append(style, ui.wrap);
+    document.body.appendChild(host);
+    ui.host = host;
+    makeDraggable(ui.wrap, ui.wrap.querySelector('.hd'));
+  }
+
+  function makeDraggable(box, handleEl) {
+    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    handleEl.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true;
+      const r = box.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', ui.onMove = (e) =&gt; {
+      if (!dragging) return;
+      box.style.left = `${Math.max(0, ox + e.clientX - sx)}px`;
+      box.style.top = `${Math.max(0, oy + e.clientY - sy)}px`;
+      box.style.right = 'auto';
+    });
+    window.addEventListener('mouseup', ui.onUp = () =&gt; { dragging = false; });
+  }
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function uiLog(text) {
+    if (!ui.log) return;
+    ui.log.prepend(h('div', { text: `${new Date().toTimeString().slice(0, 8)} ${text}` }));
+    while (ui.log.children.length &gt; 50) ui.log.lastChild.remove();
+  }
+
+  function render() {
+    if (!ui.list) return;
+    ui.list.replaceChildren();
+    const list = sortedQuotes();
+    const unavailable = list.filter((q) =&gt; q.quotedStatus !== 'captured').length;
+    ui.list.append(h('div', { class: 'status', text: `${list.length} quote post(s) captured${unavailable ? `, ${unavailable} with the original unavailable` : ''}. Newest 20 shown.` }));
+    for (const q of list.slice(0, 20)) {
+      const link = h('a', { target: '_blank', rel: 'noopener', text: 'open' });
+      link.href = safeXUrl(q.url);
+      const quotedText = q.quotedStatus === 'captured'
+        ? `@${q.quoted.author.handle}: ${(q.quoted.text || '(media only)').slice(0, 200)}`
+        : 'Quoted post unavailable';
+      ui.list.append(h('div', { class: 'post' },
+        (q.text || '(no comment)').slice(0, 280),
+        h('div', { class: 'qt', text: quotedText }),
+        h('div', { class: 'meta' },
+          `${q.createdAt ? q.createdAt.slice(0, 10) : ''} | ♥ ${fmtInt(q.metrics.likes)} | 👁 ${fmtInt(q.metrics.views)} | `,
+          link)));
+    }
+  }
+
+  function destroy() {
+    state.token++;
+    state.running = false;
+    removeTap();
+    if (ui.onMove) window.removeEventListener('mousemove', ui.onMove);
+    if (ui.onUp) window.removeEventListener('mouseup', ui.onUp);
+    if (ui.host) ui.host.remove();
+  }
+
+  buildPanel();
+  render();
+
+  window.XActions[ID] = {
+    start,
+    stop,
+    destroy,
+    clear: clearData,
+    data: () =&gt; sortedQuotes(),
+    export: exportAs,
+    config: CONFIG,
+  };
+  console.log(`${TAG} Ready. Press Start in the panel, or run window.XActions.${ID}.start()`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🗄️ Archive &amp; History</h3>
+        <a href="/scripts/account-to-ebook">🗄️ Account to Ebook</a>
+<a href="/scripts/bookmarks-to-obsidian">🗄️ Bookmarks to Obsidian</a>
+<a href="/scripts/drafts-exporter">🗄️ Drafts Exporter</a>
+<a href="/scripts/grok-history-export">🗄️ Grok History Export</a>
+<a href="/scripts/likes-gallery">🗄️ Likes Gallery</a>
+<a href="/scripts/mentions-archive">🗄️ Mentions Archive</a>
+<a href="/scripts/my-replies-archive">🗄️ My Replies Archive</a>
+<a href="/scripts/on-this-day">🗄️ On This Day</a>
+<a href="/scripts/x-wrapped">🗄️ X Wrapped</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -31,6 +31,16 @@ export const DRY_RUN_NAMES = ['dryRun', 'DRY_RUN'];
  * @type {Array<{category: string, test: RegExp}>}
  */
 export const CATEGORY_RULES = [
+  // The 2026-12 additions, matched by exact id so no older script changes category.
+  { category: 'Watch and alerts', test: /^(?:accountWatch|caWatch|profileChangeWatch|deletedPostWatch|editWatch|postVelocityWatch|pollWatch|trendHistoryWatch|followWatch|followerWatch|handleChangeWatch|spaceLiveWatch|kolConvergenceWatch|tickerVelocityWatch|searchWatch|fakeCaReplyWatch|impersonatorWatch|communityNotesWatch|projectRiskWatch)$/ },
+  { category: 'Crypto and markets', test: /^(?:contractAddressScanner|calloutLedger|cashtagMood|shillWaveDetector|predictionTracker)$/ },
+  { category: 'Feed control', test: /^(?:feedFilter|demetricator|promotedHider|adCollector|forYouAudit|feedDiet|alwaysFollowingTab|autoExpand|doomscrollMeter|xTimeLimit)$/ },
+  { category: 'Privacy and safety', test: /^(?:privacyLeakScan|inactiveUnfollow|leaveConversations|profanityScan|bulkWhoCanReply|hideRepliesBulk|impersonatorFinder|dmRequestsCleaner|pileOnShield|altTextAudit)$/ },
+  { category: 'Research and analysis', test: /^(?:searchDateSlicer|advancedSearchBuilder|conversationTree|quoteChainExplorer|innerCircleMap|nWayAudienceOverlap|earliestFollowers|postingClock|linkDomainReport|wordAndEmojiStats|hashtagNetwork|languageMix|ratioDetector|quoteDunkMeter|replyBotAudit|replyGuyFinder|engagementBaitDetector|viewsVsLikesOutliers|hookAnalyzer|memeTemplateFinder)$/ },
+  { category: 'Archive and history', test: /^(?:onThisDay|xWrapped|myRepliesArchive|mentionsArchive|bookmarksToObsidian|likesGallery|accountToEbook|quoteArchive|draftsExporter|grokHistoryExport)$/ },
+  { category: 'Creators and growth', test: /^(?:giveawayPicker|earlyReplyRadar|questionMiner|lengthVsEngagement|followerLossByPost|lostFans|milestoneAlerts|collabFinder|testimonialCollector)$/ },
+  { category: 'Brands and events', test: /^(?:tweetWall|leadFinder|complaintTriage|hiringBoard|liveEventDigest|listFromSearch|listCleaner)$/ },
+  { category: 'Odd and fun', test: /^(?:timelineToRss|readAloud|languageFlashcards|tweetRoulette|postCardImage|timelineBingo|remindMe|quoteCollector|likesScreensaver)$/ },
   { category: 'Block, mute and report', test: /block|mute|reportSpam|bots/i },
   { category: 'Unfollow and clean up', test: /^unfollow|^smartUnfollow|^unlike|^clearAll|^bulkDelete|^leaveAll|^removeFollowers|^protectActiveUsers/i },
   { category: 'Followers and audience', test: /unfollowers|follower|audience|^monitorAccount|^continuousMonitor|^followRatio/i },

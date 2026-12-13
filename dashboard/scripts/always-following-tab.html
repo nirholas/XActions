@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Always Following Tab — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the &quot;Recent&quot;…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, always, following, tab, feed control">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Always Following Tab — XActions">
+  <meta property="og:description" content="Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the &quot;Recent&quot;…">
+  <meta property="og:url" content="https://xactions.app/scripts/always-following-tab">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Always Following Tab — XActions">
+  <meta name="twitter:description" content="Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the &quot;Recent&quot;…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/always-following-tab">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Always Following Tab — Free X/Twitter Script | XActions",
+    "description": "Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the \"Recent\"…",
+    "url": "https://xactions.app/scripts/always-following-tab",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Feed Control",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, always, following, tab, feed control"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Feed Control", "item": "https://xactions.app/scripts#feed-control" },
+      { "@type": "ListItem", "position": 4, "name": "Always Following Tab", "item": "https://xactions.app/scripts/always-following-tab" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎛️ Always Following Tab</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#feed-control">Feed Control</a> › Always Following Tab
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Feed Control</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>291 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You, with a small badge, and optionally pick the &quot;Recent&quot; sort when X offers it.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps"></ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>followingLabel</code></td><td><code>'Following'</code></td><td>tab text; second tab is used if not found</td></tr>
+<tr><td><code>respectManualChoice</code></td><td><code>true</code></td><td>let a tab you clicked yourself stay</td></tr>
+<tr><td><code>sortLatest</code></td><td><code>false</code></td><td>pick &quot;Recent&quot; when X offers a sort menu</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>master switch</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    followingLabel: 'Following',      // tab text; second tab is used if not found
+    respectManualChoice: true,        // let a tab you clicked yourself stay
+    sortLatest: false,                // pick &quot;Recent&quot; when X offers a sort menu
+    latestLabels: ['Recent', 'Latest', 'Most recent'], // newest-first option names
+    enabled: true,                    // master switch
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 📌 Always Following Tab
+ * ============================================================
+ *
+ * @name        alwaysFollowingTab.js
+ * @description Keep the Following tab selected on X's Home timeline, switching back whenever X returns you to For You,
+ *              with a small badge, and optionally pick the &quot;Recent&quot; sort when X offers it.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/home
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Home switches to Following and stays there. A badge bottom left shows how
+ *    many times it switched back. Click the badge for settings.
+ *
+ * Console:
+ *   XActions.alwaysFollowingTab.off()   stop switching
+ *   XActions.alwaysFollowingTab.on()    switch again
+ *   XActions.alwaysFollowingTab.settings({ sortLatest: true })
+ *   XActions.alwaysFollowingTab.destroy()
+ *
+ * What it clicks: only Home's own tabs (and, with sortLatest, the Following
+ * tab's sort menu). These choose what you are looking at; nothing on your
+ * account changes. If you click For You (or a list tab) yourself, it leaves you
+ * there until you leave Home, unless respectManualChoice is false.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * followingLabel       the Following tab's text in your language (falls back to the second tab)
+ * respectManualChoice  if you pick another tab yourself, stay there until you leave Home
+ * sortLatest           when X shows a sort menu on the Following tab, pick the &quot;Recent&quot; option once per page load
+ * latestLabels         words that mark the newest-first option in that menu
+ * enabled              master switch
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    followingLabel: 'Following',      // tab text; second tab is used if not found
+    respectManualChoice: true,        // let a tab you clicked yourself stay
+    sortLatest: false,                // pick &quot;Recent&quot; when X offers a sort menu
+    latestLabels: ['Recent', 'Latest', 'Most recent'], // newest-first option names
+    enabled: true,                    // master switch
+  };
+
+  const W = window;
+  const ID = 'alwaysFollowingTab';
+  const NS = 'xactions.' + ID + '.';
+  const TAG = '📌 [alwaysFollowingTab]';
+
+  W.XActions = W.XActions || {};
+  if (W.XActions[ID] &amp;&amp; typeof W.XActions[ID].destroy === 'function') {
+    try { W.XActions[ID].destroy(); } catch (e) { /* old copy already gone */ }
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(TAG, 'Could not save to localStorage:', e &amp;&amp; e.name);
+      return false;
+    }
+  }
+  function loadSettings() {
+    const out = JSON.parse(JSON.stringify(CONFIG));
+    const saved = lsGet('settings', null);
+    if (saved &amp;&amp; saved.values &amp;&amp; saved.base) {
+      for (const k of Object.keys(out)) {
+        if (Object.prototype.hasOwnProperty.call(saved.values, k) &amp;&amp;
+          JSON.stringify(saved.base[k]) === JSON.stringify(CONFIG[k])) out[k] = saved.values[k];
+      }
+    }
+    return out;
+  }
+  const S = loadSettings();
+  function saveSettings() { lsSet('settings', { base: CONFIG, values: S }); }
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const stats = Object.assign({ switches: 0, since: new Date().toISOString() }, lsGet('stats', {}));
+  const state = { manual: false, lastClick: 0, attempts: 0, sortDone: false, sorting: false, path: location.pathname };
+
+  // ---------------------------------------------------------------- tabs
+  function homeTabs() {
+    return [...document.querySelectorAll('[data-testid=&quot;primaryColumn&quot;] [role=&quot;tablist&quot;] [role=&quot;tab&quot;]')];
+  }
+  function tabText(tab) { return (tab.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function followingTabIn(tabs) {
+    const want = String(S.followingLabel || '').trim().toLowerCase();
+    return (want &amp;&amp; tabs.find((t) =&gt; tabText(t) === want)) || tabs[1] || null;
+  }
+  function isSelected(tab) { return !!tab &amp;&amp; tab.getAttribute('aria-selected') === 'true'; }
+
+  // A real click on a Home tab by you (not by this script) sets or clears the manual choice.
+  function onUserClick(e) {
+    if (!e.isTrusted) return;
+    const tab = e.target &amp;&amp; e.target.closest &amp;&amp; e.target.closest('[role=&quot;tab&quot;]');
+    if (!tab || location.pathname !== '/home') return;
+    const tabs = homeTabs();
+    if (!tabs.includes(tab)) return;
+    state.manual = tab !== followingTabIn(tabs);
+    if (state.manual &amp;&amp; S.respectManualChoice) console.log(TAG, 'You picked another tab; staying there until you leave Home.');
+    render();
+  }
+
+  function check() {
+    if (location.pathname !== state.path) {
+      state.path = location.pathname;
+      state.manual = false;
+      state.attempts = 0;
+    }
+    if (!S.enabled || location.pathname !== '/home') { render(); return; }
+    const tabs = homeTabs();
+    const target = followingTabIn(tabs);
+    if (!target) return;
+    if (isSelected(target)) {
+      state.attempts = 0;
+      if (S.sortLatest &amp;&amp; !state.sortDone &amp;&amp; !state.sorting) pickLatest(target);
+      render();
+      return;
+    }
+    if (state.manual &amp;&amp; S.respectManualChoice) return;
+    const now = Date.now();
+    if (now - state.lastClick &lt; 1500) return;
+    if (state.attempts &gt;= 5) {
+      if (state.attempts === 5) { console.warn(TAG, 'The Following tab did not stay selected after 5 tries; waiting until you leave Home.'); state.attempts++; }
+      return;
+    }
+    state.lastClick = now;
+    state.attempts++;
+    const tabEl = target.querySelector('a, [role=&quot;link&quot;]') || target;
+    tabEl.click();
+    stats.switches++;
+    lsSet('stats', stats);
+    render();
+  }
+
+  async function pickLatest(tab) {
+    state.sorting = true;
+    try {
+      // On X the sort menu opens when you click the Following tab while it is already selected.
+      const tabEl = tab.querySelector('a, [role=&quot;link&quot;]') || tab;
+      tabEl.click();
+      let menu = null;
+      for (let i = 0; i &lt; 15 &amp;&amp; !menu; i++) { await sleep(100); menu = document.querySelector('[role=&quot;menu&quot;]'); }
+      if (!menu) { console.log(TAG, 'X shows no sort menu on the Following tab here; nothing to pick.'); return; }
+      const labels = (S.latestLabels || []).map((l) =&gt; String(l).toLowerCase());
+      const options = [...menu.querySelectorAll('[role=&quot;menuitem&quot;], [role=&quot;menuitemradio&quot;], [role=&quot;option&quot;]')];
+      const match = options.find((o) =&gt; labels.some((l) =&gt; (o.textContent || '').toLowerCase().includes(l)));
+      if (match) {
+        match.click();
+        console.log(TAG, 'Picked &quot;' + (match.textContent || '').trim().slice(0, 40) + '&quot; in the Following sort menu.');
+      } else {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+        console.log(TAG, 'The sort menu had no option matching', labels.join(', '));
+      }
+    } catch (e) {
+      console.warn(TAG, 'Sort menu step failed:', e &amp;&amp; e.message);
+    } finally {
+      state.sortDone = true;
+      state.sorting = false;
+    }
+  }
+
+  // ---------------------------------------------------------------- badge + settings
+  function h(tag, props, kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of [].concat(kids == null ? [] : kids)) if (kid != null) el.append(kid);
+    return el;
+  }
+  const CSS = `
+    :host { all: initial; }
+    .wrap { position: fixed; left: 12px; bottom: 12px; z-index: 2147483000; font: 12px/1.4 system-ui, sans-serif; color: #e7e9ea; }
+    .pill { background: #15202b; border: 1px solid #38444d; border-radius: 999px; padding: 4px 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+    .pill.off { opacity: .6; }
+    .card { display: none; margin-bottom: 6px; background: #15202b; border: 1px solid #38444d; border-radius: 12px; padding: 8px 10px; width: 230px; }
+    .open .card { display: block; }
+    label { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+    input[type=text] { width: 100%; box-sizing: border-box; background: #192734; color: #e7e9ea; border: 1px solid #38444d; border-radius: 6px; padding: 3px 5px; }
+    .muted { color: #8b98a5; }
+    button { background: #38444d; color: #e7e9ea; border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer; margin-top: 6px; }
+  `;
+  const ui = {};
+  function buildBadge() {
+    const host = h('div', { id: 'xactions-' + ID });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: CSS }));
+    const wrap = h('div', { class: 'wrap' });
+    const checkbox = (key, text) =&gt; {
+      const input = h('input', { type: 'checkbox' });
+      input.checked = !!S[key];
+      input.addEventListener('change', () =&gt; {
+        S[key] = input.checked; saveSettings();
+        if (key === 'sortLatest') state.sortDone = false;
+        if (key === 'enabled') { state.manual = false; state.attempts = 0; }
+        check2();
+      });
+      ui['chk_' + key] = input;
+      return h('label', {}, [input, text]);
+    };
+    const label = h('input', { type: 'text' });
+    label.value = S.followingLabel;
+    label.addEventListener('change', () =&gt; { S.followingLabel = label.value.trim(); saveSettings(); check2(); });
+    const card = h('div', { class: 'card' }, [
+      checkbox('enabled', 'Keep Following selected'),
+      checkbox('respectManualChoice', 'Respect a tab I pick myself'),
+      checkbox('sortLatest', 'Pick &quot;Recent&quot; sort if offered'),
+      h('div', { class: 'muted', text: 'Following tab text' }), label,
+      ui.info = h('div', { class: 'muted' }),
+      h('button', { text: 'Remove', onclick: () =&gt; api.destroy() }),
+    ]);
+    ui.pill = h('div', { class: 'pill', title: 'Click for settings', onclick: () =&gt; wrap.classList.toggle('open') });
+    wrap.append(card, ui.pill);
+    root.append(wrap);
+    ui.host = host;
+    document.body.appendChild(host);
+    render();
+  }
+  function check2() { check(); render(); }
+  function render() {
+    if (!ui.pill) return;
+    const paused = state.manual &amp;&amp; S.respectManualChoice &amp;&amp; location.pathname === '/home';
+    ui.pill.textContent = !S.enabled ? '📌 Following lock: off' : paused ? '📌 Following lock: paused (your tab)' : `📌 Following lock · ${stats.switches} switch${stats.switches === 1 ? '' : 'es'}`;
+    ui.pill.className = 'pill' + (S.enabled ? '' : ' off');
+    if (ui.info) ui.info.textContent = `${stats.switches} switches since ${String(stats.since).slice(0, 10)}.`;
+    for (const k of ['enabled', 'respectManualChoice', 'sortLatest']) if (ui['chk_' + k]) ui['chk_' + k].checked = !!S[k];
+  }
+
+  // ---------------------------------------------------------------- lifecycle
+  let timer = 0;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(() =&gt; { timer = 0; check(); }, 200);
+  }
+  let observer = null;
+  let interval = 0;
+  const api = {
+    on() { S.enabled = true; state.manual = false; state.attempts = 0; saveSettings(); check2(); console.log(TAG, 'On.'); },
+    off() { S.enabled = false; saveSettings(); render(); console.log(TAG, 'Off.'); },
+    start() { api.on(); },
+    stop() { api.off(); },
+    settings(patch) {
+      if (patch &amp;&amp; typeof patch === 'object') {
+        for (const k of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(CONFIG, k)) S[k] = patch[k];
+        if ('sortLatest' in patch) state.sortDone = false;
+        saveSettings(); check2();
+      }
+      return JSON.parse(JSON.stringify(S));
+    },
+    data() { return { ...stats, manualChoice: state.manual }; },
+    destroy() {
+      if (observer) observer.disconnect();
+      observer = null;
+      clearInterval(interval);
+      clearTimeout(timer);
+      document.removeEventListener('click', onUserClick, true);
+      if (ui.host) ui.host.remove();
+      if (W.XActions[ID] === api) delete W.XActions[ID];
+      console.log(TAG, 'Removed.');
+    },
+  };
+  W.XActions[ID] = api;
+
+  document.addEventListener('click', onUserClick, true);
+  observer = new MutationObserver(schedule);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+  interval = setInterval(check, 2000); // catches URL changes that bring no DOM change
+  buildBadge();
+  check();
+  console.log(TAG, location.pathname === '/home' ? 'Keeping Home on Following.' : 'Loaded. It acts when you open x.com/home.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎛️ Feed Control</h3>
+        <a href="/scripts/ad-collector">🎛️ Ad Collector</a>
+<a href="/scripts/auto-expand">🎛️ Auto Expand</a>
+<a href="/scripts/demetricator">🎛️ Demetricator</a>
+<a href="/scripts/doomscroll-meter">🎛️ Doomscroll Meter</a>
+<a href="/scripts/feed-diet">🎛️ Feed Diet</a>
+<a href="/scripts/feed-filter">🎛️ Feed Filter</a>
+<a href="/scripts/for-you-audit">🎛️ For You Audit</a>
+<a href="/scripts/promoted-hider">🎛️ Promoted Hider</a>
+<a href="/scripts/x-time-limit">🎛️ X Time Limit</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

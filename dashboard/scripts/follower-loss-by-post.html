@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Follower Loss by Post — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, follower, loss, post, growth">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Follower Loss by Post — XActions">
+  <meta property="og:description" content="Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.">
+  <meta property="og:url" content="https://xactions.app/scripts/follower-loss-by-post">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Follower Loss by Post — XActions">
+  <meta name="twitter:description" content="Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/follower-loss-by-post">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Follower Loss by Post — Free X/Twitter Script | XActions",
+    "description": "Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.",
+    "url": "https://xactions.app/scripts/follower-loss-by-post",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Growth",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, follower, loss, post, growth"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Growth", "item": "https://xactions.app/scripts#growth" },
+      { "@type": "ListItem", "position": 4, "name": "Follower Loss by Post", "item": "https://xactions.app/scripts/follower-loss-by-post" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🌱 Follower Loss by Post</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#growth">Growth</a> › Follower Loss by Post
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Growth</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>666 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Keep follower-count snapshots of your profile together with your recent posts, then line up each drop or gain against the posts you made just before it.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>snapshotOnStart</code></td><td><code>true</code></td><td>snapshot right after pasting</td></tr>
+<tr><td><code>intervalMinutes</code></td><td><code>30</code></td><td>0 = manual only</td></tr>
+<tr><td><code>lookbackHours</code></td><td><code>6</code></td><td>&quot;just before&quot; window</td></tr>
+<tr><td><code>attributionHours</code></td><td><code>12</code></td><td>change credited to a post</td></tr>
+<tr><td><code>maxSnapshots</code></td><td><code>3000</code></td><td>per account</td></tr>
+<tr><td><code>maxPosts</code></td><td><code>1500</code></td><td>per account</td></tr>
+<tr><td><code>includeReplies</code></td><td><code>false</code></td><td>track replies too</td></tr>
+<tr><td><code>timeoutMs</code></td><td><code>20000</code></td><td>wait per snapshot</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    snapshotOnStart: true,  // snapshot right after pasting
+    intervalMinutes: 30,    // 0 = manual only
+    lookbackHours: 6,       // &quot;just before&quot; window
+    attributionHours: 12,   // change credited to a post
+    maxSnapshots: 3000,     // per account
+    maxPosts: 1500,         // per account
+    includeReplies: false,  // track replies too
+    timeoutMs: 20000        // wait per snapshot
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 📉 Follower Loss by Post
+ * ============================================================
+ *
+ * @name        followerLossByPost.js
+ * @description Keep follower-count snapshots of your profile together with your recent posts, then
+ *              line up each drop or gain against the posts you made just before it.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/USERNAME (your own profile)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. A first snapshot is taken right away (or press &quot;Snapshot now&quot;). Each snapshot stores your follower count and your
+ *    latest posts in this browser (localStorage).
+ * 5. Run it again later, or leave the tab open on your profile: it takes a
+ *    snapshot every intervalMinutes by itself (it skips a turn while you
+ *    browse elsewhere in this tab).
+ * 6. With two or more snapshots the tables fill in: follower change per
+ *    interval with the posts made just before, and an estimated change per
+ *    post. Export CSV or JSON.
+ *
+ * HOW TO READ IT
+ * X does not say why someone unfollowed. This lines up timing only: a post
+ * followed by a drop is a hint, not proof. More snapshots = finer timing.
+ * Per-post numbers credit each post with the follower change during the
+ * attributionHours after it; posts close together share the same change
+ * (see the &quot;other posts&quot; column).
+ *
+ * The script only reads. It never posts, deletes, follows or unfollows.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ *
+ * snapshotOnStart   take a snapshot as soon as the script is pasted on a profile
+ * intervalMinutes   take a snapshot this often while the tab is open (0 = only by hand)
+ * lookbackHours     posts made up to this long before an interval count as &quot;just before&quot; it
+ * attributionHours  follower change in this window after a post is credited to that post
+ * maxSnapshots      snapshots kept per account
+ * maxPosts          posts kept per account
+ * includeReplies    also track your replies, not only posts
+ * timeoutMs         how long to wait for X's response on each snapshot
+ */
+(() =&gt; {
+  'use strict';
+
+  const ID = 'followerLossByPost';
+  const LS = 'xactions.followerLossByPost.';
+
+  const CONFIG = {
+    snapshotOnStart: true,  // snapshot right after pasting
+    intervalMinutes: 30,    // 0 = manual only
+    lookbackHours: 6,       // &quot;just before&quot; window
+    attributionHours: 12,   // change credited to a post
+    maxSnapshots: 3000,     // per account
+    maxPosts: 1500,         // per account
+    includeReplies: false,  // track replies too
+    timeoutMs: 20000        // wait per snapshot
+  };
+
+  if (window.XActions &amp;&amp; window.XActions[ID] &amp;&amp; typeof window.XActions[ID].destroy === 'function') {
+    try { window.XActions[ID].destroy(); } catch { /* old instance already gone */ }
+  }
+
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const nowIso = () =&gt; new Date().toISOString();
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const lower = (s) =&gt; String(s || '').toLowerCase().replace(/^@/, '');
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    // Formula injection guard; plain numbers like -12 stay numbers
+    if (/^[=+\-@]/.test(s) &amp;&amp; !/^[+-]?\d+(\.\d+)?$/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+
+  function toCsv(rows, cols) {
+    return [cols.map(csvCell).join(',')]
+      .concat(rows.map((r) =&gt; cols.map((c) =&gt; csvCell(r[c])).join(',')))
+      .join('\r\n');
+  }
+
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(LS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(`⚠️ ${ID}: could not save to localStorage (${e &amp;&amp; e.name})`);
+      return false;
+    }
+  }
+
+  function lsGet(key, fallback) {
+    try { const raw = localStorage.getItem(LS + key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  }
+
+  // The X web app downloads timelines from /i/api/graphql/&lt;hash&gt;/&lt;Operation&gt;.
+  // fetch and XHR are wrapped to read a clone of each response; X's own
+  // handling is never blocked or altered, and no request is made by hand.
+  const GQL = /\/i\/api\/graphql\/[^/]+\/([A-Za-z0-9_]+)/;
+  const tap = { win: null, origFetch: null, origOpen: null, origSend: null, listeners: new Set(), rateLimitedAt: 0 };
+
+  function emit(op, body, url, status) {
+    if (status === 429 || /rate limit/i.test(JSON.stringify((body &amp;&amp; body.errors) || ''))) tap.rateLimitedAt = Date.now();
+    for (const fn of tap.listeners) { try { fn(op, body, url, status); } catch { /* one bad listener never breaks the rest */ } }
+  }
+
+  function installTap(win = window) {
+    if (tap.win) return;
+    tap.win = win;
+    tap.origFetch = win.fetch;
+    tap.origOpen = win.XMLHttpRequest.prototype.open;
+    tap.origSend = win.XMLHttpRequest.prototype.send;
+    win.fetch = async function xaFetch(...args) {
+      const res = await tap.origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === 'string' ? args[0] : (args[0] &amp;&amp; args[0].url) || '';
+        const m = String(url).match(GQL);
+        if (m) {
+          const status = res.status;
+          res.clone().json().then((body) =&gt; emit(m[1], body, url, status)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch { /* never break X's own fetch */ }
+      return res;
+    };
+    win.XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return tap.origOpen.call(this, method, url, ...rest);
+    };
+    win.XMLHttpRequest.prototype.send = function xaSend(...args) {
+      const m = this.__xaUrl &amp;&amp; this.__xaUrl.match(GQL);
+      if (m) {
+        const url = this.__xaUrl;
+        this.addEventListener('load', () =&gt; {
+          try { emit(m[1], JSON.parse(this.responseText), url, this.status); } catch { /* not JSON */ }
+        });
+      }
+      return tap.origSend.apply(this, args);
+    };
+  }
+
+  function removeTap() {
+    if (!tap.win) return;
+    try {
+      tap.win.fetch = tap.origFetch;
+      tap.win.XMLHttpRequest.prototype.open = tap.origOpen;
+      tap.win.XMLHttpRequest.prototype.send = tap.origSend;
+    } catch { /* frame already gone */ }
+    tap.win = null;
+  }
+
+  function waitForOp(ops, timeoutMs, pred) {
+    const set = new Set([].concat(ops));
+    return new Promise((resolve) =&gt; {
+      const fn = (op, body, url, status) =&gt; {
+        if (!set.has(op) || (pred &amp;&amp; !pred(body, url))) return;
+        clearTimeout(timer);
+        tap.listeners.delete(fn);
+        resolve({ op, body, url, status });
+      };
+      const timer = setTimeout(() =&gt; { tap.listeners.delete(fn); resolve(null); }, timeoutMs);
+      tap.listeners.add(fn);
+    });
+  }
+
+  /** Change the route inside X's single-page app, as clicking a link does. */
+  function spaNavigate(path, win = window) {
+    win.history.pushState({}, '', path);
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: {} }));
+  }
+
+  /** Navigate in-app and wait for one of the operations. Leaves first when already there, so X fetches fresh data. */
+  async function visit(path, ops, timeoutMs = 15000, pred, win = window) {
+    if (win.location.pathname + win.location.search === path) {
+      spaNavigate('/explore', win);
+      await sleep(1500);
+    }
+    const wait = waitForOp(ops, timeoutMs, pred);
+    spaNavigate(path, win);
+    return wait;
+  }
+
+  const num = (...v) =&gt; { for (const x of v) if (typeof x === 'number' &amp;&amp; Number.isFinite(x)) return x; return null; };
+  const bool = (...v) =&gt; { for (const x of v) if (typeof x === 'boolean') return x; return null; };
+
+  /** User fields from a GraphQL user result; X sends both the `legacy` and the newer `core` shape. */
+  function parseUser(userResult) {
+    const u = userResult &amp;&amp; (userResult.result || userResult);
+    if (!u || !u.rest_id || u.__typename === 'UserUnavailable') return null;
+    const legacy = u.legacy || {};
+    const core = u.core || {};
+    const rel = u.relationship_perspectives || {};
+    const counts = u.relationship_counts || {};
+    const created = core.created_at || legacy.created_at;
+    const createdMs = created ? Date.parse(created) : NaN;
+    return {
+      id: String(u.rest_id),
+      handle: core.screen_name || legacy.screen_name || '',
+      name: core.name || legacy.name || '',
+      bio: (u.profile_bio &amp;&amp; u.profile_bio.description) || legacy.description || '',
+      createdAt: Number.isFinite(createdMs) ? new Date(createdMs).toISOString() : null,
+      followers: num(legacy.followers_count, counts.followers),
+      following: num(legacy.friends_count, counts.following),
+      posts: num(legacy.statuses_count),
+      verified: !!(u.is_blue_verified || (u.verification &amp;&amp; u.verification.verified) || legacy.verified),
+      followsYou: bool(rel.followed_by, legacy.followed_by),
+      youFollow: bool(rel.following, legacy.following)
+    };
+  }
+
+  function collectTweetNodes(node, out) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (const item of node) collectTweetNodes(item, out); return; }
+    if (typeof node.entryId === 'string' &amp;&amp; node.entryId.includes('promoted')) return;
+    const c = node.__typename === 'TweetWithVisibilityResults' ? node.tweet : node;
+    if (c &amp;&amp; c.rest_id &amp;&amp; c.legacy &amp;&amp; typeof c.legacy.full_text === 'string') { out.push(c); return; }
+    for (const key of Object.keys(node)) collectTweetNodes(node[key], out);
+  }
+
+  /** A compact post record. Long posts keep their full text from note_tweet. */
+  function parseTweet(raw) {
+    const legacy = raw.legacy || {};
+    const author = parseUser(raw.core &amp;&amp; raw.core.user_results) || { id: '', handle: '', name: '', followers: null };
+    const note = raw.note_tweet &amp;&amp; raw.note_tweet.note_tweet_results &amp;&amp; raw.note_tweet.note_tweet_results.result;
+    const text = (note &amp;&amp; note.text) || legacy.full_text || '';
+    const mediaList = (legacy.extended_entities &amp;&amp; legacy.extended_entities.media) || (legacy.entities &amp;&amp; legacy.entities.media) || [];
+    const q = raw.quoted_status_result &amp;&amp; raw.quoted_status_result.result;
+    const qn = q &amp;&amp; (q.__typename === 'TweetWithVisibilityResults' ? q.tweet : q);
+    const id = String(raw.rest_id);
+    return {
+      id,
+      url: author.handle ? `https://x.com/${author.handle}/status/${id}` : `https://x.com/i/status/${id}`,
+      author,
+      text,
+      createdAt: legacy.created_at ? new Date(legacy.created_at).toISOString() : null,
+      conversationId: legacy.conversation_id_str || '',
+      inReplyToId: legacy.in_reply_to_status_id_str || '',
+      inReplyToHandle: legacy.in_reply_to_screen_name || '',
+      quotedId: (qn &amp;&amp; qn.rest_id) || legacy.quoted_status_id_str || '',
+      isRetweet: !!legacy.retweeted_status_result,
+      metrics: {
+        likes: legacy.favorite_count || 0,
+        reposts: legacy.retweet_count || 0,
+        replies: legacy.reply_count || 0,
+        quotes: legacy.quote_count || 0,
+        bookmarks: legacy.bookmark_count || 0,
+        views: raw.views &amp;&amp; raw.views.count ? parseInt(raw.views.count, 10) || 0 : 0
+      },
+      media: mediaList.map((m) =&gt; m.type),
+      hashtags: ((legacy.entities &amp;&amp; legacy.entities.hashtags) || []).map((x) =&gt; x.text),
+      urls: ((legacy.entities &amp;&amp; legacy.entities.urls) || []).map((x) =&gt; x.expanded_url || x.url).filter(Boolean)
+    };
+  }
+
+  function viewerHandle() {
+    const a = document.querySelector('a[data-testid=&quot;AppTabBar_Profile_Link&quot;]');
+    const href = a ? a.getAttribute('href') || '' : '';
+    return href.replace(/^\//, '').split('/')[0] || '';
+  }
+
+  function profileHandleFromPath() {
+    const seg = location.pathname.split('/').filter(Boolean)[0] || '';
+    const reserved = ['home', 'explore', 'search', 'notifications', 'messages', 'i', 'settings', 'compose', 'jobs', 'communities', 'lists'];
+    return /^[A-Za-z0-9_]{1,15}$/.test(seg) &amp;&amp; !reserved.includes(seg.toLowerCase()) ? seg : '';
+  }
+
+  const BASE_CSS = `
+    :host { all: initial; }
+    .p { position: fixed; top: 64px; right: 16px; width: 440px; max-height: 86vh; display: flex; flex-direction: column;
+      background: #0f1419; color: #e7e9ea; font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif;
+      border: 1px solid #2f3336; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); z-index: 2147483647; }
+    .hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: move; border-bottom: 1px solid #2f3336; }
+    .hd b { flex: 1; }
+    .bd { padding: 10px 12px; overflow: auto; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; align-items: center; }
+    label { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+    input[type=number] { width: 60px; } input[type=text] { width: 200px; }
+    input, textarea, select { background: #16181c; color: #e7e9ea; border: 1px solid #2f3336; border-radius: 6px; padding: 3px 5px; font: inherit; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 48px; }
+    button { background: #1d9bf0; color: #fff; border: 0; border-radius: 999px; padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    button.s { background: #2f3336; } button:disabled { opacity: .45; cursor: default; }
+    .st { color: #8b98a5; font-size: 12px; margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    td, th { text-align: left; padding: 3px 4px; border-bottom: 1px solid #22272b; vertical-align: top; }
+    th { color: #8b98a5; font-weight: 600; }
+    a { color: #1d9bf0; text-decoration: none; }
+    .tbl { max-height: 340px; overflow: auto; margin-top: 6px; }
+    .ok { color: #00ba7c; } .no { color: #f4212e; } .hi { color: #ffd400; font-weight: 700; }
+    .bar { display: inline-block; height: 8px; background: #1d9bf0; border-radius: 4px; vertical-align: middle; }
+    h4 { margin: 10px 0 4px; font-size: 13px; }
+  `;
+
+  /** Build an element; strings become text nodes, so page data is never parsed as HTML. */
+  function h(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'text') node.textContent = v;
+      else if (k === 'class') node.className = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+      else if (k in node) node[k] = v;
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid !== null &amp;&amp; kid !== undefined &amp;&amp; kid !== false) node.append(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    return node;
+  }
+
+  /** A draggable, collapsible panel in a Shadow DOM root. Returns { host, body, panel }. */
+  function makePanel(title, extraCss, onClose) {
+    const host = h('div', { id: `xactions-${ID}` });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: BASE_CSS + (extraCss || '') }));
+    const panel = h('div', { class: 'p' });
+    const body = h('div', { class: 'bd' });
+    const head = h('div', { class: 'hd' }, h('b', { text: title }),
+      h('button', { class: 's', text: '-', title: 'Collapse', onclick: () =&gt; { body.style.display = body.style.display === 'none' ? '' : 'none'; } }),
+      h('button', { class: 's', text: '×', title: 'Close', onclick: onClose }));
+    panel.append(head, body);
+    root.append(panel);
+    document.body.append(host);
+    let sx = 0; let sy = 0; let ox = 0; let oy = 0; let dragging = false;
+    head.addEventListener('mousedown', (e) =&gt; {
+      if (e.target.tagName === 'BUTTON') return;
+      dragging = true; sx = e.clientX; sy = e.clientY;
+      const r = panel.getBoundingClientRect(); ox = r.left; oy = r.top;
+      e.preventDefault();
+    });
+    const onMove = (e) =&gt; {
+      if (!dragging) return;
+      panel.style.left = Math.max(0, ox + e.clientX - sx) + 'px';
+      panel.style.top = Math.max(0, oy + e.clientY - sy) + 'px';
+      panel.style.right = 'auto';
+    };
+    const onUp = () =&gt; { dragging = false; };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    const cleanup = () =&gt; { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); host.remove(); };
+    return { host, body, panel, cleanup };
+  }
+
+  function parseApprox(str) {
+    const s = String(str || '').trim().toUpperCase().replace(/,/g, '');
+    const n = parseFloat(s);
+    if (Number.isNaN(n)) return null;
+    if (s.includes('K')) return Math.round(n * 1e3);
+    if (s.includes('M')) return Math.round(n * 1e6);
+    if (s.includes('B')) return Math.round(n * 1e9);
+    return Math.round(n);
+  }
+
+  // ==========================================
+  // STORAGE
+  // ==========================================
+
+  const state = { handle: '', busy: false, destroyed: false, lastAttempt: 0, sortPostsAsc: true, db: null };
+
+  function loadDb(handle) {
+    const db = lsGet('data.' + lower(handle), null);
+    return db &amp;&amp; Array.isArray(db.snapshots) ? db : { handle, snapshots: [], posts: {} };
+  }
+
+  function saveDb() {
+    const db = state.db;
+    db.snapshots = db.snapshots.slice(-CONFIG.maxSnapshots);
+    const ids = Object.keys(db.posts).sort((a, b) =&gt; Date.parse(db.posts[b].createdAt) - Date.parse(db.posts[a].createdAt));
+    for (const id of ids.slice(CONFIG.maxPosts)) delete db.posts[id];
+    if (!lsSet('data.' + lower(db.handle), db)) {
+      // Storage full: keep the newest half of everything and try once more
+      db.snapshots = db.snapshots.slice(-Math.floor(db.snapshots.length / 2));
+      for (const id of ids.slice(Math.floor(ids.length / 2))) delete db.posts[id];
+      lsSet('data.' + lower(db.handle), db);
+    }
+  }
+
+  // ==========================================
+  // SNAPSHOT
+  // ==========================================
+
+  async function snapshot(reason = 'manual') {
+    if (state.busy || state.destroyed) return null;
+    const handle = profileHandleFromPath();
+    if (!handle) { setStatus('Open your profile (x.com/USERNAME) to take a snapshot.'); return null; }
+    if (state.handle &amp;&amp; lower(handle) !== lower(state.handle)) {
+      if (reason === 'timer') return null;
+      state.db = null;
+    }
+    state.handle = handle;
+    state.db = state.db || loadDb(handle);
+    state.busy = true;
+    state.lastAttempt = Date.now();
+    render();
+    let followers = null;
+    let following = null;
+    let approx = false;
+    const posts = [];
+    const listener = (op, body) =&gt; {
+      if (op === 'UserByScreenName') {
+        const u = parseUser(body &amp;&amp; body.data &amp;&amp; body.data.user &amp;&amp; body.data.user.result);
+        if (u &amp;&amp; lower(u.handle) === lower(handle) &amp;&amp; u.followers !== null) { followers = u.followers; following = u.following; }
+      } else if (/^UserTweets/.test(op)) {
+        const nodes = [];
+        try { collectTweetNodes(body, nodes); } catch { return; }
+        for (const n of nodes) {
+          let t;
+          try { t = parseTweet(n); } catch { continue; }
+          if (lower(t.author.handle) !== lower(handle) || t.isRetweet || !t.createdAt) continue;
+          if (t.author.followers !== null &amp;&amp; followers === null) { followers = t.author.followers; following = t.author.following; }
+          posts.push(t);
+        }
+      }
+    };
+    tap.listeners.add(listener);
+    try {
+      setStatus(`Reading @${handle}...`);
+      const path = CONFIG.includeReplies ? `/${handle}/with_replies` : `/${handle}`;
+      await visit(path, ['UserTweets', 'UserTweetsAndReplies'], CONFIG.timeoutMs);
+      await sleep(1500);
+      if (followers === null) {
+        const link = document.querySelector(`a[href=&quot;/${handle}/verified_followers&quot;], a[href=&quot;/${handle}/followers&quot;]`);
+        const span = link &amp;&amp; link.querySelector('span');
+        followers = span ? parseApprox(span.textContent) : null;
+        approx = followers !== null;
+      }
+    } finally {
+      tap.listeners.delete(listener);
+      state.busy = false;
+    }
+    if (followers === null) {
+      setStatus('Could not read the follower count this time. Try again in a minute.');
+      render();
+      return null;
+    }
+    const db = state.db;
+    const ts = nowIso();
+    const last = db.snapshots[db.snapshots.length - 1];
+    const snap = { ts, followers, following, approx, reason };
+    if (last &amp;&amp; last.followers === followers &amp;&amp; Date.now() - Date.parse(last.ts) &lt; 5 * 60000) db.snapshots[db.snapshots.length - 1] = snap;
+    else db.snapshots.push(snap);
+    for (const t of posts) {
+      if (!CONFIG.includeReplies &amp;&amp; t.inReplyToId &amp;&amp; lower(t.inReplyToHandle) !== lower(handle)) continue;
+      const prev = db.posts[t.id];
+      db.posts[t.id] = {
+        id: t.id, url: t.url, createdAt: t.createdAt, text: t.text.slice(0, 280),
+        isReply: !!t.inReplyToId, likes: t.metrics.likes, reposts: t.metrics.reposts, views: t.metrics.views,
+        firstSeen: prev ? prev.firstSeen : ts
+      };
+    }
+    saveDb();
+    const change = last ? followers - last.followers : 0;
+    setStatus(`Snapshot ${db.snapshots.length}: ${followers.toLocaleString()} followers${approx ? ' (rounded, from the page)' : ''}${last ? `, ${change &gt;= 0 ? '+' : ''}${change} since last` : ''}.`);
+    console.log(`📉 Snapshot @${handle}: ${followers} followers, ${posts.length} posts read.`);
+    render();
+    return snap;
+  }
+
+  // ==========================================
+  // ANALYSIS
+  // ==========================================
+
+  function analyse(db) {
+    const snaps = db.snapshots.slice().sort((a, b) =&gt; Date.parse(a.ts) - Date.parse(b.ts));
+    const posts = Object.values(db.posts).sort((a, b) =&gt; Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    const H = 3600000;
+    const intervals = [];
+    for (let i = 1; i &lt; snaps.length; i++) {
+      const a = snaps[i - 1];
+      const b = snaps[i];
+      const ta = Date.parse(a.ts);
+      const tb = Date.parse(b.ts);
+      const before = posts.filter((p) =&gt; {
+        const c = Date.parse(p.createdAt);
+        return c &gt; ta - CONFIG.lookbackHours * H &amp;&amp; c &lt;= tb;
+      });
+      intervals.push({
+        from: a.ts, to: b.ts, hours: (tb - ta) / H, before: a.followers, after: b.followers,
+        change: b.followers - a.followers, perHour: (b.followers - a.followers) / Math.max((tb - ta) / H, 0.01),
+        approx: !!(a.approx || b.approx),
+        posts: before.map((p) =&gt; ({ id: p.id, url: p.url, createdAt: p.createdAt, text: p.text }))
+      });
+    }
+    const perPost = [];
+    if (snaps.length &gt;= 2) {
+      const first = Date.parse(snaps[0].ts);
+      const lastTs = Date.parse(snaps[snaps.length - 1].ts);
+      for (const p of posts) {
+        const c = Date.parse(p.createdAt);
+        const end = c + CONFIG.attributionHours * H;
+        if (end &lt; first || c &gt; lastTs) continue;
+        let change = 0;
+        let covered = 0;
+        for (const iv of intervals) {
+          const ta = Date.parse(iv.from);
+          const tb = Date.parse(iv.to);
+          const overlap = Math.min(end, tb) - Math.max(c, ta);
+          if (overlap &lt;= 0 || tb &lt;= ta) continue;
+          change += iv.change * (overlap / (tb - ta));
+          covered += overlap;
+        }
+        if (covered &lt;= 0) continue;
+        const others = posts.filter((o) =&gt; o.id !== p.id &amp;&amp; Math.abs(Date.parse(o.createdAt) - c) &lt; CONFIG.attributionHours * H).length;
+        perPost.push({
+          id: p.id, url: p.url, createdAt: p.createdAt, text: p.text, likes: p.likes, views: p.views,
+          estChange: Math.round(change * 10) / 10,
+          coverage: Math.round((covered / (CONFIG.attributionHours * H)) * 100) / 100,
+          otherPosts: others
+        });
+      }
+    }
+    return { snapshots: snaps, intervals, perPost };
+  }
+
+  // ==========================================
+  // EXPORTS
+  // ==========================================
+
+  function exportJson() {
+    if (!state.db) { setStatus('No data yet.'); return; }
+    download(JSON.stringify({ handle: state.handle, exportedAt: nowIso(), config: CONFIG, ...analyse(state.db) }, null, 2), 'json', 'application/json');
+  }
+
+  function exportCsv() {
+    if (!state.db) { setStatus('No data yet.'); return; }
+    const a = analyse(state.db);
+    const ivRows = a.intervals.map((iv) =&gt; ({ ...iv, perHour: iv.perHour.toFixed(2), hours: iv.hours.toFixed(2), postCount: iv.posts.length, postUrls: iv.posts.map((p) =&gt; p.url).join(' '), postTexts: iv.posts.map((p) =&gt; p.text.replace(/\s+/g, ' ')).join(' | ') }));
+    const csv1 = toCsv(ivRows, ['from', 'to', 'hours', 'before', 'after', 'change', 'perHour', 'approx', 'postCount', 'postUrls', 'postTexts']);
+    const csv2 = toCsv(a.perPost, ['id', 'url', 'createdAt', 'estChange', 'coverage', 'otherPosts', 'likes', 'views', 'text']);
+    download(csv1 + '\r\n\r\n' + csv2, 'csv', 'text/csv');
+  }
+
+  function clearData() {
+    if (!state.handle) return;
+    if (!window.confirm(`Delete all stored snapshots for @${state.handle} in this browser?`)) return;
+    state.db = { handle: state.handle, snapshots: [], posts: {} };
+    saveDb();
+    render();
+  }
+
+  // ==========================================
+  // PANEL
+  // ==========================================
+
+  const ui = {};
+
+  function setStatus(text) { if (ui.status) ui.status.textContent = text; }
+
+  function signed(n) { return (n &gt; 0 ? '+' : '') + n; }
+
+  function buildPanel() {
+    const p = makePanel('📉 Follower Loss by Post', `
+      .txt { max-width: 220px; white-space: pre-wrap; word-break: break-word; }
+    `, () =&gt; destroy());
+    ui.cleanup = p.cleanup;
+    ui.btnSnap = h('button', { text: 'Snapshot now', onclick: () =&gt; snapshot('manual') });
+    ui.status = h('div', { class: 'st', text: 'Open your profile and take a snapshot.' });
+    ui.summary = h('div', { class: 'st' });
+    ui.intervals = h('div', { class: 'tbl' });
+    ui.posts = h('div', { class: 'tbl' });
+    p.body.append(
+      h('div', { class: 'row' }, ui.btnSnap,
+        h('button', { class: 's', text: 'CSV', onclick: () =&gt; exportCsv() }),
+        h('button', { class: 's', text: 'JSON', onclick: () =&gt; exportJson() }),
+        h('button', { class: 's', text: 'Clear data', onclick: () =&gt; clearData() })),
+      ui.status, ui.summary,
+      h('h4', { text: 'Follower change per interval (newest first)' }), ui.intervals,
+      h('div', { class: 'row' }, h('h4', { text: 'Estimated change per post' }),
+        h('button', { class: 's', text: 'Flip sort', onclick: () =&gt; { state.sortPostsAsc = !state.sortPostsAsc; render(); } })),
+      ui.posts);
+  }
+
+  function render() {
+    if (!ui.intervals) return;
+    ui.btnSnap.disabled = state.busy;
+    ui.intervals.textContent = '';
+    ui.posts.textContent = '';
+    if (!state.db) return;
+    const a = analyse(state.db);
+    const s = a.snapshots;
+    ui.summary.textContent = s.length
+      ? `${s.length} snapshots since ${s[0].ts.slice(0, 16).replace('T', ' ')} UTC. Now ${s[s.length - 1].followers.toLocaleString()} followers (${signed(s[s.length - 1].followers - s[0].followers)} overall). ${Object.keys(state.db.posts).length} posts stored.`
+      : 'No snapshots yet.';
+    const t1 = h('table', {}, h('tr', {}, h('th', { text: 'Interval end (local)' }), h('th', { text: 'Change' }), h('th', { text: 'Hours' }), h('th', { text: 'Posts just before' })));
+    for (const iv of a.intervals.slice().reverse().slice(0, 150)) {
+      const postsCell = h('td', { class: 'txt' });
+      for (const p of iv.posts.slice(-3)) postsCell.append(h('div', {}, h('a', { href: p.url, target: '_blank', rel: 'noopener', text: new Date(p.createdAt).toLocaleString() }), ' ', p.text.slice(0, 80)));
+      if (iv.posts.length &gt; 3) postsCell.append(h('div', { class: 'st', text: `+${iv.posts.length - 3} more` }));
+      t1.append(h('tr', {}, h('td', { text: new Date(iv.to).toLocaleString() }),
+        h('td', { class: iv.change &lt; 0 ? 'no' : iv.change &gt; 0 ? 'ok' : '', text: signed(iv.change) + (iv.approx ? ' ~' : '') }),
+        h('td', { text: iv.hours.toFixed(1) }), postsCell));
+    }
+    if (!a.intervals.length) t1.append(h('tr', {}, h('td', { text: 'Take at least two snapshots.' })));
+    ui.intervals.append(t1);
+    const rows = a.perPost.slice().sort((x, y) =&gt; state.sortPostsAsc ? x.estChange - y.estChange : y.estChange - x.estChange);
+    const t2 = h('table', {}, h('tr', {}, h('th', { text: 'Post' }), h('th', { text: 'Est. change' }), h('th', { text: 'Coverage' }), h('th', { text: 'Other posts' })));
+    for (const r of rows.slice(0, 150)) {
+      t2.append(h('tr', {}, h('td', { class: 'txt' }, h('a', { href: r.url, target: '_blank', rel: 'noopener', text: new Date(r.createdAt).toLocaleString() }), ' ', r.text.slice(0, 100)),
+        h('td', { class: r.estChange &lt; 0 ? 'no' : r.estChange &gt; 0 ? 'ok' : '', text: signed(r.estChange) }),
+        h('td', { text: Math.round(r.coverage * 100) + '%' }), h('td', { text: String(r.otherPosts) })));
+    }
+    if (!rows.length) t2.append(h('tr', {}, h('td', { text: 'No posts inside the snapshot range yet.' })));
+    ui.posts.append(t2);
+  }
+
+  function destroy() {
+    state.destroyed = true;
+    clearInterval(ui.timer);
+    tap.listeners.clear();
+    removeTap();
+    if (ui.cleanup) ui.cleanup();
+  }
+
+  // ==========================================
+  // START
+  // ==========================================
+
+  installTap();
+  buildPanel();
+  const initial = profileHandleFromPath() || viewerHandle();
+  if (initial) { state.handle = initial; state.db = loadDb(initial); }
+  render();
+  state.lastAttempt = Date.now();
+  if (CONFIG.snapshotOnStart &amp;&amp; profileHandleFromPath()) snapshot('start');
+
+  ui.timer = setInterval(() =&gt; {
+    if (state.destroyed || state.busy || CONFIG.intervalMinutes &lt;= 0) return;
+    if (Date.now() - state.lastAttempt &lt; CONFIG.intervalMinutes * 60000) return;
+    const here = profileHandleFromPath();
+    if (!here || (state.handle &amp;&amp; lower(here) !== lower(state.handle))) {
+      setStatus('Timer snapshot skipped: go back to your profile to resume.');
+      state.lastAttempt = Date.now();
+      return;
+    }
+    snapshot('timer');
+  }, 30000);
+
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = {
+    start: () =&gt; snapshot('manual'),
+    snapshot: () =&gt; snapshot('manual'),
+    stop: () =&gt; { CONFIG.intervalMinutes = 0; setStatus('Timer off. Snapshots only by hand now.'); },
+    analyse: () =&gt; (state.db ? analyse(state.db) : null),
+    config: CONFIG,
+    data: () =&gt; state.db,
+    export: exportJson,
+    exportCsv,
+    destroy
+  };
+  console.log('📉 Follower Loss by Post ready. Press &quot;Snapshot now&quot;. Console: XActions.followerLossByPost');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🌱 Growth</h3>
+        <a href="/scripts/algorithm-builder">🧠 Algorithm Builder</a>
+<a href="/scripts/algorithm-trainer">🧠 Algorithm Trainer</a>
+<a href="/scripts/collab-finder">🌱 Collab Finder</a>
+<a href="/scripts/early-reply-radar">🌱 Early Reply Radar</a>
+<a href="/scripts/follow-list">📋 Follow &amp; Manage Lists</a>
+<a href="/scripts/follow-account">➕ Follow Accounts</a>
+<a href="/scripts/follow-back">🔗 Follow Back</a>
+<a href="/scripts/follow-target-users">🎯 Follow Followers/Following of Target Users</a>
+<a href="/scripts/follow-engagers">🎯 Follow Likers &amp; Commenters</a>
+<a href="/scripts/giveaway-picker">🌱 Giveaway Picker</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

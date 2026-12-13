@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DM Requests Cleaner — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, requests, cleaner, safety &amp; privacy">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DM Requests Cleaner — XActions">
+  <meta property="og:description" content="Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.">
+  <meta property="og:url" content="https://xactions.app/scripts/dm-requests-cleaner">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="DM Requests Cleaner — XActions">
+  <meta name="twitter:description" content="Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/dm-requests-cleaner">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "DM Requests Cleaner — Free X/Twitter Script | XActions",
+    "description": "Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.",
+    "url": "https://xactions.app/scripts/dm-requests-cleaner",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Safety & Privacy",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, requests, cleaner, safety & privacy"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Safety & Privacy", "item": "https://xactions.app/scripts#safety-privacy" },
+      { "@type": "ListItem", "position": 4, "name": "DM Requests Cleaner", "item": "https://xactions.app/scripts/dm-requests-cleaner" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🛡️ DM Requests Cleaner</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#safety-privacy">Safety &amp; Privacy</a> › DM Requests Cleaner
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Safety &amp; Privacy</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>526 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Delete message requests that match your rules (spam keywords, links, brand-new accounts, no mutual follow), with a cap per run and a dry run by default.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+        <li>Navigate to <a href="https://x.com" rel="noopener">x.com</a> and log in</li>
+        <li>Open DevTools Console (F12 or Cmd+Option+I)</li>
+        
+        <li>Paste the script below and press Enter</li>
+      </ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>dryRun</code></td><td><code>true</code></td><td>true = list only, false = delete</td></tr>
+<tr><td><code>hasLinks</code></td><td><code>true</code></td><td>rule: message contains a link</td></tr>
+<tr><td><code>maxAccountAgeDays</code></td><td><code>30</code></td><td>rule: sender account younger than this (0 = off)</td></tr>
+<tr><td><code>noMutual</code></td><td><code>false</code></td><td>rule: no mutual follow (matches most requests)</td></tr>
+<tr><td><code>matchMode</code></td><td><code>'any'</code></td><td>'any' or 'all' enabled rules</td></tr>
+<tr><td><code>includeGroups</code></td><td><code>true</code></td><td>also consider group requests</td></tr>
+<tr><td><code>whitelist</code></td><td><code>[]</code></td><td>handles never deleted (without @)</td></tr>
+<tr><td><code>maxActions</code></td><td><code>30</code></td><td>most requests to delete per run</td></tr>
+<tr><td><code>maxRequests</code></td><td><code>200</code></td><td>most requests to open per run</td></tr>
+<tr><td><code>minDelay</code></td><td><code>2500</code></td><td>ms, shortest wait between requests</td></tr>
+<tr><td><code>maxDelay</code></td><td><code>6000</code></td><td>ms, longest wait between requests</td></tr>
+<tr><td><code>username</code></td><td><code>''</code></td><td>your handle without @, empty = read it from the sidebar</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    dryRun: true,            // true = list only, false = delete
+    keywords: [
+      'crypto', 'investment', 'invest', 'forex', 'airdrop', 'giveaway', 'whatsapp', 'telegram',
+      'sugar daddy', 'onlyfans', 'promotion', 'promote your', 'dm me on', 'profit',
+    ],                       // rule: message contains one of these
+    hasLinks: true,          // rule: message contains a link
+    maxAccountAgeDays: 30,   // rule: sender account younger than this (0 = off)
+    noMutual: false,         // rule: no mutual follow (matches most requests)
+    matchMode: 'any',        // 'any' or 'all' enabled rules
+    includeGroups: true,     // also consider group requests
+    whitelist: [],           // handles never deleted (without @)
+    maxActions: 30,          // most requests to delete per run
+    maxRequests: 200,        // most requests to open per run
+    minDelay: 2500,          // ms, shortest wait between requests
+    maxDelay: 6000,          // ms, longest wait between requests
+    username: '',            // your handle without @, empty = read it from the sidebar
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 📨 DM Requests Cleaner
+ * ============================================================
+ *
+ * @name        dmRequestsCleaner.js
+ * @description Delete message requests that match your rules (spam keywords, links, brand-new
+ *              accounts, no mutual follow), with a cap per run and a dry run by default.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com/messages/requests (or the &quot;additional requests&quot; page under it)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Set the rules in CONFIG below
+ * 4. Paste this entire script and press Enter, then click &quot;Start&quot;
+ * 5. It scrolls the request list, then opens each request in turn (opening is not
+ *    accepting) and reads the messages and sender details from X's own responses.
+ *    The first run is a dry run: it lists what would be deleted and deletes nothing.
+ * 6. To delete, set `dryRun: false`, paste again and click &quot;Start&quot;. For each match it
+ *    clicks &quot;Delete&quot; in the request, then confirms.
+ *
+ * Console API: window.XActions.dmRequestsCleaner.start() / .stop() / .data() / .export('csv')
+ *
+ * Deleting a request removes it from your list only; the sender is not told and is
+ * not blocked. Requests from accounts in `whitelist` are never deleted. Opening a
+ * request may mark it as seen. Stops at the first sign of a rate limit. Built for the
+ * classic Messages page; if your account uses the newer Chat (x.com/i/chat), this
+ * script will not find the request list. Button labels are matched in English.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * dryRun             true = only list what would be deleted. Set false to delete.
+ * keywords           Rule: a message contains one of these words.
+ * hasLinks           Rule: a message contains a link.
+ * maxAccountAgeDays  Rule: the sender's account is younger than this (0 = off).
+ * noMutual           Rule: you and the sender don't follow each other. Most requests
+ *                    match this, so turning it on with matchMode 'any' clears nearly all.
+ * matchMode          'any' = one enabled rule is enough, 'all' = every enabled rule must match.
+ * includeGroups      Also consider group requests.
+ * whitelist          Handles whose requests are never deleted (without @).
+ * maxActions         Most requests to delete in one run.
+ * maxRequests        Most requests to open in one run.
+ * minDelay           Shortest wait between two requests, in ms.
+ * maxDelay           Longest wait between two requests, in ms.
+ * username           Your handle without @. Empty = read it from the sidebar.
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    dryRun: true,            // true = list only, false = delete
+    keywords: [
+      'crypto', 'investment', 'invest', 'forex', 'airdrop', 'giveaway', 'whatsapp', 'telegram',
+      'sugar daddy', 'onlyfans', 'promotion', 'promote your', 'dm me on', 'profit',
+    ],                       // rule: message contains one of these
+    hasLinks: true,          // rule: message contains a link
+    maxAccountAgeDays: 30,   // rule: sender account younger than this (0 = off)
+    noMutual: false,         // rule: no mutual follow (matches most requests)
+    matchMode: 'any',        // 'any' or 'all' enabled rules
+    includeGroups: true,     // also consider group requests
+    whitelist: [],           // handles never deleted (without @)
+    maxActions: 30,          // most requests to delete per run
+    maxRequests: 200,        // most requests to open per run
+    minDelay: 2500,          // ms, shortest wait between requests
+    maxDelay: 6000,          // ms, longest wait between requests
+    username: '',            // your handle without @, empty = read it from the sidebar
+  };
+
+  const ID = 'dmRequestsCleaner';
+  const TAG = '📨 [dmRequestsCleaner]';
+
+  if (window.XActions &amp;&amp; window.XActions[ID] &amp;&amp; window.XActions[ID].running) {
+    console.warn(TAG, 'Already running. Call window.XActions.dmRequestsCleaner.stop() first.');
+    return;
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+  const jitter = (a, b) =&gt; Math.floor(a + Math.random() * Math.max(0, b - a));
+  const HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
+  const toIso = (v) =&gt; { const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? new Date(t).toISOString() : ''; };
+  const today = () =&gt; new Date().toISOString().slice(0, 10);
+  const LINK_RE = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|io|xyz|net|org|me|ly|gg|link|site|top|club|app)\/\S*/i;
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = &quot;'&quot; + s;
+    return '&quot;' + s.replace(/&quot;/g, '&quot;&quot;') + '&quot;';
+  }
+  function toCsv(headers, rows) {
+    return [headers.map(csvCell).join(','), ...rows.map((r) =&gt; headers.map((h) =&gt; csvCell(r[h])).join(','))].join('\r\n');
+  }
+  function download(content, ext, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `xactions-${ID}-${today()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 5000);
+  }
+  function myHandle() {
+    if (CONFIG.username) return CONFIG.username.replace(/^@/, '');
+    const a = document.querySelector('[data-testid=&quot;AppTabBar_Profile_Link&quot;]');
+    const m = a &amp;&amp; (a.getAttribute('href') || '').match(/^\/([A-Za-z0-9_]{1,15})$/);
+    return m ? m[1] : '';
+  }
+  async function waitFor(fn, timeout = 4000, step = 150) {
+    const end = Date.now() + timeout;
+    while (Date.now() &lt; end) {
+      const v = fn();
+      if (v) return v;
+      await sleep(step);
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- state
+  const state = {
+    running: false,
+    stop: false,
+    saw429: false,
+    lastDmAt: 0,
+    me: '',
+    meId: '',
+    listPath: '/messages/requests',
+    users: new Map(),     // user id -&gt; user
+    convs: new Map(),     // conversation id -&gt; { id, type, trusted, participants: [ids] }
+    messages: new Map(),  // conversation id -&gt; Map(message id -&gt; { text, senderId, urls })
+    rows: new Map(),      // conversation id -&gt; row
+    seenCells: new Set(), // list rows already opened, by their text
+    seenCids: new Set(),  // conversation ids already checked
+    opened: 0,
+    actions: 0,
+  };
+
+  // ---------------------------------------------------------------- response tap (DM REST JSON)
+  const DM = /\/i\/api\/1\.1\/dm\//;
+  const origFetch = window.fetch;
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  let tapped = false;
+
+  function installTap() {
+    if (tapped) return;
+    tapped = true;
+    window.fetch = async function xaFetch(...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = String((args[0] &amp;&amp; args[0].url) || args[0] || '');
+        if (DM.test(url) || /\/i\/api\/graphql\//.test(url)) {
+          if (res.status === 429) state.saw429 = true;
+          if (DM.test(url)) res.clone().json().then((p) =&gt; ingestDm(p)).catch(() =&gt; { /* not JSON */ });
+        }
+      } catch (e) { /* never break the page */ }
+      return res;
+    };
+    XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
+      this.__xaUrl = String(url);
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XMLHttpRequest.prototype.send = function xaSend(...args) {
+      if (this.__xaUrl &amp;&amp; DM.test(this.__xaUrl)) {
+        this.addEventListener('load', () =&gt; {
+          if (this.status === 429) state.saw429 = true;
+          try { ingestDm(JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+        });
+      }
+      return origSend.apply(this, args);
+    };
+  }
+  function removeTap() {
+    if (!tapped) return;
+    if (window.fetch.name === 'xaFetch') window.fetch = origFetch;
+    XMLHttpRequest.prototype.open = origOpen;
+    XMLHttpRequest.prototype.send = origSend;
+    tapped = false;
+  }
+
+  /** Merge any DM payload shape (inbox_initial_state, inbox_timeline, user_events, conversation_timeline). */
+  function ingestDm(payload) {
+    state.lastDmAt = Date.now();
+    if (!payload || typeof payload !== 'object') return;
+    const boxes = ['inbox_initial_state', 'inbox_timeline', 'user_events', 'conversation_timeline']
+      .map((k) =&gt; payload[k]).filter((b) =&gt; b &amp;&amp; typeof b === 'object');
+    if (!boxes.length) boxes.push(payload);
+    for (const box of boxes) {
+      for (const [id, u] of Object.entries(box.users || {})) {
+        state.users.set(String(id), {
+          id: String(id),
+          handle: u.screen_name || '',
+          name: u.name || '',
+          createdAt: toIso(u.created_at),
+          following: u.following === true,
+          followedBy: u.followed_by === true,
+          followers: typeof u.followers_count === 'number' ? u.followers_count : null,
+        });
+        if (state.me &amp;&amp; String(u.screen_name || '').toLowerCase() === state.me.toLowerCase()) state.meId = String(id);
+      }
+      for (const [id, c] of Object.entries(box.conversations || {})) {
+        state.convs.set(String(id), {
+          id: String(id),
+          type: c.type || '',
+          trusted: c.trusted !== false,
+          participants: (c.participants || []).map((p) =&gt; String(p.user_id)),
+        });
+      }
+      for (const e of box.entries || []) {
+        const msg = e &amp;&amp; e.message;
+        if (!msg || !msg.conversation_id || !msg.message_data) continue;
+        const md = msg.message_data;
+        const cid = String(msg.conversation_id);
+        if (!state.messages.has(cid)) state.messages.set(cid, new Map());
+        state.messages.get(cid).set(String(msg.id || md.id || Math.random()), {
+          text: md.text || '',
+          senderId: String(md.sender_id || ''),
+          urls: ((md.entities &amp;&amp; md.entities.urls) || []).map((u) =&gt; u.expanded_url || u.url || '').filter(Boolean),
+        });
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- rules
+  const WHITE = new Set(CONFIG.whitelist.map((h) =&gt; String(h).replace(/^@/, '').toLowerCase()));
+
+  /**
+   * @param {{senders: object[], texts: string[], urls: string[], group: boolean}} req
+   * @returns {string[]|null} reasons, or null when the request is kept
+   */
+  function evaluate(req, now = Date.now()) {
+    if (req.group &amp;&amp; !CONFIG.includeGroups) return null;
+    if (req.senders.some((u) =&gt; u.handle &amp;&amp; WHITE.has(u.handle.toLowerCase()))) return null;
+    const checks = [];
+    const all = req.texts.join('\n').toLowerCase();
+    if (CONFIG.keywords.length) {
+      const k = CONFIG.keywords.find((w) =&gt; all.includes(String(w).toLowerCase()));
+      checks.push(k ? `keyword &quot;${k}&quot;` : false);
+    }
+    if (CONFIG.hasLinks) checks.push(req.urls.length || LINK_RE.test(all) ? 'has a link' : false);
+    if (CONFIG.maxAccountAgeDays &gt; 0) {
+      const young = req.senders.find((u) =&gt; u.createdAt &amp;&amp; (now - Date.parse(u.createdAt)) / 86400000 &lt; CONFIG.maxAccountAgeDays);
+      checks.push(young ? `@${young.handle} account ${Math.floor((now - Date.parse(young.createdAt)) / 86400000)} days old` : false);
+    }
+    if (CONFIG.noMutual) {
+      const known = req.senders.filter((u) =&gt; u.id);
+      checks.push(known.length &amp;&amp; known.every((u) =&gt; !(u.following &amp;&amp; u.followedBy)) ? 'no mutual follow' : false);
+    }
+    if (!checks.length) return null;
+    const hits = checks.filter(Boolean);
+    if (CONFIG.matchMode === 'all' ? hits.length !== checks.length : hits.length === 0) return null;
+    return hits;
+  }
+
+  /** Everything known about one request, from responses first and the page second. */
+  function describe(cid) {
+    const conv = state.convs.get(cid);
+    const msgs = [...(state.messages.get(cid) || new Map()).values()];
+    const others = conv ? conv.participants.filter((p) =&gt; p !== state.meId) : [...new Set(msgs.map((m) =&gt; m.senderId))].filter((p) =&gt; p &amp;&amp; p !== state.meId);
+    const senders = others.map((id) =&gt; state.users.get(id) || { id, handle: '', name: '', createdAt: '' })
+      .filter((u) =&gt; !state.me || u.handle.toLowerCase() !== state.me.toLowerCase());
+    let texts = msgs.filter((m) =&gt; !state.meId || m.senderId !== state.meId).map((m) =&gt; m.text);
+    if (!texts.length) {
+      // Page fallback: message bubbles in the open conversation.
+      texts = [...document.querySelectorAll('[data-testid=&quot;messageEntry&quot;], [data-testid=&quot;tweetText&quot;]')].map((n) =&gt; n.textContent || '').filter(Boolean);
+    }
+    return {
+      senders,
+      texts,
+      urls: msgs.flatMap((m) =&gt; m.urls),
+      group: conv ? conv.type === 'GROUP_DM' || conv.participants.length &gt; 2 : false,
+      trusted: conv ? conv.trusted : null,
+    };
+  }
+
+  // ---------------------------------------------------------------- navigation
+  function goTo(path) {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }
+  function rateLimited() {
+    if (state.saw429) return true;
+    const toast = document.querySelector('[data-testid=&quot;toast&quot;], [role=&quot;alert&quot;]');
+    return !!toast &amp;&amp; /rate limit|try again later|too many requests/i.test(toast.textContent || '');
+  }
+  function cells() { return [...document.querySelectorAll('[data-testid=&quot;conversation&quot;]')]; }
+  const signature = (cell) =&gt; (cell.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+
+  async function backToList() {
+    if (location.pathname !== state.listPath) goTo(state.listPath);
+    await waitFor(() =&gt; cells().length || document.querySelector('[data-testid=&quot;emptyState&quot;]'), 8000);
+    await sleep(600);
+  }
+
+  /** Scroll the request list until it stops growing. */
+  async function loadList() {
+    let empty = 0;
+    let last = -1;
+    while (!state.stop &amp;&amp; empty &lt; 3) {
+      const n = cells().length;
+      empty = n === last ? empty + 1 : 0;
+      last = n;
+      const list = cells()[n - 1];
+      if (list) list.scrollIntoView({ block: 'end' });
+      await sleep(jitter(1200, 2000));
+    }
+  }
+
+  /** Open the next request we have not looked at. Returns the conversation id or null. */
+  async function openNext() {
+    for (let pass = 0; pass &lt; 6 &amp;&amp; !state.stop; pass++) {
+      const cell = cells().find((c) =&gt; !state.seenCells.has(signature(c)));
+      if (cell) {
+        state.seenCells.add(signature(cell));
+        const before = location.pathname;
+        (cell.querySelector('[role=&quot;link&quot;]') || cell).click();
+        const ok = await waitFor(() =&gt; location.pathname !== before &amp;&amp; /^\/messages\/[\d-]+/.test(location.pathname), 6000);
+        if (!ok) continue;
+        const cid = location.pathname.split('/')[2];
+        await waitFor(() =&gt; state.messages.has(cid) || document.querySelector('[data-testid=&quot;messageEntry&quot;]'), 5000);
+        await sleep(800);
+        return { cid, label: signature(cell).slice(0, 80) };
+      }
+      // Nothing new on screen: scroll for more.
+      const all = cells();
+      if (!all.length) return null;
+      all[all.length - 1].scrollIntoView({ block: 'end' });
+      await sleep(jitter(1200, 2000));
+    }
+    return null;
+  }
+
+  async function deleteOpen() {
+    const btn = await waitFor(() =&gt; [...document.querySelectorAll('button, [role=&quot;button&quot;]')]
+      .find((b) =&gt; /^\s*delete\s*$/i.test(b.textContent || '')), 5000);
+    if (!btn) return 'no Delete button (not a request?)';
+    btn.click();
+    const confirmBtn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;confirmationSheetConfirm&quot;]'), 4000);
+    if (confirmBtn) confirmBtn.click();
+    await sleep(jitter(800, 1400));
+    if (rateLimited()) return 'rate limited';
+    return 'deleted';
+  }
+
+  // ---------------------------------------------------------------- run
+  async function start() {
+    if (state.running) return;
+    state.me = myHandle();
+    if (!HANDLE_RE.test(state.me)) { ui.status('Could not find your handle. Set CONFIG.username and paste again.'); return; }
+    if (!/^\/messages\/requests/.test(location.pathname)) { ui.status('Open x.com/messages/requests first.'); return; }
+    state.listPath = location.pathname;
+    for (const u of state.users.values()) if (u.handle.toLowerCase() === state.me.toLowerCase()) state.meId = u.id;
+    state.running = true;
+    state.stop = false;
+    state.saw429 = false;
+    api.running = true;
+    installTap();
+    console.log(TAG, `${CONFIG.dryRun ? 'DRY RUN' : 'LIVE'} on ${state.listPath}`);
+
+    ui.status('Loading the request list...');
+    await loadList();
+    window.scrollTo(0, 0);
+    const listBox = cells()[0];
+    if (listBox) listBox.scrollIntoView({ block: 'start' });
+
+    while (!state.stop &amp;&amp; state.opened &lt; CONFIG.maxRequests) {
+      if (!CONFIG.dryRun &amp;&amp; state.actions &gt;= CONFIG.maxActions) break;
+      if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+      const next = await openNext();
+      if (!next) break;
+      if (state.seenCids.has(next.cid)) { await backToList(); continue; }
+      state.seenCids.add(next.cid);
+      state.opened++;
+      const req = describe(next.cid);
+      if (req.trusted === true) { await backToList(); continue; } // an accepted chat, not a request
+      const reasons = evaluate(req);
+      const who = req.senders.map((u) =&gt; (u.handle ? '@' + u.handle : u.id)).join(', ') || next.label;
+      ui.status(`Request ${state.opened}: ${who}`);
+      if (reasons) {
+        const row = {
+          conversationId: next.cid,
+          from: who,
+          reasons: reasons.join('; '),
+          preview: req.texts.join(' | ').replace(/\s+/g, ' ').slice(0, 200),
+          status: CONFIG.dryRun ? 'would delete' : 'pending',
+          url: `https://x.com/messages/${next.cid}`,
+        };
+        state.rows.set(next.cid, row);
+        if (!CONFIG.dryRun) {
+          row.status = await deleteOpen();
+          row.at = new Date().toISOString();
+          if (row.status === 'deleted') state.actions++;
+          console.log(TAG, row.status, who);
+        }
+        ui.rerender();
+        if (row.status === 'rate limited') { finish('Rate limit seen. Stopped; try again later.'); return; }
+      }
+      ui.counts();
+      await backToList();
+      await sleep(jitter(CONFIG.minDelay, CONFIG.maxDelay));
+    }
+    finish(CONFIG.dryRun
+      ? `Dry run: ${state.rows.size} of ${state.opened} requests would be deleted (cap per real run: ${CONFIG.maxActions}).`
+      : `Done. Deleted ${state.actions} of ${state.opened} requests opened.`);
+  }
+
+  function finish(msg) {
+    state.running = false;
+    api.running = false;
+    removeTap();
+    ui.status(msg);
+    ui.counts();
+    console.log(TAG, msg);
+  }
+  function stop() { state.stop = true; ui.status('Stopping after the current request...'); }
+
+  function data() {
+    return { me: state.me, dryRun: CONFIG.dryRun, opened: state.opened, requests: [...state.rows.values()], generatedAt: new Date().toISOString() };
+  }
+  function exportData(fmt = 'json') {
+    if (fmt === 'csv') download(toCsv(['from', 'reasons', 'status', 'at', 'preview', 'conversationId'], [...state.rows.values()]), 'csv', 'text/csv');
+    else download(JSON.stringify(data(), null, 2), 'json', 'application/json');
+  }
+
+  // ---------------------------------------------------------------- panel (Shadow DOM, textContent only)
+  const ui = (() =&gt; {
+    const host = document.createElement('div');
+    host.id = 'xactions-' + ID;
+    host.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:2147483647;';
+    const root = host.attachShadow({ mode: 'open' });
+    const css = document.createElement('style');
+    css.textContent = `
+      .box{width:360px;max-height:60vh;display:flex;flex-direction:column;background:#0f1419;color:#e7e9ea;
+        font:13px/1.4 system-ui,sans-serif;border:1px solid #2f3336;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+      .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #2f3336;cursor:move}
+      .hd b{font-size:14px}
+      .x{background:none;border:0;color:#71767b;font-size:16px;cursor:pointer}
+      .mode{margin:8px 12px 0;padding:4px 8px;border-radius:6px;font-weight:700;text-align:center}
+      .dry{background:#003a1f;color:#00ba7c}.live{background:#3a0008;color:#f4212e}
+      .st{padding:8px 12px;color:#71767b}
+      .ct{padding:0 12px 8px}
+      .bt{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+      button.b{background:#1d9bf0;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer}
+      button.s{background:#2f3336}
+      .ls{overflow:auto;border-top:1px solid #2f3336}
+      .row{padding:8px 12px;border-bottom:1px solid #16181c}
+      .mt{color:#71767b;font-size:12px}
+      .rs{color:#ffd400;font-size:12px}
+      .tx{white-space:pre-wrap;word-break:break-word}`;
+    const box = document.createElement('div');
+    box.className = 'box';
+    const hd = document.createElement('div');
+    hd.className = 'hd';
+    const title = document.createElement('b');
+    title.textContent = '📨 DM Requests Cleaner';
+    const close = document.createElement('button');
+    close.className = 'x';
+    close.textContent = '✕';
+    hd.append(title, close);
+    const mode = document.createElement('div');
+    mode.className = 'mode ' + (CONFIG.dryRun ? 'dry' : 'live');
+    mode.textContent = CONFIG.dryRun ? 'DRY RUN: nothing will be deleted' : `LIVE: will delete up to ${CONFIG.maxActions} requests`;
+    const st = document.createElement('div');
+    st.className = 'st';
+    st.textContent = 'Ready. Click Start on your Message requests page.';
+    const ct = document.createElement('div');
+    ct.className = 'ct';
+    const bt = document.createElement('div');
+    bt.className = 'bt';
+    const mk = (label, fn, cls = 'b') =&gt; { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.addEventListener('click', fn); bt.appendChild(b); };
+    mk('Start', () =&gt; start());
+    mk('Stop', () =&gt; stop(), 'b s');
+    mk('Export CSV', () =&gt; exportData('csv'), 'b s');
+    mk('Export JSON', () =&gt; exportData('json'), 'b s');
+    const ls = document.createElement('div');
+    ls.className = 'ls';
+    box.append(hd, mode, st, ct, bt, ls);
+    root.append(css, box);
+    document.body.appendChild(host);
+
+    close.addEventListener('click', () =&gt; { stop(); host.remove(); });
+    let drag = null;
+    hd.addEventListener('mousedown', (e) =&gt; { drag = { x: e.clientX - host.offsetLeft, y: e.clientY - host.offsetTop }; });
+    window.addEventListener('mousemove', (e) =&gt; { if (drag) { host.style.left = (e.clientX - drag.x) + 'px'; host.style.top = (e.clientY - drag.y) + 'px'; host.style.right = 'auto'; host.style.bottom = 'auto'; } });
+    window.addEventListener('mouseup', () =&gt; { drag = null; });
+
+    function rowEl(r) {
+      const d = document.createElement('div');
+      d.className = 'row';
+      const meta = document.createElement('div');
+      meta.className = 'mt';
+      meta.textContent = `${r.from} · ${r.status}`;
+      const rs = document.createElement('div');
+      rs.className = 'rs';
+      rs.textContent = r.reasons;
+      const tx = document.createElement('div');
+      tx.className = 'tx';
+      tx.textContent = r.preview.slice(0, 140) || '(no text)';
+      d.append(meta, rs, tx);
+      return d;
+    }
+    return {
+      status(s) { st.textContent = s; },
+      counts() { ct.textContent = `Opened: ${state.opened} · Match: ${state.rows.size} · Deleted: ${state.actions}`; },
+      rerender() { ls.textContent = ''; [...state.rows.values()].slice(-300).reverse().forEach((r) =&gt; ls.append(rowEl(r))); this.counts(); },
+    };
+  })();
+
+  // Responses that arrive before Start still help (the request list loads as you scroll).
+  installTap();
+
+  const api = { running: false, start, stop, data, export: exportData, _evaluate: evaluate, _ingestDm: ingestDm, _describe: describe };
+  window.XActions = window.XActions || {};
+  window.XActions[ID] = api;
+  console.log(TAG, `Loaded (${CONFIG.dryRun ? 'dry run' : 'LIVE'}). Click Start in the panel, or run window.XActions.dmRequestsCleaner.start().`);
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🛡️ Safety &amp; Privacy</h3>
+        <a href="/scripts/alt-text-audit">🛡️ Alt Text Audit</a>
+<a href="/scripts/blacklist">🚫 Blacklist Manager</a>
+<a href="/scripts/block-bots">🤖 Block Bot Accounts</a>
+<a href="/scripts/block-by-keywords">🚫 Block By Keywords</a>
+<a href="/scripts/block-by-ratio">🚫 Block By Ratio</a>
+<a href="/scripts/block-list-transfer">🧱 Block List Transfer</a>
+<a href="/scripts/bulk-who-can-reply">🛡️ Bulk Who Can Reply</a>
+<a href="/scripts/filter-manager">🔍 Filter Manager</a>
+<a href="/scripts/hide-replies-bulk">🛡️ Hide Replies in Bulk</a>
+<a href="/scripts/id-verification">🪪 ID Verification management</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demetricator — Free X/Twitter Script | XActions</title>
+  <meta name="description" content="Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with…">
+  <meta name="keywords" content="xactions, twitter automation, x automation, browser script, devtools console, free, open source, demetricator, feed control">
+  <meta name="author" content="nich (@nichxbt)">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Demetricator — XActions">
+  <meta property="og:description" content="Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with…">
+  <meta property="og:url" content="https://xactions.app/scripts/demetricator">
+  <meta property="og:site_name" content="XActions">
+  <meta property="og:image" content="https://xactions.app/og-run.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nichxbt">
+  <meta name="twitter:title" content="Demetricator — XActions">
+  <meta name="twitter:description" content="Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with…">
+  <meta name="twitter:image" content="https://xactions.app/og-run.png">
+
+  <link rel="canonical" href="https://xactions.app/scripts/demetricator">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Demetricator — Free X/Twitter Script | XActions",
+    "description": "Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with…",
+    "url": "https://xactions.app/scripts/demetricator",
+    "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
+    "publisher": { "@type": "Organization", "name": "XActions", "url": "https://xactions.app" },
+    "datePublished": "2026-03-30",
+    "dateModified": "2026-03-30",
+    "articleSection": "Feed Control",
+    "keywords": "xactions, twitter automation, x automation, browser script, devtools console, free, open source, demetricator, feed control"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://xactions.app" },
+      { "@type": "ListItem", "position": 2, "name": "Scripts", "item": "https://xactions.app/scripts" },
+      { "@type": "ListItem", "position": 3, "name": "Feed Control", "item": "https://xactions.app/scripts#feed-control" },
+      { "@type": "ListItem", "position": 4, "name": "Demetricator", "item": "https://xactions.app/scripts/demetricator" }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/css/common.css">
+  <style>
+    .article { padding: 24px 20px; }
+    .article h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; line-height: 1.2; }
+    .article h2 { font-size: 1.375rem; font-weight: 700; margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .article h3 { font-size: 1.125rem; font-weight: 600; margin: 24px 0 8px; color: var(--accent); }
+    .article p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 16px; }
+    .article a { color: var(--accent); text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .article strong { color: var(--text-primary); }
+    .article code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-family: 'Monaco','Menlo','Consolas', monospace; font-size: 0.875rem; color: var(--accent); }
+    .article p, .article li, .article td, .article :not(pre) > code { overflow-wrap: anywhere; }
+    .article pre { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.8125rem; display: block; }
+    .article table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.875rem; }
+    .article th { background: var(--bg-secondary); padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+    .article td { padding: 10px 12px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .cat-badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 16px; }
+    .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; font-size: 0.8125rem; color: var(--text-secondary); }
+    .meta-row span { display: flex; align-items: center; gap: 4px; }
+    .usage-steps { margin-left: 24px; margin-bottom: 16px; }
+    .usage-steps li { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 8px; padding-left: 4px; }
+    .warning-box { background: rgba(244, 33, 46, 0.1); border: 1px solid var(--error); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .warning-box p { color: var(--error); margin: 0; font-size: 0.875rem; }
+    .controls-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .controls-box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .code-block { position: relative; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.75rem; z-index: 10; transition: all .2s; }
+    .copy-btn:hover { background: var(--accent); color: #fff; }
+    .full-code { margin-top: 32px; }
+    .full-code pre { max-height: 600px; overflow-y: auto; }
+    .cta-box { background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 32px 0; text-align: center; }
+    .cta-box h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text-primary); }
+    .cta-box p { color: var(--text-secondary); margin-bottom: 16px; }
+    .cta-box a { display: inline-block; padding: 12px 24px; background: var(--accent); color: #fff; border-radius: 9999px; text-decoration: none; font-weight: 700; transition: background .2s; }
+    .cta-box a:hover { background: var(--accent-hover); }
+    .sidebar-right { width: 350px; padding: 16px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-card { background: var(--bg-secondary); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .sidebar-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+    .sidebar-card a { display: block; color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; padding: 6px 0; border-bottom: 1px solid var(--border); transition: color .2s; }
+    .sidebar-card a:last-child { border-bottom: none; }
+    .sidebar-card a:hover { color: var(--accent); }
+    .breadcrumb { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px; }
+    .breadcrumb a { color: var(--accent); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .source-badge { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-size: 0.6875rem; margin-left: 8px; }
+    @media (max-width: 1024px) { .sidebar-right { display: none; } }
+    @media (max-width: 768px) {
+      /* A wide table scrolls inside its own box instead of widening the page. */
+      .article table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .article pre { font-size: 0.75rem; }
+      .meta-row { flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div class="layout">
+    <aside class="sidebar-left" aria-label="Main navigation"></aside>
+    <script src="/js/sidebar.js"></script>
+
+    <main class="main-content" id="main-content">
+      <header class="main-header">
+        <h1>🎛️ Demetricator</h1>
+        <div class="breadcrumb">
+          <a href="/">Home</a> › <a href="/scripts">Scripts</a> › <a href="/scripts#feed-control">Feed Control</a> › Demetricator
+        </div>
+      </header>
+
+      <article class="article">
+        <span class="cat-badge">Feed Control</span>
+        <span class="source-badge">browser</span>
+
+        <div class="meta-row">
+          <span>v1.0.0</span>
+          <span>Updated: 2026-12-13</span>
+          <span>319 lines</span>
+          <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
+        </div>
+
+        <p>Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts, and follower, following and post counts on profiles and hovercards, with the buttons still working.</p>
+
+        
+
+        <h2>How to Use</h2>
+        <ol class="usage-steps"></ol>
+        
+
+        
+        <section class="config-section">
+        <h2>Configuration Options</h2>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>replies</code></td><td><code>true</code></td><td>hide reply counts</td></tr>
+<tr><td><code>reposts</code></td><td><code>true</code></td><td>hide repost counts</td></tr>
+<tr><td><code>likes</code></td><td><code>true</code></td><td>hide like counts</td></tr>
+<tr><td><code>quotes</code></td><td><code>true</code></td><td>hide quote counts (post page)</td></tr>
+<tr><td><code>bookmarks</code></td><td><code>true</code></td><td>hide bookmark counts</td></tr>
+<tr><td><code>views</code></td><td><code>true</code></td><td>hide view counts</td></tr>
+<tr><td><code>followers</code></td><td><code>true</code></td><td>hide follower counts (profiles, hovercards)</td></tr>
+<tr><td><code>following</code></td><td><code>true</code></td><td>hide following counts (profiles, hovercards)</td></tr>
+<tr><td><code>postCount</code></td><td><code>true</code></td><td>hide &quot;N posts&quot; on profiles</td></tr>
+<tr><td><code>revealOnHover</code></td><td><code>false</code></td><td>show a count while hovering its button</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>master switch</td></tr>
+          </tbody>
+        </table>
+      </section>
+        <section class="config-code">
+        <h2>Default Configuration</h2>
+        <div class="code-block">
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+          <pre><code>const CONFIG = {
+    replies: true,        // hide reply counts
+    reposts: true,        // hide repost counts
+    likes: true,          // hide like counts
+    quotes: true,         // hide quote counts (post page)
+    bookmarks: true,      // hide bookmark counts
+    views: true,          // hide view counts
+    followers: true,      // hide follower counts (profiles, hovercards)
+    following: true,      // hide following counts (profiles, hovercards)
+    postCount: true,      // hide &quot;N posts&quot; on profiles
+    revealOnHover: false, // show a count while hovering its button
+    enabled: true,        // master switch
+  };</code></pre>
+        </div>
+      </section>
+
+        <section class="full-code">
+          <h2>Full Script</h2>
+          <p>Copy and paste this entire script into your browser DevTools console on <a href="https://x.com" rel="noopener">x.com</a>.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="navigator.clipboard.writeText(this.nextElementSibling.querySelector('code').textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Script',2000)})">Copy Script</button>
+            <pre><code>// Copyright (c) 2024-2026 nich (@nichxbt). Licensed under the Apache License, Version 2.0.
+/**
+ * ============================================================
+ * 🙈 Demetricator
+ * ============================================================
+ *
+ * @name        demetricator.js
+ * @description Hide the numbers on X: like, repost, reply, view, quote and bookmark counts on posts,
+ *              and follower, following and post counts on profiles and hovercards, with the buttons still working.
+ * @author      nichxbt (https://x.com/nichxbt)
+ * @version     1.0.0
+ * @date        2026-12-13
+ * @repository  https://github.com/nirholas/XActions
+ *
+ * ============================================================
+ * 📋 USAGE
+ * ============================================================
+ *
+ * 1. Go to x.com (any page)
+ * 2. Open DevTools (F12 or Cmd+Option+I) and click &quot;Console&quot;
+ * 3. Paste this entire script and press Enter
+ * 4. Counts disappear. The small panel bottom right switches each kind on or off.
+ *    Settings are saved in this browser.
+ *
+ * Console:
+ *   XActions.demetricator.off()        show the numbers again
+ *   XActions.demetricator.on()         hide them again
+ *   XActions.demetricator.toggle()     flip between the two
+ *   XActions.demetricator.settings({ views: false })   keep view counts visible
+ *   XActions.demetricator.destroy()    remove everything
+ *
+ * The numbers are hidden with CSS (visibility), so every button keeps its size
+ * and still works. Screen readers still hear the counts in X's own labels.
+ * Nothing is clicked and nothing on your account changes.
+ *
+ * ============================================================
+ * ⚙️ CONFIG
+ * ============================================================
+ * replies, reposts, likes, quotes, bookmarks, views   counts on posts
+ * followers, following                                counts on profiles and hovercards
+ * postCount        the &quot;12.3K posts&quot; line at the top of a profile
+ * revealOnHover    show a count while the pointer is over its button
+ * enabled          master switch
+ */
+(() =&gt; {
+  'use strict';
+
+  const CONFIG = {
+    replies: true,        // hide reply counts
+    reposts: true,        // hide repost counts
+    likes: true,          // hide like counts
+    quotes: true,         // hide quote counts (post page)
+    bookmarks: true,      // hide bookmark counts
+    views: true,          // hide view counts
+    followers: true,      // hide follower counts (profiles, hovercards)
+    following: true,      // hide following counts (profiles, hovercards)
+    postCount: true,      // hide &quot;N posts&quot; on profiles
+    revealOnHover: false, // show a count while hovering its button
+    enabled: true,        // master switch
+  };
+
+  const W = window;
+  const ID = 'demetricator';
+  const NS = 'xactions.' + ID + '.';
+  const TAG = '🙈 [demetricator]';
+  const ATTR = 'data-xa-demetric';
+  const KINDS = ['replies', 'reposts', 'likes', 'quotes', 'bookmarks', 'views', 'followers', 'following', 'postCount'];
+
+  W.XActions = W.XActions || {};
+  if (W.XActions[ID] &amp;&amp; typeof W.XActions[ID].destroy === 'function') {
+    try { W.XActions[ID].destroy(); } catch (e) { /* old copy already gone */ }
+  }
+
+  function lsGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(NS + key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(NS + key, JSON.stringify(value)); return true; } catch (e) {
+      console.warn(TAG, 'Could not save to localStorage:', e &amp;&amp; e.name);
+      return false;
+    }
+  }
+  function loadSettings() {
+    const out = JSON.parse(JSON.stringify(CONFIG));
+    const saved = lsGet('settings', null);
+    if (saved &amp;&amp; saved.values &amp;&amp; saved.base) {
+      for (const k of Object.keys(out)) {
+        if (Object.prototype.hasOwnProperty.call(saved.values, k) &amp;&amp;
+          JSON.stringify(saved.base[k]) === JSON.stringify(CONFIG[k])) out[k] = saved.values[k];
+      }
+    }
+    return out;
+  }
+  const S = loadSettings();
+  function saveSettings() { lsSet('settings', { base: CONFIG, values: S }); }
+
+  // ---------------------------------------------------------------- page style
+  // One global stylesheet: it has to reach X's own elements, so it cannot live in the shadow root.
+  const style = document.createElement('style');
+  style.id = 'xactions-demetricator-style';
+  function renderStyle() {
+    if (!S.enabled) { style.textContent = ''; return; }
+    const on = KINDS.filter((k) =&gt; S[k]);
+    if (!on.length) { style.textContent = ''; return; }
+    const sel = on.map((k) =&gt; `[${ATTR}=&quot;${k}&quot;]`).join(',');
+    let css = `${sel}{visibility:hidden !important;}`;
+    if (S.revealOnHover) {
+      const hover = on.map((k) =&gt; `button:hover [${ATTR}=&quot;${k}&quot;],a:hover [${ATTR}=&quot;${k}&quot;],a:hover[${ATTR}=&quot;${k}&quot;]`).join(',');
+      css += `${hover}{visibility:visible !important;}`;
+    }
+    style.textContent = css;
+  }
+
+  // ---------------------------------------------------------------- marking
+  const NUM = /^[\s\d.,\u00a0\u202f']*\d[\s\d.,\u00a0\u202f']*[KMBkmb万億亿]?\+?$/;
+  const BUTTON_KIND = {
+    reply: 'replies', retweet: 'reposts', unretweet: 'reposts',
+    like: 'likes', unlike: 'likes', bookmark: 'bookmarks',
+  };
+  function mark(el, kind) {
+    if (el &amp;&amp; el.getAttribute(ATTR) !== kind) el.setAttribute(ATTR, kind);
+  }
+  function leafNumbers(root) {
+    const out = [];
+    for (const el of root.querySelectorAll('span, div')) {
+      if (el.childElementCount === 0 &amp;&amp; NUM.test(el.textContent || '')) out.push(el);
+    }
+    return out;
+  }
+  function markArticle(article) {
+    // Action bar: X wraps each count in app-text-transition-container.
+    for (const c of article.querySelectorAll('[role=&quot;group&quot;] [data-testid=&quot;app-text-transition-container&quot;]')) {
+      const btn = c.closest('[data-testid]:not([data-testid=&quot;app-text-transition-container&quot;])');
+      const testid = btn ? btn.getAttribute('data-testid') : '';
+      // A bookmarked post's button has a different test id; match it by pattern.
+      const kind = BUTTON_KIND[testid] || (/bookmark/i.test(testid) ? 'bookmarks' : '');
+      if (kind) mark(c, kind);
+      else if (c.closest('a[href$=&quot;/analytics&quot;]')) mark(c, 'views');
+    }
+    // Post page: &quot;12 Reposts&quot;, &quot;3 Quotes&quot;, &quot;40 Likes&quot;, &quot;2 Bookmarks&quot; links.
+    const links = { '/retweets': 'reposts', '/quotes': 'quotes', '/likes': 'likes', '/bookmarks': 'bookmarks' };
+    for (const a of article.querySelectorAll('a[href*=&quot;/status/&quot;]')) {
+      const href = a.getAttribute('href') || '';
+      for (const suffix of Object.keys(links)) {
+        if (href.endsWith(suffix)) for (const n of leafNumbers(a)) mark(n, links[suffix]);
+      }
+    }
+    // Post page: &quot;45.1K Views&quot; next to the timestamp.
+    for (const n of leafNumbers(article)) {
+      if (n.hasAttribute(ATTR) || n.closest('[data-testid=&quot;tweetText&quot;]')) continue;
+      let up = n.parentElement;
+      for (let i = 0; i &lt; 3 &amp;&amp; up &amp;&amp; up !== article; i++, up = up.parentElement) {
+        if (/^\s*[\d.,\s\u00a0KMBkmb]+\s*Views?\s*$/i.test(up.textContent || '')) { mark(n, 'views'); break; }
+      }
+    }
+  }
+  function markProfiles(root) {
+    const pairs = [
+      ['a[href$=&quot;/following&quot;]', 'following'],
+      ['a[href$=&quot;/followers&quot;]', 'followers'],
+      ['a[href$=&quot;/verified_followers&quot;]', 'followers'],
+    ];
+    for (const [sel, kind] of pairs) {
+      for (const a of root.querySelectorAll(sel)) {
+        if (a.closest('article')) continue;
+        for (const n of leafNumbers(a)) mark(n, kind);
+      }
+    }
+    // &quot;12.3K posts&quot; under the name in the sticky profile header.
+    const col = root.querySelector('[data-testid=&quot;primaryColumn&quot;]');
+    if (col) {
+      for (const el of col.querySelectorAll('h2 ~ div, h2 + div, [role=&quot;heading&quot;] ~ div')) {
+        if (el.childElementCount === 0 &amp;&amp; /^\s*[\d.,\s\u00a0]+[KMBkmb]?\s+(?:posts?|photos? &amp; videos?|likes?|replies)\s*$/i.test(el.textContent || '')) mark(el, 'postCount');
+      }
+    }
+  }
+  function scan() {
+    if (!S.enabled) return;
+    for (const article of document.querySelectorAll('article')) {
+      try { markArticle(article); } catch (e) { /* skip odd posts */ }
+    }
+    try { markProfiles(document); } catch (e) { /* layout changed */ }
+  }
+  let timer = 0;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(() =&gt; { timer = 0; scan(); }, 100);
+  }
+  let observer = null;
+  function observe() {
+    if (observer) return;
+    observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function unmarkAll() {
+    for (const el of document.querySelectorAll('[' + ATTR + ']')) el.removeAttribute(ATTR);
+  }
+
+  // ---------------------------------------------------------------- panel
+  function h(tag, props, kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'style') el.style.cssText = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of [].concat(kids == null ? [] : kids)) if (kid != null) el.append(kid);
+    return el;
+  }
+  const CSS = `
+    :host { all: initial; }
+    .box { position: fixed; z-index: 2147483000; width: 220px; background: #15202b; color: #e7e9ea; border: 1px solid #38444d;
+      border-radius: 12px; font: 12px/1.4 system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+    .head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; cursor: move; border-bottom: 1px solid #38444d; user-select: none; }
+    .head b { flex: 1; font-size: 13px; }
+    .head button { background: none; border: 0; color: #8b98a5; cursor: pointer; font-size: 14px; padding: 0 4px; }
+    .body { padding: 8px 10px; columns: 2; }
+    .collapsed .body { display: none; }
+    label { display: flex; align-items: center; gap: 5px; margin: 2px 0; break-inside: avoid; }
+    .on { color: #00ba7c; } .off { color: #f4212e; }
+  `;
+  const LABELS = {
+    replies: 'Replies', reposts: 'Reposts', likes: 'Likes', quotes: 'Quotes', bookmarks: 'Bookmarks',
+    views: 'Views', followers: 'Followers', following: 'Following', postCount: 'Post count', revealOnHover: 'Peek on hover',
+  };
+  const ui = { checks: {} };
+  function buildPanel() {
+    const host = h('div', { id: 'xactions-' + ID });
+    const root = host.attachShadow({ mode: 'open' });
+    root.append(h('style', { text: CSS }));
+    const pos = lsGet('panelPos', { right: 12, bottom: 12 });
+    const box = h('div', { class: 'box', style: `right:${Number(pos.right) || 12}px;bottom:${Number(pos.bottom) || 12}px;` });
+    if (lsGet('collapsed', false)) box.classList.add('collapsed');
+    ui.state = h('span');
+    const master = h('input', { type: 'checkbox', title: 'Hide counts' });
+    master.addEventListener('change', () =&gt; (master.checked ? api.on() : api.off()));
+    ui.master = master;
+    const head = h('div', { class: 'head' }, [
+      master,
+      h('b', { text: '🙈 Counts ' }, ui.state),
+      h('button', { title: 'Collapse', text: '▾', onclick: () =&gt; { box.classList.toggle('collapsed'); lsSet('collapsed', box.classList.contains('collapsed')); } }),
+      h('button', { title: 'Close (shows counts again)', text: '✕', onclick: () =&gt; api.destroy() }),
+    ]);
+    const body = h('div', { class: 'body' });
+    for (const key of [...KINDS, 'revealOnHover']) {
+      const input = h('input', { type: 'checkbox' });
+      input.addEventListener('change', () =&gt; { S[key] = input.checked; saveSettings(); renderStyle(); });
+      ui.checks[key] = input;
+      body.append(h('label', {}, [input, LABELS[key]]));
+    }
+    box.append(head, body);
+    root.append(box);
+    head.addEventListener('pointerdown', (e) =&gt; {
+      if (e.target.closest('button, input')) return;
+      const sx = e.clientX; const sy = e.clientY;
+      const r = box.getBoundingClientRect();
+      const move = (ev) =&gt; {
+        box.style.right = Math.max(0, innerWidth - r.right - (ev.clientX - sx)) + 'px';
+        box.style.bottom = Math.max(0, innerHeight - r.bottom - (ev.clientY - sy)) + 'px';
+      };
+      const up = () =&gt; {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', up);
+        lsSet('panelPos', { right: parseInt(box.style.right, 10), bottom: parseInt(box.style.bottom, 10) });
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    });
+    ui.host = host;
+    document.body.appendChild(host);
+    renderPanel();
+  }
+  function renderPanel() {
+    if (!ui.state) return;
+    ui.state.textContent = S.enabled ? 'hidden' : 'shown';
+    ui.state.className = S.enabled ? 'on' : 'off';
+    ui.master.checked = !!S.enabled;
+    for (const [k, input] of Object.entries(ui.checks)) input.checked = !!S[k];
+  }
+
+  const api = {
+    on() { S.enabled = true; saveSettings(); scan(); renderStyle(); renderPanel(); console.log(TAG, 'Counts hidden.'); },
+    off() { S.enabled = false; saveSettings(); renderStyle(); renderPanel(); console.log(TAG, 'Counts shown.'); },
+    toggle() { return S.enabled ? api.off() : api.on(); },
+    start() { api.on(); },
+    stop() { api.off(); },
+    settings(patch) {
+      if (patch &amp;&amp; typeof patch === 'object') {
+        for (const k of Object.keys(patch)) if (Object.prototype.hasOwnProperty.call(CONFIG, k)) S[k] = patch[k];
+        saveSettings(); scan(); renderStyle(); renderPanel();
+      }
+      return JSON.parse(JSON.stringify(S));
+    },
+    data() { return { settings: api.settings(), marked: document.querySelectorAll('[' + ATTR + ']').length }; },
+    destroy() {
+      if (observer) observer.disconnect();
+      observer = null;
+      clearTimeout(timer);
+      style.remove();
+      unmarkAll();
+      if (ui.host) ui.host.remove();
+      if (W.XActions[ID] === api) delete W.XActions[ID];
+      console.log(TAG, 'Removed. Counts are back.');
+    },
+  };
+  W.XActions[ID] = api;
+
+  (document.head || document.documentElement).appendChild(style);
+  renderStyle();
+  buildPanel();
+  observe();
+  scan();
+  console.log(TAG, S.enabled ? 'Counts hidden. Panel bottom right, or XActions.demetricator.toggle().' : 'Loaded with counts shown. XActions.demetricator.on() to hide.');
+})();
+</code></pre>
+          </div>
+        </section>
+
+        <div class="cta-box">
+          <h3>⚡ More XActions Scripts</h3>
+          <p>Browse 300+ free browser scripts for X/Twitter automation. No API keys, no fees.</p>
+          <a href="/scripts">Browse All Scripts</a>
+        </div>
+      </article>
+    </main>
+
+    <aside class="sidebar-right">
+      <div class="sidebar-card">
+        <h3>🎛️ Feed Control</h3>
+        <a href="/scripts/ad-collector">🎛️ Ad Collector</a>
+<a href="/scripts/always-following-tab">🎛️ Always Following Tab</a>
+<a href="/scripts/auto-expand">🎛️ Auto Expand</a>
+<a href="/scripts/doomscroll-meter">🎛️ Doomscroll Meter</a>
+<a href="/scripts/feed-diet">🎛️ Feed Diet</a>
+<a href="/scripts/feed-filter">🎛️ Feed Filter</a>
+<a href="/scripts/for-you-audit">🎛️ For You Audit</a>
+<a href="/scripts/promoted-hider">🎛️ Promoted Hider</a>
+<a href="/scripts/x-time-limit">🎛️ X Time Limit</a>
+      </div>
+      <div class="sidebar-card">
+        <h3>🔗 Quick Links</h3>
+        <a href="/scripts">All Scripts</a>
+        <a href="/features">Features</a>
+        <a href="/docs">Documentation</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/mcp">MCP Server</a>
+        <a href="https://github.com/nirholas/XActions" rel="noopener">GitHub</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
