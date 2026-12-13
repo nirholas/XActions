@@ -297,7 +297,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/browser-scripts.md",
-    "minutes": 46
+    "minutes": 49
   },
   {
     "slug": "bulk-operations",
@@ -921,7 +921,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/watchers.md",
-    "minutes": 3
+    "minutes": 5
   },
   {
     "slug": "workflows",
