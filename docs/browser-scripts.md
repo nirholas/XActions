@@ -23,6 +23,34 @@ tool rather than a fallback.
 The first time you paste into a console, Chrome asks you to type `allow
 pasting`. That is a browser safety feature, not something XActions can skip.
 
+## Which script for the page you are on
+
+You do not need to know a script's name. Copy the address of the x.com page
+you are looking at (a search, a profile, someone's followers, your Bookmarks)
+and paste it into [xactions.app/ask](https://xactions.app/ask), the search box
+on [xactions.app/scripts](https://xactions.app/scripts), or the terminal:
+
+```bash
+xactions ask "https://x.com/search?q=from%3Anichxbt%20mcp&f=live"
+```
+
+It lists the scripts that run on that kind of page, the recommended one first,
+and marks every script that likes, follows, deletes or posts with **Changes
+your account**. Ask for a copy ("save", "export", "download") and those are
+left out entirely.
+
+To save the posts on any timeline (search, profile, list, Likes, Bookmarks,
+Home), the usual answer is the
+[Scraper Toolbox](https://xactions.app/scripts/scraper-toolbox)
+(`scripts/twitter/scraper-toolbox.js`). It reads the data X itself loads, so
+long posts come out in full rather than cut at "Show more", counts are exact,
+and image and video URLs are included. On a search, use the **Latest** tab
+(`&f=live` in the address): **Top** shows only a selection.
+
+Some tools exist as their own file in more than one folder (`browser/`,
+`scripts/`, `scripts/twitter/`, `src/automation/`). Each copy is kept; Ask
+links one and lists the others beside it.
+
 > **Read what you paste.** These scripts act as you, on your account. Every one
 > in this repo is short enough to read end to end before you run it, and that is
 > deliberate. Never paste a console script from anywhere without reading it.

@@ -194,10 +194,11 @@ function actionCard(action, i) {
   }
   return `<li class="act" style="--i:${i}">
     <div class="act-head"><span class="act-kind" title="${escapeHtml(meta.label)}">${meta.icon}<span>${escapeHtml(meta.label)}</span></span><span class="act-why">${escapeHtml(action.why || '')}</span></div>
-    <div class="act-title">${escapeHtml(action.title)}</div>
+    <div class="act-title">${escapeHtml(action.title)}${action.writes ? ' <span class="act-writes" title="Likes, follows, deletes, posts or otherwise acts on your account">Changes your account</span>' : ''}</div>
     ${action.description ? `<div class="act-desc">${escapeHtml(action.description)}</div>` : ''}
     <code class="act-run">${escapeHtml(action.run)}</code>
     ${action.needsCore ? '<div class="act-note">Paste <code>src/automation/core.js</code> first</div>' : ''}
+    ${action.alsoIn?.length ? `<div class="act-also">Also kept as ${action.alsoIn.map((p) => `<a href="https://github.com/nirholas/XActions/blob/main/${escapeHtml(p)}" target="_blank" rel="noopener noreferrer"><code>${escapeHtml(p)}</code></a>`).join(', ')}</div>` : ''}
     <div class="act-links">${links.join('')}</div>
   </li>`;
 }

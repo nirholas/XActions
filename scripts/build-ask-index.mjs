@@ -9,7 +9,8 @@
  *   docs/**\/*.md, skills/*\/SKILL.md, tutorials/**\/*.md   -> the live docs page
  *                                                           (via dashboard/docs/_pages-manifest.json)
  *   README.md, CHANGELOG.md, AGENTS.md                      -> GitHub blob URL
- *   browser/*.js and scripts/*.js browser scripts (header docs) -> /scripts/<slug> when a page exists
+ *   browser scripts in browser/, scripts/, scripts/twitter/, src/automation/
+ *     (header docs)                                         -> /scripts/<slug> when a page exists
  *   dashboard/*.html marketing pages (FAQ, pricing, ...)    -> the page URL
  *
  * Output: dashboard/data/ask-index.json (served as /data/ask-index.json), plus a
@@ -31,6 +32,7 @@ import { join, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { isNodeProgram } from './lib/is-node-program.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dashboard', 'data', 'ask-index.json');
@@ -189,13 +191,20 @@ for (const name of ['README.md', 'CHANGELOG.md', 'AGENTS.md', 'SECURITY.md', 'CO
 }
 
 // 3. Browser scripts: the header block documents what the script does and where to paste it.
+// scripts/twitter/ and src/automation/ hold scripts the other two folders do
+// not (the Scraper Toolbox among them), so a question about them has to reach
+// them here too. Those two folders also carry Node build inputs; skip those.
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-for (const dir of ['browser', 'scripts']) {
-  for (const entry of readdirSync(join(ROOT, dir))) {
+const NOT_SCRIPTS = new Set(['src/automation/core.js', 'scripts/twitter/_command-center-shell.js']);
+for (const dir of ['browser', 'scripts', 'scripts/twitter', 'src/automation']) {
+  const extraDir = dir === 'scripts/twitter' || dir === 'src/automation';
+  for (const entry of readdirSync(join(ROOT, dir)).sort()) {
     if (!entry.endsWith('.js') || entry.endsWith('.mjs')) continue;
     const file = join(ROOT, dir, entry);
     if (!statSync(file).isFile()) continue;
+    if (NOT_SCRIPTS.has(`${dir}/${entry}`)) continue;
     const source = readFileSync(file, 'utf8');
+    if (extraDir && isNodeProgram(source)) continue;
     const headerLines = [];
     for (const line of source.split('\n').slice(0, 80)) {
       const trimmed = line.trim();

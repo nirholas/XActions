@@ -54,6 +54,30 @@ describe('ask actions: the catalog stays true to the repo', () => {
     }
   });
 
+  it('reaches every script folder, and keeps each extra copy listed rather than dropped', () => {
+    const scripts = catalog.actions.filter((a) => a.kind === 'script');
+    for (const dir of ['browser/', 'scripts/', 'scripts/twitter/', 'src/automation/']) {
+      expect(scripts.some((a) => a.path.startsWith(dir) && !a.path.slice(dir.length).includes('/')), dir).toBe(true);
+    }
+    expect(scripts.find((a) => a.id === 'scraper-toolbox')?.path).toBe('scripts/twitter/scraper-toolbox.js');
+    for (const action of scripts) {
+      for (const path of action.alsoIn || []) {
+        expect(existsSync(join(ROOT, path)), path).toBe(true);
+        expect(path).not.toBe(action.path);
+      }
+    }
+  });
+
+  it('marks what changes the account, from the source and from the name', () => {
+    const byId = new Map(catalog.actions.map((a) => [`${a.kind}:${a.id}`, a]));
+    for (const id of ['script:unfollow-everyone', 'script:bulk-delete-tweets', 'script:search-sweep', 'script:unlike-all', 'mcp:x_unfollow_all', 'cli:engage']) {
+      expect(byId.get(id)?.writes, id).toBe(true);
+    }
+    for (const id of ['script:scraper-toolbox', 'script:scrape-search', 'script:scrape-followers', 'mcp:x_search_tweets', 'cli:search']) {
+      expect(byId.get(id)?.writes, id).toBe(false);
+    }
+  });
+
   it('never tells anyone to run a script on the author\'s profile', () => {
     for (const action of catalog.actions) {
       expect(action.runOn || '').not.toMatch(/x\.com\/(nichxbt|nirholas)$/);
@@ -119,6 +143,52 @@ describe('ask actions: matching', () => {
     const kinds = ask('how do i post a thread').map((a) => a.kind);
     expect(new Set(kinds).size).toBeGreaterThan(1);
     for (const kind of new Set(kinds)) expect(kinds.filter((k) => k === kind).length).toBeLessThanOrEqual(2);
+  });
+
+  it('never offers something that changes the account when a copy was asked for', () => {
+    // This once answered with Bulk Delete Tweets.
+    for (const q of [
+      'save all posts by a user that mention a keyword',
+      'export search results to csv',
+      'download every post from someone about a topic',
+      'save these https://x.com/someone/likes',
+      'back up my bookmarks',
+    ]) {
+      const actions = ask(q);
+      expect(actions.length, q).toBeGreaterThan(0);
+      for (const action of actions) expect(action.writes, `${q} -> ${action.id}`).toBe(false);
+    }
+  });
+
+  it('leads with the Scraper Toolbox for saving posts from a timeline', () => {
+    for (const q of ['scrape all tweets from a search', 'export search results to csv', 'save all posts by a user that mention a keyword']) {
+      expect(ask(q).find((a) => a.kind === 'script')?.id, q).toBe('scraper-toolbox');
+    }
+  });
+
+  it('answers a pasted search link with the scripts for that page, readers first', () => {
+    const actions = ask('https://x.com/search?q=from%3Atarasshyn%20visibility%20hack&src=typed_query');
+    const scripts = actions.filter((a) => a.kind === 'script');
+    expect(scripts[0].id).toBe('scraper-toolbox');
+    expect(scripts[0].why).toBe('recommended for search results');
+    expect(scripts[0].run).toMatch(/^Open the timeline you want/);
+    expect(scripts.some((a) => a.id === 'scrape-search')).toBe(true);
+    const firstWriter = actions.findIndex((a) => a.writes);
+    if (firstWriter !== -1) expect(actions.slice(firstWriter).every((a) => a.writes || a.kind !== actions[firstWriter].kind)).toBe(true);
+  });
+
+  it('answers other pasted pages with the scripts that run there', () => {
+    expect(ask('https://x.com/nichxbt/followers').filter((a) => a.kind === 'script').map((a) => a.id)).toContain('scrape-followers');
+    expect(ask('x.com/i/bookmarks').find((a) => a.kind === 'script')?.id).toBe('scraper-toolbox');
+  });
+
+  it('reads the words around a link for what to do there', () => {
+    // "like every post" keeps the writer in play and the scraper out of the
+    // lead; the "mcp" inside the link is a search term, not a surface.
+    const actions = ask('like every post on https://x.com/search?q=mcp');
+    expect(actions[0].kind).toBe('script');
+    expect(actions[0].id).toBe('search-sweep');
+    expect(actions[0].writes).toBe(true);
   });
 
   it('only links a run destination that is a real URL, never a placeholder', () => {

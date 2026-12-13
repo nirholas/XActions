@@ -288,6 +288,10 @@
       overflow-x: auto; white-space: pre; scrollbar-width: thin;
     }
     .act-note { margin-top: 8px; font-size: 0.75rem; color: var(--warning); }
+    .act-writes { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; vertical-align: middle; color: var(--error); background: rgba(244,33,46,0.12); }
+    .act-also { margin-top: 6px; font-size: 0.75rem; color: var(--text-secondary); }
+    .act-also a { color: inherit; }
+    .act-also code { font-size: 0.6875rem; }
     .act-note code { background: rgba(255,173,31,0.12); border-radius: 5px; padding: 1px 5px; }
     .act-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .act-btn {
@@ -433,7 +437,7 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             </span>
             <label for="question" class="sr-only">Ask anything about XActions</label>
-            <textarea id="question" rows="1" placeholder="Ask anything" autocomplete="off" spellcheck="true" maxlength="2000"></textarea>
+            <textarea id="question" rows="1" placeholder="Ask anything, or paste an x.com link" autocomplete="off" spellcheck="true" maxlength="2000"></textarea>
             <button type="button" class="lane-select" id="lane-select" aria-haspopup="listbox" aria-expanded="false" aria-controls="lane-panel" title="Choose which model answers">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
               <span class="label" id="lane-label">Auto</span>

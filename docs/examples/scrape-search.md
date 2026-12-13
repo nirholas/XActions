@@ -2,6 +2,13 @@
 
 Search and export tweets by keyword. Supports advanced search operators and date filtering.
 
+> **Need long posts in full?** This script reads the page as drawn, so a long
+> post comes out cut at "Show more" and counts are rounded ("1.2K"). The
+> [Scraper Toolbox](https://xactions.app/scripts/scraper-toolbox)
+> (`scripts/twitter/scraper-toolbox.js`) reads the data X itself loads instead:
+> full text, exact counts, media URLs, and CSV/JSON/Markdown export. Paste it
+> on the same search page and press **▶ Start**.
+
 ---
 
 ## 📋 What It Does

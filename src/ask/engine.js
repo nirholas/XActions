@@ -17,6 +17,7 @@
 
 import { buildLaneChain, streamCompletion } from './lanes.js';
 import { publicActions } from './actions.js';
+import { readXUrl, describeXUrls } from './xpage.js';
 
 export const REPO = 'nirholas/XActions';
 export const SITE = 'https://xactions.app';
@@ -109,7 +110,8 @@ export function createSearcher(index) {
   const b = 0.75;
 
   function search(question, { limit = 8, perDoc = 3 } = {}) {
-    const terms = expandQuery(question);
+    // Every caller (ask, the MCP tools, the CLI) gets pasted links read as pages.
+    const terms = expandQuery(describeXUrls(question));
     if (!terms.length) return [];
     const scored = [];
     for (let i = 0; i < N; i++) {
@@ -272,9 +274,13 @@ export function publicSources(sources) {
 export async function ask({ question, history = [], searcher, matcher, env = {}, byok, browserSafe = false, onEvent, signal }) {
   const q = String(question || '').trim().slice(0, 2000);
   if (!q) throw new Error('question is required');
+  // A pasted x.com link is looked up as the page it names: the raw URL's
+  // tokens ("3atarasshyn", "typed_query") match nothing in the docs.
+  // The searcher does this on its own; GitHub search needs it done here.
+  const link = readXUrl(q);
   const [local, live] = await Promise.all([
     Promise.resolve(searcher.search(q, { limit: 8 })),
-    searchGitHub(q, { token: env.GITHUB_TOKEN }),
+    searchGitHub(link ? describeXUrls(q) : q, { token: env.GITHUB_TOKEN }),
   ]);
   const sources = mergeSources([...local, ...live.slice(0, 3)]);
   const pub = publicSources(sources);
@@ -296,10 +302,13 @@ export async function ask({ question, history = [], searcher, matcher, env = {},
         .map((a) => `- ${a.kind}: ${a.title} — ${a.run}`)
         .join('\n')}`
     : '';
+  const linkNote = link
+    ? `\n\nThe reader pasted a link to an X ${link.label} page${link.query ? ` (query: ${link.query})` : ''}${link.rest ? '' : ' with no other words'}: tell them what they can run on that page.`
+    : '';
   messages.push({
     role: 'user',
     content: sources.length
-      ? `SOURCES:\n\n${sourcesBlock(sources)}${actionsBlock}\n\nQUESTION: ${q}`
+      ? `SOURCES:\n\n${sourcesBlock(sources)}${actionsBlock}${linkNote}\n\nQUESTION: ${q}`
       : `No sources matched. Answer from general XActions knowledge only if you are certain, otherwise point to https://xactions.app/docs.\n\nQUESTION: ${q}`,
   });
 
@@ -335,4 +344,5 @@ export const SUGGESTED_QUESTIONS = [
   'Is XActions free, and is it safe for my account?',
   'How do I like, repost, and reply to every post on a profile?',
   'How do I run a browser script in the DevTools console?',
+  'How do I save every post from a search to CSV?',
 ];

@@ -903,6 +903,8 @@ function generateIndexPage(allPages) {
     .sidebar-card a:hover { color: var(--accent); }
     .no-results { display: none; padding: 48px 20px; text-align: center; color: var(--text-secondary); }
     .no-results.visible { display: block; }
+    .no-results a, .ask-hint a { color: var(--accent); }
+    .ask-hint { margin: 0 20px 12px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-secondary); }
     @media (max-width: 1024px) { .sidebar-right { display: none; } }
     @media (max-width: 768px) {
       /* A wide table scrolls inside its own box instead of widening the page. */
@@ -936,15 +938,16 @@ function generateIndexPage(allPages) {
       </div>
 
       <div class="search-box">
-        <input type="text" id="scriptSearch" placeholder="Search ${allPages.length} scripts..." autocomplete="off">
+        <input type="text" id="scriptSearch" placeholder="Search ${allPages.length} scripts, or paste an x.com link..." autocomplete="off">
       </div>
+      <p class="ask-hint" id="askHint" hidden></p>
 
       <div id="scriptResults">
         ${categoryCardsHtml}
       </div>
       <div class="no-results" id="noResults">
         <h2>No scripts found</h2>
-        <p>Try a different search term</p>
+        <p>Try a different search term, or <a id="noResultsAsk" href="/ask">ask in plain words</a>.</p>
       </div>
     </main>
 
@@ -968,8 +971,21 @@ function generateIndexPage(allPages) {
     const search = document.getElementById('scriptSearch');
     const results = document.getElementById('scriptResults');
     const noResults = document.getElementById('noResults');
+    const askHint = document.getElementById('askHint');
+    const noResultsAsk = document.getElementById('noResultsAsk');
+    // A pasted x.com link names the page someone is on, not a script: Ask
+    // reads the link and answers with the scripts that run on that page.
+    // Inside this template literal a backslash must be doubled to reach the page.
+    const X_LINK = /(?:^|\\s)(?:https?:\\/\\/)?(?:www\\.|mobile\\.)?(?:x|twitter)\\.com\\/\\S+/i;
     search.addEventListener('input', () => {
-      const q = search.value.toLowerCase().trim();
+      const raw = search.value.trim();
+      const askUrl = '/ask?q=' + encodeURIComponent(raw);
+      noResultsAsk.href = raw ? askUrl : '/ask';
+      const isLink = X_LINK.test(raw);
+      askHint.hidden = !isLink;
+      if (isLink) askHint.innerHTML = 'That looks like an x.com link. <a href="' + askUrl + '">Find the scripts for that page &rarr;</a>';
+      // A link matches no script name; keep the full list showing under the hint.
+      const q = isLink ? '' : raw.toLowerCase();
       const cards = results.querySelectorAll('.script-card');
       const sections = results.querySelectorAll('.cat-section');
       let visible = 0;

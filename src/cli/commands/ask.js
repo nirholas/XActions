@@ -184,9 +184,10 @@ export async function askCommand(question, options = {}) {
   if (collected.actions.length) {
     console.log(chalk.bold('Run it'));
     for (const action of collected.actions) {
-      console.log(`  ${chalk.cyan(KIND_LABEL[action.kind] || action.kind)}  ${chalk.bold(action.title)}`);
+      console.log(`  ${chalk.cyan(KIND_LABEL[action.kind] || action.kind)}  ${chalk.bold(action.title)}${action.writes ? `  ${chalk.red('changes your account')}` : ''}`);
       console.log(`    ${chalk.yellow(action.run)}`);
       if (action.kind === 'script' && action.page) console.log(`    ${chalk.dim(`https://xactions.app${action.page}`)}`);
+      if (action.kind === 'script' && action.alsoIn?.length) console.log(`    ${chalk.dim(`also kept as ${action.alsoIn.join(', ')}`)}`);
       if (action.kind === 'cli' && action.install) console.log(`    ${chalk.dim(action.install)}`);
     }
     console.log('');

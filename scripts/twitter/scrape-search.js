@@ -18,6 +18,10 @@
  *   3. (Optional) edit the CONFIG options at the top of the script
  *   4. Paste this entire script and press Enter
  *
+ * Long posts: this reads the page as drawn, so a long post is cut at "Show
+ * more" and counts are rounded. For full text, exact counts and media, use
+ * scripts/twitter/scraper-toolbox.js on the same search page.
+ *
  * Example:
  *   Search x.com/search?q=%22gm%22%20three.ws&f=live, set CONFIG.maxPosts = 200 and
  *   CONFIG.includeReplies = false. The script scrolls, collects up to 200 original

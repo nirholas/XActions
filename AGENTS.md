@@ -389,6 +389,8 @@ is not, that is a bug in this table.
 | Download a video | `scripts/videoDownloader.js` |
 | Like, repost and reply to every post on a profile | `scripts/engageProfile.js` (browser panel) or `xactions engage <user> --like --repost --comment --prompt "..."`. See [`docs/engage.md`](docs/engage.md) |
 | Act on every result of a search | `scripts/searchSweep.js`. See [`docs/search-sweep.md`](docs/search-sweep.md) |
+| Save every post from a search, profile, list, Likes or Bookmarks, long posts in full | `scripts/twitter/scraper-toolbox.js` (browser panel), or `xactions search "<query>" --json` |
+| Find the script for a page someone is looking at | `xactions ask "<x.com link>"`, the `x_ask` MCP tool, or paste the link at xactions.app/ask |
 | Train the algorithm for a niche | `src/automation/algorithmBuilder.js`, or `xactions persona create` |
 | Grow an account over time | [`skills/algorithm-cultivation/SKILL.md`](skills/algorithm-cultivation/SKILL.md) |
 | Run a long-lived LLM-driven agent | `src/algorithmBuilder.js` with `src/personaEngine.js`, via `xactions persona run <id>` |

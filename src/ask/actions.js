@@ -15,6 +15,16 @@
  * browser/unfollowEveryone.js is the answer, and it survives phrasing
  * ("clean out my following", "start fresh") that no keyword match would.
  *
+ * Two more signals come from what the asker wants rather than the words used:
+ *
+ * - A pasted x.com link names the page they are on (src/ask/xpage.js). The
+ *   scripts that run on that kind of page are offered, the recommended one
+ *   for it first, and anything that changes the account after the rest.
+ * - Asking to save, scrape, export or download is asking for a copy. Nothing
+ *   that likes, deletes, follows or posts is offered for that, however many
+ *   words it shares with the question: "save all posts that mention a
+ *   keyword" once answered with Bulk Delete Tweets.
+ *
  * Runs unchanged in Node, the Cloudflare Worker and the browser.
  *
  * @module ask/actions
@@ -22,12 +32,30 @@
  */
 
 import { tokenize } from './engine.js';
+import { readXUrl } from './xpage.js';
 
 /** Weighting: an action named by a retrieved source is far stronger evidence than a word overlap. */
 const SOURCE_HIT = 12;
 const TITLE_HIT = 3;
 const TEXT_HIT = 1;
 const KIND_INTENT = 4;
+/** The script runs on the kind of page the pasted link points at. */
+const PAGE_HIT = 10;
+/** The script to lead with for that page (bestFor in the catalog). */
+const BEST_FOR = 16;
+
+/** Wanting a copy of something. */
+const READ_INTENT = /\b(save|saving|scrape|scraping|scraper|export|exporting|download|downloading|archive|archiving|back ?up|collect|extract|grab|csv|json|spreadsheet|keep a copy)\b/i;
+/** Wanting to change the account. Either of these in a question keeps writes in play. */
+const WRITE_INTENT = /\b(like|unlike|follow|unfollow|block|unblock|mute|unmute|delete|remove|reply|repost|retweet|send|dm|bookmark|clean|clear|engage|boost|pin|unpin|join|leave|publish|schedule)\b/i;
+/** A request about a timeline of posts, where the recommended timeline scraper applies. */
+const TIMELINE_ASK = /\b(search|searches|profile|timeline|list|bookmarks|likes|hashtag|posts?|tweets?|thread|account|user|someone)\b/i;
+/**
+ * Words a scraper's own description uses, added when someone asks for a copy.
+ * Tokenized on first use: engine.js imports this module, so its tokenizer is
+ * not ready while this one is still loading.
+ */
+const READ_WORDS = 'scrape scraper scraping export';
 
 /** Phrases that say which surface the asker is on, so the right one leads. */
 const INTENT = {
@@ -68,10 +96,27 @@ export function createActionMatcher(catalog) {
    * @returns {Array<object>} ranked actions, each with a `why` explaining the match
    */
   function match(question, sources = [], opts = {}) {
-    const limit = opts.limit ?? 4;
-    const perKind = opts.perKind ?? 2;
-    const queryTerms = new Set(tokenize(question));
+    // A pasted x.com link is read for the page it names; the words around it
+    // ("save all of these") are what the asker wants done there.
+    const link = readXUrl(question);
+    const text = link ? link.rest : String(question);
+    const wantsWrite = WRITE_INTENT.test(text);
+    const wantsCopy = READ_INTENT.test(text) && !wantsWrite;
+    const queryTerms = new Set(tokenize(text));
+    if (link) for (const term of tokenize(`${link.page} ${link.words.join(' ')}`)) queryTerms.add(term);
+    // A bare link most often means "get me what is on this page": weigh the
+    // scrapers up for it too, without filtering anything out.
+    const bareLink = Boolean(link) && !tokenize(text).length;
+    if (wantsCopy || bareLink) for (const term of tokenize(READ_WORDS)) queryTerms.add(term);
     if (!queryTerms.size) return [];
+    // A link is mostly answered with what to paste on that page, so it gets
+    // one more script slot than a question does.
+    const limit = opts.limit ?? (link ? 5 : 4);
+    const perKind = opts.perKind ?? 2;
+    const slotsFor = (kind) => (link && kind === 'script' && opts.perKind === undefined ? perKind + 1 : perKind);
+    const timelineAsk = wantsCopy && TIMELINE_ASK.test(text);
+    // "Like every post on <link>" wants the page acted on, not scraped.
+    const recommend = !wantsWrite;
 
     // Every path and title the retrieved passages point at.
     const sourcePaths = new Set();
@@ -87,11 +132,16 @@ export function createActionMatcher(catalog) {
       for (const t of tokenize(s.t || '')) sourceTerms.add(t);
     }
 
-    const intents = Object.entries(INTENT).filter(([, re]) => re.test(question)).map(([kind]) => kind);
+    // Read from the words around a link: "x.com/search?q=mcp" is not asking for MCP.
+    const intents = Object.entries(INTENT).filter(([, re]) => re.test(text)).map(([kind]) => kind);
 
     const scored = [];
     for (const entry of actions) {
       const why = [];
+      // A copy was asked for: never offer something that changes the account.
+      if (wantsCopy && entry.action.writes) continue;
+      const onPage = Boolean(link && entry.action.pages?.includes(link.page));
+      const best = recommend && Boolean(entry.action.bestFor?.length && (link ? entry.action.bestFor.includes(link.page) : timelineAsk));
 
       // Direct evidence: a cited passage names this action's file, or the
       // question's own words match its title and description.
@@ -106,11 +156,14 @@ export function createActionMatcher(catalog) {
 
       // One incidental word in common is not a match. Without this floor,
       // "unfollow all users" surfaces Edit Profile for sharing the word "user".
-      const eligible = namedBySource || titleHits > 0 || textHits >= 2;
+      const eligible = namedBySource || titleHits > 0 || textHits >= 2 || onPage || best;
       if (!eligible) continue;
 
-      let score = (namedBySource ? SOURCE_HIT : 0) + titleHits * TITLE_HIT + textHits * TEXT_HIT;
-      if (namedBySource) why.push('named by a cited source');
+      let score = (namedBySource ? SOURCE_HIT : 0) + titleHits * TITLE_HIT + textHits * TEXT_HIT
+        + (onPage ? PAGE_HIT : 0) + (best ? BEST_FOR : 0);
+      if (best) why.push(link ? `recommended for ${link.label}` : 'recommended for saving posts');
+      else if (onPage) why.push(`runs on ${link.label}`);
+      else if (namedBySource) why.push('named by a cited source');
       else if (titleHits) why.push('matches what you asked for');
 
       // Overlap with the retrieved passages amplifies an action that already
@@ -126,7 +179,7 @@ export function createActionMatcher(catalog) {
       }
 
       if (score < 8) continue;
-      scored.push({ ...entry.action, score, why: why[0] || 'related to your question' });
+      scored.push({ ...entry.action, score, best, why: why[0] || 'related to your question' });
     }
 
     // An explicit surface intent decides which kind leads, rather than nudging
@@ -135,11 +188,18 @@ export function createActionMatcher(catalog) {
     // higher on word overlap, and a bonus cannot guarantee that: any edit to any
     // description can flip a half-point gap. Ordering by kind first can't.
     const soleIntent = intents.length === 1 ? intents[0] : null;
+    // A link with no stated wish to change anything is someone looking at a
+    // page: what reads it comes before what acts on it.
+    const readsFirst = Boolean(link) && !wantsWrite;
     scored.sort((a, b) => {
       if (soleIntent) {
         const rank = (x) => (x.kind === soleIntent ? 0 : 1);
         if (rank(a) !== rank(b)) return rank(a) - rank(b);
       }
+      if (readsFirst && Boolean(a.writes) !== Boolean(b.writes)) return a.writes ? 1 : -1;
+      // The recommended script for the page leads its kind outright: a cited
+      // doc that happens to name an older scraper must not outrank it.
+      if (a.kind === b.kind && a.best !== b.best) return a.best ? -1 : 1;
       return b.score - a.score || a.id.localeCompare(b.id);
     });
 
@@ -149,7 +209,7 @@ export function createActionMatcher(catalog) {
     const picked = [];
     for (const action of scored) {
       const n = perKindCount.get(action.kind) || 0;
-      if (n >= perKind) continue;
+      if (n >= slotsFor(action.kind)) continue;
       perKindCount.set(action.kind, n + 1);
       picked.push(action);
       if (picked.length >= limit) break;
@@ -166,11 +226,14 @@ export function createActionMatcher(catalog) {
  */
 export function publicActions(actions) {
   return actions.map((a) => {
-    const base = { kind: a.kind, id: a.id, title: a.title, description: a.description, why: a.why };
+    // `writes` lets every surface warn before someone pastes a script that
+    // likes, follows, deletes or posts on their account.
+    const base = { kind: a.kind, id: a.id, title: a.title, description: a.description, why: a.why, writes: Boolean(a.writes) };
     if (a.kind === 'script') {
+      const where = a.runOn || a.runHint || 'x.com';
       return {
         ...base,
-        run: a.runOn ? `Open ${a.runOn}, press F12, paste into the Console tab` : 'Open x.com, press F12, paste into the Console tab',
+        run: `Open ${where}, press F12, paste into the Console tab`,
         page: a.page,
         // Only a concrete destination is linkable; x.com/YOUR_USERNAME is an
         // instruction, not a URL, so it stays as text in `run`.
@@ -178,6 +241,8 @@ export function publicActions(actions) {
         raw: a.raw,
         source: a.source,
         needsCore: a.needsCore,
+        // The same tool kept as its own file in other folders.
+        alsoIn: a.alsoIn || [],
       };
     }
     if (a.kind === 'cli') return { ...base, run: a.command, install: 'npm install -g xactions' };
