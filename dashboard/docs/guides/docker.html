@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Docker: the CLI and the MCP server with no Node install — XActions Docs</title>
-<meta name="description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta name="description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.20 or 24.5,">
 <meta name="keywords" content="xactions, twitter automation, x automation, free, open source, docker, docker:, server, node, install, guides &amp; reference">
 <meta name="author" content="nich (@nichxbt)">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 
 <meta property="og:type" content="article">
 <meta property="og:title" content="Docker: the CLI and the MCP server with no Node install — XActions">
-<meta property="og:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta property="og:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.20 or 24.5,">
 <meta property="og:url" content="https://xactions.app/docs/guides/docker">
 <meta property="og:image" content="https://xactions.app/og-docs.png">
 <meta property="og:site_name" content="XActions">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@nichxbt">
 <meta name="twitter:title" content="Docker: the CLI and the MCP server with no Node install — XActions">
-<meta name="twitter:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later">
+<meta name="twitter:description" content="That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.20 or 24.5,">
 <meta name="twitter:image" content="https://xactions.app/og-docs.png">
 
 <link rel="canonical" href="https://xactions.app/docs/guides/docker">
@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Docker: the CLI and the MCP server with no Node install — XActions Docs",
-  "description": "That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later",
+  "description": "That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.20 or 24.5,",
   "url": "https://xactions.app/docs/guides/docker",
   "image": "https://xactions.app/og-docs.png",
   "author": { "@type": "Person", "name": "nich", "url": "https://x.com/nichxbt" },
@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -276,7 +277,7 @@
 <pre><code class="language-bash">docker run --rm ghcr.io/nirholas/xactions-cli profile nasa
 </code></pre>
 <p>That is the whole install. The image carries the <code>xactions</code> command, the MCP
-server and the Node runtime they need (the project itself needs Node 22.19 or
+server and the Node runtime they need (the project itself needs Node 22.20 or 24.5, or
 later, which many machines do not have).</p>
 <p>This is not the API server image. <code>ghcr.io/nirholas/xactions</code> is the Express
 backend and dashboard: it runs Prisma migrations at start and expects

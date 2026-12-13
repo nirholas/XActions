@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -362,7 +363,7 @@ npx xactions-mcp --preset research   # or start it for one job (see Presets)
 </code></pre>
 <hr>
 <h2 id="vs-code-github-copilot">VS Code (GitHub Copilot)</h2>
-<p>Add to your <strong>VS Code</strong> user <code>settings.json</code> or <code>.vscode/mcp.json</code>:</p>
+<p>Add to your <strong>VS Code</strong> user <code>settings.json</code> (for <code>.vscode/mcp.json</code> in a project, use the same object without the outer <code>&quot;mcp&quot;</code> key):</p>
 <pre><code class="language-json">{
   &quot;mcp&quot;: {
     &quot;servers&quot;: {
@@ -539,7 +540,7 @@ npx xactions-mcp --list-presets      # the table below, from the running code
 <td>Reading accounts, posts, threads and search results, and analysing them. Nothing is posted.</td>
 <td><code>read</code>, <code>analytics</code></td>
 <td>56</td>
-<td>26 KB (33%)</td>
+<td>26 KB (31%)</td>
 <td>off</td>
 </tr>
 <tr>
@@ -547,7 +548,7 @@ npx xactions-mcp --list-presets      # the table below, from the running code
 <td>Watching accounts, keywords and followers over time, with alerts and reports.</td>
 <td><code>read</code>, <code>monitoring</code>, <code>analytics</code></td>
 <td>70</td>
-<td>32 KB (41%)</td>
+<td>32 KB (39%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -555,7 +556,7 @@ npx xactions-mcp --list-presets      # the table below, from the running code
 <td>Running an account day to day: replies, posts, DMs and lists, every write held for approval.</td>
 <td><code>read</code>, <code>write</code>, <code>dm</code>, <code>lists</code>, <code>drafts</code>, <code>x_detect_unfollowers</code>, <code>x_analyze_sentiment</code></td>
 <td>58</td>
-<td>25 KB (32%)</td>
+<td>25 KB (30%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -563,7 +564,7 @@ npx xactions-mcp --list-presets      # the table below, from the running code
 <td>Growing an account: posting, engagement automation and personas, with timing data.</td>
 <td><code>read</code>, <code>write</code>, <code>automation</code>, <code>persona</code>, <code>drafts</code>, <code>x_best_time_to_post</code>, <code>x_growth_rate</code></td>
 <td>69</td>
-<td>35 KB (45%)</td>
+<td>35 KB (43%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -571,23 +572,23 @@ npx xactions-mcp --list-presets      # the table below, from the running code
 <td>Exporting, converting and analysing account data and follower graphs.</td>
 <td><code>read</code>, <code>data</code>, <code>graph</code></td>
 <td>49</td>
-<td>20 KB (26%)</td>
+<td>20 KB (25%)</td>
 <td>on</td>
 </tr>
 <tr>
 <td><code>read-only</code></td>
 <td>Every tool without a side effect on the account, across all groups.</td>
 <td>everything minus <code>writes</code></td>
-<td>129</td>
-<td>56 KB (72%)</td>
+<td>131</td>
+<td>57 KB (70%)</td>
 <td>off</td>
 </tr>
 <tr>
 <td><code>full</code></td>
 <td>Every tool. The largest context cost; writes are held for approval by default.</td>
 <td>everything</td>
-<td>164</td>
-<td>77 KB (99%)</td>
+<td>169</td>
+<td>82 KB (99%)</td>
 <td>on</td>
 </tr>
 </tbody></table>
@@ -849,10 +850,10 @@ curl -s -X POST http://127.0.0.1:8787/mcp \
   &quot;args&quot;: { &quot;text&quot;: &quot;Shipping approval mode today.&quot; },
   &quot;createdAt&quot;: &quot;2026-08-27T05:15:05.512Z&quot;,
   &quot;message&quot;: &quot;Approval mode is on. \&quot;x_post_tweet\&quot; was saved as draft 3f9c1a2b and has NOT been executed.&quot;,
-  &quot;next&quot;: &quot;Review with x_draft_status, run with x_approve_draft {\&quot;id\&quot;:\&quot;3f9c1a2b\&quot;}, or drop with x_discard_draft.&quot;
+  &quot;next&quot;: &quot;Ask the user to review it and run `xactions drafts approve 3f9c1a2b` to send it, or drop it with x_discard_draft. You cannot approve it yourself.&quot;
 }
 </code></pre>
-<p>Four tools manage drafts and are always available, whatever the tool filter says:</p>
+<p>Four tools manage drafts and are always available, whatever the tool filter says (with approval mode on, <code>x_approve_draft</code> is withheld from the agent, so three are listed):</p>
 <table>
 <thead>
 <tr>
@@ -870,7 +871,7 @@ curl -s -X POST http://127.0.0.1:8787/mcp \
 </tr>
 <tr>
 <td><code>x_approve_draft</code></td>
-<td>Execute the stored call exactly as submitted; an already-run draft is refused so nothing posts twice</td>
+<td>Execute the stored call exactly as submitted; an already-run draft is refused so nothing posts twice. Not offered while approval mode is on</td>
 </tr>
 <tr>
 <td><code>x_discard_draft</code></td>
@@ -906,7 +907,7 @@ curl -s -X POST http://127.0.0.1:8787/mcp \
   }
 }
 </code></pre>
-<p>A typical exchange: the agent calls <code>x_post_tweet</code>, gets draft <code>3f9c1a2b</code> back, and shows you the text. You say &quot;approve it&quot;, the agent calls <code>x_approve_draft {&quot;id&quot;:&quot;3f9c1a2b&quot;}</code>, and only then does the tweet go out.</p>
+<p>A typical exchange: the agent calls <code>x_post_tweet</code>, gets draft <code>3f9c1a2b</code> back, and shows you the text. You review it and run <code>xactions drafts approve 3f9c1a2b</code> in a terminal, and only then does the tweet go out. The agent cannot approve its own drafts while approval mode is on.</p>
 <h3 id="approve-drafts-from-the-terminal">Approve drafts from the terminal</h3>
 <p>You do not have to go back through the agent to release a draft. <code>xactions drafts</code> reads the same <code>mcp-drafts.json</code> the server writes:</p>
 <pre><code class="language-bash">xactions drafts list                # id, status, age, tool, argument summary
@@ -1310,7 +1311,7 @@ at build time rather than on someone&#39;s desktop.</p>
     </article>
 
     <div class="page-meta">
-      <span>20 min read</span>
+      <span>21 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/docs/mcp-setup.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%20MCP%20Server%20Setup%20Guide" target="_blank" rel="noopener">Report a problem</a>
     </div>

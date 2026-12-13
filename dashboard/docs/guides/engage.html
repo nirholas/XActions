@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -630,7 +631,7 @@ be curious and specific, dry run first.&quot;</em></p>
 <li><strong><code>dryRun</code> defaults to <code>true</code>.</strong> An agent that calls this tool without
 thinking about it previews rather than posts. Pass <code>dryRun: false</code> to act.</li>
 <li><strong>It is a write tool.</strong> With <code>XACTIONS_MCP_REQUIRE_APPROVAL=1</code> a live sweep
-becomes a draft you approve with <code>x_approve_draft</code>, like any other write.</li>
+becomes a draft a person approves with <code>xactions drafts approve &lt;id&gt;</code>, like any other write.</li>
 <li><strong>It is charged against the daily action caps</strong> (<a href="/docs/guides/mcp-setup">action-caps</a>),
 once per enabled action class for the whole <code>limit</code>, before the sweep starts.
 A <code>limit: 100</code> sweep with like + reply reserves 100 likes and 100 replies, so

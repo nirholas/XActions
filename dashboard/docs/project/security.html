@@ -92,8 +92,8 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
-      <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 74 more…</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
+      <a class="sidebar__link" href="/docs">+ 75 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -278,11 +278,86 @@ datacenter address ranges, and binds tokens to a client fingerprint.
 <code>puppeteer-extra-plugin-stealth</code> helps and is not sufficient on its own in 2026. If you
 are being challenged constantly, the answer is usually a residential IP and slower
 pacing, not more retries.</p>
+<!-- pq-crypto:start -->
+<h2 id="cryptography-and-post-quantum-readiness">Cryptography and post-quantum readiness</h2>
+<p>Reviewed 2026-12-10 against NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), NIST IR 8547 and NSA CNSA 2.0.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What this repository uses</th>
+<th>Quantum status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transport (Node.js)</td>
+<td>TLS comes from the OpenSSL bundled with Node. <code>engines.node</code> is <code>^22.20.0 || &gt;=24.5.0</code>. The production <code>Dockerfile</code> and <code>deploy/docker/cli.Dockerfile</code> use <code>node:22-trixie-slim</code>, the <code>xspace-agents</code> images use <code>node:24-trixie-slim</code>. Debian 13 ships OpenSSL 3.5 for the system tools and Chromium; the <code>node:*-slim</code> tags still point at Debian 12 (OpenSSL 3.0).</td>
+<td>Node 22.20+ and 24.5+ bundle OpenSSL 3.5, which offers the hybrid X25519MLKEM768 key exchange (X25519 plus ML-KEM-768, FIPS 203) by default. Node 18 and 20 are end of life and bundle OpenSSL 3.0, which cannot negotiate it.</td>
+</tr>
+<tr>
+<td>Transport (Python)</td>
+<td>The <code>xeepy</code> package (<code>python/xeepy</code>) uses Python&#39;s <code>ssl</code> module and the OpenSSL it was built against. <code>requires-python</code> is 3.10 or later.</td>
+<td>X25519MLKEM768 needs OpenSSL 3.5 or later: Debian trixie (the current <code>python:*-slim</code> base) or Alpine 3.22+. Bookworm-based images ship OpenSSL 3.0 and cannot negotiate it.</td>
+</tr>
+<tr>
+<td>TLS verification</td>
+<td>No code path disables certificate verification (<code>rejectUnauthorized</code>, <code>verify=False</code> and similar do not appear outside documentation text).</td>
+<td>Certificate chains are checked against the system trust store.</td>
+</tr>
+<tr>
+<td>API session tokens</td>
+<td><code>jsonwebtoken</code> HS256 with <code>JWT_SECRET</code>, through <code>api/utils/sessionToken.js</code> and <code>api/utils/secrets.js</code>. The server refuses to start in production without the secret or with the <code>.env.example</code> placeholder, and warns when it is shorter than 32 characters (<code>openssl rand -hex 32</code> gives 256 bits). <code>jsonwebtoken</code> verifies with the HMAC family only, so <code>alg: none</code> is rejected.</td>
+<td>Symmetric, so unaffected by quantum attacks beyond Grover&#39;s square-root speedup. A 256-bit secret keeps its margin.</td>
+</tr>
+<tr>
+<td>Stored credentials</td>
+<td>Session cookies saved by the API are encrypted with AES-256-GCM (<code>api/routes/session-auth.js</code>, key from scrypt over <code>COOKIE_ENCRYPTION_KEY</code>, and <code>api/utils/security.js</code>, which now writes <code>gcm:&lt;iv&gt;:&lt;tag&gt;:&lt;ciphertext&gt;</code> with a random 12-byte IV). <code>api/utils/security.js</code> still reads the earlier AES-256-CBC format so stored values open. Monitor sessions are sealed with AES-256-GCM too. Passwords are hashed with bcrypt.</td>
+<td>AES-256 keeps a 128-bit post-quantum margin.</td>
+</tr>
+<tr>
+<td>Random values</td>
+<td>Nonces, session ids, instance ids and the Python <code>random_string</code> helper use <code>crypto.randomBytes</code>, <code>crypto.randomUUID</code> or <code>secrets</code>. <code>Math.random</code> and Python <code>random</code> remain only for human-like pacing, jitter and sampling in the browser automation, which is not secret.</td>
+<td>CSPRNG output is not affected by quantum attacks.</td>
+</tr>
+<tr>
+<td>Webhook and API signatures</td>
+<td>HMAC-SHA-256 for webhooks (<code>api/routes/webhooks.js</code>, <code>api/services/payment-webhooks.js</code>). OAuth 1.0a request signing in <code>src/xapi/oauth1.js</code> uses HMAC-SHA1 because the X API mandates it.</td>
+<td>HMAC-SHA-256 is unaffected. HMAC-SHA1 is a protocol requirement of the third party and is used as a MAC, not for collision resistance.</td>
+</tr>
+<tr>
+<td>Local cookie import</td>
+<td><code>src/client/auth/cookieImport.js</code> decrypts Chrome&#39;s own cookie store with AES-128-CBC, the format Chrome writes.</td>
+<td>Read path for a third-party format, not a choice made by this repository.</td>
+</tr>
+<tr>
+<td>Short labels</td>
+<td><code>python/xeepy/core/utils.py</code> <code>hash_string</code> is a truncated MD5 label, kept so labels callers already stored do not change. It is flagged <code>usedforsecurity=False</code> and not used for authentication.</td>
+<td>Not a security use.</td>
+</tr>
+<tr>
+<td>Solana keys</td>
+<td>Solana signing appears in the documentation and article generators only. The application code holds no Solana private key.</td>
+<td>Quantum-vulnerable (Ed25519). NIST IR 8547 deprecates EdDSA after 2030 and disallows it after 2035. Account keys can only move to a post-quantum scheme through a Solana protocol change.</td>
+</tr>
+<tr>
+<td>EVM keys</td>
+<td>The MCP server&#39;s x402 client signs payments with a secp256k1 key supplied by the operator in <code>X402_PRIVATE_KEY</code> (viem), and SIWE sign-in verifies wallet signatures. The repository generates, logs and stores no private key.</td>
+<td>Quantum-vulnerable (ECDSA) on the IR 8547 dates. Only an Ethereum protocol change can move account keys.</td>
+</tr>
+<tr>
+<td>Application signatures</td>
+<td>The only asymmetric signatures are ones this repository verifies or produces for a third party: SIWE and wallet signatures, and ES256 JWTs for a payment provider&#39;s API shown in the article generator. The repository owns no signature scheme with both ends, so there is nothing to co-sign.</td>
+<td>Quantum-vulnerable (ECDSA). The migration target is ML-DSA (FIPS 204), added beside the classical signature first once a counterpart supports it.</td>
+</tr>
+</tbody></table>
+<p>Dates that apply: NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable signatures and key establishment (RSA, ECDSA, EdDSA, ECDH) after 2030 and disallows them after 2035, and disallows 112-bit symmetric ciphers in 2030. CNSA 2.0 requires quantum-resistant algorithms in new US National Security System acquisitions from 2027-01-01. AES-256 and SHA-256 or stronger keep their security margin against quantum search.</p>
+<p>Report a weakness in this section the same way as any other vulnerability. To re-run the scan, run <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/three.ws/blob/main/scripts/pq-scan.mjs"><code>scripts/pq-scan.mjs</code></a> from a checkout of <a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/three.ws">nirholas/three.ws</a> with Node, passing the path to this repository.</p>
+<!-- pq-crypto:end -->
 
     </article>
 
     <div class="page-meta">
-      <span>3 min read</span>
+      <span>6 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/SECURITY.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20Security%20Policy" target="_blank" rel="noopener">Report a problem</a>
     </div>

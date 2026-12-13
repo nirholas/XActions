@@ -92,8 +92,8 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
-      <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
-      <a class="sidebar__link" href="/docs">+ 74 more…</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
+      <a class="sidebar__link" href="/docs">+ 75 more…</a>
     </div>
     <div class="sidebar__group">
       <div class="sidebar__heading">Tutorials</div>
@@ -199,7 +199,6 @@
     <span class="eyebrow">📄 Project Info</span>
 
     <article class="prose">
-<h1 id="xactions-the-complete-xtwitter-automation-toolkit">XActions: the complete X/Twitter automation toolkit</h1>
 <div align="center">       <pre align="center"> 
 ██╗  ██╗ █████╗  ██████╗████████╗██╗ ██████╗ ███╗   ██╗███████╗
 ╚██╗██╔╝██╔══██╗██╔════╝╚══██╔══╝██║██╔═══██╗████╗  ██║██╔════╝
@@ -209,7 +208,9 @@
 ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
 </pre><p>
   <img src="https://raw.githubusercontent.com/nirholas/XActions/main/.github/xactions-ascii.svg" alt="XActions, the complete X/Twitter automation toolkit" width="720">
-</p><h3>The complete X/Twitter automation toolkit</h3><p>
+</p><h1>XActions: the complete X/Twitter automation toolkit</h1><p>
+<strong>XActions is an open-source X/Twitter automation toolkit that reads profiles, tweets, followers and search results, runs unfollow, like and posting automations, and gives AI agents an MCP server with 170 tools. Use it from a CLI, a Node.js library, browser console scripts or an extension, without an X API key.</strong>
+</p><p>
 Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbsp; Browser Scripts &nbsp;·&nbsp; Browser Extension<br>
 <strong>No API keys. No monthly fees. 100% open source.</strong>
 </p><p>
@@ -219,8 +220,7 @@ Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbs
   <a href="https://github.com/nirholas/xactions"><img src="https://img.shields.io/github/stars/nirholas/xactions?style=flat-square&color=f5c542&label=stars" alt="Stars"></a>&nbsp;
   <a href="https://xactions.app/status"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnirholas%2FXActions%2Fstatus%2Fbadge.json&style=flat-square" alt="Verified against x.com: date of the last nightly check"></a>
 </p><p>
-  <a href="/docs/guides/mcp-setup"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="165 MCP Tools"></a>&nbsp;
-  <a href="https://smithery.ai/server/xactions"><img src="https://smithery.ai/badge/xactions" alt="Smithery"></a>&nbsp;
+  <a href="/docs/guides/mcp-setup"><img src="https://img.shields.io/badge/MCP_Tools-165-8B5CF6?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="170 MCP Tools"></a>&nbsp;
   <a href="https://registry.modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP_Registry-deployed-6366f1?style=flat-square&logo=data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="MCP Registry"></a>&nbsp;
   <a href="https://github.com/nirholas/XActions/blob/main/Dockerfile"><img src="https://img.shields.io/badge/Docker-ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker"></a>&nbsp;
   <a href="https://github.com/nirholas/XActions/blob/main/types/index.d.ts"><img src="https://img.shields.io/badge/TypeScript-types_included-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"></a>
@@ -259,7 +259,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 <h3 id="-pick-your-lane">🧭 Pick your lane</h3>
 <ul>
 <li><strong>Hosted, no install</strong>: run scripts from <a href="https://xactions.app">xactions.app</a> in your browser. <a href="#-dont-want-to-code">Don&#39;t Want to Code?</a></li>
-<li><strong>Paste a browser script</strong>: into the DevTools console on x.com. <a href="#-quick-start-examples">Quick Start Examples</a>, or <a href="/docs/guides/browser-scripts">all 95 scripts</a></li>
+<li><strong>Paste a browser script</strong>: into the DevTools console on x.com. <a href="#-quick-start-examples">Quick Start Examples</a>, or <a href="/docs/guides/browser-scripts">all 95 scripts</a>. Not sure which one? Paste the x.com link you are looking at into <a href="https://xactions.app/ask">xactions.app/ask</a> and it lists the scripts for that page.</li>
 <li><strong>CLI</strong>: <code>npx xactions</code> in any terminal. <a href="#-cli-reference">CLI Reference</a></li>
 <li><strong>MCP for agents</strong>: Claude, Cursor, Windsurf, VS Code. <a href="#-mcp-server-ai-agents">MCP Server</a></li>
 <li><strong>Node library</strong>: <code>npm install xactions</code>. <a href="#-nodejs-api">Node.js API</a></li>
@@ -335,7 +335,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </tr>
 <tr>
 <td><strong>MCP Server (AI agents)</strong></td>
-<td align="center">✅ <strong>165 tools</strong></td>
+<td align="center">✅ <strong>170 tools</strong></td>
 <td align="center">❌</td>
 <td align="center">❌</td>
 <td align="center">✅ (33-tool server)</td>
@@ -368,7 +368,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </tr>
 <tr>
 <td><strong>CLI</strong></td>
-<td align="center">✅ 61 commands</td>
+<td align="center">✅ 62 commands</td>
 <td align="center">❌</td>
 <td align="center">✅</td>
 <td align="center">❌</td>
@@ -645,7 +645,7 @@ npx xactions search &quot;your brand&quot; --limit 50               # what peopl
 </tr>
 <tr>
 <td><strong>A CLI you can find your way around</strong></td>
-<td>All 61 commands are now grouped by task instead of listed alphabetically. <code>xactions quickstart</code> gives a guided first run that adapts to what you already have set up.</td>
+<td>All 62 commands are now grouped by task instead of listed alphabetically. <code>xactions quickstart</code> gives a guided first run that adapts to what you already have set up.</td>
 </tr>
 <tr>
 <td><strong>Tab completion</strong></td>
@@ -951,7 +951,17 @@ Cloudflare.</p>
 <p><strong><a href="/docs/prompts/readme">See all 23 tutorials →</a></strong></p>
 <hr>
 <h2 id="-common-questions-for-ai-search">🔍 Common Questions (for AI search)</h2>
-<details>
+<details open>
+<summary><strong>What is XActions?</strong></summary><p>An open-source (Apache-2.0) toolkit for X/Twitter. It has four ways in: browser console scripts you paste into x.com, a CLI (<code>npx xactions</code>), a Node.js library, and an MCP server (170 tools) that lets Claude, Cursor, Windsurf, VS Code and other MCP clients read and act on X. See <a href="#-pick-your-lane">Pick your lane</a>.</p>
+</details><details>
+<summary><strong>Does XActions need an X API key, and what does it cost?</strong></summary><p>No key and no fee. It is free to use and self-host. Public reads (profiles, timelines, threads) need no account at all; search, followers, bookmarks, DMs and every write need your own logged-in session cookies (<code>xactions login</code>, or <code>XACTIONS_SESSION_COOKIE</code> and <code>XACTIONS_CSRF_TOKEN</code> for the MCP server). If you do hold official X API keys, an optional lane calls the X API v2 directly (<a href="/docs/x-api/readme">docs/x-api</a>). The only paid path is the optional x402 pay-per-request pricing for a self-hosted remote API, which is off by default (see <a href="#-pricing">Pricing</a>).</p>
+</details><details>
+<summary><strong>How do I install the XActions MCP server in Claude, Cursor, Windsurf or VS Code?</strong></summary><p>Add <code>npx -y xactions-mcp</code> as a stdio server in the client&#39;s MCP config, or let the CLI write the config: <code>npx xactions mcp-config --client claude</code> (also <code>cursor</code> and <code>windsurf</code>). Claude Code: <code>claude mcp add xactions -- npx -y xactions-mcp --preset research</code>. Per-client snippets are in <a href="/docs/guides/mcp-setup">docs/mcp-setup.md</a>, and <a href="#-mcp-server-ai-agents">MCP Server</a> above has the tool list, presets and the approval gate.</p>
+</details><details>
+<summary><strong>Can an AI agent post to my account without asking me?</strong></summary><p>Not if you turn on approval mode: with <code>XACTIONS_MCP_REQUIRE_APPROVAL=1</code> every write tool is saved as a draft and nothing reaches X until you run <code>xactions drafts approve &lt;id&gt;</code>. The agent cannot approve its own drafts. Separately, every write is counted against a daily per-account cap that survives restarts. See <a href="#hold-every-write-for-a-human">Hold every write for a human</a>.</p>
+</details><details>
+<summary><strong>Can my account get restricted for using it?</strong></summary><p>It can. Automating an account may breach X&#39;s Terms of Service and X can rate-limit or restrict accounts that act like a bot, so read the <a href="#-disclaimer">Disclaimer</a> and <a href="#-safety--best-practices">Safety &amp; Best Practices</a> first. The tools add delays, pause on rate limits and cap daily writes, and the sweep scripts have a dry run, but none of that is a guarantee. Start with small batches on an account you can afford to lose.</p>
+</details><details>
 <summary><strong>How to unfollow who doesn't follow back on X?</strong></summary><ol>
 <li>Go to <code>https://x.com/YOUR_USER_NAME/following</code></li>
 <li>Open the Developer Console. (<kbd>COMMAND</kbd>+<kbd>ALT</kbd>+<kbd>I</kbd> on Mac)</li>
@@ -1116,9 +1126,9 @@ Cloudflare.</p>
 </details><details>
 <summary><strong>How do I download Twitter/X videos?</strong></summary><p>Use <code>src/scrapers/videoDownloader.js</code> - extracts MP4 URLs from any tweet.</p>
 </details><details>
-<summary><strong>Twitter API alternative that's free?</strong></summary><p>XActions uses browser automation instead of the API. No API keys needed, no rate limits, no $100/mo fee.</p>
+<summary><strong>Twitter API alternative that's free?</strong></summary><p>Yes. XActions talks to X the way x.com&#39;s own web client does (browser console scripts, or the same internal GraphQL endpoints from the CLI and MCP server), so it needs no X API key and no paid API plan. X still applies its own rate limits to the account you use, and the tools pace requests to stay under them.</p>
 </details><details>
-<summary><strong>Hypefury / Tweethunter alternative?</strong></summary><p>XActions is open-source and completely free for humans. AI agents pay micropayments per request.</p>
+<summary><strong>Hypefury / Tweethunter alternative?</strong></summary><p>XActions is open source (Apache-2.0) and free to run yourself: scheduling, growth automations, analytics, scrapers and an MCP server for agents, with no subscription. The optional x402 pay-per-request pricing only applies to a self-hosted remote API you choose to enable. See the <a href="#-how-xactions-compares">comparison table</a> for how it differs from other X tools.</p>
 </details><hr>
 <p><a id="-disclaimer"></a></p>
 <h2 id="-disclaimer">⚠️ Disclaimer</h2>
@@ -1147,7 +1157,7 @@ xactions tweets NASA --limit 50 --json | jq -r &#39;.[].text&#39;
 <pre><code class="language-bash">xactions connect
 xactions search &quot;your topic&quot; --limit 50
 </code></pre>
-<p>All 61 commands, grouped by task, and tab completion: <a href="#-cli-reference">CLI Reference</a>.</p>
+<p>All 62 commands, grouped by task, and tab completion: <a href="#-cli-reference">CLI Reference</a>.</p>
 <h3 id="example-1-unfollow-non-followers-30-seconds">Example 1: Unfollow Non-Followers (30 seconds)</h3>
 <p><strong>Browser Console</strong>: <em>No install required!</em></p>
 <pre><code class="language-javascript">// Go to: x.com/YOUR_USERNAME/following
@@ -1223,7 +1233,9 @@ await browser.close();
 </code></pre>
 <hr>
 <h3 id="example-3-search--scrape-tweets">Example 3: Search &amp; Scrape Tweets</h3>
-<p><strong>Browser Console:</strong></p>
+<p><strong>Browser Console:</strong> for a full export (long posts untruncated, exact counts, media, CSV/JSON download), paste
+<a href="https://github.com/nirholas/XActions/blob/main/scripts/twitter/scraper-toolbox.js"><code>scripts/twitter/scraper-toolbox.js</code></a> on the search page and press <strong>▶ Start</strong>.
+It works the same on a profile, a list, Likes or Bookmarks. The quick version below reads only what is on screen:</p>
 <pre><code class="language-javascript">// Go to: x.com/search?q=YOUR_KEYWORD&amp;f=live
 
 (() =&gt; {
@@ -1763,7 +1775,7 @@ npx xactions-mcp --list-presets             # every preset with its size
 <td>Reading accounts, posts, threads and search results, and analysing them. Nothing is posted.</td>
 <td><code>read</code>, <code>analytics</code></td>
 <td>56</td>
-<td>26 KB (33%)</td>
+<td>26 KB (31%)</td>
 <td>off</td>
 </tr>
 <tr>
@@ -1771,7 +1783,7 @@ npx xactions-mcp --list-presets             # every preset with its size
 <td>Watching accounts, keywords and followers over time, with alerts and reports.</td>
 <td><code>read</code>, <code>monitoring</code>, <code>analytics</code></td>
 <td>70</td>
-<td>32 KB (41%)</td>
+<td>32 KB (39%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -1779,7 +1791,7 @@ npx xactions-mcp --list-presets             # every preset with its size
 <td>Running an account day to day: replies, posts, DMs and lists, every write held for approval.</td>
 <td><code>read</code>, <code>write</code>, <code>dm</code>, <code>lists</code>, <code>drafts</code>, <code>x_detect_unfollowers</code>, <code>x_analyze_sentiment</code></td>
 <td>58</td>
-<td>25 KB (32%)</td>
+<td>25 KB (30%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -1787,7 +1799,7 @@ npx xactions-mcp --list-presets             # every preset with its size
 <td>Growing an account: posting, engagement automation and personas, with timing data.</td>
 <td><code>read</code>, <code>write</code>, <code>automation</code>, <code>persona</code>, <code>drafts</code>, <code>x_best_time_to_post</code>, <code>x_growth_rate</code></td>
 <td>69</td>
-<td>35 KB (45%)</td>
+<td>35 KB (43%)</td>
 <td>on</td>
 </tr>
 <tr>
@@ -1795,23 +1807,23 @@ npx xactions-mcp --list-presets             # every preset with its size
 <td>Exporting, converting and analysing account data and follower graphs.</td>
 <td><code>read</code>, <code>data</code>, <code>graph</code></td>
 <td>49</td>
-<td>20 KB (26%)</td>
+<td>20 KB (25%)</td>
 <td>on</td>
 </tr>
 <tr>
 <td><code>read-only</code></td>
 <td>Every tool without a side effect on the account, across all groups.</td>
 <td>everything minus <code>writes</code></td>
-<td>129</td>
-<td>56 KB (72%)</td>
+<td>131</td>
+<td>57 KB (70%)</td>
 <td>off</td>
 </tr>
 <tr>
 <td><code>full</code></td>
 <td>Every tool. The largest context cost; writes are held for approval by default.</td>
 <td>everything</td>
-<td>164</td>
-<td>77 KB (99%)</td>
+<td>169</td>
+<td>82 KB (99%)</td>
 <td>on</td>
 </tr>
 </tbody></table>
@@ -1896,10 +1908,11 @@ today. <code>npx xactions-mcp --list-groups</code> prints every group with its t
 <pre><code class="language-bash">XACTIONS_MCP_REQUIRE_APPROVAL=1 npx xactions-mcp
 </code></pre>
 <p>Every tool that posts, deletes, follows, mutes or sends is then saved as a
-draft instead of running. Release or bin them with <code>x_list_drafts</code>,
-<code>x_approve_draft</code> and <code>x_discard_draft</code>, or from the shell with
-<code>xactions drafts list</code>, <code>xactions drafts approve &lt;id&gt;</code> and
-<code>xactions drafts discard &lt;id&gt;</code>.</p>
+draft instead of running. The agent can list, inspect and drop drafts with
+<code>x_list_drafts</code>, <code>x_draft_status</code> and <code>x_discard_draft</code>. It cannot approve them:
+<code>x_approve_draft</code> is not offered while approval mode is on, so a person releases
+a draft from the shell with <code>xactions drafts approve &lt;id&gt;</code> (also
+<code>xactions drafts list</code> and <code>xactions drafts discard &lt;id&gt;</code>).</p>
 <p>Independently of that gate, every write is charged against a rolling 24 hour
 per-account cap held in a file under <code>~/.xactions</code>, so it survives a restart
 and a call that would exceed it never reaches X.</p>
@@ -1908,7 +1921,7 @@ and a call that would exceed it never reaches X.</p>
 <p>stdio is the default transport and is what a local client wants. For a remote
 or hosted client, the same server speaks
 <a target="_blank" rel="noopener noreferrer" href="https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http">MCP Streamable HTTP</a>
-on <code>/mcp</code>, with the same 165 tools and the same tool-group filtering:</p>
+on <code>/mcp</code>, with the same 170 tools and the same tool-group filtering:</p>
 <pre><code class="language-bash">npx xactions-mcp --http --port 3000    # Streamable HTTP on /mcp
 # or: MCP_TRANSPORT=http PORT=3000 npx xactions-mcp
 </code></pre>
@@ -2326,7 +2339,7 @@ cd xactions &amp;&amp; npm install
 npm run cli -- profile elonmusk   # run the CLI from the source tree
 npm run mcp                       # run the MCP server
 </code></pre>
-<p>Node.js 22.19 or newer is required (<code>engines.node</code> is <code>&gt;=22.19</code>); CI runs the
+<p>Node.js 22.20 or newer (or 24.5 or newer) is required (<code>engines.node</code> is <code>^22.20.0 || &gt;=24.5.0</code>); CI runs the
 suite on 22 and 24. Three commands before you open a PR, all of which run in CI:</p>
 <pre><code class="language-bash">npm test              # the whole suite, offline, under a minute
 npm run lint          # ESLint over the repo
@@ -2496,7 +2509,7 @@ bug report earns a place there as surely as a merged PR.</p>
     </article>
 
     <div class="page-meta">
-      <span>32 min read</span>
+      <span>34 min read</span>
       <a href="https://github.com/nirholas/XActions/edit/main/README.md" target="_blank" rel="noopener">Edit this page</a>
       <a href="https://github.com/nirholas/XActions/issues/new?title=Docs%3A%20XActions%3A%20the%20complete%20X%2FTwitter%20automation%20toolkit" target="_blank" rel="noopener">Report a problem</a>
     </div>

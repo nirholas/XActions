@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -383,7 +384,7 @@ xactions profile elonmusk --json
 xactions followers elonmusk --limit 500 --output followers.csv
 xactions non-followers myhandle
 </code></pre>
-<p>See the full <a href="/docs/guides/cli-reference">CLI Reference</a> for all 61 commands.</p>
+<p>See the full <a href="/docs/guides/cli-reference">CLI Reference</a> for all 62 commands.</p>
 <p>Two global flags make the CLI easy to pipe into another program: <code>--compact</code>
 prints one record per line with no colours or spinners, and <code>--fields</code> picks
 the columns.</p>
@@ -461,7 +462,7 @@ const masto = await scrape(&#39;mastodon&#39;, &#39;profile&#39;, {
 <p>Generate this config automatically:</p>
 <pre><code class="language-bash">xactions mcp-config
 </code></pre>
-<p>165 MCP tools are available: scraping, posting, engagement, analytics, streaming, and more. See <a href="/docs/guides/mcp-setup">MCP Setup</a>.</p>
+<p>170 MCP tools are available: scraping, posting, engagement, analytics, streaming, and more. See <a href="/docs/guides/mcp-setup">MCP Setup</a>.</p>
 <p>Three flags shape what an agent gets. Run <code>npx xactions-mcp --help</code> for the full list.</p>
 <pre><code class="language-bash">npx xactions-mcp --list-groups                 # every tool group and its tools
 npx xactions-mcp --tools read,analytics        # expose only these groups (or tool names, or prefix* patterns)
@@ -573,7 +574,7 @@ X. Ask an agent to call <code>x_action_budget</code> to see what is left.</p>
 </thead>
 <tbody><tr>
 <td><a href="/docs/guides/cli-reference">CLI Reference</a></td>
-<td>All 61 CLI commands</td>
+<td>All 62 CLI commands</td>
 </tr>
 <tr>
 <td><a href="/docs/guides/api-reference">API Reference</a></td>

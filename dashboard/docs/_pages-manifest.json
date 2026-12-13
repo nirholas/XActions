@@ -60,6 +60,18 @@
     "minutes": 3
   },
   {
+    "slug": "accounts",
+    "title": "Accounts: keep several logins and switch between them",
+    "description": "xactions accounts stores named logins for X, Bluesky and Mastodon in one local vault, so a single install can drive several accounts without copying session files…",
+    "section": "Guides & Reference",
+    "icon": "📖",
+    "urlPath": "/docs/guides/accounts",
+    "outSubdir": "guides",
+    "priority": 0.8,
+    "sourcePath": "docs/accounts.md",
+    "minutes": 3
+  },
+  {
     "slug": "agent-advanced",
     "title": "Thought Leader Agent — Advanced Features",
     "description": "Content Calendar, Multi-Account support, Engagement Network, and dashboard monitoring.",
@@ -285,7 +297,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/browser-scripts.md",
-    "minutes": 29
+    "minutes": 30
   },
   {
     "slug": "bulk-operations",
@@ -410,7 +422,7 @@
   {
     "slug": "docker",
     "title": "Docker: the CLI and the MCP server with no Node install",
-    "description": "That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.19 or later, wh…",
+    "description": "That is the whole install. The image carries the xactions command, the MCP server and the Node runtime they need (the project itself needs Node 22.20 or 24.5, or…",
     "section": "Guides & Reference",
     "icon": "📖",
     "urlPath": "/docs/guides/docker",
@@ -585,7 +597,7 @@
     "outSubdir": "guides",
     "priority": 0.8,
     "sourcePath": "docs/mcp-setup.md",
-    "minutes": 20
+    "minutes": 21
   },
   {
     "slug": "media-archive",
@@ -1814,7 +1826,7 @@
   {
     "slug": "xactions-mcp-server",
     "title": "XActions MCP Server",
-    "description": "The definitive free Twitter/X MCP server. 165 tools for AI agents.",
+    "description": "The definitive free Twitter/X MCP server. 170 tools for AI agents.",
     "section": "Agent Skills",
     "icon": "🎯",
     "urlPath": "/docs/skills/xactions-mcp-server",
@@ -2241,7 +2253,7 @@
     "outSubdir": "project",
     "priority": 0.5,
     "sourcePath": "CHANGELOG.md",
-    "minutes": 103
+    "minutes": 104
   },
   {
     "slug": "roadmap",
@@ -2265,7 +2277,7 @@
     "outSubdir": "project",
     "priority": 0.5,
     "sourcePath": "SECURITY.md",
-    "minutes": 3
+    "minutes": 6
   },
   {
     "slug": "code_of_conduct",
@@ -2289,7 +2301,7 @@
     "outSubdir": "project",
     "priority": 0.5,
     "sourcePath": "README.md",
-    "minutes": 32
+    "minutes": 34
   },
   {
     "slug": "extension",

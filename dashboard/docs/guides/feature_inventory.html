@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -276,7 +277,7 @@
 <blockquote>
 <p>Every surface this repository ships, with the file that implements each one.
 Package: <code>xactions</code> on npm | Author: nichxbt (<a target="_blank" rel="noopener noreferrer" href="https://x.com/nichxbt">@nichxbt</a>)
-Apache-2.0 | Node.js &gt;= 22.19 (CI runs 22 and 24) | Vitest suite runs offline</p>
+Apache-2.0 | Node.js 22.20+ or 24.5+ (CI runs 22 and 24) | Vitest suite runs offline</p>
 </blockquote>
 <p>The counted tables below (MCP tools, CLI commands, skills) are transcribed from
 the code that defines them: <code>src/mcp/server.js</code>, <code>src/cli/help-groups.js</code> and
@@ -1257,7 +1258,7 @@ call that would exceed it is refused before anything reaches X.</p>
 <p><strong>Bundle.</strong> <code>node scripts/build-mcpb.mjs</code> produces the <code>.mcpb</code> a user drags
 onto Claude Desktop &gt; Settings &gt; Extensions; it prompts for the session cookie
 and tool groups at install time.</p>
-<h3 id="62-complete-mcp-tool-list-165-tools">6.2 Complete MCP Tool List (165 tools)</h3>
+<h3 id="62-complete-mcp-tool-list-170-tools">6.2 Complete MCP Tool List (170 tools)</h3>
 <p>Grouped by tool group, alphabetical within each group. &quot;Write&quot; marks the tools
 the approval gate holds and the daily caps charge.</p>
 <table>
@@ -2598,7 +2599,7 @@ the approval gate holds and the daily caps charge.</p>
 <p><strong>How to use:</strong> <code>npx xactions &lt;command&gt;</code>, or <code>npm run cli -- &lt;command&gt;</code> from a clone.
 <strong>Auth:</strong> stored under <code>~/.xactions</code> (override with <code>XACTIONS_HOME</code>).</p>
 </blockquote>
-<p>61 commands, grouped by task exactly as <code>xactions</code> with no arguments prints
+<p>62 commands, grouped by task exactly as <code>xactions</code> with no arguments prints
 them, plus 108 subcommands. Two more are registered but ungrouped: <code>completion</code>,
 which prints a shell completion script generated from the live command tree,
 and <code>ask</code>.</p>

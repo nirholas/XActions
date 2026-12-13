@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -477,7 +478,7 @@ xactions.app/mcp            Cloudflare Pages Function, runs at the edge
 <h2 id="limits">Limits</h2>
 <ul>
 <li><strong>Public data only.</strong> Protected accounts, DMs, and anything behind a login are not readable, by design.</li>
-<li><strong>Reads only.</strong> Writing to X needs your own session. That is what the <a href="/docs/guides/mcp-setup">local MCP server</a> is for, with 165 tools including posting, following and scheduling.</li>
+<li><strong>Reads only.</strong> Writing to X needs your own session. That is what the <a href="/docs/guides/mcp-setup">local MCP server</a> is for, with 170 tools including posting, following and scheduling.</li>
 <li><strong><code>x_thread</code> continues downward only as far as the author&#39;s recent timeline reaches.</strong> It always walks up to the root, at any age. When the tail is out of reach it returns <code>truncated: true</code> rather than implying the thread ended.</li>
 <li><strong>Anonymous rate limits are x.com&#39;s, not ours.</strong> When they bite, calls fail with a message saying to wait about a minute. They recover on their own.</li>
 <li><strong>Two tools are priced.</strong> <code>x_profile</code> and <code>x_posts</code> answer an unpaid call with x402 terms rather than data. The other four are free.</li>
@@ -491,7 +492,7 @@ npx wrangler pages dev dashboard
 <p><code>http://127.0.0.1:8788/mcp</code> is now the same server. Deploy it to your own Cloudflare Pages project and it costs nothing to run: the free tier covers 100,000 requests a day.</p>
 <h2 id="related">Related</h2>
 <ul>
-<li><a href="/docs/guides/mcp-setup">Local MCP server</a>: 165 tools, write access, your own session</li>
+<li><a href="/docs/guides/mcp-setup">Local MCP server</a>: 170 tools, write access, your own session</li>
 <li><a href="/docs/guides/video-downloader">Video downloader</a>: the same extraction lanes, as a web page and a REST endpoint</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/nirholas/XActions/tree/main/functions">Cloudflare Pages Functions</a>: every endpoint xactions.app serves at the edge</li>
 </ul>

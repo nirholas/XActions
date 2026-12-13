@@ -92,6 +92,7 @@
       <a class="sidebar__link" href="/docs/guides/a2a-protocol">A2A Protocol — XActions</a>
       <a class="sidebar__link" href="/docs/guides/brief">Account briefs: research the accounts you are about to tag</a>
       <a class="sidebar__link" href="/docs/guides/portability">Account Portability — Export, Migrate &amp; Diff</a>
+      <a class="sidebar__link" href="/docs/guides/accounts">Accounts: keep several logins and switch between them</a>
       <a class="sidebar__link" href="/docs/guides/algorithm-builder">Algorithm Builder — 24/7 Niche Growth Automation</a>
       <a class="sidebar__link" href="/docs/guides/analytics-advanced">Analytics &amp; Sentiment Analysis</a>
       <a class="sidebar__link" href="/docs/guides/architecture">Architecture</a>
@@ -4131,6 +4132,17 @@ xactions drafts clear                   # drop executed and failed drafts, keep 
   2 drafts, 1 pending. Approve one with `xactions drafts approve &lt;id&gt;`, everything with `--all`.
 </code></pre>
 <p>Approval replays the call through the MCP server&#39;s own dispatcher, so an approved draft runs the same code path the live tool would have. A draft that already ran is refused, so nothing posts twice; a failed run keeps the draft with its error so you can read it with <code>show</code> and retry by re-creating it. Every sub-command takes <code>--json</code>; errors under <code>--json</code> come back as <code>{&quot;error&quot;: &quot;...&quot;}</code> with exit code 1. The MCP server is only loaded by <code>approve</code>, so <code>list</code>, <code>show</code>, <code>discard</code> and <code>clear</code> are instant.</p>
+<h2 id="accounts-keep-several-logins-and-switch-between-them">Accounts (keep several logins and switch between them)</h2>
+<p><code>xactions accounts</code> keeps named logins for X, Bluesky and Mastodon in one local vault (<code>accounts.db</code> in <code>$XACTIONS_HOME</code>), encrypted with AES-256-GCM when <code>XACTIONS_VAULT_KEY</code> (or <code>XACTIONS_ORG_KEY</code>) is set. Full guide: <a href="/docs/guides/accounts">accounts.md</a>.</p>
+<pre><code class="language-bash">xactions accounts add main --platform x --cookies-file ~/Downloads/x-cookies.txt
+xactions accounts add me --platform bsky --credentials-file bsky.json
+xactions accounts add main --platform x --cookies-file new.txt --replace   # overwrite an existing account
+xactions accounts list                  # platform, name, proxy host, encrypted, last used
+xactions accounts test main             # one authenticated call; exit 1 when it fails
+xactions accounts use main              # make an X account the live session
+xactions accounts remove me --platform bsky
+</code></pre>
+<p><code>use</code> backs the replaced session up to <code>cookies.json.bak-&lt;time&gt;</code>. Every sub-command takes <code>--json</code>.</p>
 <h2 id="archive-the-x-data-export-without-scraping">Archive (the X data export, without scraping)</h2>
 <p>X hands you your full history as a zip (Settings &gt; Your account &gt; Download an archive of your data). <code>xactions archive</code> reads that zip, or the folder you extracted it to, straight from disk. Nothing here needs a login or the network.</p>
 <pre><code class="language-bash">xactions archive summary twitter-2026-01-01-abc123.zip
