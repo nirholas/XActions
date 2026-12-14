@@ -129,6 +129,7 @@
   const RELAY_ORIGIN = 'https://xactions.app';
   const RELAY_WINDOW_NAME = 'xactions-relay';
   const MAX_EVENTS = 5000;
+  const MAX_SAVED_EVENTS = 1000; // about 1.2 MB of localStorage, shared with x.com itself
   const MAX_SEEN_POSTS = 5000;
   const MAX_ADDRESSES = 3000;
   const SEVERITIES = ['info', 'notable', 'urgent'];
@@ -1055,7 +1056,10 @@
     const persist = () => {
       clearTimeout(hub.saveTimer);
       hub.saveTimer = setTimeout(() => {
-        saveJson('events', hub.log, () => { hub.log = hub.log.slice(0, Math.floor(hub.log.length / 2)); });
+        // Only the newest MAX_SAVED_EVENTS go to localStorage, which x.com's own data shares; a
+        // full quota shrinks that copy, never the log in memory (exports still have everything).
+        const saved = hub.log.slice(0, MAX_SAVED_EVENTS);
+        saveJson('events', saved, () => { saved.length = Math.floor(saved.length / 2); });
       }, 800);
     };
 
@@ -1268,7 +1272,7 @@
       clearInterval(hub.relay.helloTimer);
       if (titleObserver) titleObserver.disconnect();
       clearTimeout(hub.saveTimer);
-      saveJson('events', hub.log);
+      saveJson('events', hub.log.slice(0, MAX_SAVED_EVENTS));
       hub.unread = 0;
       applyTitle();
     }

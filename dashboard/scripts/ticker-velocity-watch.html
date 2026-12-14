@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>2304 lines</span>
+          <span>2308 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -350,6 +350,7 @@
   const RELAY_ORIGIN = 'https://xactions.app';
   const RELAY_WINDOW_NAME = 'xactions-relay';
   const MAX_EVENTS = 5000;
+  const MAX_SAVED_EVENTS = 1000; // about 1.2 MB of localStorage, shared with x.com itself
   const EVENT_TYPES = Object.keys(CONFIG.events);
   const SEVERITIES = ['info', 'notable', 'urgent'];
   const TAB_NOTE = 'Tab mode: this tab now moves between the pages it checks. Leave it open and use another tab for X.';
@@ -1287,7 +1288,10 @@
     const persist = () =&gt; {
       clearTimeout(hub.saveTimer);
       hub.saveTimer = setTimeout(() =&gt; {
-        saveJson('events', hub.log, () =&gt; { hub.log = hub.log.slice(0, Math.floor(hub.log.length / 2)); });
+        // Only the newest MAX_SAVED_EVENTS go to localStorage, which x.com's own data shares; a
+        // full quota shrinks that copy, never the log in memory (exports still have everything).
+        const saved = hub.log.slice(0, MAX_SAVED_EVENTS);
+        saveJson('events', saved, () =&gt; { saved.length = Math.floor(saved.length / 2); });
       }, 800);
     };
 
@@ -1500,7 +1504,7 @@
       clearInterval(hub.relay.helloTimer);
       if (titleObserver) titleObserver.disconnect();
       clearTimeout(hub.saveTimer);
-      saveJson('events', hub.log);
+      saveJson('events', hub.log.slice(0, MAX_SAVED_EVENTS));
       hub.unread = 0;
       applyTitle();
     }
