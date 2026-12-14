@@ -278,12 +278,16 @@
       u.searchParams.set('tags', ev.type);
       if (ev.url) u.searchParams.set('click', ev.url);
       const body = clip(plainText(ev), 3500);
+      // The Priority header (ntfy reads it, same value as the query) makes this a preflighted
+      // request: a server that refuses CORS refuses before the POST is sent, so the one retry
+      // below can never deliver the alert twice. A plain text/plain POST would go out unasked
+      // and only its answer would be blocked.
       try {
-        const res = await fetch(u.href, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' } });
+        const res = await fetch(u.href, { method: 'POST', body, headers: { 'Content-Type': 'text/plain', Priority: u.searchParams.get('priority') } });
         return res.ok ? { ok: true, note: `sent (${res.status})` } : { ok: false, note: `ntfy answered ${res.status}` };
       } catch (e) {
         await fetch(u.href, { method: 'POST', mode: 'no-cors', body, headers: { 'Content-Type': 'text/plain' } });
-        return { ok: null, note: 'sent, unconfirmed (CORS blocked the answer)' };
+        return { ok: null, note: 'sent once without CORS, unconfirmed' };
       }
     }
     async function sendWebhook(d, ev, envelope) {

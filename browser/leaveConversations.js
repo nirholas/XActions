@@ -168,16 +168,20 @@
       const res = await origFetch.apply(this, args);
       try {
         const url = String((args[0] && args[0].url) || args[0] || '');
+        const method = String((args[1] && args[1].method) || (args[0] && args[0].method) || 'GET').toUpperCase();
         const op = opOf(url);
         if (op) {
           if (res.status === 429) state.saw429 = true;
-          res.clone().json().then((p) => handlePayload(op, p)).catch(() => { /* not JSON */ });
+          res.clone().json()
+            .then((p) => { if (method === 'POST') noteWrite(op, res.status, p); handlePayload(op, p); })
+            .catch(() => { if (method === 'POST') noteWrite(op, res.status, null); });
         }
       } catch (e) { /* never break the page */ }
       return res;
     };
     XMLHttpRequest.prototype.open = function xaOpen(method, url, ...rest) {
       this.__xaUrl = String(url);
+      this.__xaMethod = String(method || 'GET').toUpperCase();
       return origOpen.call(this, method, url, ...rest);
     };
     XMLHttpRequest.prototype.send = function xaSend(...args) {
@@ -185,7 +189,10 @@
       if (op) {
         this.addEventListener('load', () => {
           if (this.status === 429) state.saw429 = true;
-          try { handlePayload(op, JSON.parse(this.responseText)); } catch (e) { /* not JSON */ }
+          let payload = null;
+          try { payload = JSON.parse(this.responseText); } catch (e) { /* not JSON */ }
+          if (this.__xaMethod === 'POST') noteWrite(op, this.status, payload);
+          if (payload) handlePayload(op, payload);
         });
       }
       return origSend.apply(this, args);
@@ -198,6 +205,22 @@
     XMLHttpRequest.prototype.send = origSend;
     tapped = false;
   }
+  // ---------------------------------------------------------------- write confirmation
+  // X reads with GET and writes with POST. After a click, a POST GraphQL answer without
+  // errors is X saying the change was made, whatever the operation is called today.
+  const writes = [];
+  function noteWrite(op, status, payload) {
+    const errors = payload && Array.isArray(payload.errors) && payload.errors.length;
+    writes.push({ op, at: Date.now(), ok: status < 400 && !errors, error: errors ? String(payload.errors[0].message || '') : (status >= 400 ? 'HTTP ' + status : '') });
+    if (writes.length > 50) writes.shift();
+  }
+  /** null when X confirmed a write since t0; otherwise why not ('unconfirmed', or X's refusal). */
+  async function confirmWrite(t0, ms = 6000) {
+    const hit = await waitFor(() => writes.find((w) => w.at >= t0), ms);
+    if (!hit) return 'unconfirmed';
+    return hit.ok ? null : `refused by X (${hit.op}${hit.error ? ': ' + hit.error.slice(0, 80) : ''})`;
+  }
+
 
   function collectTweetNodes(node, out) {
     if (!node || typeof node !== 'object') return;
@@ -380,12 +403,14 @@
     caret.click();
     const item = await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find((m) => /leave this conversation/i.test(m.textContent || '')), 3000);
     if (!item) { pressEscape(); return 'not offered'; }
+    const tClick = Date.now();
     item.click();
     await sleep(jitter(600, 1000));
     const sheet = document.querySelector('[data-testid="confirmationSheetConfirm"]');
     if (sheet) { sheet.click(); await sleep(jitter(400, 800)); }
     if (rateLimited()) return 'rate limited';
-    return 'left';
+    const why = await confirmWrite(tClick);
+    return why || 'left';
   }
 
   // ---------------------------------------------------------------- run
@@ -420,6 +445,7 @@
       try { result = await leaveOne(row); } catch (e) { result = 'error: ' + e.message; }
       row.status = result;
       row.at = new Date().toISOString();
+      if (result === 'unconfirmed') state.actions++; // a click happened: it counts toward the cap
       if (result === 'left') {
         state.actions++;
         state.left.add(row.conversationId);
