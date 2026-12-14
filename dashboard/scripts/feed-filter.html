@@ -486,7 +486,7 @@
   }
   function hasSolanaAddress(text) {
     for (const m of String(text).match(SOL) || []) {
-      if (/^[A-Za-z]+$/.test(m) || /^\d+$/.test(m)) continue;
+      if ((/^[A-Za-z]+$/.test(m) &amp;&amp; !m.endsWith('pump')) || /^\d+$/.test(m)) continue; // pump.fun mints may be all letters
       if (base58Len(m) === 32) return true;
     }
     return false;

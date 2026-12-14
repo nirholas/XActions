@@ -115,7 +115,7 @@
 
   function isSolanaAddress(s) {
     if (!s || s.length < 32 || s.length > 44) return false;
-    if (/^[A-Za-z]+$/.test(s) || /^[0-9]+$/.test(s)) return false;
+    if ((/^[A-Za-z]+$/.test(s) && !s.endsWith('pump')) || /^[0-9]+$/.test(s)) return false; // pump.fun mints may be all letters
     return base58ByteLength(s) === 32;
   }
 
