@@ -253,7 +253,8 @@
     if (state.scanned.has(t.id)) return;
     state.scanned.add(t.id);
     state.newCount++;
-    if (!matches(t) || state.done.has(t.id)) return;
+    // Keyed by id AND target: a post changed to 'following' last run must still be changeable to 'everyone' now.
+    if (!matches(t) || state.done.has(`${t.id}:${CONFIG.setTo}`)) return;
     const row = {
       id: t.id,
       url: `https://x.com/${state.me}/status/${t.id}`,
@@ -376,7 +377,7 @@
       state.log.push({ ...row });
       if (result === 'changed') {
         state.actions++;
-        state.done.add(row.id);
+        state.done.add(`${row.id}:${CONFIG.setTo}`);
         saveDone(state.done);
       }
       ui.rerender();

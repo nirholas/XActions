@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>526 lines</span>
+          <span>533 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -439,6 +439,8 @@
   function evaluate(req, now = Date.now()) {
     if (req.group &amp;&amp; !CONFIG.includeGroups) return null;
     if (req.senders.some((u) =&gt; u.handle &amp;&amp; WHITE.has(u.handle.toLowerCase()))) return null;
+    // A sender whose handle is unknown could be whitelisted: keep rather than guess.
+    if (WHITE.size &amp;&amp; (!req.senders.length || req.senders.some((u) =&gt; !u.handle))) return null;
     const checks = [];
     const all = req.texts.join('\n').toLowerCase();
     if (CONFIG.keywords.length) {
@@ -539,9 +541,14 @@
   }
 
   async function deleteOpen() {
-    const btn = await waitFor(() =&gt; [...document.querySelectorAll('button, [role=&quot;button&quot;]')]
-      .find((b) =&gt; /^\s*delete\s*$/i.test(b.textContent || '')), 5000);
-    if (!btn) return 'no Delete button (not a request?)';
+    // Exactly one &quot;Delete&quot; button, or none at all: with two on the page there is no telling
+    // which one belongs to the open request, so nothing is clicked.
+    const deletes = () =&gt; [...document.querySelectorAll('button, [role=&quot;button&quot;]')]
+      .filter((b) =&gt; /^\s*delete\s*$/i.test(b.textContent || ''));
+    const found = await waitFor(() =&gt; (deletes().length ? deletes() : null), 5000);
+    if (!found) return 'no Delete button (not a request?)';
+    if (found.length !== 1) return `skipped: ${found.length} Delete buttons on the page`;
+    const btn = found[0];
     btn.click();
     const confirmBtn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;confirmationSheetConfirm&quot;]'), 4000);
     if (confirmBtn) confirmBtn.click();

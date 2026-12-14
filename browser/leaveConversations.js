@@ -287,7 +287,8 @@
     if (state.left.has(th.id)) return null;
     const ms = th.mentions;
     if (ms.some((m) => WHITE.has(m.handle.toLowerCase()))) return null;
-    if (CONFIG.protectFollowed && ms.some((m) => m.iFollow === true)) return null;
+    // Unknown follow state (null) counts as followed: never leave on a guess.
+    if (CONFIG.protectFollowed && ms.some((m) => m.iFollow !== false)) return null;
     const checks = [];
     if (CONFIG.notFollowed) {
       const strangers = [...new Set(ms.filter((m) => m.iFollow === false).map((m) => '@' + m.handle))];
@@ -407,9 +408,13 @@
       finish(`Dry run: ${list.length} threads would be left (cap per real run: ${CONFIG.maxActions}).`);
       return;
     }
-    for (const row of list) {
+    for (const snap of list) {
       if (state.stop || state.actions >= CONFIG.maxActions) break;
       if (rateLimited()) { finish('Rate limit seen. Stopped; try again later.'); return; }
+      // Thread pages opened while leaving add more mentions (e.g. from someone you follow):
+      // act only on threads that still match, using the current row.
+      const row = state.rows.get(snap.conversationId);
+      if (!row) { snap.status = 'skipped: no longer matches'; continue; }
       ui.status(`Leaving ${state.actions + 1} of ${Math.min(list.length, CONFIG.maxActions)}...`);
       let result;
       try { result = await leaveOne(row); } catch (e) { result = 'error: ' + e.message; }

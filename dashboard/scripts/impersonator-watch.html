@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>2237 lines</span>
+          <span>2242 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -520,7 +520,7 @@
       const promise = origFetch.apply(this, arguments);
       try {
         const url = typeof input === 'string' ? input : (input &amp;&amp; input.url) || String(input || '');
-        if (GQL_URL.test(url)) {
+        if (active &amp;&amp; GQL_URL.test(url)) {
           const reqBody = init &amp;&amp; init.body;
           promise.then((res) =&gt; {
             const status = res.status;
@@ -542,7 +542,7 @@
       patchedSend = function xactionsTapSend(body) {
         try {
           const url = this.__xawUrl;
-          if (url &amp;&amp; GQL_URL.test(url)) {
+          if (active &amp;&amp; url &amp;&amp; GQL_URL.test(url)) {
             const xhr = this;
             xhr.addEventListener('load', () =&gt; {
               let txt = '';
@@ -605,6 +605,7 @@
       abortVisit: null,
       emptyStreak: 0,
       tabReturnPath: null,
+      destroyed: false,
     };
 
     const handle = (r) =&gt; {
@@ -677,7 +678,7 @@
         return false; // cross-origin or blocked
       }
       const ready = await waitForSelector(win.document, '[data-testid=&quot;primaryColumn&quot;], [data-testid=&quot;AppTabBar_Home_Link&quot;], main[role=&quot;main&quot;]', 25000);
-      if (!ready) return false;
+      if (!ready || nav.destroyed) return false;
       if (win.document.querySelector('[data-testid=&quot;loginButton&quot;], a[href=&quot;/login&quot;]') &amp;&amp; !win.document.querySelector('[data-testid=&quot;AppTabBar_Home_Link&quot;]')) {
         warn('The frame shows the login page. Log in to X in this browser first.');
         return false;
@@ -688,6 +689,7 @@
     }
 
     function useTab(reason) {
+      if (nav.destroyed) return;
       destroyFrame();
       nav.win = window;
       nav.tabReturnPath = location.pathname + location.search;
@@ -788,6 +790,7 @@
     }
 
     function destroy() {
+      nav.destroyed = true;
       if (nav.abortVisit) nav.abortVisit();
       removeTap();
       destroyFrame();
@@ -2303,7 +2306,8 @@
       const every = Number(settings.reloadFrameEveryCycles) || 0;
       if (run.cycle &gt; 1 &amp;&amp; every &gt; 0 &amp;&amp; run.nav.mode === 'frame' &amp;&amp; (run.cycle - 1) % every === 0) {
         run.phase = 'refreshing frame';
-        try { await run.nav.reload(); } catch (e) { warn(e.message); stop(); return; }
+        try { await run.nav.reload(); } catch (e) { if (alive()) { warn(e.message); stop(); } return; }
+        if (!alive()) return;
         if (run.nav.mode === 'tab') run.modeNote = TAB_NOTE;
       }
       let clean = true;
@@ -2370,6 +2374,7 @@
     try {
       await run.nav.init();
     } catch (e) {
+      if (run.token !== token) return; // stopped (and maybe restarted) while loading
       warn(e.message);
       run.running = false;
       run.phase = 'stopped';

@@ -72,10 +72,19 @@ as JSON:
 }
 ```
 
-`ca` is present on `ca_detected` events. `chain` is `solana`, `ethereum`,
-`base`, `bsc`, another chain named by a link, or `evm` when unknown. `source`
-says where the address was found: `post`, `post_link`, `quoted_post`,
-`reposted_post`, `bio`, `name` or `profile_link`.
+`ca` is present on every event that carries an address, not only
+`ca_detected`: also `kol_mention`, `convergence`, `convergence_grew`,
+`ca_trending` and `match`, and on `fake_ca_reply`, `fake_ca_post` and
+`official_new_ca`, where the address is a **suspected fake**. Always check
+`type` before acting on `ca`.
+
+`chain` is `solana`, `ethereum`, `base`, `bsc`, another chain named by a link,
+or `evm` when unknown. `source` says where the address was found: `post`,
+`post_link`, `quoted_post`, `reposted_post`, `bio`, `name` or `profile_link`.
+`pumpfun` is true for addresses ending in `pump` or taken from a pump.fun link.
+`maybePair` is true when the address was only seen in a DexScreener or Photon
+link, which usually names the trading pair or pool rather than the token:
+resolve it to the token before trading.
 
 The watchers and the relay only report. Nothing in the browser buys, sells or
 touches a wallet, and nothing should: keep keys and trading logic in your own

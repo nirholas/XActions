@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>576 lines</span>
+          <span>582 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -356,7 +356,7 @@
     const u = item.author;
     if (!u || !HANDLE_RE.test(u.handle) || WHITE.has(u.handle.toLowerCase())) return null;
     if (u.iFollow !== false) return null; // followed, mutual, or unknown: never muted
-    if (CONFIG.protectFollowers &amp;&amp; u.followsMe) return null;
+    if (CONFIG.protectFollowers &amp;&amp; u.followsMe !== false) return null; // follows you or unknown
     if (CONFIG.protectVerified &amp;&amp; u.verified) return null;
     const body = item.text.replace(/https?:\/\/\S+/g, ' ');
     const words = LEXICON.filter((l) =&gt; l.re.test(body)).map((l) =&gt; l.word);
@@ -571,15 +571,21 @@
   // ---------------------------------------------------------------- action
   /** Open the profile in-app and mute from its &quot;...&quot; menu. */
   async function muteOne(row) {
+    if (!/^\d+$/.test(row.userId || '') || !HANDLE_RE.test(row.handle)) return 'bad user id or handle';
     const t0 = Date.now();
     goTo(`/${row.handle}`);
     await waitForOp(['UserByScreenName', 'UserTweets'], t0, 8000);
+    // Wait for THIS user's follow button: until then the previous profile (and its &quot;...&quot; menu) can still be on the page.
+    const own = (s) =&gt; document.querySelector(`[data-testid=&quot;placementTracking&quot;] [data-testid=&quot;${row.userId}-${s}&quot;]`);
+    const loaded = await waitFor(() =&gt; own('follow') || own('unfollow'), 8000);
+    if (!loaded) return 'profile not loaded';
+    // Second check on the live page: never mute someone you follow.
+    if (own('unfollow')) return 'skipped: you follow them';
     const more = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;userActions&quot;]'), 8000);
     if (!more) return 'profile menu not found';
-    // Second check on the live page: never mute someone you follow.
-    if (document.querySelector('[data-testid=&quot;placementTracking&quot;] [data-testid$=&quot;-unfollow&quot;]')) return 'skipped: you follow them';
     more.click();
-    const item = await waitFor(() =&gt; [...document.querySelectorAll('[role=&quot;menuitem&quot;]')].find((m) =&gt; /^\s*(un)?mute @/i.test(m.textContent || '')), 3000);
+    const muteRe = new RegExp(`^\\s*(un)?mute @${row.handle}(?![A-Za-z0-9_])`, 'i');
+    const item = await waitFor(() =&gt; [...document.querySelectorAll('[role=&quot;menuitem&quot;]')].find((m) =&gt; muteRe.test(m.textContent || '')), 3000);
     if (!item) { pressEscape(); return 'menu has no Mute item'; }
     if (/^\s*unmute/i.test(item.textContent || '')) { pressEscape(); return 'already muted'; }
     item.click();

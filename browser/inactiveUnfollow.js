@@ -340,17 +340,20 @@
     return got ? v : null;
   }
 
-  async function unfollowHere(handle) {
-    const btn = await waitFor(() => document.querySelector('[data-testid="placementTracking"] [data-testid$="-unfollow"]'), 6000);
+  async function unfollowHere(u) {
+    // Match the button by user id: while X is still swapping profiles, the previous profile's
+    // "-unfollow" button can be on the page, and a suffix match would unfollow that account.
+    if (!/^\d+$/.test(u.id || '')) return 'no user id';
+    const btn = await waitFor(() => document.querySelector(`[data-testid="placementTracking"] [data-testid="${u.id}-unfollow"]`), 6000);
     if (!btn) return 'unfollow button not found';
     if (CONFIG.protectMutuals && document.querySelector('[data-testid="userFollowIndicator"]')) return 'skipped: follows you';
     btn.click();
     const confirmBtn = await waitFor(() => document.querySelector('[data-testid="confirmationSheetConfirm"]'), 4000);
     if (confirmBtn) confirmBtn.click();
-    const done = await waitFor(() => document.querySelector('[data-testid="placementTracking"] [data-testid$="-follow"]'), 5000);
+    const done = await waitFor(() => document.querySelector(`[data-testid="placementTracking"] [data-testid="${u.id}-follow"]`), 5000);
     if (rateLimited()) return 'rate limited';
     if (!done) return 'not confirmed';
-    console.log(TAG, `Unfollowed @${handle}`);
+    console.log(TAG, `Unfollowed @${u.handle}`);
     return 'unfollowed';
   }
 
@@ -370,7 +373,8 @@
       name: u.name,
       lastActive: last ? new Date(last).toISOString() : '',
       daysInactive: days,
-      inactive: note === 'never posted' || (days !== null && days >= CONFIG.minDays),
+      // A row kept by the profile's own data (mutual, verified, whitelist) is never a candidate, cached or not.
+      inactive: !/^kept:/.test(note || '') && (note === 'never posted' || (days !== null && days >= CONFIG.minDays)),
       note,
       status: '',
       url: `https://x.com/${u.handle}`,
@@ -418,15 +422,18 @@
         else if (v.tweets) last = v.last;
         else if ((v.user && v.user.statuses === 0) || u.statuses === 0) note = 'never posted';
         else note = 'no readable posts';
-        row = record(u, last, note);
+        // The profile's own answer may know the follow-back state the Following list left unknown.
+        // Keep the row in the report, marked kept, so the account does not just vanish from it.
+        const keptBy = v && v.user ? isProtected(v.user) : '';
+        row = record(u, last, keptBy ? `kept: ${keptBy}` : note);
         if (note !== 'no answer') {
           state.cache[key] = { last: row.lastActive, note, checkedAt: new Date().toISOString() };
           saveCache(state.cache);
         }
         // Live run: we are already on the profile, so act now.
         if (row.inactive && !CONFIG.dryRun && state.actions < CONFIG.maxActions) {
-          row.status = await unfollowHere(u.handle);
-          if (row.status === 'unfollowed') state.actions++;
+          row.status = await unfollowHere(u);
+          if (row.status === 'unfollowed' || row.status === 'not confirmed') state.actions++; // a click happened: counts toward the cap
           if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
         }
         await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
@@ -439,8 +446,8 @@
           const t0 = Date.now();
           goTo(`/${u.handle}`);
           await waitForOp(['UserByScreenName', 'UserTweets'], t0, 10000);
-          row.status = await unfollowHere(u.handle);
-          if (row.status === 'unfollowed') state.actions++;
+          row.status = await unfollowHere(u);
+          if (row.status === 'unfollowed' || row.status === 'not confirmed') state.actions++; // a click happened: counts toward the cap
           if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
           await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
         }

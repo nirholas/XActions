@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>568 lines</span>
+          <span>575 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -539,17 +539,20 @@
     return got ? v : null;
   }
 
-  async function unfollowHere(handle) {
-    const btn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;placementTracking&quot;] [data-testid$=&quot;-unfollow&quot;]'), 6000);
+  async function unfollowHere(u) {
+    // Match the button by user id: while X is still swapping profiles, the previous profile's
+    // &quot;-unfollow&quot; button can be on the page, and a suffix match would unfollow that account.
+    if (!/^\d+$/.test(u.id || '')) return 'no user id';
+    const btn = await waitFor(() =&gt; document.querySelector(`[data-testid=&quot;placementTracking&quot;] [data-testid=&quot;${u.id}-unfollow&quot;]`), 6000);
     if (!btn) return 'unfollow button not found';
     if (CONFIG.protectMutuals &amp;&amp; document.querySelector('[data-testid=&quot;userFollowIndicator&quot;]')) return 'skipped: follows you';
     btn.click();
     const confirmBtn = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;confirmationSheetConfirm&quot;]'), 4000);
     if (confirmBtn) confirmBtn.click();
-    const done = await waitFor(() =&gt; document.querySelector('[data-testid=&quot;placementTracking&quot;] [data-testid$=&quot;-follow&quot;]'), 5000);
+    const done = await waitFor(() =&gt; document.querySelector(`[data-testid=&quot;placementTracking&quot;] [data-testid=&quot;${u.id}-follow&quot;]`), 5000);
     if (rateLimited()) return 'rate limited';
     if (!done) return 'not confirmed';
-    console.log(TAG, `Unfollowed @${handle}`);
+    console.log(TAG, `Unfollowed @${u.handle}`);
     return 'unfollowed';
   }
 
@@ -569,7 +572,8 @@
       name: u.name,
       lastActive: last ? new Date(last).toISOString() : '',
       daysInactive: days,
-      inactive: note === 'never posted' || (days !== null &amp;&amp; days &gt;= CONFIG.minDays),
+      // A row kept by the profile's own data (mutual, verified, whitelist) is never a candidate, cached or not.
+      inactive: !/^kept:/.test(note || '') &amp;&amp; (note === 'never posted' || (days !== null &amp;&amp; days &gt;= CONFIG.minDays)),
       note,
       status: '',
       url: `https://x.com/${u.handle}`,
@@ -617,15 +621,18 @@
         else if (v.tweets) last = v.last;
         else if ((v.user &amp;&amp; v.user.statuses === 0) || u.statuses === 0) note = 'never posted';
         else note = 'no readable posts';
-        row = record(u, last, note);
+        // The profile's own answer may know the follow-back state the Following list left unknown.
+        // Keep the row in the report, marked kept, so the account does not just vanish from it.
+        const keptBy = v &amp;&amp; v.user ? isProtected(v.user) : '';
+        row = record(u, last, keptBy ? `kept: ${keptBy}` : note);
         if (note !== 'no answer') {
           state.cache[key] = { last: row.lastActive, note, checkedAt: new Date().toISOString() };
           saveCache(state.cache);
         }
         // Live run: we are already on the profile, so act now.
         if (row.inactive &amp;&amp; !CONFIG.dryRun &amp;&amp; state.actions &lt; CONFIG.maxActions) {
-          row.status = await unfollowHere(u.handle);
-          if (row.status === 'unfollowed') state.actions++;
+          row.status = await unfollowHere(u);
+          if (row.status === 'unfollowed' || row.status === 'not confirmed') state.actions++; // a click happened: counts toward the cap
           if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
         }
         await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
@@ -638,8 +645,8 @@
           const t0 = Date.now();
           goTo(`/${u.handle}`);
           await waitForOp(['UserByScreenName', 'UserTweets'], t0, 10000);
-          row.status = await unfollowHere(u.handle);
-          if (row.status === 'unfollowed') state.actions++;
+          row.status = await unfollowHere(u);
+          if (row.status === 'unfollowed' || row.status === 'not confirmed') state.actions++; // a click happened: counts toward the cap
           if (row.status === 'rate limited') { ui.addRow(row); finish('Rate limit seen. Stopped; try again later.'); return; }
           await sleep(jitter(CONFIG.visitDelayMin, CONFIG.visitDelayMax));
         }

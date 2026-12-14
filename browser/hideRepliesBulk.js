@@ -156,7 +156,7 @@
   function evaluate(r, now = Date.now()) {
     const u = r.author;
     if (WHITE.has(u.handle.toLowerCase())) return null;
-    if (CONFIG.protectFollowed && u.iFollow) return null;
+    if (CONFIG.protectFollowed && u.iFollow !== false) return null; // followed or unknown: never hidden
     if (CONFIG.protectVerified && u.verified) return null;
     const checks = [];
     const text = r.text.toLowerCase();

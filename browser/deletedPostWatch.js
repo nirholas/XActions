@@ -299,7 +299,7 @@
       const promise = origFetch.apply(this, arguments);
       try {
         const url = typeof input === 'string' ? input : (input && input.url) || String(input || '');
-        if (GQL_URL.test(url)) {
+        if (active && GQL_URL.test(url)) {
           const reqBody = init && init.body;
           promise.then((res) => {
             const status = res.status;
@@ -321,7 +321,7 @@
       patchedSend = function xactionsTapSend(body) {
         try {
           const url = this.__xawUrl;
-          if (url && GQL_URL.test(url)) {
+          if (active && url && GQL_URL.test(url)) {
             const xhr = this;
             xhr.addEventListener('load', () => {
               let txt = '';
@@ -384,6 +384,7 @@
       abortVisit: null,
       emptyStreak: 0,
       tabReturnPath: null,
+      destroyed: false,
     };
 
     const handle = (r) => {
@@ -456,7 +457,7 @@
         return false; // cross-origin or blocked
       }
       const ready = await waitForSelector(win.document, '[data-testid="primaryColumn"], [data-testid="AppTabBar_Home_Link"], main[role="main"]', 25000);
-      if (!ready) return false;
+      if (!ready || nav.destroyed) return false;
       if (win.document.querySelector('[data-testid="loginButton"], a[href="/login"]') && !win.document.querySelector('[data-testid="AppTabBar_Home_Link"]')) {
         warn('The frame shows the login page. Log in to X in this browser first.');
         return false;
@@ -467,6 +468,7 @@
     }
 
     function useTab(reason) {
+      if (nav.destroyed) return;
       destroyFrame();
       nav.win = window;
       nav.tabReturnPath = location.pathname + location.search;
@@ -567,6 +569,7 @@
     }
 
     function destroy() {
+      nav.destroyed = true;
       if (nav.abortVisit) nav.abortVisit();
       removeTap();
       destroyFrame();
@@ -785,7 +788,7 @@
   /** A Solana public key: base58 that decodes to exactly 32 bytes, not all letters or all digits. */
   function isSolanaAddress(s) {
     if (!s || s.length < 32 || s.length > 44) return false;
-    if (/^[A-Za-z]+$/.test(s) || /^\d+$/.test(s)) return false;
+    if ((/^[A-Za-z]+$/.test(s) && !s.endsWith('pump')) || /^\d+$/.test(s)) return false; // pump.fun mints may be all letters
     const bytes = base58Decode(s);
     return !!bytes && bytes.length === 32;
   }
@@ -807,11 +810,11 @@
    */
   const URL_RULES = [
     { host: 'pump.fun', path: /^\/(?:coin\/|advanced\/coin\/)?([1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', via: 'pump.fun', pumpfun: true },
-    { host: 'dexscreener.com', path: /^\/([a-z0-9-]+)\/(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chainGroup: 1, addrGroup: 2, via: 'dexscreener' },
+    { host: 'dexscreener.com', path: /^\/([a-z0-9-]+)\/(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chainGroup: 1, addrGroup: 2, via: 'dexscreener', pair: true },
     { host: 'birdeye.so', path: /^\/token\/(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', chainParam: 'chain', via: 'birdeye' },
     { host: 'solscan.io', path: /^\/token\/([1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', via: 'solscan' },
     { host: 'gmgn.ai', path: /^\/([a-z]+)\/token\/(?:[A-Za-z0-9]+_)?(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chainGroup: 1, addrGroup: 2, via: 'gmgn' },
-    { host: 'photon-sol.tinyastro.io', path: /^\/[^/]+\/lp\/([1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', via: 'photon' },
+    { host: 'photon-sol.tinyastro.io', path: /^\/[^/]+\/lp\/([1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', via: 'photon', pair: true },
     { host: 'jup.ag', path: /^\/swap\/[^/?#]*-([1-9A-HJ-NP-Za-km-z]{32,44})(?:[/?#]|$)/, chain: 'solana', via: 'jupiter' },
     { host: 'etherscan.io', path: /^\/token\/(0x[a-fA-F0-9]{40})/, chain: 'ethereum', via: 'etherscan' },
     { host: 'basescan.org', path: /^\/token\/(0x[a-fA-F0-9]{40})/, chain: 'base', via: 'basescan' },
@@ -819,7 +822,8 @@
   ];
 
   /** Known token-site links inside free text, with or without https://. */
-  const TEXT_LINK_RE = new RegExp('(?:https?://)?(?:www\\.)?(?:' + URL_RULES.map((r) => r.host.replace(/\./g, '\\.')).join('|') + ')/[^\\s"\'<>]+', 'gi');
+  // The lookbehind keeps "notpump.fun/coin/..." from reading as a pump.fun link.
+  const TEXT_LINK_RE = new RegExp('(?<![\\w.-])(?:https?://)?(?:www\\.)?(?:' + URL_RULES.map((r) => r.host.replace(/\./g, '\\.')).join('|') + ')/[^\\s"\'<>]+', 'gi');
 
   /**
    * Find contract addresses in a list of parts.
@@ -829,7 +833,9 @@
    */
   function detectAddresses(parts) {
     const found = new Map();
-    const add = (address, chain, source, via, pumpfunHint) => {
+    // pairHint: the address came from a DexScreener or Photon link, which usually names the
+    // trading pair or pool, not the token. Seen any other way, it is the token itself.
+    const add = (address, chain, source, via, pumpfunHint, pairHint) => {
       const valid = address.startsWith('0x') ? isEvmAddress(address) : isSolanaAddress(address);
       if (!valid) return;
       const key = caKey(address);
@@ -841,11 +847,13 @@
         if (prev.chain === 'evm' && resolvedChain !== 'evm') prev.chain = resolvedChain;
         if (pumpfun) prev.pumpfun = true;
         if (!prev.via && via) prev.via = via;
+        if (!pairHint) prev.maybePair = false;
         return;
       }
-      found.set(key, { address, chain: resolvedChain, pumpfun, source, via: via || '' });
+      found.set(key, { address, chain: resolvedChain, pumpfun, source, via: via || '', maybePair: !!pairHint && !pumpfun });
     };
     const applyUrlRules = (value, source) => {
+      let matched = false;
       try {
         const u = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
         const host = u.hostname.toLowerCase().replace(/^www\./, '');
@@ -856,19 +864,24 @@
           const addr = m[rule.addrGroup || 1];
           let chain = rule.chainGroup ? chainName(m[rule.chainGroup]) : rule.chain;
           if (rule.chainParam && u.searchParams.get(rule.chainParam)) chain = chainName(u.searchParams.get(rule.chainParam));
-          add(addr, chain, source, rule.via, rule.pumpfun);
+          add(addr, chain, source, rule.via, rule.pumpfun, rule.pair);
+          matched = true;
         }
       } catch (e) { /* not a URL: still scanned as text */ }
+      return matched;
     };
     for (const part of parts || []) {
       const value = String((part && part.value) || '');
       if (!value) continue;
-      if (part.kind === 'url') applyUrlRules(value, part.source);
+      // A link a rule understood is fully read by that rule: scanning it again as plain
+      // text would lose what the rule knows (chain, pump.fun, that it names a pair).
+      if (part.kind === 'url' && applyUrlRules(value, part.source)) continue;
       // Token links written inside a text (bio, long post) get the same rules first,
       // so their chain and pump.fun hints win over the plain text scan below.
-      for (const m of value.matchAll(TEXT_LINK_RE)) applyUrlRules(m[0], part.source);
-      for (const m of value.matchAll(EVM_RE)) add(m[0], 'evm', part.source, '', false);
-      for (const m of value.matchAll(SOL_CANDIDATE_RE)) add(m[0], 'solana', part.source, '', false);
+      let rest = value;
+      for (const m of value.matchAll(TEXT_LINK_RE)) if (applyUrlRules(m[0], part.source)) rest = rest.replace(m[0], ' ');
+      for (const m of rest.matchAll(EVM_RE)) add(m[0], 'evm', part.source, '', false);
+      for (const m of rest.matchAll(SOL_CANDIDATE_RE)) add(m[0], 'solana', part.source, '', false);
     }
     return Array.from(found.values());
   }
@@ -2226,6 +2239,8 @@
         return 'ok';
       }
       if (found.unavailable) visit.unavailable = found.unavailable;
+      // Same account, same handle by id: the handle lookup was a glitch, not a disappearance.
+      else if (found.user) { visit.unavailable = null; visit.user = visit.user || found.user; }
     }
 
     const userId = (visit.user && visit.user.id) || knownId || '';
@@ -2273,7 +2288,8 @@
       const every = Number(settings.reloadFrameEveryCycles) || 0;
       if (run.cycle > 1 && every > 0 && run.nav.mode === 'frame' && (run.cycle - 1) % every === 0) {
         run.phase = 'refreshing frame';
-        try { await run.nav.reload(); } catch (e) { warn(e.message); stop(); return; }
+        try { await run.nav.reload(); } catch (e) { if (alive()) { warn(e.message); stop(); } return; }
+        if (!alive()) return;
         if (run.nav.mode === 'tab') run.modeNote = 'Tab mode: this tab now moves between the watched profiles. Leave it open and use another tab for X.';
       }
       let clean = true;
@@ -2347,6 +2363,7 @@
     try {
       await run.nav.init();
     } catch (e) {
+      if (run.token !== token) return; // stopped (and maybe restarted) while loading
       warn(e.message);
       run.running = false;
       run.phase = 'stopped';

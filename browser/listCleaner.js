@@ -489,9 +489,12 @@
 
   function findListRow(dialog, listName) {
     const want = listName.trim().toLowerCase();
-    const leaf = Array.from(dialog.querySelectorAll('span, div'))
-      .find((n) => n.childElementCount === 0 && (n.textContent || '').trim().toLowerCase() === want);
-    if (!leaf) return null;
+    // Two of your lists with the same name: the dialog gives no way to tell them apart,
+    // so act on neither rather than toggle the wrong one.
+    const leaves = Array.from(dialog.querySelectorAll('span, div'))
+      .filter((n) => n.childElementCount === 0 && (n.textContent || '').trim().toLowerCase() === want);
+    if (leaves.length !== 1) return null;
+    const leaf = leaves[0];
     return leaf.closest('[role="checkbox"], [aria-checked], [role="option"], [data-testid="listCell"], [role="button"], [tabindex="0"]') || leaf;
   }
 
@@ -670,7 +673,8 @@
       if (plan.error) { log(`Stopped: ${plan.error}.`); return null; }
       lastPlan = plan;
       renderPlan(plan);
-      const todo = plan.remove.slice(0, CONFIG.maxActions);
+      // A reused plan keeps members handled by an earlier Apply; clicking them again (state unreadable) would re-add them.
+      const todo = plan.remove.filter((m) => !m.handled).slice(0, CONFIG.maxActions);
       log(`${plan.remove.length} to remove, ${plan.kept.length} kept, ${plan.unknown.length} unknown. This run handles ${todo.length} (maxActions ${CONFIG.maxActions}).`);
       if (dryRun) {
         for (const m of todo) log(`[dry run] would remove @${m.handle}: ${m.reason}`);
@@ -691,6 +695,7 @@
         const r = run.rateLimited ? { status: 'rate limited' } : await setMembership(plan.listName, false);
         done.push(Object.assign({ handle: m.handle, reason: m.reason, at: new Date().toISOString() }, r));
         log(`@${m.handle}: ${r.status}${r.note ? ` (${r.note})` : ''}`);
+        if (r.status === 'removed' || r.status === 'not in list' || r.status === 'wrong toggle' || r.status === 'unconfirmed') m.handled = true;
         if (r.status === 'rate limited' || run.rateLimited || rateLimitOnPage()) {
           log('X is rate limiting. Stopped. Wait at least 15 minutes before running again.');
           break;

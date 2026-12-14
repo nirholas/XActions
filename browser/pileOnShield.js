@@ -154,7 +154,7 @@
     const u = item.author;
     if (!u || !HANDLE_RE.test(u.handle) || WHITE.has(u.handle.toLowerCase())) return null;
     if (u.iFollow !== false) return null; // followed, mutual, or unknown: never muted
-    if (CONFIG.protectFollowers && u.followsMe) return null;
+    if (CONFIG.protectFollowers && u.followsMe !== false) return null; // follows you or unknown
     if (CONFIG.protectVerified && u.verified) return null;
     const body = item.text.replace(/https?:\/\/\S+/g, ' ');
     const words = LEXICON.filter((l) => l.re.test(body)).map((l) => l.word);
@@ -369,15 +369,21 @@
   // ---------------------------------------------------------------- action
   /** Open the profile in-app and mute from its "..." menu. */
   async function muteOne(row) {
+    if (!/^\d+$/.test(row.userId || '') || !HANDLE_RE.test(row.handle)) return 'bad user id or handle';
     const t0 = Date.now();
     goTo(`/${row.handle}`);
     await waitForOp(['UserByScreenName', 'UserTweets'], t0, 8000);
+    // Wait for THIS user's follow button: until then the previous profile (and its "..." menu) can still be on the page.
+    const own = (s) => document.querySelector(`[data-testid="placementTracking"] [data-testid="${row.userId}-${s}"]`);
+    const loaded = await waitFor(() => own('follow') || own('unfollow'), 8000);
+    if (!loaded) return 'profile not loaded';
+    // Second check on the live page: never mute someone you follow.
+    if (own('unfollow')) return 'skipped: you follow them';
     const more = await waitFor(() => document.querySelector('[data-testid="userActions"]'), 8000);
     if (!more) return 'profile menu not found';
-    // Second check on the live page: never mute someone you follow.
-    if (document.querySelector('[data-testid="placementTracking"] [data-testid$="-unfollow"]')) return 'skipped: you follow them';
     more.click();
-    const item = await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find((m) => /^\s*(un)?mute @/i.test(m.textContent || '')), 3000);
+    const muteRe = new RegExp(`^\\s*(un)?mute @${row.handle}(?![A-Za-z0-9_])`, 'i');
+    const item = await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find((m) => muteRe.test(m.textContent || '')), 3000);
     if (!item) { pressEscape(); return 'menu has no Mute item'; }
     if (/^\s*unmute/i.test(item.textContent || '')) { pressEscape(); return 'already muted'; }
     item.click();

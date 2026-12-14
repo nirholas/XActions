@@ -337,10 +337,18 @@ as JSON:</p>
   }
 }
 </code></pre>
-<p><code>ca</code> is present on <code>ca_detected</code> events. <code>chain</code> is <code>solana</code>, <code>ethereum</code>,
-<code>base</code>, <code>bsc</code>, another chain named by a link, or <code>evm</code> when unknown. <code>source</code>
-says where the address was found: <code>post</code>, <code>post_link</code>, <code>quoted_post</code>,
-<code>reposted_post</code>, <code>bio</code>, <code>name</code> or <code>profile_link</code>.</p>
+<p><code>ca</code> is present on every event that carries an address, not only
+<code>ca_detected</code>: also <code>kol_mention</code>, <code>convergence</code>, <code>convergence_grew</code>,
+<code>ca_trending</code> and <code>match</code>, and on <code>fake_ca_reply</code>, <code>fake_ca_post</code> and
+<code>official_new_ca</code>, where the address is a <strong>suspected fake</strong>. Always check
+<code>type</code> before acting on <code>ca</code>.</p>
+<p><code>chain</code> is <code>solana</code>, <code>ethereum</code>, <code>base</code>, <code>bsc</code>, another chain named by a link,
+or <code>evm</code> when unknown. <code>source</code> says where the address was found: <code>post</code>,
+<code>post_link</code>, <code>quoted_post</code>, <code>reposted_post</code>, <code>bio</code>, <code>name</code> or <code>profile_link</code>.
+<code>pumpfun</code> is true for addresses ending in <code>pump</code> or taken from a pump.fun link.
+<code>maybePair</code> is true when the address was only seen in a DexScreener or Photon
+link, which usually names the trading pair or pool rather than the token:
+resolve it to the token before trading.</p>
 <p>The watchers and the relay only report. Nothing in the browser buys, sells or
 touches a wallet, and nothing should: keep keys and trading logic in your own
 software, and treat every alert as untrusted input (anyone can post an

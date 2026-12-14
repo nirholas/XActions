@@ -299,7 +299,7 @@
       const promise = origFetch.apply(this, arguments);
       try {
         const url = typeof input === 'string' ? input : (input && input.url) || String(input || '');
-        if (GQL_URL.test(url)) {
+        if (active && GQL_URL.test(url)) {
           const reqBody = init && init.body;
           promise.then((res) => {
             const status = res.status;
@@ -321,7 +321,7 @@
       patchedSend = function xactionsTapSend(body) {
         try {
           const url = this.__xawUrl;
-          if (url && GQL_URL.test(url)) {
+          if (active && url && GQL_URL.test(url)) {
             const xhr = this;
             xhr.addEventListener('load', () => {
               let txt = '';
@@ -384,6 +384,7 @@
       abortVisit: null,
       emptyStreak: 0,
       tabReturnPath: null,
+      destroyed: false,
     };
 
     const handle = (r) => {
@@ -456,7 +457,7 @@
         return false; // cross-origin or blocked
       }
       const ready = await waitForSelector(win.document, '[data-testid="primaryColumn"], [data-testid="AppTabBar_Home_Link"], main[role="main"]', 25000);
-      if (!ready) return false;
+      if (!ready || nav.destroyed) return false;
       if (win.document.querySelector('[data-testid="loginButton"], a[href="/login"]') && !win.document.querySelector('[data-testid="AppTabBar_Home_Link"]')) {
         warn('The frame shows the login page. Log in to X in this browser first.');
         return false;
@@ -467,6 +468,7 @@
     }
 
     function useTab(reason) {
+      if (nav.destroyed) return;
       destroyFrame();
       nav.win = window;
       nav.tabReturnPath = location.pathname + location.search;
@@ -567,6 +569,7 @@
     }
 
     function destroy() {
+      nav.destroyed = true;
       if (nav.abortVisit) nav.abortVisit();
       removeTap();
       destroyFrame();
@@ -2174,7 +2177,8 @@
       const every = Number(settings.reloadFrameEveryCycles) || 0;
       if (run.cycle > 1 && every > 0 && run.nav.mode === 'frame' && (run.cycle - 1) % every === 0) {
         run.phase = 'refreshing frame';
-        try { await run.nav.reload(); } catch (e) { warn(e.message); stop(); return; }
+        try { await run.nav.reload(); } catch (e) { if (alive()) { warn(e.message); stop(); } return; }
+        if (!alive()) return;
         if (run.nav.mode === 'tab') run.modeNote = TAB_NOTE;
       }
       let clean = true;
@@ -2241,6 +2245,7 @@
     try {
       await run.nav.init();
     } catch (e) {
+      if (run.token !== token) return; // stopped (and maybe restarted) while loading
       warn(e.message);
       run.running = false;
       run.phase = 'stopped';

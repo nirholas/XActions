@@ -129,7 +129,7 @@
         <div class="meta-row">
           <span>v1.0.0</span>
           <span>Updated: 2026-12-13</span>
-          <span>499 lines</span>
+          <span>500 lines</span>
           <span>by <a href="https://x.com/nichxbt" rel="noopener">@nichxbt</a></span>
         </div>
 
@@ -446,7 +446,8 @@
     if (state.scanned.has(t.id)) return;
     state.scanned.add(t.id);
     state.newCount++;
-    if (!matches(t) || state.done.has(t.id)) return;
+    // Keyed by id AND target: a post changed to 'following' last run must still be changeable to 'everyone' now.
+    if (!matches(t) || state.done.has(`${t.id}:${CONFIG.setTo}`)) return;
     const row = {
       id: t.id,
       url: `https://x.com/${state.me}/status/${t.id}`,
@@ -569,7 +570,7 @@
       state.log.push({ ...row });
       if (result === 'changed') {
         state.actions++;
-        state.done.add(row.id);
+        state.done.add(`${row.id}:${CONFIG.setTo}`);
         saveDone(state.done);
       }
       ui.rerender();
