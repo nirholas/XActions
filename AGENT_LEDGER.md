@@ -1,5 +1,5 @@
 # XActions — agent ledger
-Last run: 2026-12-14 · Status: in progress
+Last run: 2026-12-14 · Status: done for now
 
 ## Project
 XActions is an X/Twitter automation toolkit that needs no paid API: a Node 22.20+/24.5+ ESM
@@ -40,7 +40,15 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
 - Phase 3 tests: src/ask/actions.js typecheck regression from the previous session fixed with a
   CatalogAction typedef (baseline shrank 3748 → 3738). userscripts "never runs on load" split
   into one case per userscript (229 in one case outgrew the 60 s timeout); jobQueue import probe
-  gets 50 s and a readable failure instead of "Unexpected end of JSON".
+  gets 50 s and a readable failure instead of "Unexpected end of JSON". 34a0efa, 341972a, dc3a030
+- Same all-letter pump.fun filter fixed in contractAddressScanner, calloutLedger,
+  predictionTracker, shillWaveDetector and feedFilter. 9cdc628
+- A2A: agent card also served at `/.well-known/agent-card.json` (A2A 0.3 path); remote cards
+  fetched from either path; docs and the a2a-multi-agent skill updated; test added. ad7cc27
+- Phase 6 run-it: `xactions tweets` returned reposts cut at 140 characters ("…and…"); the
+  repost now carries the original's whole text. Regression test built from a real UserTweets
+  response captured 2026-12-14; fails on the old parser. CHANGELOG Unreleased/Fixed updated.
+  9923a57
 
 ## Verified
 - `npm run lint`: exit 0 (whole repo). `npm run typecheck`: no file worse, 10 errors fewer.
@@ -48,16 +56,61 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
 - Full `vitest run` baseline before fixes: 3 failures, all time limits on a box at load 93
   (userscripts 60 s case, two jobQueue child probes at 20 s); fixed as above.
 - Address detector extracted from caWatch and run on 8 cases (pump link, look-alike host, pair
-  links alone and with text, EVM explorer, unknown site): all as intended.
+  links alone and with text, EVM explorer, unknown site): all as intended; now a permanent
+  test (tests/scripts/contract-address-detection.test.js, 23 cases, also checks the 15 copies
+  are identical).
+- `npm audit` (prod and dev): 0 vulnerabilities.
+- CLI as a new user, no login: `--version`, `--help`, `doctor` (guest reads of @NASA live),
+  `profile nasa --json`, `tweets nasa --json`, `ask "<x.com search link>"`: all work.
+- Suites after fixes: tests/client, http-scraper, scrapers, cli, mcp: 1473 passed, 8 skipped
+  (live tests, opt-in). tests/a2a: 129 passed. tests/scripts + ask + ci + docs: all passed.
 
 ## Failed
+- Nothing failed outright. Test timing on this shared Cloud Shell box is unreliable: other
+  sessions push the load average to 50–90, and single cases that take 0.4 s alone took
+  150–300 s in a full run. Timeouts raised where a case genuinely grew; the rest is the box.
 
 ## Skipped
+- Live use of the 99 browser scripts on x.com: needs a logged-in browser; reviewed and fixed by
+  reading instead (two independent reviews), see Done.
+- Screenshots / visual checks: no Chrome on this box.
+- Plugin/registry files: already present (`.claude-plugin/marketplace.json`, `plugins/xactions`,
+  `server.json`, `smithery.yaml`, `glama.json`); plugin version 4.0.1 is deliberately independent
+  of the package (scripts/sync-registry.mjs).
+- README rewrite / translations / launch kit: README is long, current and audited by
+  `docs:check`; a rewrite without the owner's direction would be churn.
+- Userscript auto-start for the feed-control scripts: the userscript build deliberately never
+  runs on load (tested); changing that is a product decision (Backlog).
 
 ## Awaiting owner
+- **The site has not deployed since about 2026-12-10.** No GitHub Actions run other than
+  Dependabot has happened (Actions appear billing-locked), so `deploy-cloudflare.yml` never
+  fires: live xactions.app lacks `/relay`, `/.well-known/security.txt`, the 99 new script
+  pages and every docs change since. Fix Actions billing, or deploy by hand with Cloudflare
+  credentials, the same steps the workflow runs:
+  `npm ci && npm run ask:index && bash deploy/cloudflare/build.sh && CLOUDFLARE_API_TOKEN=…
+  CLOUDFLARE_ACCOUNT_ID=… npx wrangler pages deploy pages-out --project-name=xactions --branch=main`.
+- Try the new scripts on live x.com (selectors, menu labels and response shapes are unconfirmed):
+  first caWatch + Connect relay + a test alert, then searchDateSlicer, then one writer in dry run.
 
 ## Backlog
+1. (high/low) After the first live run, fix selectors and response shapes the scripts got wrong;
+   the watcher parsers for edit history, poll cards, Explore trends, AudioSpace and Community
+   Notes are written from memory.
+2. (med/med) Writers that report `changed` / `left` / `hidden` without X confirming it
+   (bulkWhoCanReply, leaveConversations, hideRepliesBulk): confirm from X's response.
+3. (med/low) relay.html may double-send to ntfy when the first POST's answer lacks CORS headers.
+4. (med/low) caWatch keeps up to 5000 events in x.com's localStorage, which X also uses; move the
+   log to IndexedDB.
+5. (med/med) Optional auto-start for feed-control userscripts (feedFilter, xTimeLimit,
+   doomscrollMeter, alwaysFollowingTab), opt-in per script.
+6. (low/low) EVM checksum validation for mixed-case addresses; `Retry` button treated as a rate
+   limit even for generic errors.
 
 ## Ideas for other repos
 - A doc-count ratchet that reads counts from the generated catalog (not hand-kept numbers) and
   fails CI when prose drifts: `scripts/audit-docs.mjs` countChecks.
+- tests/ci/github-workflows.test.js: fails when a workflow leaves a job's token unscoped or uses
+  a third-party action by tag. Drop-in for any repo with js-yaml.
+- For self-contained copies of shared code (no modules allowed): a test that loads the code from
+  one file as written and asserts every other copy is byte-identical.
