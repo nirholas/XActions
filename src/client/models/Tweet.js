@@ -258,6 +258,14 @@ export class Tweet {
     if (retweetResult) {
       tweet.retweetedStatus = Tweet.fromGraphQL(retweetResult);
       tweet.isRetweet = true;
+      // A repost's own `full_text` is "RT @author: " plus the original cut to
+      // fit 140 characters ("...and\u2026"). The original arrives whole, so the
+      // repost carries its text, prefixed the way X writes it.
+      const original = tweet.retweetedStatus;
+      if (original?.fullText) {
+        tweet.fullText = original.username ? `RT @${original.username}: ${original.fullText}` : original.fullText;
+        tweet.text = tweet.fullText;
+      }
     }
 
     // Sensitive content
