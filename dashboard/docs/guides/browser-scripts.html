@@ -340,9 +340,17 @@ menu.</li>
 </ol>
 <p>What to expect:</p>
 <ul>
-<li><strong>Nothing runs on page load.</strong> A script runs only when you pick
-<strong>Run</strong> from the menu. Each run is a fresh start, exactly as if you had pasted
-it.</li>
+<li><strong>Nothing runs on page load</strong> unless you ask it to. A script runs only when
+you pick <strong>Run</strong> from the menu. Each run is a fresh start, exactly as if you
+had pasted it.</li>
+<li><strong>Feed-control tools can start by themselves.</strong> The tools that only hide,
+measure or switch tabs (Feed Filter, Demetricator, Promoted Hider, X Time
+Limit, Doomscroll Meter and the rest of that category) have one more menu
+entry, <strong>Auto-start is off (click to turn on)</strong>. Turned on, the tool starts on
+every x.com page load, which a time limit or a filter needs. It is off by
+default, it is set per tool, and it is never offered to a script that acts on
+your account. In the single &quot;all tools&quot; userscript every tool still starts
+from the picker.</li>
 <li><strong>A script that acts on your account asks first</strong>, and the question says
 whether dry run is on or off (or that the script has no dry run).</li>
 <li><strong>Wrong page?</strong> The menu entry says so, for example

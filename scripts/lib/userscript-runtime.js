@@ -532,6 +532,39 @@ export function runTool(win, gm, tool, options = {}) {
 }
 
 /**
+ * Tools that may start by themselves on every x.com page, once the user turns
+ * it on: the feed-control tools, which only hide, measure or switch tabs.
+ * Anything that changes the account never qualifies, whatever its category.
+ */
+export const AUTO_START_CATEGORIES = Object.freeze(['Feed control']);
+
+/** @param {{writes: boolean, category?: string}} tool */
+export function canAutoStart(tool) {
+  return !tool.writes && AUTO_START_CATEGORIES.includes(tool.category || '');
+}
+
+/** @param {string} id */
+export function autoStartKey(id) {
+  return `autostart:${id}`;
+}
+
+/**
+ * @param {{getValue: (key: string, fallback: unknown) => unknown}} gm
+ * @param {{id: string}} tool
+ */
+export function autoStartOn(gm, tool) {
+  return gm.getValue(autoStartKey(tool.id), false) === true;
+}
+
+/**
+ * @param {{title: string}} tool
+ * @param {boolean} on
+ */
+export function autoStartLabel(tool, on) {
+  return on ? `✓ Auto-start is on: ${tool.title} (click to turn off)` : `○ Auto-start is off: ${tool.title} (click to turn on)`;
+}
+
+/**
  * Register the menu for a single-tool userscript and keep the run caption in
  * step with the page. x.com is a single-page app, so the URL changes without a
  * reload; the caption is re-registered when it does.
@@ -554,8 +587,22 @@ export function installToolMenu(win, gm, tool, options = {}) {
     if (tool.config.length > 0) {
       ids.push(gm.registerMenuCommand(`⚙ Settings: ${tool.title}`, () => openSettings(win, gm, tool)));
     }
+    if (canAutoStart(tool)) {
+      const on = autoStartOn(gm, tool);
+      ids.push(gm.registerMenuCommand(autoStartLabel(tool, on), () => {
+        gm.setValue(autoStartKey(tool.id), !on);
+        showToast(win, `${tool.title} will ${on ? 'no longer start' : 'start'} by itself on x.com pages.`);
+        lastHref = null;
+        refresh();
+      }));
+    }
   };
   refresh();
+  // Opted in: start once per page load, without a dialog. A tool that would have
+  // asked (wrong page) does not start: auto-start never answers a question for you.
+  if (canAutoStart(tool) && autoStartOn(gm, tool)) {
+    runTool(win, gm, tool, { ...options, confirm: () => false });
+  }
   win.setInterval(refresh, 1000);
   return { refresh, ids: () => ids.slice() };
 }

@@ -77,9 +77,17 @@ for you instead: install once, and it waits in the manager's menu on x.com.
 
 What to expect:
 
-- **Nothing runs on page load.** A script runs only when you pick
-  **Run** from the menu. Each run is a fresh start, exactly as if you had pasted
-  it.
+- **Nothing runs on page load** unless you ask it to. A script runs only when
+  you pick **Run** from the menu. Each run is a fresh start, exactly as if you
+  had pasted it.
+- **Feed-control tools can start by themselves.** The tools that only hide,
+  measure or switch tabs (Feed Filter, Demetricator, Promoted Hider, X Time
+  Limit, Doomscroll Meter and the rest of that category) have one more menu
+  entry, **Auto-start is off (click to turn on)**. Turned on, the tool starts on
+  every x.com page load, which a time limit or a filter needs. It is off by
+  default, it is set per tool, and it is never offered to a script that acts on
+  your account. In the single "all tools" userscript every tool still starts
+  from the picker.
 - **A script that acts on your account asks first**, and the question says
   whether dry run is on or off (or that the script has no dry run).
 - **Wrong page?** The menu entry says so, for example

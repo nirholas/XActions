@@ -1,5 +1,5 @@
 # XActions — agent ledger
-Last run: 2026-12-14 · Status: done for now
+Last run: 2026-12-14 (second pass, backlog) · Status: done for now
 
 ## Project
 XActions is an X/Twitter automation toolkit that needs no paid API: a Node 22.20+/24.5+ ESM
@@ -50,6 +50,21 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
   response captured 2026-12-14; fails on the old parser. CHANGELOG Unreleased/Fixed updated.
   9923a57
 
+- Backlog pass (owner asked to complete everything):
+  - bulkWhoCanReply, leaveConversations, hideRepliesBulk report success only when X confirms:
+    their taps record POST GraphQL answers (X reads with GET, writes with POST), and a click is
+    `changed`/`left`/`hidden` only if a write answer without errors follows; otherwise
+    `unconfirmed` (counts toward the cap) or `refused by X (<op>: <message>)`.
+  - relay.html: the first ntfy POST carries a `Priority` header, so it is preflighted and a
+    CORS-refusing server cannot receive it twice.
+  - All 19 watchers save only the newest 1,000 events to localStorage (was 5,000, about 6 MB,
+    more than the quota x.com itself shares); a full quota shrinks the saved copy, never the
+    log in memory.
+  - Opt-in auto-start for the feed-control userscripts (`scripts/lib/userscript-runtime.js`
+    canAutoStart): a menu toggle per tool, off by default, never offered to a writer, and an
+    auto-start never answers a confirmation (wrong page means it stays off). Documented in
+    docs/browser-scripts.md; tests in tests/scripts/userscripts.test.js.
+
 ## Verified
 - `npm run lint`: exit 0 (whole repo). `npm run typecheck`: no file worse, 10 errors fewer.
 - `npm run docs:check`: all checks pass, site check 841 pages.
@@ -75,7 +90,9 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
   150–300 s in a full run. Timeouts raised where a case genuinely grew; the rest is the box.
 
 ## Skipped
-- Live use of the 99 browser scripts on x.com: needs a logged-in browser; reviewed and fixed by
+- EVM checksum (EIP-55) validation of mixed-case addresses: needs keccak-256 copied into each of
+  the 15 self-contained detectors for a rare typo case; a bot should checksum before trading.
+- Live use of the 99 new browser scripts on x.com: needs a logged-in browser; reviewed and fixed by
   reading instead (two independent reviews), see Done.
 - Screenshots / visual checks: no Chrome on this box.
 - Plugin/registry files: already present (`.claude-plugin/marketplace.json`, `plugins/xactions`,
@@ -101,15 +118,11 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
 1. (high/low) After the first live run, fix selectors and response shapes the scripts got wrong;
    the watcher parsers for edit history, poll cards, Explore trends, AudioSpace and Community
    Notes are written from memory.
-2. (med/med) Writers that report `changed` / `left` / `hidden` without X confirming it
-   (bulkWhoCanReply, leaveConversations, hideRepliesBulk): confirm from X's response.
-3. (med/low) relay.html may double-send to ntfy when the first POST's answer lacks CORS headers.
-4. (med/low) caWatch keeps up to 5000 events in x.com's localStorage, which X also uses; move the
-   log to IndexedDB.
-5. (med/med) Optional auto-start for feed-control userscripts (feedFilter, xTimeLimit,
-   doomscrollMeter, alwaysFollowingTab), opt-in per script.
-6. (low/low) EVM checksum validation for mixed-case addresses; `Retry` button treated as a rate
-   limit even for generic errors.
+2. (low/low) The write confirmation accepts any POST GraphQL answer after the click; a background
+   write X happens to send in the same 6 s would count. Name the operations once seen live.
+3. (low/med) Auto-start in the combined "all tools" userscript (only per-tool userscripts have it).
+4. (low/low) `Retry` button read as a rate limit even after generic errors (watchers back off a
+   little more than needed).
 
 ## Ideas for other repos
 - A doc-count ratchet that reads counts from the generated catalog (not hand-kept numbers) and

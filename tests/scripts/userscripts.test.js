@@ -18,6 +18,7 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { buildUserscripts, updateInstallLists } from '../../scripts/build-userscripts.mjs';
 import { parseMetadata, REQUIRED_KEYS, installUrl, grantsUsed, transformBody, CONFIG_HOOK } from '../../scripts/lib/userscript-build.mjs';
+import { canAutoStart, autoStartKey } from '../../scripts/lib/userscript-runtime.js';
 import {
   pageMatches, runLabel, encodeConfig, decodeConfig, loadConfig, saveConfig, applyConfig,
   collectSettings, parseOptionInput, confirmMessage, effectiveDryRun,
@@ -148,9 +149,37 @@ describe('never runs on load', () => {
     } else {
       const entry = byId.get(id);
       expect(page.captions()[0], id).toMatch(new RegExp(`^(▶|⚠) Run `));
-      expect(page.captions().length, id).toBe(entry.config.length > 0 ? 2 : 1);
+      expect(page.captions().length, id).toBe((entry.config.length > 0 ? 2 : 1) + (canAutoStart(entry) ? 1 : 0));
     }
     page.w.close();
+  });
+});
+
+describe('auto-start', () => {
+  const feed = manifest.scripts.filter((s) => canAutoStart(s));
+
+  it('is offered to the feed-control tools only, and never to a writer', () => {
+    expect(feed.map((s) => s.id)).toEqual(expect.arrayContaining(['feedFilter', 'xTimeLimit', 'doomscrollMeter']));
+    for (const s of manifest.scripts) if (s.writes) expect(canAutoStart(s), s.id).toBe(false);
+    expect(canAutoStart({ writes: true, category: 'Feed control' })).toBe(false);
+  });
+
+  it('is off until the user turns it on from the menu, then starts on the next load', () => {
+    const off = load('demetricator', 'https://x.com/home');
+    expect(off.w.XActions).toBeUndefined();
+    off.click('○ Auto-start is off');
+    expect(off.store.get(autoStartKey('demetricator'))).toBe(true);
+    expect(off.captions()).toContain('✓ Auto-start is on: Demetricator (click to turn off)');
+
+    const on = load('demetricator', 'https://x.com/home', { [autoStartKey('demetricator')]: true });
+    expect(on.errors).toEqual([]);
+    expect(on.w.XActions && on.w.XActions.demetricator).toBeDefined();
+  });
+
+  it('never starts a tool that would have asked first', () => {
+    // forYouAudit runs on x.com/home only: on another page it would ask, so it stays off.
+    const page = load('forYouAudit', 'https://x.com/settings', { [autoStartKey('forYouAudit')]: true });
+    expect(page.w.XActions).toBeUndefined();
   });
 });
 
