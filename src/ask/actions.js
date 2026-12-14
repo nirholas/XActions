@@ -81,9 +81,34 @@ const INTENT = {
 };
 
 /**
+ * One entry of dashboard/data/ask-actions.json, as scripts/build-ask-actions.mjs
+ * writes it. Fields beyond `kind` and `id` depend on the kind.
+ *
+ * @typedef {object} CatalogAction
+ * @property {'script'|'cli'|'mcp'} kind
+ * @property {string} id
+ * @property {string} [title]
+ * @property {string} [description]
+ * @property {string} [category]
+ * @property {string} [path]
+ * @property {boolean} [writes]       likes, follows, deletes, posts or otherwise changes the account
+ * @property {string[]} [pages]       x.com page kinds a script runs on (src/ask/xpage.js)
+ * @property {string[]} [bestFor]     page kinds this script is the recommended one for
+ * @property {string} [runOn]
+ * @property {string} [runHint]
+ * @property {string} [raw]
+ * @property {string} [source]
+ * @property {string} [page]
+ * @property {boolean} [needsCore]
+ * @property {string[]} [alsoIn]
+ * @property {string} [command]
+ * @property {string[]} [required]
+ */
+
+/**
  * Index a catalog once so repeated questions are cheap.
  *
- * @param {{ actions: Array<object> }} catalog  parsed ask-actions.json
+ * @param {{ actions: Array<CatalogAction> }} catalog  parsed ask-actions.json
  */
 export function createActionMatcher(catalog) {
   const actions = catalog.actions.map((action) => ({

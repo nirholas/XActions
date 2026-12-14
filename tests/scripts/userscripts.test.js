@@ -129,9 +129,16 @@ describe('build output', () => {
 });
 
 describe('never runs on load', () => {
-  it('only registers menu commands, for every userscript', () => {
-    for (const file of readdirSync(outDir)) {
-      const id = file.replace(/\.user\.js$/, '');
+  // One case per userscript: each loads a jsdom page, and 229 of them in one
+  // case outgrew a single test timeout on a busy machine. Failures name the script.
+  const ids = [...manifest.scripts.map((s) => s.id), 'xactions'];
+
+  it('built exactly one userscript per manifest entry, plus the picker', () => {
+    expect(readdirSync(outDir).map((f) => f.replace(/\.user\.js$/, '')).sort()).toEqual([...ids].sort());
+  });
+
+  it.each(ids)('%s only registers menu commands', (id) => {
+    {
       const page = load(id, 'https://x.com/home');
       expect(page.logs, id).toEqual([]);
       expect(page.errors, id).toEqual([]);

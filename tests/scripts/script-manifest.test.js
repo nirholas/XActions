@@ -17,9 +17,11 @@ const manifest = JSON.parse(readFileSync(join(ROOT, 'browser/index.json'), 'utf8
 const byId = new Map(manifest.scripts.map((s) => [s.id, s]));
 
 describe('browser/index.json', () => {
+  // A fresh build parses every console script (228 and growing): seconds of CPU,
+  // but well over the default 60 s on a loaded machine.
   it('matches a fresh build (run node scripts/build-script-manifest.mjs if not)', () => {
     expect(manifest).toEqual(buildManifest());
-  });
+  }, 180_000);
 
   it('has one entry per id, and every path exists and parses as a script', () => {
     const ids = manifest.scripts.map((s) => s.id);

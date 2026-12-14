@@ -28,7 +28,8 @@ function run(body) {
     writeFileSync(file, body);
     return spawnSync(process.execPath, [file], {
       encoding: 'utf8',
-      timeout: 20000,
+      // Generous: a loaded CI box can take well over 20 s to start Node and import the module.
+      timeout: 50000,
       cwd: root,
       env: {
         ...process.env, HOME: dir, NODE_ENV: 'test', JWT_SECRET: 'jq-import-test-secret',
@@ -38,6 +39,14 @@ function run(body) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** The probe's last stdout line, or a failure that says why there is none. */
+function parseProbe(r) {
+  if (r.error) throw new Error(`probe did not finish: ${r.error.message}`);
+  const last = r.stdout.trim().split('\n').pop();
+  if (!last) throw new Error(`probe printed nothing (exit ${r.status}): ${r.stderr.slice(0, 500)}`);
+  return JSON.parse(last);
 }
 
 describe('jobQueue module import', () => {
@@ -50,7 +59,7 @@ describe('jobQueue module import', () => {
       console.log(JSON.stringify({ dInt: after.int - before.int, dTerm: after.term - before.term, timers, hasStart: typeof mod.startJobQueueLifecycle }));
       process.exit(0);
     `);
-    const out = JSON.parse(r.stdout.trim().split('\n').pop());
+    const out = parseProbe(r);
     expect(out.dInt).toBe(0);
     expect(out.dTerm).toBe(0);
     expect(out.timers).toBe(0);
@@ -67,7 +76,7 @@ describe('jobQueue module import', () => {
       process.exit(0);
       
     `);
-    const out = JSON.parse(r.stdout.trim().split('\n').pop());
+    const out = parseProbe(r);
     expect(out.dInt).toBe(1);
     expect(out.dTerm).toBe(1);
   });

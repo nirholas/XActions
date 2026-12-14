@@ -1,6 +1,6 @@
 {
   "$comment": "Per-file tsc error counts that scripts/typecheck.mjs tolerates. Counts may only go down. Regenerate with `npm run typecheck -- --update`.",
-  "total": 3748,
+  "total": 3738,
   "files": {
     "api/middleware/x402.js": 12,
     "api/realtime/socketHandler.js": 9,
@@ -125,7 +125,6 @@
     "src/analytics/reputation.js": 4,
     "src/analytics/sentiment.js": 2,
     "src/articlePublisher.js": 1,
-    "src/ask/actions.js": 10,
     "src/ask/engine.js": 2,
     "src/ask/lanes.js": 1,
     "src/auth/teamManager.js": 10,
