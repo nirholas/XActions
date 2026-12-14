@@ -193,7 +193,7 @@ try {
 
 ## Browser console scripts
 
-The examples above are Node.js programs. XActions also ships 95 scripts you
+The examples above are Node.js programs. XActions also ships 337 scripts you
 paste straight into DevTools on x.com with nothing installed at all. The
 best-known one unfollows everybody who does not follow you back:
 

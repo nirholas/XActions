@@ -656,7 +656,7 @@ bookmarks and DMs need a session.
 
 ## 8. DevTools Console Scripts
 
-> `scripts/` holds 95 browser console scripts you paste into DevTools on x.com,
+> `scripts/` holds 337 browser console scripts you paste into DevTools on x.com,
 > and `scripts/twitter/` holds 110 standalone `.js` variants of the same ideas.
 > The full catalogue with a description and the page each one runs on is
 > generated from the script headers themselves into

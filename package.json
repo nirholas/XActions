@@ -112,7 +112,7 @@
     "video:render:thread": "node site/video/render.mjs ThreadVideo",
     "video:render:analytics": "node site/video/render.mjs AnalyticsDashboard",
     "video:render:promo": "node site/video/render.mjs PromoVideo",
-    "site:docs": "node scripts/build-all-docs.js && node scripts/fix-doc-links.js",
+    "site:docs": "node scripts/build-all-docs.js && node scripts/fix-doc-links.js && node scripts/build-index-pages.mjs",
     "site:index": "node scripts/build-index-pages.mjs",
     "site:scripts": "node scripts/build-script-pages.js",
     "site:sitemap": "node scripts/build-sitemap.js",

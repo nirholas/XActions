@@ -1,7 +1,7 @@
 # XActions for agents
 
 X/Twitter automation with no X API key: a 62-command CLI, a Node library, 170
-MCP tools, 50 agent skills, 95 browser console scripts, and a web dashboard.
+MCP tools, 50 agent skills, 337 browser console scripts, and a web dashboard.
 Apache-2.0, by nichxbt.
 
 It also carries an optional keyed lane: the official X API v2 with the user's
@@ -454,7 +454,7 @@ src/automation/   Browser console scripts (paste core.js first)
 src/a2a/          Agent-to-Agent protocol server
 src/*.js          Node modules only: index.js (the library entry), version.js,
                   and the Puppeteer *Manager.js-style modules index.js re-exports
-browser/          112 standalone browser console scripts (IIFEs you paste into
+browser/          Standalone browser console scripts (IIFEs you paste into
                   DevTools on x.com). Not in the npm package; linted with browser
                   globals only, so `process` or `require` there is an error
 skills/           50 Agent Skills, one directory each
@@ -463,7 +463,7 @@ api/              Express backend (routes/, services/, middleware/). Its
                   the root `npm ci` installs them, `npm install xactions`
                   never does
 dashboard/        Static frontend
-scripts/          The 95 browser console scripts, plus build and maintenance
+scripts/          More browser console scripts, plus build and maintenance
                   scripts (twitter/ holds standalone console variants)
 docs/             Documentation
 extension/        Browser extension

@@ -354,7 +354,7 @@ Standalone scripts for DevTools console. Copy from `scripts/` and paste on x.com
 | `viralTweetsScraper.js` | Find viral tweets in a niche |
 | `videoDownloader.js` | Download Twitter/X videos |
 
-These are a sample. The full catalog of 95 console scripts, each with the page
+These are a sample. The full catalog of 337 console scripts, each with the page
 it expects, is [browser-scripts.md](browser-scripts.md).
 
 ### Output Formats

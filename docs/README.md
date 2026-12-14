@@ -12,7 +12,7 @@
 | [API Reference](api-reference.md) | REST API across 41 route modules |
 | [Hosted MCP server](mcp-remote.md) | Point any agent at `https://xactions.app/mcp` and read public X with no API key, no account, no install |
 | [MCP Server](mcp-setup.md) | Set up the local MCP server for Claude, Cursor, Windsurf, GPT: 170 tools, write access, your own session |
-| [Browser Scripts](browser-scripts.md) | 95 console scripts, generated from the scripts themselves |
+| [Browser Scripts](browser-scripts.md) | 337 console scripts, generated from the scripts themselves |
 | [Search Sweep](search-sweep.md) | Delete, like, repost, or reply to every result of an X search |
 | [Engage a profile](engage.md) | Like, repost and reply across a whole profile, from the console or the CLI |
 | [Automation Framework](automation.md) | Browser automation system |
@@ -63,7 +63,7 @@ XActions provides **5 interfaces** to the same underlying toolkit:
 2. **MCP Server**: 170 tools for Claude, Cursor, Windsurf, GPT. stdio or Streamable HTTP, filterable by tool group.
 3. **REST API**: 41 route modules served at `localhost:3001/api`.
 4. **Web Dashboard**: full-featured UI at `localhost:3001`.
-5. **Browser Scripts**: 95 scripts you paste into DevTools on x.com, no install at all.
+5. **Browser Scripts**: 337 scripts you paste into DevTools on x.com, no install at all.
 
 ## Supported Platforms
 

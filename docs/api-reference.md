@@ -482,7 +482,7 @@ Full list, flag by flag: [cli-reference.md](cli-reference.md).
 
 ## Browser Scripts
 
-95 console scripts ship in [`scripts/`](../scripts/), catalogued with their
+337 console scripts ship in [`scripts/`](../scripts/), catalogued with their
 target page in [browser-scripts.md](browser-scripts.md) (generated from each
 file's header by `npm run docs:scripts`).
 

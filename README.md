@@ -104,7 +104,7 @@ npx xactions search "your brand" --limit 50               # what people are sayi
 ### 🧭 Pick your lane
 
 - **Hosted, no install**: run scripts from [xactions.app](https://xactions.app) in your browser. [Don't Want to Code?](#-dont-want-to-code)
-- **Paste a browser script**: into the DevTools console on x.com. [Quick Start Examples](#-quick-start-examples), or [all 95 scripts](docs/browser-scripts.md). Not sure which one? Paste the x.com link you are looking at into [xactions.app/ask](https://xactions.app/ask) and it lists the scripts for that page. To be alerted when accounts post, change their profile or drop a contract address, run a [watcher](docs/watchers.md).
+- **Paste a browser script**: into the DevTools console on x.com. [Quick Start Examples](#-quick-start-examples), or [all 337 scripts](docs/browser-scripts.md). Not sure which one? Paste the x.com link you are looking at into [xactions.app/ask](https://xactions.app/ask) and it lists the scripts for that page. To be alerted when accounts post, change their profile or drop a contract address, run a [watcher](docs/watchers.md).
 - **CLI**: `npx xactions` in any terminal. [CLI Reference](#-cli-reference)
 - **MCP for agents**: Claude, Cursor, Windsurf, VS Code. [MCP Server](#-mcp-server-ai-agents)
 - **Node library**: `npm install xactions`. [Node.js API](#-nodejs-api)
@@ -118,7 +118,7 @@ npx xactions search "your brand" --limit 50               # what people are sayi
 - [Examples](examples/): 9 runnable programs, from a first profile lookup to the MCP draft-approval gate
 - [Getting started](docs/getting-started.md): install, authenticate, first command
 - [Troubleshooting](docs/troubleshooting.md): what to do when something does not work
-- [Browser Scripts](docs/browser-scripts.md): 95 console scripts, no install
+- [Browser Scripts](docs/browser-scripts.md): 337 console scripts, no install
 
 **On this page**
 
@@ -160,7 +160,7 @@ npx xactions search "your brand" --limit 50               # what people are sayi
 |---------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **No API Key Required** | ✅ | ✅ Cookies | ✅ Account pool | ✅ Browser | ❌ X API keys | ✅ Cookies | ❌ X API keys | ✅ |
 | **MCP Server (AI agents)** | ✅ **170 tools** | ❌ | ❌ | ✅ (33-tool server) | ✅ (140-tool, metered) | ❌ | ❌ | ❌ Skills, not MCP |
-| **Browser Console Scripts** | ✅ 95 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Browser Console Scripts** | ✅ 337 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **AI Voice Agent in Spaces** | ✅ Join, listen, speak | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **CLI** | ✅ 62 commands | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | **Human approval gate on writes** | ✅ Every write held as a draft | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -1543,7 +1543,7 @@ examples/       Runnable programs, from a profile lookup to the MCP draft gate
 prompts/        Prompt library for coding agents
 
 tests/          Vitest suite
-scripts/        The 95 browser console scripts, plus build, docs and
+scripts/        More browser console scripts, plus build, docs and
                 maintenance tooling. twitter/ holds standalone console variants
 config/         Agent, niche and persona configuration
 prisma/         Database schema and migrations
