@@ -281,7 +281,8 @@
 <p>Base URL: <code>http://localhost:3100</code> (default)</p>
 <hr>
 <h2 id="agent-card">Agent Card</h2>
-<h3 id="get-well-knownagentjson"><code>GET /.well-known/agent.json</code></h3>
+<h3 id="get-well-knownagent-cardjson"><code>GET /.well-known/agent-card.json</code></h3>
+<p>Also served at <code>/.well-known/agent.json</code>, the path A2A used before 0.3.</p>
 <p>Returns the Agent Card describing this agent&#39;s capabilities and skills.</p>
 <p><strong>Response:</strong></p>
 <pre><code class="language-json">{
@@ -499,7 +500,7 @@ every task.</p>
 </code></pre>
 <hr>
 <h2 id="authentication">Authentication</h2>
-<p>Every <code>/a2a</code> route requires one of these; only <code>/.well-known/agent.json</code> is public.</p>
+<p>Every <code>/a2a</code> route requires one of these; only the agent card (<code>/.well-known/agent-card.json</code> and <code>/.well-known/agent.json</code>) is public.</p>
 <table>
 <thead>
 <tr>

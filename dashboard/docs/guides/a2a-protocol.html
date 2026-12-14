@@ -292,7 +292,9 @@ node src/a2a/server.js
 curl -H &quot;Authorization: ApiKey xa2a_...&quot; http://localhost:3100/a2a/health
 </code></pre>
 <h2 id="agent-card">Agent Card</h2>
-<p>Every A2A-compatible agent publishes a card at <code>/.well-known/agent.json</code>:</p>
+<p>Every A2A-compatible agent publishes a card at <code>/.well-known/agent-card.json</code>
+(A2A 0.3; earlier versions used <code>/.well-known/agent.json</code>, which XActions also
+serves for older clients):</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;XActions Agent&quot;,
   &quot;description&quot;: &quot;X/Twitter automation agent powered by XActions&quot;,
@@ -362,7 +364,7 @@ curl -N http://localhost:3100/a2a/tasks/&lt;taskId&gt;/stream
 </code></pre>
 <h2 id="authentication">Authentication</h2>
 <p>Every <code>/a2a</code> route requires a credential, <code>/a2a/health</code> included. Only the
-agent card at <code>/.well-known/agent.json</code> is public. A server that anyone could
+agent card (<code>/.well-known/agent-card.json</code>, and <code>/.well-known/agent.json</code>) is public. A server that anyone could
 reach would let any web page, or anyone on the network, post and follow as the
 account, so authentication is on unless you switch it off explicitly.</p>
 <p>Issue an API key for each calling agent. It is printed once and stored only as

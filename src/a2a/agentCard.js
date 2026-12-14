@@ -3,8 +3,9 @@
  * XActions A2A — Agent Card Generator
  *
  * Generates, serves, and manages the A2A Agent Card — the public identity
- * document hosted at /.well-known/agent.json that tells other agents what
- * XActions can do.
+ * document hosted at /.well-known/agent-card.json that tells other agents what
+ * XActions can do. A2A 0.3 moved the card there from /.well-known/agent.json;
+ * both paths are served, and remote cards are read from either.
  *
  * @author nich (@nichxbt)
  * @license Apache-2.0
@@ -111,7 +112,13 @@ export function generateAgentCard(options = {}) {
 }
 
 /**
- * Mount the /.well-known/agent.json endpoint on an Express app.
+ * Where an agent card is published: the A2A 0.3 path first, then the path
+ * earlier versions of the spec used, which older clients still request.
+ */
+export const AGENT_CARD_PATHS = Object.freeze(['/.well-known/agent-card.json', '/.well-known/agent.json']);
+
+/**
+ * Mount the agent card on an Express app, at every path in AGENT_CARD_PATHS.
  *
  * @param {object} app - Express app instance
  * @param {object} [options] - Same options as generateAgentCard
@@ -120,7 +127,7 @@ export function serveAgentCard(app, options = {}) {
   // Pre-generate the card
   if (!_cachedCard) generateAgentCard(options);
 
-  app.get('/.well-known/agent.json', (req, res) => {
+  app.get([...AGENT_CARD_PATHS], (req, res) => {
     // Regenerate if expired
     if (Date.now() - _cachedCardAt > CARD_CACHE_TTL) {
       generateAgentCard(options);
@@ -202,7 +209,8 @@ export function diffCards(cardA, cardB) {
 }
 
 /**
- * Fetch another agent's Agent Card from their /.well-known/agent.json.
+ * Fetch another agent's Agent Card, from /.well-known/agent-card.json or, for
+ * agents built on an older spec, /.well-known/agent.json.
  *
  * @param {string} agentUrl - Base URL of the remote agent
  * @returns {Promise<object|null>} The agent card, or null on failure
@@ -214,8 +222,24 @@ export async function fetchRemoteAgentCard(agentUrl) {
     return cached.card;
   }
 
-  const url = `${agentUrl.replace(/\/$/, '')}/.well-known/agent.json`;
+  const base = agentUrl.replace(/\/$/, '');
+  for (const path of AGENT_CARD_PATHS) {
+    const card = await fetchCardAt(`${base}${path}`);
+    if (card) {
+      _remoteCardCache.set(agentUrl, { card, fetchedAt: Date.now() });
+      return card;
+    }
+  }
+  return null;
+}
 
+/**
+ * Fetch and validate one agent card URL.
+ *
+ * @param {string} url
+ * @returns {Promise<object|null>} The card, or null when missing or invalid
+ */
+async function fetchCardAt(url) {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REMOTE_FETCH_TIMEOUT);
@@ -238,8 +262,6 @@ export async function fetchRemoteAgentCard(agentUrl) {
       return null;
     }
 
-    // Cache valid card
-    _remoteCardCache.set(agentUrl, { card, fetchedAt: Date.now() });
     return card;
   } catch (err) {
     console.warn(`⚠️  Error fetching agent card from ${url}: ${err.message}`);

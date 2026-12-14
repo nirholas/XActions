@@ -46,6 +46,18 @@ describe('GET /.well-known/agent.json', () => {
   });
 });
 
+describe('GET /.well-known/agent-card.json', () => {
+  it('serves the same card at the A2A 0.3 path, readable cross-origin', async () => {
+    const [current, legacy] = await Promise.all([
+      fetch(`${BASE}/.well-known/agent-card.json`, { headers: { Origin: 'https://example.com' } }),
+      fetch(`${BASE}/.well-known/agent.json`),
+    ]);
+    expect(current.status).toBe(200);
+    expect(current.headers.get('access-control-allow-origin')).toBe('*');
+    expect(await current.json()).toEqual(await legacy.json());
+  });
+});
+
 describe('GET /a2a/health', () => {
   it('returns health status', async () => {
     const res = await fetch(`${BASE}/a2a/health`);

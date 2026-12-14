@@ -7,7 +7,7 @@
  * an existing Express app.
  *
  * Endpoints:
- *   GET  /.well-known/agent.json   — Agent Card
+ *   GET  /.well-known/agent-card.json (and /.well-known/agent.json) — Agent Card
  *   POST /a2a/tasks                — tasks/send, tasks/sendSubscribe
  *   GET  /a2a/tasks/:taskId        — tasks/get
  *   POST /a2a/tasks/:taskId/cancel — tasks/cancel
@@ -22,7 +22,7 @@
 
 import express from 'express';
 import { createTaskManager, ownerKey, canAccessTask } from './taskManager.js';
-import { serveAgentCard } from './agentCard.js';
+import { serveAgentCard, AGENT_CARD_PATHS } from './agentCard.js';
 import { createBridge } from './bridge.js';
 import { StreamManager, bridgeTaskStream, attachStreamEndpoint } from './streaming.js';
 import { SubscriptionManager } from './push.js';
@@ -188,7 +188,7 @@ export function createA2AServer(options = {}) {
   // readable from anywhere.
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (req.path === '/.well-known/agent.json') {
+    if (AGENT_CARD_PATHS.includes(req.path)) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       if (req.method === 'OPTIONS') return res.sendStatus(204);
       return next();
@@ -474,7 +474,7 @@ export function createA2AServer(options = {}) {
         const shown = h.includes(':') ? `[${h}]` : h;
         if (enableLogging) {
           console.log(`⚡ XActions A2A Agent listening on ${shown}:${bound}`);
-          console.log(`   Agent Card: http://${shown}:${bound}/.well-known/agent.json`);
+          console.log(`   Agent Card: http://${shown}:${bound}/.well-known/agent-card.json`);
           console.log(`   Health:     http://${shown}:${bound}/a2a/health`);
           console.log(`   Skills:     http://${shown}:${bound}/a2a/skills (${getAllSkills().length} registered)`);
         }

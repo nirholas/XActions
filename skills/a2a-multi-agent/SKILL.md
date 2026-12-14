@@ -26,7 +26,7 @@ metadata:
 |------|---------|
 | `src/a2a/types.js` | Shared constants, factories, validators |
 | `src/a2a/skillRegistry.js` | MCP tool → A2A skill bridge |
-| `src/a2a/agentCard.js` | Agent Card generation (`.well-known/agent.json`) |
+| `src/a2a/agentCard.js` | Agent Card generation (`.well-known/agent-card.json`, also `.well-known/agent.json`) |
 | `src/a2a/taskManager.js` | Task lifecycle (create, transition, execute) |
 | `src/a2a/bridge.js` | A2A ↔ MCP translation layer + NLP |
 | `src/a2a/streaming.js` | SSE streaming for real-time updates |
@@ -72,7 +72,7 @@ curl -H "Authorization: ApiKey $XACTIONS_A2A_KEY" http://localhost:3100/a2a/heal
 ### View Agent Card
 
 ```bash
-curl http://localhost:3100/.well-known/agent.json
+curl http://localhost:3100/.well-known/agent-card.json
 ```
 
 ### Send a task
@@ -140,7 +140,7 @@ curl -H "Authorization: ApiKey $XACTIONS_A2A_KEY" 'http://localhost:3100/a2a/ski
 ## Key Concepts
 
 ### Agent Card
-Every A2A agent publishes a JSON document at `/.well-known/agent.json` describing its capabilities, skills, and supported protocols.
+Every A2A agent publishes a JSON document at `/.well-known/agent-card.json` (A2A 0.3; older agents use `/.well-known/agent.json`, which XActions also serves) describing its capabilities, skills, and supported protocols.
 
 ### Skills
 XActions converts its 170 MCP tools into A2A skills, each with a unique ID (`xactions.<tool_name>`), description, input schema, and category tags.
@@ -163,7 +163,7 @@ Complex natural-language tasks are automatically broken into ordered sub-tasks w
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/.well-known/agent.json` | Agent Card |
+| GET | `/.well-known/agent-card.json` | Agent Card (also at `/.well-known/agent.json`) |
 | POST | `/a2a/tasks` | Create task (tasks/send or tasks/sendSubscribe) |
 | GET | `/a2a/tasks/:id` | Get task |
 | POST | `/a2a/tasks/:id/cancel` | Cancel task |
@@ -198,7 +198,7 @@ A2A_PORT=3200 XACTIONS_SESSION_COOKIE=your_auth_token node src/a2a/server.js
 curl -H "Authorization: ApiKey $XACTIONS_A2A_KEY" http://localhost:3100/a2a/health
 
 # What can it do?
-curl http://localhost:3100/.well-known/agent.json
+curl http://localhost:3100/.well-known/agent-card.json
 curl -H "Authorization: ApiKey $XACTIONS_A2A_KEY" 'http://localhost:3100/a2a/skills?query=scrape'
 
 # Which other agents does it know about?

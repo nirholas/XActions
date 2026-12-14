@@ -8,7 +8,9 @@ Base URL: `http://localhost:3100` (default)
 
 ## Agent Card
 
-### `GET /.well-known/agent.json`
+### `GET /.well-known/agent-card.json`
+
+Also served at `/.well-known/agent.json`, the path A2A used before 0.3.
 
 Returns the Agent Card describing this agent's capabilities and skills.
 
@@ -239,7 +241,7 @@ Register remote agents by URL.
 
 ## Authentication
 
-Every `/a2a` route requires one of these; only `/.well-known/agent.json` is public.
+Every `/a2a` route requires one of these; only the agent card (`/.well-known/agent-card.json` and `/.well-known/agent.json`) is public.
 
 | Scheme | Header | Format |
 |--------|--------|--------|

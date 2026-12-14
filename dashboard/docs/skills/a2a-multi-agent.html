@@ -273,7 +273,7 @@
 </tr>
 <tr>
 <td><code>src/a2a/agentCard.js</code></td>
-<td>Agent Card generation (<code>.well-known/agent.json</code>)</td>
+<td>Agent Card generation (<code>.well-known/agent-card.json</code>, also <code>.well-known/agent.json</code>)</td>
 </tr>
 <tr>
 <td><code>src/a2a/taskManager.js</code></td>
@@ -339,7 +339,7 @@ addresses unless <code>XACTIONS_A2A_ALLOW_PRIVATE=true</code>.</p>
 <pre><code class="language-bash">curl -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; http://localhost:3100/a2a/health
 </code></pre>
 <h3 id="view-agent-card">View Agent Card</h3>
-<pre><code class="language-bash">curl http://localhost:3100/.well-known/agent.json
+<pre><code class="language-bash">curl http://localhost:3100/.well-known/agent-card.json
 </code></pre>
 <h3 id="send-a-task">Send a task</h3>
 <pre><code class="language-bash">curl -X POST -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; http://localhost:3100/a2a/tasks \
@@ -393,7 +393,7 @@ curl -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; &#39;http://localhos
 </code></pre>
 <h2 id="key-concepts">Key Concepts</h2>
 <h3 id="agent-card">Agent Card</h3>
-<p>Every A2A agent publishes a JSON document at <code>/.well-known/agent.json</code> describing its capabilities, skills, and supported protocols.</p>
+<p>Every A2A agent publishes a JSON document at <code>/.well-known/agent-card.json</code> (A2A 0.3; older agents use <code>/.well-known/agent.json</code>, which XActions also serves) describing its capabilities, skills, and supported protocols.</p>
 <h3 id="skills">Skills</h3>
 <p>XActions converts its 170 MCP tools into A2A skills, each with a unique ID (<code>xactions.&lt;tool_name&gt;</code>), description, input schema, and category tags.</p>
 <h3 id="task-lifecycle">Task Lifecycle</h3>
@@ -417,8 +417,8 @@ curl -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; &#39;http://localhos
 </thead>
 <tbody><tr>
 <td>GET</td>
-<td><code>/.well-known/agent.json</code></td>
-<td>Agent Card</td>
+<td><code>/.well-known/agent-card.json</code></td>
+<td>Agent Card (also at <code>/.well-known/agent.json</code>)</td>
 </tr>
 <tr>
 <td>POST</td>
@@ -493,7 +493,7 @@ A2A_PORT=3200 XACTIONS_SESSION_COOKIE=your_auth_token node src/a2a/server.js
 curl -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; http://localhost:3100/a2a/health
 
 # What can it do?
-curl http://localhost:3100/.well-known/agent.json
+curl http://localhost:3100/.well-known/agent-card.json
 curl -H &quot;Authorization: ApiKey $XACTIONS_A2A_KEY&quot; &#39;http://localhost:3100/a2a/skills?query=scrape&#39;
 
 # Which other agents does it know about?

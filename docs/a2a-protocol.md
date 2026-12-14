@@ -23,7 +23,9 @@ curl -H "Authorization: ApiKey xa2a_..." http://localhost:3100/a2a/health
 
 ## Agent Card
 
-Every A2A-compatible agent publishes a card at `/.well-known/agent.json`:
+Every A2A-compatible agent publishes a card at `/.well-known/agent-card.json`
+(A2A 0.3; earlier versions used `/.well-known/agent.json`, which XActions also
+serves for older clients):
 
 ```json
 {
@@ -108,7 +110,7 @@ curl -N http://localhost:3100/a2a/tasks/<taskId>/stream
 ## Authentication
 
 Every `/a2a` route requires a credential, `/a2a/health` included. Only the
-agent card at `/.well-known/agent.json` is public. A server that anyone could
+agent card (`/.well-known/agent-card.json`, and `/.well-known/agent.json`) is public. A server that anyone could
 reach would let any web page, or anyone on the network, post and follow as the
 account, so authentication is on unless you switch it off explicitly.
 
