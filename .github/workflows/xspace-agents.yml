@@ -24,6 +24,10 @@ concurrency:
   group: xspace-agents-${{ github.ref }}
   cancel-in-progress: true
 
+# Read-only token: nothing here pushes, comments or publishes.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build and test
