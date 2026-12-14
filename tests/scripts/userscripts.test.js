@@ -138,21 +138,19 @@ describe('never runs on load', () => {
   });
 
   it.each(ids)('%s only registers menu commands', (id) => {
-    {
-      const page = load(id, 'https://x.com/home');
-      expect(page.logs, id).toEqual([]);
-      expect(page.errors, id).toEqual([]);
-      expect(page.w.document.body.innerHTML, id).toBe(page.bodyBefore);
-      expect(page.w.XActions, id).toBeUndefined();
-      if (id === 'xactions') {
-        expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${manifest.count} tools)`]);
-      } else {
-        const entry = byId.get(id);
-        expect(page.captions()[0], id).toMatch(new RegExp(`^(▶|⚠) Run `));
-        expect(page.captions().length, id).toBe(entry.config.length > 0 ? 2 : 1);
-      }
-      page.w.close();
+    const page = load(id, 'https://x.com/home');
+    expect(page.logs, id).toEqual([]);
+    expect(page.errors, id).toEqual([]);
+    expect(page.w.document.body.innerHTML, id).toBe(page.bodyBefore);
+    expect(page.w.XActions, id).toBeUndefined();
+    if (id === 'xactions') {
+      expect(page.captions()).toEqual([`▶ XActions: open the tool picker (${manifest.count} tools)`]);
+    } else {
+      const entry = byId.get(id);
+      expect(page.captions()[0], id).toMatch(new RegExp(`^(▶|⚠) Run `));
+      expect(page.captions().length, id).toBe(entry.config.length > 0 ? 2 : 1);
     }
+    page.w.close();
   });
 });
 
