@@ -64,6 +64,10 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
   `profile nasa --json`, `tweets nasa --json`, `ask "<x.com search link>"`: all work.
 - Suites after fixes: tests/client, http-scraper, scrapers, cli, mcp: 1473 passed, 8 skipped
   (live tests, opt-in). tests/a2a: 129 passed. tests/scripts + ask + ci + docs: all passed.
+- Final full `vitest run` (aa39ac2): 3748 passed, 42 skipped, 5 failed. All 5 are the box, not
+  the code: four took ~400 s each under load average ~70 and pass alone (accountVault, api/authz,
+  api/contract, one userscript case); webhookTrigger hit ENOSPC because /home is 100% full and
+  passes 14/14 with HOME on /tmp.
 
 ## Failed
 - Nothing failed outright. Test timing on this shared Cloud Shell box is unreliable: other
