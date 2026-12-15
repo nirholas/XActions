@@ -1,5 +1,5 @@
 # XActions — agent ledger
-Last run: 2026-12-14 (second pass, backlog) · Status: done for now
+Last run: 2026-12-15 (GPC follow-up) · Status: done for now
 
 ## Project
 XActions is an X/Twitter automation toolkit that needs no paid API: a Node 22.20+/24.5+ ESM
@@ -64,6 +64,13 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
     canAutoStart): a menu toggle per tool, off by default, never offered to a writer, and an
     auto-start never answers a confirmation (wrong page means it stays off). Documented in
     docs/browser-scripts.md; tests in tests/scripts/userscripts.test.js.
+
+- GPC (owner rule 2026-12-15, every nirholas site honors Global Privacy Control): xactions.app
+  loads no third-party trackers (checked in code and in the live HTML of /, /scripts, /ask; the
+  sweep's earlier commit 2e4258b covered the Xeepy MkDocs site). Added
+  `public/.well-known/gpc.json`, a "Global Privacy Control" section in the privacy policy, and the
+  "Opt-out preference signal honored" line on that page when the browser sends the signal. The
+  policy's hosting list now names Cloudflare, which serves xactions.app.
 
 ## Verified
 - `npm run lint`: exit 0 (whole repo). `npm run typecheck`: no file worse, 10 errors fewer.

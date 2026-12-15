@@ -370,7 +370,7 @@
       </div>
 
       <div class="content">
-        <p class="last-updated">Last updated: January 1, 2026</p>
+        <p class="last-updated">Last updated: December 15, 2026</p>
 
         <div class="highlight-box">
           <p><strong>🛡️ TL;DR:</strong> We collect minimal data, never sell your information, and you can delete your data anytime.</p>
@@ -461,7 +461,8 @@
         <h2>6. Third-Party Services</h2>
         <p>We use the following third-party services:</p>
         <ul>
-          <li><strong>Vercel/Railway</strong> - Hosting (if applicable)</li>
+          <li><strong>Cloudflare</strong> - Hosting for xactions.app</li>
+          <li><strong>Vercel/Railway</strong> - Hosting for the API (if applicable)</li>
           <li><strong>GitHub</strong> - Source code hosting</li>
         </ul>
         <p>We do not use third-party analytics, tracking, or payment services.</p>
@@ -494,16 +495,21 @@
         </ul>
         <p>We do not use advertising or tracking cookies.</p>
 
-        <h2>10. Children's Privacy</h2>
+        <h2 id="global-privacy-control">10. Global Privacy Control</h2>
+        <p>We treat a Global Privacy Control (GPC) signal, or any other opt-out preference signal your browser sends, as a request to opt out of the sale or sharing of your personal information (Cal. Civ. Code §1798.135, 11 CCR §7025). When the signal is present we load no third-party analytics or advertising scripts. xactions.app loads none for anyone, so nothing else changes. Our policy is published at <a href="/.well-known/gpc.json">/.well-known/gpc.json</a>.</p>
+        <p id="gpc-status" class="gpc-status" hidden>Opt-out preference signal honored</p>
+        <script>if (navigator.globalPrivacyControl === true) document.getElementById('gpc-status').hidden = false;</script>
+
+        <h2>11. Children's Privacy</h2>
         <p>XActions is not intended for users under 13 years of age. We do not knowingly collect data from children.</p>
 
-        <h2>11. International Users</h2>
+        <h2>12. International Users</h2>
         <p>If you are accessing XActions from the EU, UK, or other regions with data protection laws, you have additional rights under GDPR and similar regulations.</p>
 
-        <h2>12. Changes to This Policy</h2>
+        <h2>13. Changes to This Policy</h2>
         <p>We may update this Privacy Policy periodically. We will notify you of significant changes via email or dashboard notification.</p>
 
-        <h2>13. Contact Us</h2>
+        <h2>14. Contact Us</h2>
         <p>For privacy-related questions:</p>
         <ul>
           <li>Email: <a href="mailto:privacy@xactions.app">privacy@xactions.app</a></li>
