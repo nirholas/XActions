@@ -93,6 +93,19 @@ function initVersionSelector() {
 function initAnalytics() {
     // Placeholder for analytics integration
     // Add your analytics code here (Google Analytics, Plausible, etc.)
+
+    // Global Privacy Control (Cal. Civ. Code §1798.135/.136, 11 CCR §7025):
+    // analytics stays off (see overrides/partials/integrations/analytics.html);
+    // say so in the footer.
+    if (navigator.globalPrivacyControl === true) {
+        const copyright = document.querySelector('.md-copyright');
+        if (copyright) {
+            const note = document.createElement('div');
+            note.className = 'md-copyright__highlight';
+            note.textContent = 'Opt-out preference signal honored';
+            copyright.appendChild(note);
+        }
+    }
 }
 
 /**

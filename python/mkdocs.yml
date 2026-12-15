@@ -9,6 +9,10 @@ edit_uri: edit/master/docs/
 
 copyright: Copyright &copy; 2024-2026 Xeepy Team
 
+# Publish /.well-known/gpc.json (MkDocs skips dot-dirs by default)
+exclude_docs: |
+  !.well-known/
+
 theme:
   name: material
   custom_dir: docs/overrides

@@ -1,0 +1,16 @@
+{#-
+  Override of mkdocs-material's partials/integrations/analytics.html.
+  Same as upstream, except analytics never starts when the browser sends a
+  Global Privacy Control signal (Cal. Civ. Code §1798.135/.136, 11 CCR §7025).
+-#}
+{% if config.extra.analytics %}
+  {% set provider = config.extra.analytics.provider %}
+{% endif %}
+{% if provider %}
+  {% include "partials/integrations/analytics/" ~ provider ~ ".html" %}
+  {% if config.extra.consent %}
+    <script>if(navigator.globalPrivacyControl!==true&&"undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
+  {% else %}
+    <script>navigator.globalPrivacyControl!==true&&"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  {% endif %}
+{% endif %}
