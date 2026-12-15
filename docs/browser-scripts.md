@@ -86,8 +86,8 @@ What to expect:
   entry, **Auto-start is off (click to turn on)**. Turned on, the tool starts on
   every x.com page load, which a time limit or a filter needs. It is off by
   default, it is set per tool, and it is never offered to a script that acts on
-  your account. In the single "all tools" userscript every tool still starts
-  from the picker.
+  your account. In the single "all tools" userscript the same switch is an
+  **Auto-start** button next to **Run** in the tool picker.
 - **A script that acts on your account asks first**, and the question says
   whether dry run is on or off (or that the script has no dry run).
 - **Wrong page?** The menu entry says so, for example

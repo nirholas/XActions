@@ -641,6 +641,15 @@ export function openPicker(win, gm, tools, options = {}) {
         info.append(el(doc, 'div', { color: '#ffd400', fontSize: '12px' }, [`⚠ Open ${describePage(tool.page)} first`]));
       }
       const actions = el(doc, 'div', { display: 'flex', gap: '6px', alignItems: 'center' });
+      if (canAutoStart(tool)) {
+        const label = () => (autoStartOn(gm, tool) ? 'Auto-start: on' : 'Auto-start: off');
+        const toggle = button(doc, label(), false, () => {
+          gm.setValue(autoStartKey(tool.id), !autoStartOn(gm, tool));
+          toggle.textContent = label();
+        });
+        toggle.title = 'Start this tool by itself on every x.com page load';
+        actions.append(toggle);
+      }
       if (tool.config.length > 0) actions.append(button(doc, 'Settings', false, () => { dialog.close(); openSettings(win, gm, tool); }));
       actions.append(button(doc, 'Run', true, () => { if (runTool(win, gm, tool, options)) dialog.close(); }));
       const row = el(doc, 'div', { display: 'flex', gap: '12px', alignItems: 'center', padding: '8px 0', borderTop: '1px solid #253341' }, [info, actions]);
@@ -669,5 +678,10 @@ export function openPicker(win, gm, tools, options = {}) {
  * @returns {unknown} The menu command id.
  */
 export function installPickerMenu(win, gm, tools, options = {}) {
+  // Tools the user switched to auto-start in the picker start once per page load, under the
+  // same rules as a single-tool userscript: never a writer, never past a confirmation.
+  for (const tool of tools) {
+    if (canAutoStart(tool) && autoStartOn(gm, tool)) runTool(win, gm, tool, { ...options, confirm: () => false });
+  }
   return gm.registerMenuCommand(`▶ XActions: open the tool picker (${tools.length} tools)`, () => openPicker(win, gm, tools, options));
 }

@@ -325,6 +325,24 @@ describe('core and the combined userscript', () => {
     expect(visible).toEqual(expect.arrayContaining(['unfollowback', 'unfollowwdfblog']));
     expect(visible.length).toBeLessThan(5);
   });
+
+  it('offers auto-start in the picker for feed-control tools only, and starts them on the next load', () => {
+    const page = load('xactions', 'https://x.com/home');
+    page.click('▶ XActions');
+    const root = page.dialog();
+    const toggleOf = (id) => [...root.querySelector(`[data-search^="${id.toLowerCase()} "]`).querySelectorAll('button')]
+      .find((b) => b.textContent.startsWith('Auto-start'));
+    expect(toggleOf('unfollowback')).toBeUndefined();
+    const toggle = toggleOf('demetricator');
+    expect(toggle.textContent).toBe('Auto-start: off');
+    toggle.click();
+    expect(toggle.textContent).toBe('Auto-start: on');
+    expect(page.store.get(autoStartKey('demetricator'))).toBe(true);
+
+    const next = load('xactions', 'https://x.com/home', { [autoStartKey('demetricator')]: true });
+    expect(next.errors).toEqual([]);
+    expect(next.w.XActions && next.w.XActions.demetricator).toBeDefined();
+  });
 });
 
 describe('install lists', () => {

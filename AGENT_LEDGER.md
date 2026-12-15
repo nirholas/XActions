@@ -1,5 +1,5 @@
 # XActions — agent ledger
-Last run: 2026-12-15 (GPC follow-up) · Status: done for now
+Last run: 2026-12-15 (backlog closed) · Status: done for now
 
 ## Project
 XActions is an X/Twitter automation toolkit that needs no paid API: a Node 22.20+/24.5+ ESM
@@ -118,6 +118,8 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
   credentials, the same steps the workflow runs:
   `npm ci && npm run ask:index && bash deploy/cloudflare/build.sh && CLOUDFLARE_API_TOKEN=…
   CLOUDFLARE_ACCOUNT_ID=… npx wrangler pages deploy pages-out --project-name=xactions --branch=main`.
+- The deploy could not be run from the agent session: looking up Cloudflare credentials is
+  blocked by the session's permission rules. It needs the owner's token and account id.
 - Try the new scripts on live x.com (selectors, menu labels and response shapes are unconfirmed):
   first caWatch + Connect relay + a test alert, then searchDateSlicer, then one writer in dry run.
 
@@ -127,9 +129,11 @@ AGENTS.md (source of truth) and CLAUDE.md; this ledger only records runs.
    Notes are written from memory.
 2. (low/low) The write confirmation accepts any POST GraphQL answer after the click; a background
    write X happens to send in the same 6 s would count. Name the operations once seen live.
-3. (low/med) Auto-start in the combined "all tools" userscript (only per-tool userscripts have it).
-4. (low/low) `Retry` button read as a rate limit even after generic errors (watchers back off a
-   little more than needed).
+3. Done 2026-12-15: auto-start in the combined "all tools" userscript (an Auto-start button
+   per feed-control tool in the picker; same rules).
+4. Won't fix: the watchers read X's `Retry` button as a rate limit even after a generic error.
+   X often shows that same generic error screen while rate limiting, so backing off is the
+   safe reading for the account; the cost is an occasional extra wait.
 
 ## Ideas for other repos
 - A doc-count ratchet that reads counts from the generated catalog (not hand-kept numbers) and
