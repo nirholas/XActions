@@ -17,7 +17,7 @@
   "devDependencies": {
     "terser": "^5.51.4",
     "typescript": "^5.4.0",
-    "vite": "^6.4.4",
+    "vite": "^6.4.6",
     "vite-plugin-dts": "^5.1.2"
   },
   "peerDependencies": {
