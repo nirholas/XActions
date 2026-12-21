@@ -85,7 +85,7 @@
     "@node-saml/passport-saml": "^5.0.0",
     "axios": "^1.20.0",
     "bcryptjs": "^2.4.3",
-    "bullmq": "^5.71.0",
+    "bullmq": "^6.9.0",
     "deepmerge": "file:../../vendor/deepmerge",
     "drizzle-orm": "^0.45.2",
     "form-data": "^4.0.6",
