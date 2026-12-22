@@ -1,5 +1,7 @@
 # xactions-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-nirholas-xactions-e7808e9e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-nirholas-xactions-e7808e9e)
+
 > XActions MCP Server — X/Twitter automation for AI agents. No API fees.
 
 This is the standalone MCP server package for [XActions](https://github.com/nirholas/XActions). It enables AI assistants like Claude, Cursor, Windsurf, and GPT to automate X/Twitter tasks.
