@@ -122,7 +122,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.91.1",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "cors": "^2.8.6",
     "deepmerge": "file:./vendor/deepmerge",
     "dotenv": "^16.3.1",
