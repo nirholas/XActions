@@ -27,7 +27,7 @@
     "morgan": "^1.10.1",
     "node-cron": "^4.6.0",
     "nodemailer": "^10.6.11",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.1",
     "puppeteer": "^26.0.0",
     "puppeteer-extra": "^3.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2",
