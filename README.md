@@ -52,6 +52,8 @@ Scrapers &nbsp;·&nbsp; MCP Server for AI Agents &nbsp;·&nbsp; CLI &nbsp;·&nbs
 
 </div>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-nirholas-xactions-e7808e9e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-nirholas-xactions-e7808e9e)
+
 ---
 
 <div align="center">
